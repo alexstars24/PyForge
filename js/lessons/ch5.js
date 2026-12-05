@@ -351,7 +351,6 @@ export const CH5_LESSONS = [
     chapterId: "ch5",
     number: "5.5",
     title: "Fix the Bug: List Loop Traps",
-    pin: "<code>sorted(nums)</code> returns a copy · neighbor pairs stop at <code>range(len(s) - 1)</code>",
     body: [
       {
         type: "p",

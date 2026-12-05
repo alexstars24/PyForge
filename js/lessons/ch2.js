@@ -365,7 +365,6 @@ export const CH2_LESSONS = [
     chapterId: "ch2",
     number: "2.5",
     title: "Fix the Bug: Store Discount",
-    pin: "Check stricter thresholds first · use <code>in (\"a\", \"b\")</code> instead of <code>or \"b\"</code>",
     body: [
       {
         type: "p",

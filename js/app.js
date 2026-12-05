@@ -1,6 +1,7 @@
 /* PyForge — Main Application Controller */
 
 import { ROADMAP } from "./roadmap.js";
+import { REFERENCE_SECTIONS } from "./reference.js";
 import { LESSONS, LESSON_MAP, getLessonsByChapter } from "./lessons/index.js";
 import { PyRunner } from "./py-runner.js";
 import { PyEditor } from "./editor.js";
@@ -114,8 +115,13 @@ class PyForgeApp {
       sidebar: document.getElementById("sidebar"),
       sidebarBackdrop: document.getElementById("sidebar-backdrop"),
       sidebarNav: document.getElementById("sidebar-nav"),
+      refDrawer: document.getElementById("ref-drawer"),
+      refBackdrop: document.getElementById("ref-backdrop"),
+      refFilter: document.getElementById("ref-filter"),
+      refBody: document.getElementById("ref-body"),
       topbarCrumb: document.getElementById("topbar-crumb"),
       progressText: document.getElementById("progress-text"),
+      btnReference: document.getElementById("btn-reference"),
       btnPlayground: document.getElementById("btn-playground"),
       btnRoadmap: document.getElementById("btn-roadmap"),
       btnTheme: document.getElementById("btn-theme"),
@@ -217,6 +223,7 @@ class PyForgeApp {
 
     this.bindEvents();
     this.initSplitResizers();
+    this.renderReferenceDrawer("");
     this.renderAll();
 
     if (initialRoute.mode === "roadmap" || initialRoute.mode === "playground") {
@@ -256,6 +263,11 @@ class PyForgeApp {
     document.getElementById("btn-sidebar").addEventListener("click", () => this.toggleSidebar());
     document.getElementById("btn-sidebar-close").addEventListener("click", () => this.toggleSidebar(false));
     this.$.sidebarBackdrop.addEventListener("click", () => this.toggleSidebar(false));
+
+    this.$.btnReference.addEventListener("click", () => this.toggleReference());
+    document.getElementById("btn-ref-close").addEventListener("click", () => this.toggleReference(false));
+    this.$.refBackdrop.addEventListener("click", () => this.toggleReference(false));
+    this.$.refFilter.addEventListener("input", () => this.renderReferenceDrawer(this.$.refFilter.value));
 
     document.getElementById("brand-link").addEventListener("click", (e) => {
       e.preventDefault();
@@ -369,6 +381,7 @@ class PyForgeApp {
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         this.toggleSidebar(false);
+        this.toggleReference(false);
       }
     });
   }
@@ -437,12 +450,63 @@ class PyForgeApp {
 
   toggleSidebar(force) {
     const open = typeof force === "boolean" ? force : !this.$.sidebar.classList.contains("open");
+    if (open) this.toggleReference(false);
     this.$.sidebar.classList.toggle("open", open);
     this.$.sidebarBackdrop.classList.toggle("hidden", !open);
     if (open) {
       const activeBtn = this.$.sidebarNav.querySelector(".nav-lesson-btn.active");
       if (activeBtn) activeBtn.scrollIntoView({ block: "nearest" });
     }
+  }
+
+  toggleReference(force) {
+    const open = typeof force === "boolean" ? force : !this.$.refDrawer.classList.contains("open");
+    if (open) this.toggleSidebar(false);
+    this.$.refDrawer.classList.toggle("open", open);
+    this.$.refBackdrop.classList.toggle("hidden", !open);
+    this.$.btnReference.classList.toggle("active", open);
+    if (open) {
+      this.$.refFilter.focus();
+      this.$.refFilter.select();
+    }
+  }
+
+  renderReferenceDrawer(query = "") {
+    const q = query.trim().toLowerCase();
+    let html = "";
+    let matchCount = 0;
+
+    for (const sec of REFERENCE_SECTIONS) {
+      const items = q
+        ? sec.items.filter(
+            (it) =>
+              sec.title.toLowerCase().includes(q) ||
+              it.code.toLowerCase().includes(q) ||
+              it.desc.toLowerCase().includes(q)
+          )
+        : sec.items;
+      if (!items.length) continue;
+      matchCount += items.length;
+      const rows = items
+        .map(
+          (it) => `
+          <tr>
+            <td class="ref-code"><pre>${escapeHtml(it.code)}</pre></td>
+            <td class="ref-desc">${escapeHtml(it.desc)}</td>
+          </tr>`
+        )
+        .join("");
+      html += `
+        <section class="ref-section">
+          <h3 class="ref-section-title">${escapeHtml(sec.title)}</h3>
+          <table class="ref-table"><tbody>${rows}</tbody></table>
+        </section>`;
+    }
+
+    if (!matchCount) {
+      html = `<div class="empty-output" style="padding:16px 4px;">No syntax entries match "${escapeHtml(query.trim())}".</div>`;
+    }
+    this.$.refBody.innerHTML = html;
   }
 
   setViewMode(mode, { updateHash = true } = {}) {
@@ -757,6 +821,7 @@ class PyForgeApp {
           : "";
 
       const headingPrefix = lesson.isMiniProgram && this.taskMode === "main" ? "Mini-Program" : "Practice";
+      const pinHtml = lesson.pin ? `<div class="lesson-pin">${lesson.pin}</div>` : "";
 
       return `
         ${withDivider ? `<hr class="section-divider">` : ""}
@@ -764,6 +829,7 @@ class PyForgeApp {
           <h2 class="practice-title">${headingPrefix}: ${escapeHtml(task.title)}</h2>
           ${switchLink}
         </div>
+        ${pinHtml}
         <div class="prose"><p>${task.prompt}</p></div>
         <ul class="task-specs">${specsHtml}</ul>
         <div class="io-examples">${sampleFilesHtml}${examplesHtml}</div>
@@ -771,8 +837,6 @@ class PyForgeApp {
         ${hintsHtml}
         ${passedHtml}`;
     };
-
-    const pinHtml = lesson.pin ? `<div class="lesson-pin">${lesson.pin}</div>` : "";
 
     let stageHtml = "";
     let pageNavHtml = "";
@@ -823,7 +887,6 @@ class PyForgeApp {
         </div>
       </div>
       <h1 class="lesson-title">${escapeHtml(lesson.title)}</h1>
-      ${pinHtml}
       ${stageHtml}
       ${pageNavHtml}
 
