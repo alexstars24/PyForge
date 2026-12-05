@@ -51,9 +51,9 @@ Stage 1 (Basics) ─┤
                   └─▶ Stage 2 · Files, Debugging & Dev Tools ─▶ Stage 3 · Track 4 Web Scraping & Automation
 ```
 
-### Stage 1 · Python Basics (7 Chapters, all in-browser)
+### Stage 1 · Python Basics (8 Chapters, all in-browser)
 
-Each chapter has 3–4 short, focused lessons followed by **1 chapter-end Mini-Program** (scaling smoothly from ~10 lines to ~40–50 lines):
+Chapters 1–7 each have 3–4 short, focused lessons followed by **1 chapter-end Mini-Program** (scaling smoothly from ~10 lines to ~40–50 lines), followed by **Chapter 8 · Mixed Practice** (5 unlabeled, blank-canvas synthesis problems with no topic hints):
 
 1. **Ch 1 · Getting Started**
    - Topics: What Python is, what it excels at vs. where JS/C++ fit, how the interpreter executes code line by line, `print()`, comments, variables & 4 core types, arithmetic, `input()` & type conversion, f-strings.
@@ -76,6 +76,8 @@ Each chapter has 3–4 short, focused lessons followed by **1 chapter-end Mini-P
 7. **Ch 7 · Errors & Basic Classes**
    - Topics: Reading tracebacks, `try`/`except` for specific exceptions, `class`, `__init__`, `self`, and basic methods.
    - Mini-Program: **Turn-Based Battle Simulator** (`Fighter` class managing HP, attacks, healing, and match flow).
+8. **Ch 8 · Mixed Practice** *(Stage 1 Capstone)*
+   - 5 unlabeled, blank-canvas synthesis problems (`Run-Length Compressor`, `Balanced Brackets`, `Anagram Groups`, `Score Table Cleaner`, `Inventory Ledger`) with no chapter/topic hints and no starter code, testing independent choice of control flow, functions, collections, error handling, and classes.
 
 ### Stage 2 · Files, Debugging & Developer Tools (5 Chapters)
 
@@ -111,5 +113,5 @@ Each project is built continuously across multiple steps in one growing file:
 
 ## 6. Execution Order
 
-1. **Step 1 (Complete & live on GitHub Pages)**: All of **Stage 1** (7 chapters, 40 lessons, 29 extra variants, 7 chapter-end Mini-Programs incl. interactive 24-Point Table, 9 predict-output checks, progressive reading beats max 72 words/beat), VS Code-like CodeMirror 6 editor (fixed dark/light blinking cursor, `Cmd+F`, `Cmd+D`, no custom `Cmd+Enter` Run override), `Step` tracer, `Playground`, URL hash routing, parallel 3-Stage / 4-Track Curriculum view, `Open PyForge.command`, and GitHub Pages deployment.
+1. **Step 1 (Complete & live on GitHub Pages)**: All of **Stage 1** (8 chapters — 7 teaching chapters + Ch 8 Mixed Practice, 45 lessons, 29 extra variants, 7 chapter-end Mini-Programs incl. interactive 24-Point Table, 9 predict-output checks, single-page reading beats max 74 words/beat, Practice-only syntax pins, filterable `Reference` Formula Sheet with category jump pills & click-to-copy, turn-by-turn interactive `input()` in `Run`, keyboard `←`/`→` navigation for paging & `Step`, clickable error line jump, inline example `Try` in Playground), VS Code-like CodeMirror 6 editor, `Step` tracer with auto-scroll, `Playground`, URL hash routing, parallel 3-Stage / 4-Track Curriculum view, `Open PyForge.command`, and GitHub Pages deployment.
 2. **Step 2 (Next)**: Build **Stage 3 · Track 1 (Math, Physics & Astrophysics)** first (top priority), followed by **Stage 2** and **Stage 3 · Tracks 2–4**.

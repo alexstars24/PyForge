@@ -497,12 +497,36 @@ export class PyEditor {
 
   setStepLine(lineNum) {
     if (this.view && this.setStepLineEffect) {
-      this.view.dispatch({ effects: this.setStepLineEffect.of(lineNum || null) });
+      const effects = [this.setStepLineEffect.of(lineNum || null)];
+      if (lineNum && lineNum >= 1 && lineNum <= this.view.state.doc.lines) {
+        const line = this.view.state.doc.line(lineNum);
+        const EditorViewCls = this._cm?.viewMod?.EditorView;
+        if (EditorViewCls?.scrollIntoView) {
+          effects.push(EditorViewCls.scrollIntoView(line.from, { y: "center" }));
+        }
+      }
+      this.view.dispatch({ effects });
     }
   }
 
   clearStepLine() {
     this.setStepLine(null);
+  }
+
+  goToLine(lineNum) {
+    if (!this.view || !lineNum) return;
+    const clamped = Math.min(Math.max(1, lineNum), this.view.state.doc.lines);
+    const line = this.view.state.doc.line(clamped);
+    const effects = [];
+    const EditorViewCls = this._cm?.viewMod?.EditorView;
+    if (EditorViewCls?.scrollIntoView) {
+      effects.push(EditorViewCls.scrollIntoView(line.from, { y: "center" }));
+    }
+    this.view.dispatch({
+      selection: { anchor: line.from },
+      effects,
+    });
+    this.view.focus();
   }
 
   focus() {
