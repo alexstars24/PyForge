@@ -18,7 +18,7 @@ This document is the source of truth for PyForge's curriculum, pedagogy, UI prin
 - **True single-page pacing + active rhythm + Practice-only 1-line syntax anchor (never a wall of text, never too terse)**: Every lesson splits into 2–4 short, scannable pages (`1`, `2`, ..., `Practice`, <= ~105 words/page) navigated via `← Back` / `Next →` (or quiet top step pills / keyboard `←`/`→`). Flipping to the next page **replaces** the previous page so earlier prose never piles up on screen. Rather than compressing lessons into bare conclusions, use multiple short pages to motivate **why each concept exists** from a concrete problem, explain **how Python executes it** in plain language, and directly resolve common beginner confusions. Keep **zero consecutive prose-only pages** by alternating short explanations with runnable snippets or predict-output checks. When the learner reaches `Practice` (and never before a concept is taught), a single concise line of that lesson's new syntax (`pin`) appears right above the prompt (omitted on bug-fix lessons `2.5` and `5.5` and unlabeled Ch 8 Mixed Practice). An optional quiet `All` / `Paged` toggle remains available.
 - **Never stuck for long, never bored when fluent**:
   - When uncertain: single-page pacing, `Practice`-only 1-line syntax anchor, always-available `Reference` formula sheet (search + category jump + click-to-copy), smart test diagnostics (detects `print()`-instead-of-`return`, type mismatch, capitalization/spacing mismatch), clickable `(line N)` error jump, and one-click `Step this case` on failed `input()` tests.
-  - When already comfortable: one-click jump to `Practice`, always-accessible `Extra problem` (`Variant`) toggle without forcing warm-up completion first, Chapter Review lessons and blank-canvas Chapter 8 Mixed Practice, and Stage 3 Track 1 (Math/Physics/Astrophysics) available early.
+  - When already comfortable: one-click jump to `Practice`, always-accessible `Extra problem` (`Variant`) toggle without forcing warm-up completion first, Chapter Review lessons and blank-canvas Chapter 8 Mixed Practice, and Stage 3 projects.
 - **Zero logical jumps**: Explain *how* and *why* Python executes each construct from first principles. Define every term on first use. Explain mechanisms directly rather than relying on loose analogies.
 - **Balanced pacing**: Group closely related small tools cleanly (never Duolingo-slow), while giving core mental models (variable binding, loops, functions/scope, list aliasing, hash lookup, classes) dedicated room.
 - **Light inline "predict the output" checks**: Place occasional minimal multiple-choice prediction checks only on high-misconception points (e.g., `/` vs `//`, `"5" + "3"`, variable rebinding, `elif` order, `range()` stop value, `return` vs `print`, list aliasing, missing dict key, independent class instances) before the learner writes code.
@@ -50,14 +50,9 @@ This document is the source of truth for PyForge's curriculum, pedagogy, UI prin
 - **Stage 2 · Building Larger Programs**: the tools and habits that take a learner from short programs to larger, multi-part projects.
 - **Stage 3 · Projects**: applying Python in different directions (science, games, data, automation).
 
-Track 1 and Track 3 run in the browser (Pyodide loads `numpy`, `scipy`, `matplotlib`, `astropy`, `pandas` on import) and need only Stage 2 Ch 1–2, so math/physics/astrophysics, the learner's main interest, can start early while the rest of Stage 2 continues alongside. Track 2 and Track 4 run locally and start after Stage 2 Ch 4 (terminal, running `.py` files, `venv`, `pip`).
+The stages run in order: Stage 1 → Stage 2 → Stage 3. Stage 1 runs entirely in the browser. Stage 2 starts in the browser (Ch 1–2) and moves to the learner's own computer (debugger, terminal, `venv`, Git). Stage 3 runs locally.
 
-```text
-Stage 1 ─▶ Stage 2 Ch 1–2 ─┬─▶ Track 1 Math/Physics/Astro · Track 3 Data Analysis   (browser)
-                           └─▶ Stage 2 Ch 3–5 ─(after Ch 4)─▶ Track 2 Games · Track 4 Scraping & Automation   (local)
-```
-
-**Local projects** (Tracks 2 and 4): the learner writes real `.py` files in VS Code and runs them from the terminal. The site guides each step (what to build, why, hints) and supplies a test file per step that the learner runs locally in place of `Check`. The learner's project code lives in `my-projects/` inside this folder, which is git-ignored so it is never published.
+**Local projects** (all of Stage 3): the learner writes real `.py` files in VS Code and runs them from the terminal. The site guides each step (what to build, why, hints) and supplies a test file per step that the learner runs locally in place of `Check`. The learner's project code lives in `my-projects/` inside this folder, which is git-ignored so it is never published.
 
 ### Stage 1 · Python Basics (all in-browser)
 
@@ -99,16 +94,16 @@ Ch 1–3 run in the browser; Ch 4–5 combine site explanations with guided loca
 
 ### Stage 3 · Projects (4 Pure-Python Multi-Step Tracks)
 
-Each project is built continuously across multiple steps in one growing file. Tracks 1 and 3 run in the browser; Tracks 2 and 4 run locally (see the start of this section):
+Each project is built continuously across multiple steps in one growing file, on the learner's own computer:
 
-1. **Track 1 · Math, Physics & Astrophysics** *(after Stage 2 Ch 2, in the browser)*
+1. **Track 1 · Math, Physics & Astrophysics** *(after Stage 2)*
    - Math level: high-school math/physics + single-variable calculus + intro linear algebra (no complex numbers or PDEs).
    - Progression: `NumPy` arrays & linear algebra -> `Matplotlib` scientific plotting & error bars -> `SciPy` numerical integration, curve fitting & ODEs (drag projectile, gravitational orbits) -> `Astropy` physical units, Gaia H-R diagram, exoplanet transit light curve.
-2. **Track 2 · Games** *(after Stage 2 Ch 4, local)*
+2. **Track 2 · Games** *(after Stage 2)*
    - Progression: **2048** -> **Conway's Game of Life** -> **2D Space Shooter**. Each starts with the game logic as testable functions in a terminal version, then adds a `pygame` window.
-3. **Track 3 · Data Analysis & Visualization** *(after Stage 2 Ch 2, in the browser)*
+3. **Track 3 · Data Analysis & Visualization** *(after Stage 2)*
    - Progression: `pandas` cleaning, filtering, grouping & joining -> `Matplotlib` multi-chart analysis on real-format non-physics datasets.
-4. **Track 4 · Web Scraping & Automation** *(after Stage 2 Ch 4, local in `venv`)*
+4. **Track 4 · Web Scraping & Automation** *(after Stage 2, in a `venv`)*
    - Progression: HTTP & public JSON APIs (e.g., NASA / ISS) -> `requests` + `BeautifulSoup` parsing (with compliance/rate-limit boundaries) -> local automation scripts (batch file organizing, summary reports, CLI utilities).
 
 ## 5. Working Principles
@@ -120,4 +115,4 @@ Each project is built continuously across multiple steps in one growing file. Tr
 ## 6. Execution Order
 
 1. **Step 1 (Complete & live on GitHub Pages)**: all of Stage 1, Stage 2 Ch 1–2 lessons built so far, the editor and workbench, Curriculum view, local launcher, and GitHub Pages deployment. Run `python3 tools/verify.py` for current lesson and test counts.
-2. **Step 2 (Next)**: Build **Stage 3 · Track 1 (Math, Physics & Astrophysics)** in the browser (bundle its datasets in `data/`; lessons need a longer Run time limit than the 10 s default), alongside the rest of **Stage 2**; then **Track 3** and the local **Tracks 2 and 4**.
+2. **Step 2 (Next)**: Finish **Stage 2**, then build **Stage 3**, starting with Track 1 (Math, Physics & Astrophysics).

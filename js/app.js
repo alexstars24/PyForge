@@ -1767,7 +1767,7 @@ class PyForgeApp {
         <div class="chapter-grid">${stage2Cards}</div>
 
         <div class="roadmap-branch-note">
-          Track 1 (Math, Physics &amp; Astrophysics) and Track 3 run here in the browser and can start after Stage 2 Chapter 2. Tracks 2 and 4 run on your own computer and start after Stage 2 Chapter 4, which covers the terminal and installing packages.
+          Stage 1 runs here in the browser. Stage 2 starts in the browser and then moves to your own computer. Stage 3 projects are built on your own computer, with this site guiding each step.
         </div>
 
         <div class="roadmap-group-title">Stage 3 · Projects</div>
