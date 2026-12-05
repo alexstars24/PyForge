@@ -28,6 +28,7 @@ export const REFERENCE_SECTIONS = [
       { code: "2 ** 5  →  32", desc: "Exponentiation (power)" },
       { code: "x += 1   x -= 1   x *= 2", desc: "Update variable in shorthand" },
       { code: "abs(x)  /  round(x, 2)", desc: "Absolute value / round to 2 decimals" },
+      { code: "import math", desc: "math.sqrt(x), math.log10(x), math.pi" },
       { code: "f\"{x:.2f}\"", desc: "Format with fixed 2 decimals (13.5 → 13.50)" },
       { code: "f\"{x:,.1f}\"", desc: "Thousands commas + 1 decimal place" },
     ],
@@ -129,6 +130,19 @@ export const REFERENCE_SECTIONS = [
       { code: "def __str__(self):\n    return f\"{self.name}\"", desc: "Custom human-readable string for print()" },
       { code: "import random", desc: "random.choice(seq), random.randint(a, b) inclusive" },
       { code: "from itertools import permutations", desc: "All orderings of a sequence" },
+    ],
+  },
+  {
+    id: "stage2",
+    shortTitle: "Stage 2",
+    title: "Concise Python & Files (Stage 2)",
+    items: [
+      { code: "[expr for x in items if cond]", desc: "List comprehension (filter & transform)" },
+      { code: "for i, x in enumerate(seq, start=1):", desc: "Loop with counter and item" },
+      { code: "for a, b in zip(xs, ys):", desc: "Step through two sequences in parallel" },
+      { code: "sorted(items, key=lambda x: x[1])", desc: "Sort by a custom key function" },
+      { code: "with open(\"data.csv\") as f:\n    for line in f:\n        ...", desc: "Open, read line by line, and auto-close file" },
+      { code: "f.readline()", desc: "Read one line (useful for skipping a CSV header)" },
     ],
   },
 ];
