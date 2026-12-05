@@ -15,7 +15,7 @@ This document is the source of truth for PyForge's curriculum, pedagogy, UI prin
 
 ## 2. Pedagogy, Pacing & Text Density
 
-- **True single-page pacing + 1-line pinned anchor (never a wall of text)**: Every lesson splits into short 40–74 word pages (`1`, `2`, ..., `Practice`) navigated via `← Back` / `Next →` (or quiet top step pills). Flipping to the next page **replaces** the previous page so earlier prose never piles up on screen. Only one high-signal 1-line key syntax/rule (`pin`) stays persistently visible below the title across every page of the lesson (including `Practice`), with an optional quiet `All` / `Paged` toggle.
+- **True single-page pacing + Practice-only 1-line syntax anchor (never a wall of text)**: Every lesson splits into short 40–74 word pages (`1`, `2`, ..., `Practice`) navigated via `← Back` / `Next →` (or quiet top step pills). Flipping to the next page **replaces** the previous page so earlier prose never piles up on screen. When the learner reaches `Practice` (and never before a concept is taught), a single concise line of that lesson's new syntax (`pin`) appears right above the prompt so they don't have to flip back just for syntax formatting (omitted on pure bug-fix lessons `2.5` and `5.5` to avoid spoilers). An optional quiet `All` / `Paged` toggle remains available.
 - **Zero logical jumps**: Explain *how* and *why* Python executes each construct from first principles. Define every term on first use. Explain mechanisms directly rather than relying on loose analogies.
 - **Balanced pacing**: Group closely related small tools cleanly (never Duolingo-slow), while giving core mental models (variable binding, loops, functions/scope, list aliasing, hash lookup, classes) dedicated room.
 - **Light inline "predict the output" checks**: Place occasional minimal multiple-choice prediction checks only on high-misconception points (e.g., `/` vs `//`, `"5" + "3"`, variable rebinding, `elif` order, `range()` stop value, `return` vs `print`, list aliasing, missing dict key, independent class instances) before the learner writes code.
@@ -24,8 +24,8 @@ This document is the source of truth for PyForge's curriculum, pedagogy, UI prin
 ## 3. Minimalist UI & Essential Tools
 
 - **Visual direction**: Calm editorial minimalism — Paper (light) and Obsidian (dark) themes, Anthropic Serif (`assets/claude-serif.woff2`) for reading prose, monospace for code.
-- **Minimalism without hiding essentials**: Strip visual clutter (no badges, mastery labels, Recall Queue, Quick Ref popovers, bookmark toggles, or gimmicky sub-headers like `Watch out`, `Under the Hood`, `Quick Check`, or `Minimal Example`), while keeping every essential control immediately visible and one click away:
-  - Top bar: `Playground`, `Curriculum`, progress indicator, theme toggle.
+- **Minimalism without hiding essentials**: Strip visual clutter (no badges, mastery labels, Recall Queue, bookmark toggles, or gimmicky sub-headers like `Watch out`, `Under the Hood`, `Quick Check`, or `Minimal Example`), while keeping every essential control immediately visible and one click away:
+  - Top bar: `Reference` (always-available Python Syntax Formula Sheet drawer with instant filter, keeping the editor visible alongside it), `Playground`, `Curriculum`, progress indicator, theme toggle.
   - Editor toolbar: `Autocomplete` toggle, `Reset`/`Clear`, `Stop`, `Step`, `Run`, `Check`.
   - Lesson reading flow: progressive short prose beats + inline runnable snippets + occasional minimal predict-output check + `Practice` spec + simple progressive hints (`Show hint` -> `Next hint` -> `Show solution`).
 - **VS Code-like editing environment**:
