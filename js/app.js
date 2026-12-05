@@ -765,7 +765,7 @@ class PyForgeApp {
 
     let html = `<div class="nav-section-label">Stage 1 · Python Basics</div>`;
     html += ROADMAP.stage1.map(chapterHtml).join("");
-    html += `<div class="nav-section-label">Stage 2 · Building Larger Programs</div>`;
+    html += `<div class="nav-section-label">Stage 2 · Intermediate Python</div>`;
     html += ROADMAP.stage2.map(chapterHtml).join("");
 
     html += `<div class="nav-section-label">Stage 3 · Projects</div>`;
@@ -1755,7 +1755,7 @@ class PyForgeApp {
         <div class="page-header">
           <div>
             <h1 class="page-title">Curriculum</h1>
-            <p class="page-subtitle">Stage 1 teaches the basic syntax. Stage 2 takes you from short programs to larger ones. Stage 3 applies Python in different directions.</p>
+            <p class="page-subtitle">Stage 1 covers basic syntax. Stage 2 builds intermediate Python and engineering habits. Stage 3 applies Python to real projects.</p>
           </div>
           <button class="toolbar-btn" id="btn-back-to-lesson">Back to Lesson</button>
         </div>
@@ -1763,11 +1763,11 @@ class PyForgeApp {
         <div class="roadmap-group-title">Stage 1 · Python Basics</div>
         <div class="chapter-grid">${stage1Cards}</div>
 
-        <div class="roadmap-group-title">Stage 2 · Building Larger Programs</div>
+        <div class="roadmap-group-title">Stage 2 · Intermediate Python</div>
         <div class="chapter-grid">${stage2Cards}</div>
 
         <div class="roadmap-branch-note">
-          Stage 1 runs here in the browser. Stage 2 starts in the browser and then moves to your own computer. Stage 3 projects are built on your own computer, with this site guiding each step.
+          After Stage 1, you can start Track 1 (Math, Physics &amp; Astrophysics) and Track 3 (Data Analysis) right here in the browser while working through Stage 2 in parallel. Track 2 (Games) and Track 4 (Web Scraping &amp; Automation) run locally after Stage 2 Chapter 4.
         </div>
 
         <div class="roadmap-group-title">Stage 3 · Projects</div>

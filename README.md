@@ -8,8 +8,8 @@ A minimalist browser-based Python learning site: static ES modules with no build
 
 - **Stage 1 · Python Basics**: short single-page lessons, runnable snippets, predict-the-output checks, a Practice task and an extra problem per lesson, a mini-program at the end of each chapter, and a mixed-practice chapter.
 - **Workbench**: Run with interactive `input()`, Check against tests with plain-English diagnostics, Step through code line by line, a Playground, and a Reference syntax sheet.
-- **Stage 2 · Building Larger Programs**: first lessons on concise Python and reading data files; debugging, multi-file projects, `venv` and Git are planned.
-- **Planned**: Stage 3 projects (math/physics/astrophysics, games, data analysis, automation). See [PLAN.md](./PLAN.md).
+- **Stage 2 · Intermediate Python**: starter lessons on concise Python and reading data files; practical OOP, debugging/efficiency, multi-file projects, `venv`, and Git are planned.
+- **Stage 3 · Projects (planned)**: browser-first math/physics/astrophysics and data analysis tracks (unlocking after Stage 1), plus local games and automation tracks (unlocking after Stage 2 Ch 4). See [PLAN.md](./PLAN.md).
 
 ## Running locally
 
