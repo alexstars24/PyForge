@@ -76,7 +76,7 @@ export const CH7_LESSONS = [
       },
       {
         type: "p",
-        html: "Always name the <strong>specific exception type</strong> (such as <code>except ValueError:</code> or <code>except ZeroDivisionError:</code>) and keep the <code>try</code> block as small as possible. A bare <code>except:</code> hides typos and unrelated bugs:"
+        html: "Always name the <strong>specific exception type</strong> (such as <code>except ValueError:</code> or <code>except ZeroDivisionError:</code>) and keep the <code>try</code> block as small as possible. A bare <code>except:</code> hides typos, unrelated bugs, and even program-stop interrupts:"
       },
       {
         type: "code",
@@ -162,7 +162,7 @@ export const CH7_LESSONS = [
       },
       {
         type: "p",
-        html: "When you call <code>BankAccount(\"Ada\", 100)</code>, Python creates a fresh empty object and runs <strong><code>__init__(self, ...)</code></strong>, passing that new object automatically as the first parameter <code>self</code>:"
+        html: "When you call <code>Probe(\"Voyager\", 80)</code>, Python creates a fresh empty object and runs <strong><code>__init__(self, ...)</code></strong>, passing that new object automatically as the first parameter <code>self</code> (a universal naming convention for the receiving instance):"
       },
       {
         type: "code",
@@ -261,7 +261,7 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "If you pass a custom object to <code>print()</code>, Python displays a cryptic memory address unless you define <strong><code>__str__(self)</code></strong> — a special method that returns a clean human-readable string."
+        html: "If you pass a custom object to <code>print()</code>, Python displays a cryptic memory address unless you define <strong><code>__str__(self)</code></strong> — a special (\"dunder\") method like <code>__init__</code> that Python calls automatically to format the object as text."
       },
       {
         type: "p",

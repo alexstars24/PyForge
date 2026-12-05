@@ -115,7 +115,7 @@ export const CH4_LESSONS = [
       },
       {
         type: "code",
-        code: "def good_double(x):\n    return x * 2\n\nprint(good_double(5) + 1)"
+        code: "def first_multiple_of_7(start, stop):\n    for n in range(start, stop + 1):\n        if n % 7 == 0:\n            return n     # exits immediately on first match\n    return None\n\nprint(first_multiple_of_7(10, 30))"
       }
     ],
     task: {
@@ -188,7 +188,7 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Give a parameter a <strong>default value</strong> in the header (<code>def greet(name, greeting=\"Hello\"):</code>) so callers can omit it. Required parameters without defaults must always come before optional ones."
+        html: "Give a parameter an immutable <strong>default value</strong> (like a number, string, or <code>None</code>) in the header so callers can omit it. Required parameters without defaults must always come before optional ones."
       },
       {
         type: "p",
@@ -280,7 +280,7 @@ export const CH4_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Reading a global constant (like <code>G = 6.674e-11</code>) is fine, but trying to both read and reassign a global name inside a function raises <code>UnboundLocalError</code>. Pass changing data in via parameters and out via <code>return</code>."
+        html: "Reading a global constant (like <code>G = 6.674e-11</code>) is fine, because Python decides scope before running a function: assigning a name anywhere inside a function marks it local throughout, so reading it before that assignment raises <code>UnboundLocalError</code>. Pass changing data via parameters and <code>return</code>."
       }
     ],
     task: {
@@ -440,7 +440,7 @@ export const CH4_LESSONS = [
       },
       {
         type: "p",
-        html: "Two tiny built-ins make letter math effortless: <code>ord(ch)</code> converts a character to its numeric code (<code>'a'</code> is 97, <code>'A'</code> is 65), and <code>chr(code)</code> converts the code back to a character:"
+        html: "Two built-ins handle letter math: <code>ord(ch)</code> returns a character's <strong>Unicode code point</strong> (a standard integer ID: <code>'a'</code> is 97, <code>'A'</code> is 65), and <code>chr(code)</code> converts a code point back to a character:"
       },
       {
         type: "code",

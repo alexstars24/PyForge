@@ -13,7 +13,7 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "A <strong>slice</strong> <code>s[start:stop]</code> extracts characters from <code>start</code> up to (but excluding) <code>stop</code>. Adding a third step <code>s[::-1]</code> returns a reversed copy:"
+        html: "A <strong>slice</strong> <code>s[start:stop:step]</code> copies characters from <code>start</code> up to (excluding) <code>stop</code>, advancing by <code>step</code>. Omitting <code>start</code> defaults to the beginning, omitting <code>stop</code> runs to the end, and <code>step = -1</code> walks backward (<code>s[::-1]</code> reverses <code>s</code>):"
       },
       {
         type: "code",
@@ -102,7 +102,7 @@ export const CH5_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<code>.split()</code> with no argument splits on any whitespace run and drops outer spaces, returning a list. <code>sep.join(words)</code> glues a list of strings back together using <code>sep</code>:"
+        html: "<code>.split()</code> with no argument collapses whitespace runs and drops outer spaces, while <code>.split(\",\")</code> splits on every exact delimiter (keeping empty fields like <code>\"a,,b\"</code>). <code>sep.join(words)</code> glues a list of strings back together:"
       },
       {
         type: "code",
@@ -267,7 +267,7 @@ export const CH5_LESSONS = [
         code: "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
         options: ["[1, 2]", "[1, 2, 3]", "[3]", "Error"],
         correctIndex: 1,
-        explanation: "<code>b = a</code> makes both names point to the exact same list object in memory, so <code>b.append(3)</code> mutates <code>a</code> too. Make an independent copy with <code>a[:]</code> or <code>list(a)</code>."
+        explanation: "<code>b = a</code> makes both names point to the exact same list object in memory, so <code>b.append(3)</code> mutates <code>a</code> too. Make an independent shallow copy with <code>a.copy()</code> or <code>list(a)</code> (nested lists need deep copying later)."
       },
       { type: "break" },
       {
@@ -385,7 +385,7 @@ export const CH5_LESSONS = [
       solution: {
         code: "def sorted_gaps(nums):\n    s = sorted(nums)\n    gaps = []\n    for i in range(len(s) - 1):\n        gaps.append(s[i + 1] - s[i])\n    return gaps",
         explain: [
-          "<code>sorted(nums)</code> avoids mutating the caller's list, and <code>range(len(s) - 1)</code> stays strictly within bounds."
+          "<code>sorted(nums)</code> avoids mutating the caller's list, and <code>range(len(s) - 1)</code> stays strictly within bounds (both <code>range(0)</code> and <code>range(-1)</code> loop zero times)."
         ]
       }
     },

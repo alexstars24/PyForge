@@ -18,7 +18,7 @@ export const CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "End <code>if</code> and <code>else</code> headers with a colon <code>:</code> and indent lines inside each branch by <strong>4 spaces</strong>. The first unindented line runs regardless of which branch was chosen:"
+        html: "End <code>if</code> and <code>else</code> headers with a colon <code>:</code> and indent lines inside each branch by <strong>4 spaces</strong> (Python's standard). The first unindented line runs regardless of which branch was chosen:"
       },
       {
         type: "code",
@@ -277,7 +277,7 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Strings have built-in <strong>methods</strong> called with a dot: <code>.strip()</code> removes outer spaces and <code>.lower()</code> returns a lowercase copy. Chaining <code>input().strip().lower()</code> normalizes messy typing in one line."
+        html: "Strings have built-in <strong>methods</strong> called with a dot: <code>.strip()</code> removes outer whitespace and <code>.lower()</code> returns a lowercase copy. Chaining <code>input().strip().lower()</code> normalizes messy typing, and <code>in (\"yes\", \"y\")</code> checks membership against a group of allowed values:"
       },
       {
         type: "code",
@@ -286,11 +286,11 @@ export const CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "In an <code>if</code> condition, <code>0</code>, <code>\"\"</code> (empty string), <code>False</code>, and <code>None</code> act as <code>False</code>; every non-empty string — even <code>\"no\"</code> — acts as <code>True</code> (called <strong>truthiness</strong>)."
+        html: "In an <code>if</code> condition, <code>False</code>, <code>None</code>, zero (<code>0</code>, <code>0.0</code>), and empty values (<code>\"\"</code>, <code>[]</code>, <code>{}</code>) act as <code>False</code>; non-empty strings — even <code>\"no\"</code> or <code>\"0\"</code> — act as <code>True</code> (<strong>truthiness</strong>)."
       },
       {
         type: "p",
-        html: "That is why <code>if cmd == \"start\" or \"s\":</code> is always True: Python parses it as <code>(cmd == \"start\") or (\"s\")</code>, and <code>\"s\"</code> is truthy. Write <code>cmd in (\"start\", \"s\")</code> instead."
+        html: "Because <code>a or b</code> returns <code>b</code> when <code>a</code> is falsy, <code>cmd == \"start\" or \"s\"</code> evaluates to <code>\"s\"</code> (always truthy). Write <code>cmd in (\"start\", \"s\")</code> instead."
       }
     ],
     task: {
@@ -417,7 +417,7 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Python ships with a built-in library called <strong><code>random</code></strong>. Load it with <code>import random</code>, then pick a random item from a list using <code>random.choice(...)</code>:"
+        html: "Python ships with a built-in standard-library <strong>module</strong> called <code>random</code>. Load it with <code>import random</code>, then pick a random item using <code>random.choice(...)</code>:"
       },
       {
         type: "code",

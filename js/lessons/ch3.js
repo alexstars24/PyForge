@@ -107,11 +107,11 @@ export const CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Watch how <code>continue</code> skips <code>-3</code> and <code>break</code> stops at <code>0</code> before reaching <code>5</code>:"
+        html: "Watch how <code>continue</code> skips odd numbers and <code>break</code> exits once <code>n</code> hits the sentinel <code>6</code>:"
       },
       {
         type: "code",
-        code: "total = 0\nfor x in [10, -3, 20, 0, 5]:\n    if x < 0:\n        continue      # skip negative glitch\n    if x == 0:\n        break         # stop at sentinel 0\n    total += x\nprint(\"Total:\", total)"
+        code: "n = 0\ntotal = 0\nwhile True:\n    n += 1\n    if n == 6:\n        break         # stop at sentinel 6\n    if n % 2 != 0:\n        continue      # skip odd numbers\n    total += n\nprint(\"Even sum below 6:\", total)"
       }
     ],
     task: {
@@ -185,7 +185,7 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong><code>for</code> loop</strong> steps through a sequence automatically — every number from <code>range()</code> or every character in a string — without needing a manual counter update."
+        html: "A <strong><code>for</code> loop</strong> steps through any iterable collection one item at a time — numbers from <code>range()</code>, characters in a string, or later items in lists and files — without a manual counter."
       },
       {
         type: "table",
@@ -288,7 +288,7 @@ export const CH3_LESSONS = [
       },
       {
         type: "p",
-        html: "Initialize <code>low = None</code> and <code>high = None</code> instead. <code>None</code> means \"no value yet\" — on the first item, <code>high is None</code> is <code>True</code>, so short-circuit <code>or</code> accepts the first real measurement safely:"
+        html: "Initialize <code>low = None</code> and <code>high = None</code> instead. <code>None</code> is Python's single unique \"no value yet\" object (so test identity with <code>is None</code>). On the first reading (here from a small list of three temperatures), short-circuit <code>or</code> accepts it safely:"
       },
       {
         type: "code",
@@ -378,6 +378,38 @@ export const CH3_LESSONS = [
       }
     ],
     task: {
+      title: "Multiplication Grid",
+      prompt: "Print an <code>n × n</code> multiplication table with space-separated values on each row using nested <code>for</code> loops.",
+      specs: [
+        "Read a positive integer <code>n</code>.",
+        "Loop rows <code>r</code> from <code>1</code> to <code>n</code> (outer loop) and columns <code>c</code> from <code>1</code> to <code>n</code> (inner loop).",
+        "Build each row with single spaces between products (no trailing space), then print the row."
+      ],
+      examples: [
+        { input: "3", output: "1 2 3\n2 4 6\n3 6 9" }
+      ],
+      usesInput: true,
+      defaultSampleInputs: ["3"],
+      tests: [
+        { label: "n = 1", inputs: ["1"], expected: "1" },
+        { label: "n = 3", inputs: ["3"], expected: "1 2 3\n2 4 6\n3 6 9" },
+        { label: "n = 4", inputs: ["4"], expected: "1 2 3 4\n2 4 6 8\n3 6 9 12\n4 8 12 16" }
+      ],
+      astConstraints: [
+        { kind: "require_node", node: "For", message: "Use nested for loops to build each row." }
+      ],
+      hints: [
+        "Reset <code>line = \"\"</code> at the start of each outer row loop.",
+        "Inside the inner loop over <code>c</code>, add a space before <code>str(r * c)</code> only when <code>c &gt; 1</code>."
+      ],
+      solution: {
+        code: "n = int(input())\n\nfor r in range(1, n + 1):\n    line = \"\"\n    for c in range(1, n + 1):\n        if c > 1:\n            line += \" \"\n        line += str(r * c)\n    print(line)",
+        explain: [
+          "The outer loop runs once per row while the inner loop walks every column in that row; adding a space only when <code>c &gt; 1</code> avoids trailing spaces."
+        ]
+      }
+    },
+    variant: {
       title: "Right-Aligned Staircase",
       prompt: "Draw a right-aligned staircase of <code>#</code> blocks with the given height.",
       specs: [
@@ -407,34 +439,6 @@ export const CH3_LESSONS = [
           "Row <code>r</code> places <code>height - r</code> spaces before <code>r</code> blocks, aligning the right edge."
         ]
       }
-    },
-    variant: {
-      title: "Multiplication Grid",
-      prompt: "Print an <code>n × n</code> multiplication table with space-separated values on each row.",
-      specs: [
-        "Read integer <code>n</code> and use nested loops over rows <code>1..n</code> and columns <code>1..n</code>.",
-        "Print each row with single spaces between numbers (e.g., <code>2 4 6</code>)."
-      ],
-      examples: [
-        { input: "3", output: "1 2 3\n2 4 6\n3 6 9" }
-      ],
-      usesInput: true,
-      defaultSampleInputs: ["3"],
-      tests: [
-        { label: "n = 1", inputs: ["1"], expected: "1" },
-        { label: "n = 3", inputs: ["3"], expected: "1 2 3\n2 4 6\n3 6 9" },
-        { label: "n = 4", inputs: ["4"], expected: "1 2 3 4\n2 4 6 8\n3 6 9 12\n4 8 12 16" }
-      ],
-      astConstraints: [],
-      hints: [
-        "Reset <code>line = \"\"</code> at the start of each row and add a space only when <code>c &gt; 1</code>."
-      ],
-      solution: {
-        code: "n = int(input())\n\nfor r in range(1, n + 1):\n    line = \"\"\n    for c in range(1, n + 1):\n        if c > 1:\n            line += \" \"\n        line += str(r * c)\n    print(line)",
-        explain: [
-          "Adding a space only after column 1 avoids trailing spaces."
-        ]
-      }
     }
   },
 
@@ -447,7 +451,7 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Combine <code>random.randint(1, 100)</code> (which picks a random integer from 1 to 100 inclusive), a <code>while True:</code> loop, and counters to build a <strong>Smart Number Guessing Game</strong>."
+        html: "Combine <code>random.randint(1, 100)</code> (unlike <code>range(1, 100)</code>, <code>randint</code> includes both endpoints 1 and 100), a <code>while True:</code> loop, and counters to build a <strong>Smart Number Guessing Game</strong>."
       },
       {
         type: "p",
