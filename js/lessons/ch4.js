@@ -10,11 +10,16 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>function</strong> bundles reusable logic under a name with explicit inputs (<strong>parameters</strong>) and an output. Define one with <code>def</code>, a name, parameters in parentheses, a colon, and an indented body."
+        html: "<strong>Why do functions exist?</strong> Suppose your program needs to convert temperatures from Kelvin to Celsius in five different places. Copy-pasting <code>k - 273.15</code> five times clutters your code — and if a formula changes, you have to fix every copy."
       },
       {
         type: "p",
-        html: "Defining a function stores its recipe without running it yet. When you <strong>call</strong> it with concrete values (<strong>arguments</strong>), Python runs the body and substitutes the returned result:"
+        html: "A <strong>function</strong> packages a reusable recipe under one name with inputs (called <strong>parameters</strong>) and an output. Write <code>def</code>, the function name, parameters in parentheses, a colon <code>:</code>, and an indented body."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Important:</strong> running a <code>def</code> block only <em>stores</em> the recipe — nothing inside runs yet. The body executes only when you <strong>call</strong> the function with concrete values (called <strong>arguments</strong>), and the call expression evaluates to the returned result:"
       },
       {
         type: "code",
@@ -23,7 +28,7 @@ export const CH4_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "From this chapter onward, most exercises ask you to define functions rather than calling <code>input()</code>. The test runner calls your function directly on multiple test inputs."
+        html: "From this chapter onward, most exercises ask you to define functions rather than calling <code>input()</code>. When you click <strong>Check</strong>, PyForge calls your function directly on multiple test inputs — and you can add a temporary <code>print(...)</code> at the bottom while testing with <strong>Run</strong> or <strong>Step</strong>."
       }
     ],
     task: {
@@ -100,7 +105,11 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<code>print()</code> displays text for humans; <strong><code>return</code></strong> hands a value back to the caller and exits the function immediately. Any function that finishes without hitting <code>return</code> automatically returns <code>None</code>."
+        html: "<strong>The #1 beginner confusion with functions:</strong> why do we need <code>return</code> when <code>print()</code> already shows the answer? Because <code>print()</code> only displays text for human eyes — the rest of your program cannot store it or do math with it."
+      },
+      {
+        type: "p",
+        html: "<strong><code>return</code></strong> hands a value back to the caller and exits the function immediately. If a function reaches the end without running a <code>return</code>, Python automatically hands back <code>None</code>:"
       },
       {
         type: "predict",
@@ -113,7 +122,7 @@ export const CH4_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Because <code>return</code> exits immediately, you can return early inside a loop the instant you know the answer — no flag variable needed:"
+        html: "Because <code>return</code> leaves the function the instant it runs, you can return early inside a loop as soon as you find the answer — no extra <code>break</code> or flag variable needed:"
       },
       {
         type: "code",
@@ -191,11 +200,16 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Give a parameter an immutable <strong>default value</strong> (like a number, string, or <code>None</code>) in the header so callers can omit it. Required parameters without defaults must always come before optional ones."
+        html: "<strong>Why do default arguments exist?</strong> Imagine a greeting function where 95% of callers want <code>\"Hello\"</code> and <code>\"!\"</code>, while a few want to customize them. Requiring every caller to pass all three arguments every time is noisy."
       },
       {
         type: "p",
-        html: "Callers can also pass values by name — <strong>keyword arguments</strong> — to skip middle defaults and make calls self-explanatory:"
+        html: "Assign an immutable <strong>default value</strong> (like a number, string, or <code>None</code>) in the <code>def</code> header so callers can omit it. Required parameters without defaults must always come first."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "When calling a function, you can also pass arguments by name — called <strong>keyword arguments</strong> — so you can override just the third parameter without retyping the second:"
       },
       {
         type: "code",
@@ -271,11 +285,11 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Each function call gets its own private workspace — a <strong>local frame</strong> — for its parameters and variables. They exist while the function runs and vanish on return."
+        html: "<strong>Why do functions have their own private variables?</strong> Imagine if every variable in a 1,000-line program were shared globally: calling a helper function that uses a loop variable named <code>total</code> would silently overwrite your own <code>total</code>!"
       },
       {
         type: "p",
-        html: "Assigning <code>x = 5</code> inside a function creates a new local <code>x</code> and leaves any outer global <code>x</code> untouched:"
+        html: "To prevent collisions, every function call gets its own private workspace — a <strong>local frame</strong> — for its parameters and variables. Assigning <code>x = 5</code> inside a function creates a separate local <code>x</code> and leaves any outer global <code>x</code> untouched:"
       },
       {
         type: "code",
@@ -284,7 +298,7 @@ export const CH4_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Reading a global constant (like <code>G = 6.674e-11</code>) is fine, because Python decides scope before running a function: assigning a name anywhere inside a function marks it local throughout, so reading it before that assignment raises <code>UnboundLocalError</code>. Pass changing data via parameters and <code>return</code>."
+        html: "Reading an outer constant (like <code>G = 6.674e-11</code>) works fine, but watch out for one subtle rule: Python decides scope <em>before</em> running a function. If you assign to a name anywhere inside a function, Python treats it as local for the whole function — so reading it before that assignment raises <code>UnboundLocalError</code>. Pass changing data in via parameters and out via <code>return</code>."
       }
     ],
     task: {
@@ -355,11 +369,11 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Decomposition</strong> splits a larger task into small functions where each function does one clear job, and a higher-level function combines them."
+        html: "<strong>Why split one problem into multiple small functions?</strong> Cramming everything into one long block makes bugs hard to locate. <strong>Decomposition</strong> breaks a task into small helper functions where each does one clear job you can test on its own, then combines them in a higher-level function."
       },
       {
         type: "p",
-        html: "Notice how <code>is_even(n)</code> below returns the boolean comparison directly instead of wrapping it in an <code>if ... return True else: return False</code>:"
+        html: "Notice below how <code>is_even(n)</code> returns the boolean comparison <code>n % 2 == 0</code> directly (since it is already <code>True</code> or <code>False</code>), and <code>count_evens</code> reads almost like plain English:"
       },
       {
         type: "code",

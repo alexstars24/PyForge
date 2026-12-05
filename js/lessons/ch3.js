@@ -10,16 +10,20 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong><code>while</code> loop</strong> checks its condition, runs the indented block if <code>True</code>, and loops back to check again until the condition becomes <code>False</code>."
+        html: "<strong>Why do loops exist?</strong> Suppose you want to print a countdown from <code>n</code> to <code>1</code>. Typing 100 <code>print()</code> lines by hand is tedious — and if <code>n</code> comes from <code>input()</code>, you do not even know how many lines to type ahead of time."
       },
       {
         type: "p",
-        html: "Every safe <code>while</code> loop needs three pieces: an <strong>initial state</strong> before the loop, a <strong>condition</strong> at the header, and an <strong>update</strong> inside that moves toward stopping (if a loop never stops, click <strong>Stop</strong> in the toolbar)."
+        html: "A <strong><code>while</code> loop</strong> solves this by repeating an indented block as long as a condition stays <code>True</code>. At the end of each pass, Python jumps back to the <code>while</code> line and checks the condition again."
       },
       { type: "break" },
       {
         type: "p",
-        html: "If the condition is already <code>False</code> before pass 1, the body runs zero times. Trace this halving loop with <strong>Run</strong>:"
+        html: "Every safe <code>while</code> loop has three parts: (1) an <strong>initial state</strong> set before the loop, (2) a <strong>stopping condition</strong> in the header, and (3) an <strong>update</strong> inside the loop that moves closer to stopping."
+      },
+      {
+        type: "p",
+        html: "If you forget the update, the condition stays <code>True</code> forever (an <strong>infinite loop</strong> — click <strong>Stop</strong> in the toolbar if that happens). If the condition is already <code>False</code> before pass 1, the body runs zero times:"
       },
       {
         type: "code",
@@ -100,20 +104,24 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "When input stops at a special marker — a <strong>sentinel value</strong> such as <code>\"done\"</code> or <code>0</code> — pair <code>while True:</code> with <strong><code>break</code></strong> (exit the loop immediately) and <strong><code>continue</code></strong> (skip to the next pass)."
+        html: "<strong>Why write <code>while True:</code>?</strong> Often you do not know whether to stop <em>until after you read the next input</em> — for instance, reading numbers until the user types a special stop marker (called a <strong>sentinel value</strong>, such as <code>\"done\"</code> or <code>0</code>)."
       },
       {
         type: "p",
-        html: "To summarize values across passes, use the <strong>accumulator pattern</strong>: initialize variables like <code>total = 0</code> before the loop and update them inside."
+        html: "<code>while True:</code> means \"keep repeating until I explicitly exit inside the loop.\" Two keywords control that flow: <strong><code>break</code></strong> leaves the loop immediately, while <strong><code>continue</code></strong> skips the rest of the <em>current</em> pass and jumps straight to the next pass."
       },
       { type: "break" },
       {
         type: "p",
-        html: "Watch how <code>continue</code> skips odd numbers and <code>break</code> exits once <code>n</code> hits the sentinel <code>6</code>:"
+        html: "To compute a sum or count across passes, use the <strong>accumulator pattern</strong>: create a starting variable like <code>total = 0</code> <em>before</em> the loop (if you put it inside, it resets to 0 on every pass!) and update it inside."
+      },
+      {
+        type: "p",
+        html: "Click <strong>Run</strong> below to see <code>continue</code> skip odd numbers and <code>break</code> stop at sentinel <code>6</code>:"
       },
       {
         type: "code",
-        code: "n = 0\ntotal = 0\nwhile True:\n    n += 1\n    if n == 6:\n        break         # stop at sentinel 6\n    if n % 2 != 0:\n        continue      # skip odd numbers\n    total += n\nprint(\"Even sum below 6:\", total)"
+        code: "n = 0\ntotal = 0\nwhile True:\n    n += 1\n    if n == 6:\n        break         # exit loop completely\n    if n % 2 != 0:\n        continue      # skip odd numbers, start next pass\n    total += n\nprint(\"Even sum below 6:\", total)"
       }
     ],
     task: {
@@ -188,13 +196,17 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong><code>for</code> loop</strong> steps through any iterable collection one item at a time — numbers from <code>range()</code>, characters in a string, or later items in lists and files — without a manual counter."
+        html: "<strong>Why do we have <code>for</code> loops when <code>while</code> loops already exist?</strong> With <code>while</code>, you have to create a counter, check it, and remember to increment it yourself. When you already have a known sequence of items — a range of numbers, characters in text, or items in a list — a <strong><code>for</code> loop</strong> steps through them automatically, one item per pass."
+      },
+      {
+        type: "p",
+        html: "To loop over numbers, pair <code>for</code> with <code>range(...)</code>. Notice that <code>range(5)</code> starts at <code>0</code> and stops <em>before</em> <code>5</code>, giving exactly 5 numbers (<code>0, 1, 2, 3, 4</code>) — matching how Python numbers positions starting from 0:"
       },
       {
         type: "table",
         headers: ["Call", "Numbers produced", "Rule"],
         rows: [
-          ["range(5)", "0, 1, 2, 3, 4", "Starts at 0, stops before 5"],
+          ["range(5)", "0, 1, 2, 3, 4", "Starts at 0, stops before 5 (5 numbers)"],
           ["range(1, 6)", "1, 2, 3, 4, 5", "Starts at 1, stops before 6"],
           ["range(0, 10, 2)", "0, 2, 4, 6, 8", "Steps by +2"],
           ["range(5, 0, -1)", "5, 4, 3, 2, 1", "Counts down, stops before 0"]
@@ -202,12 +214,20 @@ export const CH3_LESSONS = [
       },
       { type: "break" },
       {
+        type: "p",
+        html: "Stopping one before the end value is the #1 <code>range()</code> surprise for beginners. Test your intuition below:"
+      },
+      {
         type: "predict",
         question: "What is the last number printed by this loop?",
         code: "for i in range(1, 5):\n    print(i)",
         options: ["3", "4", "5", "6"],
         correctIndex: 1,
-        explanation: "<code>range(start, stop)</code> is half-open: it includes <code>start</code> (1) and stops one before <code>stop</code> (4). To include <code>n</code>, write <code>range(1, n + 1)</code>."
+        explanation: "<code>range(start, stop)</code> includes <code>start</code> (1) and stops one before <code>stop</code> (4). To include <code>n</code>, always write <code>range(1, n + 1)</code>."
+      },
+      {
+        type: "p",
+        html: "A <code>for</code> loop also works directly on a string, handing you one character per pass:"
       },
       {
         type: "code",
@@ -288,11 +308,16 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Starting <code>high = 0</code> fails whenever all measurements are negative (like winter temperatures <code>-12.5, -3.0, -8.2</code>): <code>0</code> would falsely stay the maximum."
+        html: "<strong>Why can you not just start <code>high = 0</code> when finding a maximum?</strong> Suppose all your measurements are winter temperatures below zero (<code>-12.5, -3.0, -8.2</code>). None of them is greater than <code>0</code>, so your program would falsely report <code>0</code> as the highest temperature!"
       },
       {
         type: "p",
-        html: "Initialize <code>low = None</code> and <code>high = None</code> instead. <code>None</code> is Python's single unique \"no value yet\" object (so test identity with <code>is None</code>). On the first reading (here from a small list of three temperatures), short-circuit <code>or</code> accepts it safely:"
+        html: "To represent \"no value recorded yet\" without picking a fake number, Python provides a special value called <strong><code>None</code></strong>. Because there is only one <code>None</code> object in Python, always check for it with <code>is None</code> or <code>is not None</code>."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "On the very first reading, <code>high is None</code> is <code>True</code>, so short-circuit <code>or</code> accepts that first value immediately without trying to compare <code>temp &gt; None</code>. Every later reading compares normally against <code>high</code>:"
       },
       {
         type: "code",
@@ -370,7 +395,11 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "In a <strong>nested loop</strong>, the inner loop runs from start to finish on every single pass of the outer loop. An outer loop of 3 and inner loop of 4 executes the inner body <code>3 × 4 = 12</code> times."
+        html: "<strong>Why put one loop inside another?</strong> Whenever your problem has two dimensions — rows and columns of a table, coordinates on a grid, or comparing every pair of items — a single loop can only walk one direction at a time."
+      },
+      {
+        type: "p",
+        html: "In a <strong>nested loop</strong>, the inner loop runs completely from start to finish on <em>every single step</em> of the outer loop. Think of a clock: the minute hand completes a full circle for every 1 step of the hour hand. Click <strong>Run</strong> to watch <code>row</code> stay at <code>1</code> while <code>col</code> runs <code>1, 2, 3</code>:"
       },
       {
         type: "code",
@@ -379,7 +408,7 @@ export const CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "You can build each row by accumulating characters into a string, or repeat a string with <code>*</code> (<code>\"#\" * 4</code> evaluates to <code>\"####\"</code>). Express each row's counts directly in terms of the outer row number <code>r</code>."
+        html: "Notice two details: <code>line = \"\"</code> is reset at the start of each outer row so rows do not pile onto each other, and <code>print(line)</code> is indented inside the outer loop (after the inner loop finishes). You can also repeat a character with <code>*</code> (<code>\"#\" * 4</code> is <code>\"####\"</code>)."
       }
     ],
     task: {
@@ -461,7 +490,7 @@ export const CH3_LESSONS = [
       },
       {
         type: "p",
-        html: "On <strong>Run</strong>, Python picks a fresh random secret number (put a list of guesses like <code>50 | 75 | 63</code> in <code>input():</code>). On <strong>Check</strong>, PyForge tests your feedback, attempt counter, and rating tiers."
+        html: "On <strong>Run</strong>, clear the <code>input():</code> box to play live turn-by-turn against a fresh random secret number right in the Output panel (or pre-fill guesses like <code>50 | 75 | 63</code>). On <strong>Check</strong>, PyForge verifies your feedback, counter, and ratings."
       }
     ],
     task: {

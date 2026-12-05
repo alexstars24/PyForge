@@ -10,11 +10,16 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Every character in a string has an <strong>index</strong> starting at <code>0</code> (so length <code>n</code> has indices <code>0</code> through <code>n - 1</code>). Negative indices count backward from the end: <code>-1</code> is always the last character."
+        html: "A string is an ordered sequence of characters, and you often need to inspect a specific piece — the first letter, the last 4 characters of a filename, or a reversed word. Python numbers positions from <strong><code>0</code></strong> (offset 0 from the start), so a string of length <code>n</code> has indices <code>0</code> through <code>n - 1</code>."
       },
       {
         type: "p",
-        html: "A <strong>slice</strong> <code>s[start:stop:step]</code> copies characters from <code>start</code> up to (excluding) <code>stop</code>, advancing by <code>step</code>. Omitting <code>start</code> defaults to the beginning, omitting <code>stop</code> runs to the end, and <code>step = -1</code> walks backward (<code>s[::-1]</code> reverses <code>s</code>):"
+        html: "Negative indices count backward from the end, so <code>s[-1]</code> is always the last character without needing <code>len(s) - 1</code>."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "To grab a range of characters, use a <strong>slice</strong>: <code>s[start:stop:step]</code> copies from <code>start</code> up to (excluding) <code>stop</code>. Excluding <code>stop</code> makes splits fit seamlessly: <code>word[:2] + word[2:]</code> always rebuilds <code>word</code> with no duplicate character. Setting <code>step = -1</code> walks backward (<code>s[::-1]</code> reverses <code>s</code>):"
       },
       {
         type: "code",
@@ -23,7 +28,7 @@ export const CH5_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "An out-of-range single index (<code>word[10]</code>) raises <code>IndexError</code>, whereas slicing clamps cleanly to the ends (<code>word[2:99]</code> returns <code>\"BIT\"</code>)."
+        html: "Watch one difference: asking for a single out-of-range index (<code>word[10]</code>) crashes with <code>IndexError</code>, whereas slicing stops safely at the ends (<code>word[2:99]</code> simply returns <code>\"BIT\"</code>)."
       }
     ],
     task: {
@@ -99,12 +104,16 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Strings are <strong>immutable</strong>: you cannot edit a character in place (<code>s[0] = \"X\"</code> raises <code>TypeError</code>). Every string method returns a <em>new</em> string, so save the result: <code>s = s.upper()</code>."
+        html: "<strong>Why does <code>s.upper()</code> by itself seem to do nothing?</strong> In Python, strings are <strong>immutable</strong> — once created, their characters can never be changed in place (writing <code>s[0] = \"X\"</code> raises <code>TypeError</code>)."
+      },
+      {
+        type: "p",
+        html: "Instead, every string method creates and returns a <em>brand-new</em> string. If you forget to save that returned string back into a variable (<code>s = s.upper()</code>), the original <code>s</code> stays unchanged."
       },
       { type: "break" },
       {
         type: "p",
-        html: "<code>.split()</code> with no argument collapses whitespace runs and drops outer spaces, while <code>.split(\",\")</code> splits on every exact delimiter (keeping empty fields like <code>\"a,,b\"</code>). <code>sep.join(words)</code> glues a list of strings back together:"
+        html: "To break text into words or columns, use <code>.split()</code>: with no argument it collapses runs of spaces and trims the ends; with a delimiter like <code>.split(\",\")</code> it splits on every exact comma (preserving empty fields like <code>\"a,,b\"</code>). To glue a list of strings back together, call <code>sep.join(words)</code>:"
       },
       {
         type: "code",
@@ -178,16 +187,25 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>list</strong> holds an ordered sequence in square brackets: <code>scores = [88, 92, 79]</code>. Indexing, slicing, <code>len()</code>, <code>sum()</code>, <code>min()</code>, and <code>max()</code> work directly on lists."
+        html: "<strong>Why do lists exist?</strong> Imagine tracking 100 quiz scores or a growing shopping cart: creating variables <code>score1</code>, <code>score2</code>, ..., <code>score100</code> is unworkable. A <strong>list</strong> stores an ordered collection of values under one name in square brackets: <code>scores = [88, 92, 79]</code>."
       },
       {
         type: "p",
-        html: "Unlike strings, <strong>lists are mutable</strong>: edit elements in place (<code>scores[0] = 95</code>), add to the end with <code>.append(x)</code>, or remove the last item with <code>.pop()</code>. Note that <code>.append()</code> returns <code>None</code>, so never write <code>scores = scores.append(100)</code>."
+        html: "Everything you learned about indexing and slicing works on lists too, plus built-ins like <code>len()</code>, <code>sum()</code>, <code>min()</code>, and <code>max()</code>."
       },
       { type: "break" },
       {
         type: "p",
-        html: "Iterate directly over elements with <code>for x in nums:</code> and collect matching results into a fresh list:"
+        html: "Unlike strings, <strong>lists are mutable</strong> — you can edit them in place: replace an item (<code>scores[0] = 95</code>), add to the end (<code>scores.append(100)</code>), or remove and return the last item (<code>scores.pop()</code>)."
+      },
+      {
+        type: "p",
+        html: "<strong>Common beginner bug:</strong> because <code>.append()</code> edits the list in place, it returns <code>None</code>. Writing <code>scores = scores.append(100)</code> accidentally overwrites <code>scores</code> with <code>None</code> — just write <code>scores.append(100)</code> on its own line."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Loop directly over elements with <code>for x in nums:</code> and collect matching results into a new list:"
       },
       {
         type: "code",
@@ -263,7 +281,11 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Assignment never copies data — it attaches another name to the same object. When two names point to the same mutable list (<strong>aliasing</strong>), editing through one changes what the other sees."
+        html: "<strong>Why does <code>b = a</code> behave differently for lists than for numbers?</strong> In Lesson 1.2, changing <code>a = 20</code> left <code>b</code> at <code>10</code> because assignment never copies data — it just points two names to the same object, and numbers cannot be edited in place."
+      },
+      {
+        type: "p",
+        html: "Lists <em>can</em> be edited in place. When two names point to the same list (called <strong>aliasing</strong>), mutating it through one name changes what the other name sees:"
       },
       {
         type: "predict",
@@ -276,7 +298,7 @@ export const CH5_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "A second classic trap: <strong>never remove items from a list while looping over that same list</strong>. Removing shifts remaining elements left while the loop index advances, skipping elements:"
+        html: "A second trap: <strong>never remove items from a list while looping over that same list</strong>. When you delete an item, every later item slides one index to the left while Python's loop moves one index to the right — silently skipping the item right after it:"
       },
       {
         type: "code",
@@ -284,7 +306,7 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "Build and return a brand-new list instead — it avoids both skipping elements and mutating a caller's input list."
+        html: "Build and return a brand-new list instead — it avoids both skipping elements and accidentally modifying a caller's input list."
       }
     ],
     task: {

@@ -10,16 +10,29 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>comparison</strong> evaluates to <code>True</code> or <code>False</code>. Python provides six comparison operators: <code>==</code> (equal), <code>!=</code> (not equal), <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, and <code>&gt;=</code>."
+        html: "<strong>Why do programs need conditionals?</strong> In Chapter 1, every line in your file ran every single time. Real programs have to react to data — warning you only when a battery is low, or rejecting an invalid password."
       },
       {
         type: "p",
-        html: "Equality uses two equals signs (<code>==</code>) because single <code>=</code> assigns a variable. Always check boundaries carefully: when <code>temp = 0</code>, <code>temp &gt; 0</code> is <code>False</code> while <code>temp &gt;= 0</code> is <code>True</code>."
+        html: "To make a decision, Python first evaluates a <strong>comparison</strong>, which produces either <code>True</code> or <code>False</code> (a <code>bool</code>). Python has six comparison operators: <code>==</code> (equal), <code>!=</code> (not equal), <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, and <code>&gt;=</code>."
       },
       { type: "break" },
       {
         type: "p",
-        html: "End <code>if</code> and <code>else</code> headers with a colon <code>:</code> and indent lines inside each branch by <strong>4 spaces</strong> (Python's standard). The first unindented line runs regardless of which branch was chosen:"
+        html: "<strong>Common confusion — why <code>==</code> instead of <code>=</code>?</strong> Single <code>=</code> already means \"assign a variable\" (<code>x = 5</code>). Double <code>==</code> asks a yes/no question: \"are these two values equal?\" (<code>x == 5</code>)."
+      },
+      {
+        type: "p",
+        html: "Also watch exact boundaries: when <code>temp = 0</code>, <code>temp &gt; 0</code> is <code>False</code> while <code>temp &gt;= 0</code> is <code>True</code>."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "An <code>if</code> statement runs its block only when the condition is <code>True</code>; an optional <code>else</code> block runs when it is <code>False</code>. End both headers with a colon <code>:</code> and indent lines inside each branch by <strong>4 spaces</strong>."
+      },
+      {
+        type: "p",
+        html: "Indentation is how Python knows which lines belong <em>inside</em> the branch and where the branch ends. Notice below that <code>print(\"Check complete\")</code> is unindented, so it runs no matter what <code>battery</code> is:"
       },
       {
         type: "code",
@@ -99,13 +112,21 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "When there are three or more mutually exclusive cases, place <code>elif</code> (<em>else if</em>) clauses between <code>if</code> and <code>else</code>. Python tests top to bottom, runs <strong>only the first <code>True</code> branch</strong>, and skips the rest."
+        html: "<strong>Why do we need <code>elif</code> instead of several separate <code>if</code> statements?</strong> Suppose a score of <code>95</code> should earn only an <code>A</code>. If you wrote separate <code>if score &gt;= 90:</code> and <code>if score &gt;= 80:</code> statements, <em>both</em> would be True and Python would print both <code>A</code> and <code>B</code>."
+      },
+      {
+        type: "p",
+        html: "Putting <code>elif</code> (short for <em>else if</em>) between <code>if</code> and <code>else</code> links the choices into one chain: Python tests top to bottom, runs <strong>only the first <code>True</code> branch</strong>, and skips all remaining branches."
       },
       {
         type: "code",
         code: "score = 84\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelse:\n    print(\"Below C\")"
       },
       { type: "break" },
+      {
+        type: "p",
+        html: "Because Python stops at the first match, <strong>the order of your branches matters</strong>. Putting a broad condition above a narrow one will swallow cases meant for the branch below:"
+      },
       {
         type: "predict",
         question: "What does this buggy chain print when score is 95?",
@@ -192,16 +213,20 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Combine conditions with <code>and</code> (both True), <code>or</code> (at least one True), and <code>not</code> (flips True/False). Precedence runs <code>not</code>, then <code>and</code>, then <code>or</code> — use parentheses whenever mixing <code>and</code> with <code>or</code>."
+        html: "Often a single comparison is not enough — for example, checking whether a number falls inside a range, or whether a user is logged in <em>and</em> has permission. Python combines boolean checks using three words: <code>and</code> (both must be True), <code>or</code> (at least one must be True), and <code>not</code> (flips True/False)."
       },
       {
         type: "p",
-        html: "Python supports chained comparisons directly like math: <code>0 &lt;= x &lt;= 100</code> means <code>0 &lt;= x and x &lt;= 100</code>."
+        html: "Just like multiplication runs before addition in math, Python evaluates <code>not</code> first, then <code>and</code>, then <code>or</code>. Whenever you mix <code>and</code> with <code>or</code>, add parentheses so your intent is unmistakable."
       },
       { type: "break" },
       {
         type: "p",
-        html: "Both <code>and</code> and <code>or</code> use <strong>short-circuit evaluation</strong>: Python reads left to right and stops as soon as the answer is settled. Below, <code>x != 0</code> is <code>False</code>, so Python never divides by zero:"
+        html: "For range checks, Python lets you chain comparisons just like in math: <code>0 &lt;= x &lt;= 100</code> is clean shorthand for <code>0 &lt;= x and x &lt;= 100</code>."
+      },
+      {
+        type: "p",
+        html: "Both <code>and</code> and <code>or</code> also use <strong>short-circuit evaluation</strong>: Python reads left to right and stops the moment the outcome is already guaranteed. Below, because <code>x != 0</code> is <code>False</code>, Python never even runs <code>10 / x</code> — preventing a crash:"
       },
       {
         type: "code",
@@ -281,7 +306,11 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Strings have built-in <strong>methods</strong> called with a dot: <code>.strip()</code> removes outer whitespace and <code>.lower()</code> returns a lowercase copy. Chaining <code>input().strip().lower()</code> normalizes messy typing, and <code>in (\"yes\", \"y\")</code> checks membership against a group of allowed values:"
+        html: "<strong>Why do we clean text before comparing?</strong> To Python, <code>\"YES\"</code>, <code>\"yes \"</code>, and <code>\"yes\"</code> are three completely different strings. Real users add accidental spaces or capital letters all the time."
+      },
+      {
+        type: "p",
+        html: "Strings come with built-in actions called <strong>methods</strong>, written with a dot: <code>.strip()</code> trims outer spaces and <code>.lower()</code> returns a lowercase copy. Chaining <code>input().strip().lower()</code> cleans messy input in one step, and <code>in (\"yes\", \"y\")</code> checks if a value matches any item in a group:"
       },
       {
         type: "code",
@@ -290,11 +319,12 @@ export const CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "In an <code>if</code> condition, <code>False</code>, <code>None</code>, zero (<code>0</code>, <code>0.0</code>), and empty values (<code>\"\"</code>, <code>[]</code>, <code>{}</code>) act as <code>False</code>; non-empty strings — even <code>\"no\"</code> or <code>\"0\"</code> — act as <code>True</code> (<strong>truthiness</strong>)."
+        html: "<strong>What is truthiness?</strong> You do not always need <code>==</code> inside an <code>if</code>. Python treats empty or zero values — <code>False</code>, <code>None</code>, <code>0</code>, <code>0.0</code>, <code>\"\"</code>, <code>[]</code>, <code>{}</code> — as <code>False</code> (<strong>falsy</strong>), and every non-empty string (even <code>\"no\"</code> or <code>\"0\"</code>) as <code>True</code> (<strong>truthy</strong>). That is why <code>if not cmd:</code> cleanly tests for an empty string."
       },
+      { type: "break" },
       {
         type: "p",
-        html: "Because <code>a or b</code> returns <code>b</code> when <code>a</code> is falsy, <code>cmd == \"start\" or \"s\"</code> evaluates to <code>\"s\"</code> (always truthy). Write <code>cmd in (\"start\", \"s\")</code> instead."
+        html: "<strong>Watch out for a classic beginner trap:</strong> writing <code>if cmd == \"start\" or \"s\":</code> does <em>not</em> mean \"cmd is start or s\". Python groups it as <code>(cmd == \"start\") or \"s\"</code>, and because <code>\"s\"</code> is non-empty (truthy), the condition is <strong>always True</strong>! Always write <code>cmd in (\"start\", \"s\")</code> instead."
       }
     ],
     task: {
@@ -422,7 +452,7 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Python ships with a built-in standard-library <strong>module</strong> called <code>random</code>. Load it with <code>import random</code>, then pick a random item using <code>random.choice(...)</code>:"
+        html: "You do not have to build everything from scratch. Python ships with a built-in library of ready-made toolboxes called <strong>modules</strong>. Writing <code>import random</code> loads the <code>random</code> module so you can pick a random item with <code>random.choice(...)</code>:"
       },
       {
         type: "code",
@@ -431,7 +461,7 @@ export const CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Click <strong>Run</strong> above a few times to see the move change. Now build a full round of <strong>Rock, Paper, Scissors</strong>: clicking <strong>Run</strong> plays against a live random computer move, while <strong>Check</strong> tests every possible outcome."
+        html: "Click <strong>Run</strong> above a few times to watch the move change. Now combine input cleaning, <code>if/elif/else</code>, and <code>random.choice</code> to build a full round of <strong>Rock, Paper, Scissors</strong>."
       }
     ],
     task: {
