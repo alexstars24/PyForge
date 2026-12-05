@@ -6,6 +6,7 @@ export const CH1_LESSONS = [
     chapterId: "ch1",
     number: "1.1",
     title: "What Is Python & Your First Program",
+    pin: "<code>print(\"text\")</code> · <code>print(24 * 60)</code> · <code># comment</code>",
     body: [
       {
         type: "p",
@@ -88,6 +89,7 @@ export const CH1_LESSONS = [
     chapterId: "ch1",
     number: "1.2",
     title: "Variables & Data Types",
+    pin: "<code>name = value</code> · <code>int</code> <code>float</code> <code>str</code> <code>bool</code> · <code>type(x)</code>",
     body: [
       {
         type: "p",
@@ -190,6 +192,7 @@ export const CH1_LESSONS = [
     chapterId: "ch1",
     number: "1.3",
     title: "Arithmetic Operators",
+    pin: "<code>/</code> float · <code>//</code> floor · <code>%</code> remainder · <code>**</code> power",
     body: [
       {
         type: "p",
@@ -290,6 +293,7 @@ export const CH1_LESSONS = [
     chapterId: "ch1",
     number: "1.4",
     title: "User Input & Type Conversion",
+    pin: "<code>input()</code> returns <code>str</code> · convert with <code>int()</code> or <code>float()</code>",
     body: [
       {
         type: "p",
@@ -379,6 +383,7 @@ export const CH1_LESSONS = [
     chapterId: "ch1",
     number: "1.5",
     title: "F-Strings & Output Formatting",
+    pin: "<code>f\"{val:.2f}\"</code> (fixed decimals) · <code>f\"{val:,.1f}\"</code> (commas)",
     body: [
       {
         type: "p",
@@ -468,6 +473,7 @@ export const CH1_LESSONS = [
     number: "1.6",
     title: "Space Mission Briefing",
     isMiniProgram: true,
+    pin: "<code>//</code> whole quotient · <code>%</code> remainder · <code>f\"{val:.2f}\"</code>",
     body: [
       {
         type: "p",

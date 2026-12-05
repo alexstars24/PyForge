@@ -37,6 +37,7 @@ export const CH6_LESSONS = [
     chapterId: "ch6",
     number: "6.1",
     title: "Dictionaries & Hash Lookup",
+    pin: "<code>d = {key: val}</code> · <code>d[key]</code> · <code>d.get(key, default)</code>",
     body: [
       {
         type: "p",
@@ -129,6 +130,7 @@ export const CH6_LESSONS = [
     chapterId: "ch6",
     number: "6.2",
     title: "Looping & Grouping with Dicts",
+    pin: "<code>for k, v in d.items():</code> · group with <code>if k not in g: g[k] = []</code>",
     body: [
       {
         type: "p",
@@ -206,6 +208,7 @@ export const CH6_LESSONS = [
     chapterId: "ch6",
     number: "6.3",
     title: "Tuples & Unpacking",
+    pin: "<code>x, y = pair</code> (unpacking) · comma builds tuples · 1-item tuple: <code>(5,)</code>",
     body: [
       {
         type: "p",
@@ -282,6 +285,7 @@ export const CH6_LESSONS = [
     chapterId: "ch6",
     number: "6.4",
     title: "Sets & Fast Membership",
+    pin: "<code>set()</code> empty · <code>A | B</code> union · <code>A &amp; B</code> intersection · <code>A - B</code> difference",
     body: [
       {
         type: "p",
@@ -367,6 +371,7 @@ export const CH6_LESSONS = [
     number: "6.5",
     title: "24-Point Generator & Solver",
     isMiniProgram: true,
+    pin: "<code>set(permutations(nums))</code> · 5 bracket shapes · <code>abs(val - 24) &lt; 1e-6</code>",
     body: [
       {
         type: "p",

@@ -6,6 +6,7 @@ export const CH4_LESSONS = [
     chapterId: "ch4",
     number: "4.1",
     title: "Defining Functions & Parameters",
+    pin: "<code>def name(params):</code> · <code>return value</code>",
     body: [
       {
         type: "p",
@@ -95,6 +96,7 @@ export const CH4_LESSONS = [
     chapterId: "ch4",
     number: "4.2",
     title: "return vs. print & Early Returns",
+    pin: "<code>return value</code> exits immediately & hands a value back to the caller",
     body: [
       {
         type: "p",
@@ -185,6 +187,7 @@ export const CH4_LESSONS = [
     chapterId: "ch4",
     number: "4.3",
     title: "Default & Keyword Arguments",
+    pin: "<code>def f(req, opt=default):</code> · keyword call: <code>f(10, opt=2)</code>",
     body: [
       {
         type: "p",
@@ -264,6 +267,7 @@ export const CH4_LESSONS = [
     chapterId: "ch4",
     number: "4.4",
     title: "Scope & Local Variables",
+    pin: "Names assigned inside <code>def</code> are local · pass data in via params, out via <code>return</code>",
     body: [
       {
         type: "p",
@@ -347,6 +351,7 @@ export const CH4_LESSONS = [
     chapterId: "ch4",
     number: "4.5",
     title: "Helper Functions & Decomposition",
+    pin: "One helper, one job · return boolean checks directly (<code>return n % 2 == 0</code>)",
     body: [
       {
         type: "p",
@@ -433,6 +438,7 @@ export const CH4_LESSONS = [
     number: "4.6",
     title: "Caesar Cipher",
     isMiniProgram: true,
+    pin: "<code>ord(ch)</code> → Unicode code · <code>chr(code)</code> → char · <code>(pos + shift) % 26</code>",
     body: [
       {
         type: "p",

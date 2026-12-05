@@ -6,6 +6,7 @@ export const CH5_LESSONS = [
     chapterId: "ch5",
     number: "5.1",
     title: "Indexing & Slicing",
+    pin: "<code>s[0]</code> first · <code>s[-1]</code> last · <code>s[start:stop:step]</code> · <code>s[::-1]</code> reversed",
     body: [
       {
         type: "p",
@@ -94,6 +95,7 @@ export const CH5_LESSONS = [
     chapterId: "ch5",
     number: "5.2",
     title: "String Immutability, split() & join()",
+    pin: "Strings are immutable (<code>s = s.upper()</code>) · <code>s.split()</code> · <code>sep.join(words)</code>",
     body: [
       {
         type: "p",
@@ -172,6 +174,7 @@ export const CH5_LESSONS = [
     chapterId: "ch5",
     number: "5.3",
     title: "Lists & Transforming Collections",
+    pin: "<code>lst.append(x)</code> (returns <code>None</code>) · <code>len()</code> <code>sum()</code> <code>min()</code> <code>max()</code>",
     body: [
       {
         type: "p",
@@ -256,6 +259,7 @@ export const CH5_LESSONS = [
     chapterId: "ch5",
     number: "5.4",
     title: "Mutability, Aliasing & Safe Copying",
+    pin: "Copy lists with <code>a.copy()</code> / <code>list(a)</code> · build a new list when filtering",
     body: [
       {
         type: "p",
@@ -347,6 +351,7 @@ export const CH5_LESSONS = [
     chapterId: "ch5",
     number: "5.5",
     title: "Fix the Bug: List Loop Traps",
+    pin: "<code>sorted(nums)</code> returns a copy · neighbor pairs stop at <code>range(len(s) - 1)</code>",
     body: [
       {
         type: "p",
@@ -398,6 +403,7 @@ export const CH5_LESSONS = [
     number: "5.6",
     title: "Word Guessing Core (Hangman)",
     isMiniProgram: true,
+    pin: "<code>ch in guessed</code> · <code>\" \".join(pieces)</code> · count unique wrong letters",
     body: [
       {
         type: "p",

@@ -15,7 +15,7 @@ This document is the source of truth for PyForge's curriculum, pedagogy, UI prin
 
 ## 2. Pedagogy, Pacing & Text Density
 
-- **Progressive reading beats (never a wall of text)**: Every lesson splits into short 40–72 word beats separated by runnable snippets or predict-the-output checks, revealed one beat at a time via `Continue →` (with a quiet `Show all` link in the lesson header; completed lessons auto-expand for quick review).
+- **True single-page pacing + 1-line pinned anchor (never a wall of text)**: Every lesson splits into short 40–74 word pages (`1`, `2`, ..., `Practice`) navigated via `← Back` / `Next →` (or quiet top step pills). Flipping to the next page **replaces** the previous page so earlier prose never piles up on screen. Only one high-signal 1-line key syntax/rule (`pin`) stays persistently visible below the title across every page of the lesson (including `Practice`), with an optional quiet `All` / `Paged` toggle.
 - **Zero logical jumps**: Explain *how* and *why* Python executes each construct from first principles. Define every term on first use. Explain mechanisms directly rather than relying on loose analogies.
 - **Balanced pacing**: Group closely related small tools cleanly (never Duolingo-slow), while giving core mental models (variable binding, loops, functions/scope, list aliasing, hash lookup, classes) dedicated room.
 - **Light inline "predict the output" checks**: Place occasional minimal multiple-choice prediction checks only on high-misconception points (e.g., `/` vs `//`, `"5" + "3"`, variable rebinding, `elif` order, `range()` stop value, `return` vs `print`, list aliasing, missing dict key, independent class instances) before the learner writes code.

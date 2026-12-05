@@ -6,6 +6,7 @@ export const CH2_LESSONS = [
     chapterId: "ch2",
     number: "2.1",
     title: "Comparisons & if / else",
+    pin: "<code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code> · <code>if cond:</code> / <code>else:</code> (4 spaces)",
     body: [
       {
         type: "p",
@@ -94,6 +95,7 @@ export const CH2_LESSONS = [
     chapterId: "ch2",
     number: "2.2",
     title: "Multi-Way Decisions with elif",
+    pin: "<code>if</code> / <code>elif</code> / <code>else</code> · runs only the first <code>True</code> branch",
     body: [
       {
         type: "p",
@@ -186,6 +188,7 @@ export const CH2_LESSONS = [
     chapterId: "ch2",
     number: "2.3",
     title: "Combining Conditions (and, or, not)",
+    pin: "<code>not</code> → <code>and</code> → <code>or</code> · chained: <code>0 &lt;= x &lt;= 100</code>",
     body: [
       {
         type: "p",
@@ -274,6 +277,7 @@ export const CH2_LESSONS = [
     chapterId: "ch2",
     number: "2.4",
     title: "Cleaning Text & Truthiness",
+    pin: "<code>input().strip().lower()</code> · <code>cmd in (\"a\", \"b\")</code>",
     body: [
       {
         type: "p",
@@ -361,6 +365,7 @@ export const CH2_LESSONS = [
     chapterId: "ch2",
     number: "2.5",
     title: "Fix the Bug: Store Discount",
+    pin: "Check stricter thresholds first · use <code>in (\"a\", \"b\")</code> instead of <code>or \"b\"</code>",
     body: [
       {
         type: "p",
@@ -414,6 +419,7 @@ export const CH2_LESSONS = [
     number: "2.6",
     title: "Rock, Paper, Scissors",
     isMiniProgram: true,
+    pin: "<code>import random</code> · <code>random.choice([\"rock\", \"paper\", \"scissors\"])</code>",
     body: [
       {
         type: "p",
