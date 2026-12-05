@@ -70,6 +70,24 @@ def main():
                 failed = [r["label"] for r in res["results"] if not r["passed"]]
                 problems.append(f"{lid} {kind}: solution fails {failed or res.get('constraintError')}")
 
+        # Check reading rhythm: page word budget and zero consecutive prose-only pages
+        pages = [[]]
+        for block in les.get("body", []):
+            if block["type"] == "break":
+                pages.append([])
+            else:
+                pages[-1].append(block)
+        pages = [p for p in pages if p]
+        prev_prose_only = False
+        for pidx, page in enumerate(pages, 1):
+            wc = sum(len(plain(b.get("html", "")).split()) for b in page if b["type"] == "p")
+            if wc > 110:
+                problems.append(f"{lid} page {pidx}: {wc} words (exceeds 110-word single-page budget)")
+            prose_only = all(b["type"] == "p" for b in page)
+            if prose_only and prev_prose_only:
+                problems.append(f"{lid} pages {pidx - 1}-{pidx}: consecutive prose-only pages")
+            prev_prose_only = prose_only
+
         for i, block in enumerate(les.get("body", [])):
             if block["type"] == "predict":
                 n_predict += 1

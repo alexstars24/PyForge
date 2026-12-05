@@ -5,30 +5,34 @@ Read `PLAN.md` in this folder for the full 3-Stage / 4-Track curriculum, pedagog
 ## What this project is
 PyForge is a standalone, all-English, browser-based interactive Python learning website designed for mastering Python deeply without AI, hosted directly on GitHub Pages.
 
-## Working rules for this project
-- **Follow `PLAN.md`**: it describes the current direction for the stages and tracks, their order, and where each runs (browser or local). It is a plan, not a rulebook; propose changes when something better comes up.
-- **Single-page pacing + active rhythm + Practice-only 1-line syntax anchor**: Never pile multiple paragraphs on screen at once, and never compress explanations into bare conclusions. Split each lesson into 2–4 short single pages (<= ~105 words/page) via `← Back` / `Next →` (or keyboard `←`/`→`), motivating *why* each concept exists before *how* it works and addressing common beginner confusions. Avoid consecutive pure-prose pages by alternating short prose with runnable snippets or predict-output checks. Show each lesson's 1-line syntax anchor (`pin`) ONLY on the `Practice` page after concepts are taught (omitted on bug-fix lessons `2.5`/`5.5` and Ch 8 Mixed Practice), with a quiet opt-in `All` / `Paged` toggle.
-- **Minimalist UI with visible essentials**: Keep the calm Paper (light) & Obsidian (dark) Anthropic Serif editorial style (`assets/claude-serif.woff2`) and remove clutter. Never hide essential controls (`Reference` syntax formula sheet drawer, `Run`, `Check`, `Step`, `Reset`, `Autocomplete`, `Playground`, `Curriculum`, theme toggle).
-- **VS Code-like editor**: Always keep `EditorView.theme(..., { dark })` configured inside the theme compartment so `.cm-cursor` and selection highlights remain clearly visible in both light and dark modes; never hijack standard VS Code shortcuts like `Cmd+Enter`.
-- **Zero-build constraint**: Keep the project static ES modules with zero `node_modules` for minimal footprint and direct GitHub Pages hosting.
+## Core Design & Learning Philosophy
+- **True-beginner clarity on every new concept**: Never assume prior familiarity with a topic just because earlier lessons felt easy. Motivate *why* a concept exists from a concrete problem before showing *how* to write it, explain how Python actually executes it in plain language, and directly resolve common beginner confusions. Avoid bare conclusions, loose analogies, and marketing phrasing.
+- **Short reading, active rhythm**: Keep each screen light and scannable so prose never piles into a dense wall of text. Split teaching into 2–4 short single pages (`<= ~105` words/page) via `← Back` / `Next →` (or keyboard `←`/`→`), replacing the previous page rather than stacking it, and alternate prose with runnable snippets or predict-the-output checks so there are no consecutive prose-only pages.
+- **Never stuck for long, never bored when fluent**:
+  - When uncertain, help should be one glance away without spoiling the lesson: show each lesson's 1-line syntax anchor (`pin`) only on `Practice` (omitted on bug-fix, review, and unlabeled mixed-practice lessons), keep the `Reference` syntax sheet openable alongside the live editor, give plain-English error and diff diagnostics with clickable line jumps, and support line-by-line `Step` tracing.
+  - When fluent, avoid artificial friction: allow jumping straight to `Practice`, keep `Extra problem` (`Variant`) always accessible, include unlabeled reviews and blank-canvas synthesis problems, and allow branching into browser-based Stage 3 projects right after Stage 1.
+- **Calm editorial UI & real-tool feel**: Keep the Paper (light) & Obsidian (dark) Anthropic Serif style (`assets/claude-serif.woff2`) clean and distraction-free while keeping every essential workbench control visible (`Reference`, `Playground`, `Curriculum`, `Autocomplete`, `Reset`/`Clear`, `Stop`, `Step`, `Run`, `Check`). Keep the editor genuinely VS Code-like (`EditorView.theme(..., { dark })` inside the theme compartment so cursor and selection stay crisp in both themes; never hijack `Cmd+Enter`).
+- **Browser-first, zero-build**: Keep as much of the learning experience in the browser as Pyodide handles cleanly (including scientific Python and live plots), reserving local VS Code / Terminal / `venv` / Git labs for tools that genuinely belong on the learner's computer. Keep the repo static ES modules with zero `node_modules`.
+- **Public repo hygiene**: Keep tracked files free of personal identifiers, school names, local file paths, or machine details.
+- **Follow `PLAN.md` as a living direction**: Propose changes when a better structure comes up, and discuss major direction shifts before editing.
 
 ## Architecture
 - `index.html`: app shell and the pinned CodeMirror 6 importmap (single `@codemirror/state` instance).
 - `css/style.css`: Paper / Obsidian themes and all UI styling.
-- `js/app.js`: UI controller (lesson paging, predict checks, Practice, Step, Playground, Curriculum, Reference drawer, hash routing, `localStorage` progress).
+- `js/app.js`: UI controller (lesson paging, predict checks, Practice, Step, inline & workbench Plot rendering, Playground, Curriculum, Reference drawer, hash routing, `localStorage` progress).
 - `js/editor.js`: CodeMirror 6 wrapper (VS Code-like editing, lint squiggles, error and Step line highlights).
-- `js/py-runner.js` + `js/py-worker.js`: Pyodide in a Web Worker. The worker auto-loads imported Pyodide packages and renders matplotlib off-screen (AGG). The runner enforces time limits (Run/Step 10 s, Check 3 s per test, min 5 s) that start after package loading, then restarts Python.
-- `js/lessons/ch*.js` (Stage 1) and `js/lessons/stage2.js`: lesson data; `js/roadmap.js`: Curriculum metadata; `js/reference.js`: syntax formula sheet.
-- `tools/verify.py`: runs every solution against its tests, checks predict answers against real output, and runs every snippet, using the same harness as the site. Mark a predict block `verify: false` only when its code cannot run on its own.
+- `js/py-runner.js` + `js/py-worker.js`: Pyodide in a Web Worker. Auto-loads imported Pyodide packages (`numpy`, `matplotlib`, `scipy`, `astropy`, `pandas`, etc.), renders matplotlib off-screen (AGG), supports deterministic replay for interactive `input()`, and enforces execution time limits (Run/Step 10 s, Check 3 s per test, min 5 s) that start after package loading and restart Python on timeout.
+- `js/lessons/`: `ch1.js`–`ch8.js` (Stage 1), `s2_ch1.js`–`s2_ch3.js` (Stage 2 in-browser chapters), `s3_science.js` (Stage 3 Track 1), `index.js` (registry); `js/roadmap.js` (Curriculum metadata); `js/reference.js` (syntax formula sheet).
+- `tools/verify.py`: runs every solution against its tests, checks predict answers against real output, runs every snippet, and checks page word budgets and reading rhythm using the same harness as the site. Mark a predict block `verify: false` only when its code cannot run on its own.
 
 ## Verifying changes
-- After any lesson or harness change, run `python3 tools/verify.py` (needs node). Its printed counts are the only place lesson and test numbers are kept; do not repeat them in docs.
-- Check UI changes in a browser (local launcher or the live site).
+- After any lesson or harness change, run `python3 tools/verify.py` (needs `node`; use an environment with `numpy`/`matplotlib`/`scipy`/`astropy` to verify Stage 3 Track 1). Its printed counts are the single source for lesson and test numbers; do not repeat them in docs.
+- Check UI changes in a real browser (local launcher or the live site).
 
 ## Local preview & GitHub Pages
 - Live: `https://alexstars24.github.io/PyForge/`, deployed from `main` / `(root)`.
 - Local: double-click `Open PyForge.command`, or `python3 -m http.server 8765 --bind 127.0.0.1`.
 
 ## Status (2026-12-05)
-- Three stages: **Stage 1 · Python Basics** (all in-browser, complete: Ch 1–7 with mini-programs and Chapter Reviews, plus Ch 8 Mixed Practice), **Stage 2 · Intermediate Python** (5 chapters: Ch 1–3 in-browser, Ch 4–5 local; starter lessons for Ch 1 Writing Python Concisely and Ch 2 Files & Data Formats are built in `js/lessons/stage2.js` with ids `s2-<chapter>.<lesson>`), and **Stage 3 · Projects** (4 tracks).
-- Browser-first & flexible order: Track 1 (Math, Physics & Astrophysics) and Track 3 (Data Analysis) run in the browser and unlock right after Stage 1 (in parallel with Stage 2 Ch 1–3). Track 2 (Games) and Track 4 (Web Scraping & Automation) run locally in the git-ignored `my-projects/` folder and unlock after Stage 2 Ch 4. Details in `PLAN.md` §4.
+- **Stage 1 · Python Basics** (Ch 1–8, all in-browser), **Stage 2 · Intermediate Python** in-browser chapters (Ch 1–3 in `s2_ch1.js`–`s2_ch3.js`), and **Stage 3 · Track 1** (Math, Physics & Astrophysics in `s3_science.js`, running `NumPy`, `Matplotlib`, `SciPy`, and `Astropy` directly in Pyodide) are built and verified.
+- Planned next: Stage 2 Ch 4–5 local guides (Modules/Terminal/`venv`, Git/GitHub), Stage 3 Track 3 (Data Analysis in-browser), and Stage 3 Track 2 (Games) & Track 4 (Web Scraping & Automation) locally in git-ignored `my-projects/`. Details in `PLAN.md` §4.
