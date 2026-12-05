@@ -88,9 +88,16 @@ export class PyRunner {
     }
   }
 
-  async run(code, inputs = [], files = null) {
+  async run(code, inputs = [], files = null, options = {}) {
     return this._withStatus("Running…", async () => {
-      const res = await this._send({ type: "run", code, inputs, files });
+      const res = await this._send({
+        type: "run",
+        code,
+        inputs,
+        files,
+        interactive: Boolean(options.interactive),
+        seed: options.seed ?? null,
+      });
       return res.result;
     });
   }

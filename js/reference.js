@@ -3,6 +3,7 @@
 export const REFERENCE_SECTIONS = [
   {
     id: "basics",
+    shortTitle: "Basics",
     title: "Basics, Types & I/O",
     items: [
       { code: "print(a, b)", desc: "Display values separated by a space" },
@@ -17,6 +18,7 @@ export const REFERENCE_SECTIONS = [
   },
   {
     id: "math",
+    shortTitle: "Math",
     title: "Arithmetic & Formatting",
     items: [
       { code: "a + b  a - b  a * b", desc: "Add, subtract, multiply" },
@@ -32,6 +34,7 @@ export const REFERENCE_SECTIONS = [
   },
   {
     id: "conditionals",
+    shortTitle: "Logic",
     title: "Conditionals & Logic",
     items: [
       { code: "==  !=  <  <=  >  >=", desc: "Comparisons (return True or False)" },
@@ -45,6 +48,7 @@ export const REFERENCE_SECTIONS = [
   },
   {
     id: "loops",
+    shortTitle: "Loops",
     title: "Loops",
     items: [
       { code: "while cond:\n    ...", desc: "Repeat while condition stays True" },
@@ -59,6 +63,7 @@ export const REFERENCE_SECTIONS = [
   },
   {
     id: "functions",
+    shortTitle: "Functions",
     title: "Functions",
     items: [
       { code: "def f(a, b):\n    return a + b", desc: "Define function and hand back a value" },
@@ -70,6 +75,7 @@ export const REFERENCE_SECTIONS = [
   },
   {
     id: "strings",
+    shortTitle: "Strings",
     title: "Strings (Immutable)",
     items: [
       { code: "s[0]  /  s[-1]", desc: "First character / last character" },
@@ -85,6 +91,7 @@ export const REFERENCE_SECTIONS = [
   },
   {
     id: "lists",
+    shortTitle: "Lists",
     title: "Lists (Mutable)",
     items: [
       { code: "nums = [10, 20, 30]", desc: "Create an ordered, editable list" },
@@ -98,6 +105,7 @@ export const REFERENCE_SECTIONS = [
   },
   {
     id: "collections",
+    shortTitle: "Dicts/Sets",
     title: "Dicts, Tuples & Sets",
     items: [
       { code: "d = {\"a\": 1, \"b\": 2}", desc: "Key-value map (preserves insertion order)" },
@@ -112,6 +120,7 @@ export const REFERENCE_SECTIONS = [
   },
   {
     id: "errors-classes",
+    shortTitle: "Classes",
     title: "Errors, Classes & Modules",
     items: [
       { code: "try:\n    ...\nexcept ValueError:", desc: "Catch a specific exception cleanly" },

@@ -109,6 +109,7 @@ class PyForgeApp {
     this.snippetOutputs = {}; // `${lessonId}:${blockIdx}` -> { text: string, state: "ok"|"error"|"pending" }
     this.cards24State = null; // { cards: number[], expr: string, revealed: boolean, error: string|null, loading?: boolean }
     this.traceState = null;   // { steps, index, truncated, onlyDefs, error }
+    this.interactiveSession = null; // { code, files, seed, inputs: string[] }
     this._syncingHash = false;
 
     this.$ = {
@@ -118,6 +119,7 @@ class PyForgeApp {
       refDrawer: document.getElementById("ref-drawer"),
       refBackdrop: document.getElementById("ref-backdrop"),
       refFilter: document.getElementById("ref-filter"),
+      refJumpBar: document.getElementById("ref-jump-bar"),
       refBody: document.getElementById("ref-body"),
       topbarCrumb: document.getElementById("topbar-crumb"),
       progressText: document.getElementById("progress-text"),
@@ -313,6 +315,7 @@ class PyForgeApp {
     this.$.btnRun.addEventListener("click", () => this.runCode());
     this.$.btnCheck.addEventListener("click", () => this.checkCode());
     this.$.btnStop.addEventListener("click", () => {
+      this.interactiveSession = null;
       this.runner.stop();
       this.setRunningState(false);
       this.exitStepMode();
@@ -325,6 +328,13 @@ class PyForgeApp {
           traceback: "Execution stopped by user.",
         },
       });
+    });
+
+    this.$.outputDeck.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-goto-line]");
+      if (!btn) return;
+      const lineNum = Number(btn.dataset.gotoLine);
+      if (lineNum > 0) this.editor.goToLine(lineNum);
     });
 
     document.querySelectorAll(".output-tab").forEach((tab) => {
@@ -382,6 +392,52 @@ class PyForgeApp {
       if (e.key === "Escape") {
         this.toggleSidebar(false);
         this.toggleReference(false);
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+
+      const active = document.activeElement;
+      if (
+        active &&
+        (active.tagName === "INPUT" ||
+          active.tagName === "TEXTAREA" ||
+          active.tagName === "SELECT" ||
+          active.isContentEditable ||
+          active.closest(".cm-editor"))
+      ) {
+        return;
+      }
+
+      if (this.$.sidebar.classList.contains("open") || this.$.refDrawer.classList.contains("open")) {
+        return;
+      }
+
+      if (this.traceState) {
+        e.preventDefault();
+        if (e.key === "ArrowLeft" && this.traceState.index > 0) {
+          this.traceState.index--;
+          this.renderStepView();
+        } else if (e.key === "ArrowRight" && this.traceState.index < this.traceState.steps.length - 1) {
+          this.traceState.index++;
+          this.renderStepView();
+        }
+        return;
+      }
+
+      if (this.viewMode === "lesson") {
+        const lesson = this.getCurrentLesson();
+        if (this.lessonViewAll[lesson.id]) return;
+        const beats = splitBodyIntoBeats(lesson.body || []);
+        if (beats.length === 0) return;
+        const cur = this.getCurrentPage(lesson, beats.length);
+        const next = e.key === "ArrowLeft" ? cur - 1 : cur + 1;
+        if (next >= 0 && next <= beats.length) {
+          e.preventDefault();
+          this.lessonPage[lesson.id] = next;
+          this.renderLessonPane();
+          this.$.lessonPane.scrollTop = 0;
+        }
       }
     });
   }
@@ -472,6 +528,25 @@ class PyForgeApp {
   }
 
   renderReferenceDrawer(query = "") {
+    if (this.$.refJumpBar && !this.$.refJumpBar.dataset.ready) {
+      this.$.refJumpBar.dataset.ready = "1";
+      this.$.refJumpBar.innerHTML = REFERENCE_SECTIONS.map(
+        (sec) =>
+          `<button class="ref-jump-pill" data-ref-jump="${escapeHtml(sec.id)}">${escapeHtml(sec.shortTitle || sec.title)}</button>`
+      ).join("");
+      this.$.refJumpBar.addEventListener("click", (e) => {
+        const pill = e.target.closest("[data-ref-jump]");
+        if (!pill) return;
+        const secId = pill.dataset.refJump;
+        if (this.$.refFilter.value.trim()) {
+          this.$.refFilter.value = "";
+          this.renderReferenceDrawer("");
+        }
+        const target = document.getElementById(`ref-sec-${secId}`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
     const q = query.trim().toLowerCase();
     let html = "";
     let matchCount = 0;
@@ -481,6 +556,7 @@ class PyForgeApp {
         ? sec.items.filter(
             (it) =>
               sec.title.toLowerCase().includes(q) ||
+              (sec.shortTitle && sec.shortTitle.toLowerCase().includes(q)) ||
               it.code.toLowerCase().includes(q) ||
               it.desc.toLowerCase().includes(q)
           )
@@ -491,13 +567,13 @@ class PyForgeApp {
         .map(
           (it) => `
           <tr>
-            <td class="ref-code"><pre>${escapeHtml(it.code)}</pre></td>
+            <td class="ref-code" data-copy-code="${escapeHtml(it.code)}" title="Click to copy"><pre>${escapeHtml(it.code)}</pre></td>
             <td class="ref-desc">${escapeHtml(it.desc)}</td>
           </tr>`
         )
         .join("");
       html += `
-        <section class="ref-section">
+        <section class="ref-section" id="ref-sec-${escapeHtml(sec.id)}">
           <h3 class="ref-section-title">${escapeHtml(sec.title)}</h3>
           <table class="ref-table"><tbody>${rows}</tbody></table>
         </section>`;
@@ -507,9 +583,27 @@ class PyForgeApp {
       html = `<div class="empty-output" style="padding:16px 4px;">No syntax entries match "${escapeHtml(query.trim())}".</div>`;
     }
     this.$.refBody.innerHTML = html;
+
+    if (!this.$.refBody.dataset.copyBound) {
+      this.$.refBody.dataset.copyBound = "1";
+      this.$.refBody.addEventListener("click", async (e) => {
+        const cell = e.target.closest("[data-copy-code]");
+        if (!cell) return;
+        const raw = cell.querySelector("pre")?.textContent || "";
+        if (!raw) return;
+        try {
+          await navigator.clipboard.writeText(raw);
+          cell.classList.add("copied");
+          setTimeout(() => cell.classList.remove("copied"), 900);
+        } catch {
+          // Ignore clipboard permission denials
+        }
+      });
+    }
   }
 
   setViewMode(mode, { updateHash = true } = {}) {
+    this.interactiveSession = null;
     this.exitStepMode();
     this.viewMode = mode;
 
@@ -549,6 +643,7 @@ class PyForgeApp {
 
   openLesson(lessonId, taskMode = "main", { updateHash = true } = {}) {
     if (!LESSON_MAP.has(lessonId)) return;
+    this.interactiveSession = null;
     this.exitStepMode();
     this.state.currentLessonId = lessonId;
     this.taskMode = taskMode;
@@ -575,6 +670,7 @@ class PyForgeApp {
   }
 
   handleCodeChange(code) {
+    if (this.interactiveSession) this.interactiveSession = null;
     if (this.traceState) this.exitStepMode();
     if (this.editorTarget === "playground") {
       this.state.playgroundCode = code;
@@ -691,7 +787,10 @@ class PyForgeApp {
       return `
         <div class="code-block">
           <pre class="code-block-pre">${escapeHtml(block.code)}</pre>
-          <button class="code-run-btn" data-run-block="${idx}">Run</button>
+          <div class="code-block-actions">
+            <button class="code-try-btn" data-try-block="${idx}" title="Open this example in Playground">Try</button>
+            <button class="code-run-btn" data-run-block="${idx}">Run</button>
+          </div>
           <pre id="code-out-${idx}" class="${outClass}">${outText}</pre>
         </div>`;
     }
@@ -866,25 +965,30 @@ class PyForgeApp {
         </div>`;
     }
 
-    // Minimal inline step switcher (1 · 2 · Practice) + quiet All/Paged toggle
-    const stepPillsHtml = beats
-      .map(
-        (_, bi) =>
-          `<button class="page-step-pill ${!viewAll && currentPage === bi ? "active" : ""}" data-goto-page="${bi}">${bi + 1}</button>`
-      )
-      .join("") +
-      `<button class="page-step-pill ${!viewAll && onPractice ? "active" : ""}" data-goto-page="${practicePageIdx}">Practice</button>`;
-
-    const viewToggleHtml = `<button class="lesson-expand-btn" id="btn-toggle-view-all">${viewAll ? "Paged" : "All"}</button>`;
-
-    this.$.lessonContent.innerHTML = `
-      <div class="lesson-top-row">
-        <div class="lesson-chapter-tag">Chapter ${chapter.number}: ${escapeHtml(chapter.title)} · ${escapeHtml(lesson.number)}</div>
+    // Minimal inline step switcher (1 · 2 · Practice) + quiet All/Paged toggle (hidden when lesson has no reading pages)
+    let topControlsHtml = "";
+    if (beats.length > 0) {
+      const stepPillsHtml =
+        beats
+          .map(
+            (_, bi) =>
+              `<button class="page-step-pill ${!viewAll && currentPage === bi ? "active" : ""}" data-goto-page="${bi}">${bi + 1}</button>`
+          )
+          .join("") +
+        `<button class="page-step-pill ${!viewAll && onPractice ? "active" : ""}" data-goto-page="${practicePageIdx}">Practice</button>`;
+      const viewToggleHtml = `<button class="lesson-expand-btn" id="btn-toggle-view-all">${viewAll ? "Paged" : "All"}</button>`;
+      topControlsHtml = `
         <div class="lesson-top-controls">
           <div class="page-steps" role="tablist" aria-label="Lesson pages">${stepPillsHtml}</div>
           <span class="top-ctrl-sep">·</span>
           ${viewToggleHtml}
-        </div>
+        </div>`;
+    }
+
+    this.$.lessonContent.innerHTML = `
+      <div class="lesson-top-row">
+        <div class="lesson-chapter-tag">Chapter ${chapter.number}: ${escapeHtml(chapter.title)} · ${escapeHtml(lesson.number)}</div>
+        ${topControlsHtml}
       </div>
       <h1 class="lesson-title">${escapeHtml(lesson.title)}</h1>
       ${stageHtml}
@@ -1045,6 +1149,18 @@ class PyForgeApp {
       });
     });
 
+    this.$.lessonContent.querySelectorAll("[data-try-block]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.tryBlock);
+        const block = lesson.body[idx];
+        if (!block) return;
+        this.state.playgroundCode = block.code;
+        this.saveState();
+        this.editorTarget = "lesson"; // force setViewMode("playground") to load the new snippet
+        this.setViewMode("playground");
+      });
+    });
+
     this.$.lessonContent.querySelectorAll("[data-run-block]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const idx = Number(btn.dataset.runBlock);
@@ -1150,6 +1266,7 @@ class PyForgeApp {
   }
 
   clearOutput() {
+    this.interactiveSession = null;
     this.exitStepMode();
     this.editor.clearErrorLine();
     this.$.panelConsole.innerHTML = `<div class="empty-output">Click <strong>Run</strong> to test your code, <strong>Step</strong> to trace line by line${this.viewMode === "playground" ? "." : ", or <strong>Check</strong> to verify your solution."}</div>`;
@@ -1252,7 +1369,7 @@ class PyForgeApp {
 
     const tailNote =
       isLast && error
-        ? `<div class="error-card" style="margin-top:10px;"><div class="error-diagnosis"><strong>${escapeHtml(error.type)}</strong> (line ${error.line}) — ${escapeHtml(error.diagnosis)}</div><pre class="error-traceback">${escapeHtml(error.traceback)}</pre></div>`
+        ? `<div class="error-card" style="margin-top:10px;"><div class="error-diagnosis"><strong>${escapeHtml(error.type)}</strong>${error.line ? ` <button class="error-line-btn" data-goto-line="${error.line}" title="Jump to line ${error.line}">(line ${error.line})</button>` : ""} — ${escapeHtml(error.diagnosis)}</div><pre class="error-traceback">${escapeHtml(error.traceback)}</pre></div>`
         : isLast && truncated
         ? `<div class="empty-output" style="margin-top:8px;">Trace paused at ${steps.length} steps to keep the browser fast.</div>`
         : "";
@@ -1303,6 +1420,7 @@ class PyForgeApp {
 
   async runCode() {
     if (this.isRunning) return;
+    this.interactiveSession = null;
     this.exitStepMode();
     const code = this.editor.getValue();
     this.editor.clearErrorLine();
@@ -1313,11 +1431,26 @@ class PyForgeApp {
       return;
     }
 
+    const files =
+      this.viewMode === "lesson" ? this.getActiveTask(this.getCurrentLesson()).sampleFiles || null : null;
+    const initialInputs = this.parseSampleInputs();
+    const seed = Math.floor(Math.random() * 2147483647);
+
+    await this._executeInteractiveTurn({ code, files, seed, inputs: initialInputs });
+  }
+
+  async _executeInteractiveTurn(session) {
     this.setRunningState(true);
     try {
-      const files =
-        this.viewMode === "lesson" ? this.getActiveTask(this.getCurrentLesson()).sampleFiles || null : null;
-      const res = await this.runner.run(code, this.parseSampleInputs(), files);
+      const res = await this.runner.run(session.code, session.inputs, session.files, {
+        interactive: true,
+        seed: session.seed,
+      });
+      if (res.awaitingInput) {
+        this.interactiveSession = session;
+      } else {
+        this.interactiveSession = null;
+      }
       this.renderConsoleOutput(res);
       if (res.images && res.images.length) {
         this.renderVisualImages(res.images);
@@ -1326,6 +1459,7 @@ class PyForgeApp {
         this.editor.setErrorLine(res.error.line);
       }
     } catch (err) {
+      this.interactiveSession = null;
       this.$.panelConsole.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>Notice</strong> — ${escapeHtml(err.message)}</div></div>`;
     } finally {
       this.setRunningState(false);
@@ -1340,11 +1474,22 @@ class PyForgeApp {
     if (res.stderr) {
       html += `<pre class="console-pre" style="color:var(--red)">${escapeHtml(res.stderr)}</pre>`;
     }
-    if (!res.ok && res.error) {
+    if (res.awaitingInput && this.interactiveSession) {
+      const promptLabel = res.inputPrompt || "input():";
+      html += `
+        <form id="console-input-form" class="console-input-row">
+          <span class="console-prompt">${escapeHtml(promptLabel)}</span>
+          <input id="console-live-input" type="text" class="console-live-input" autocomplete="off" spellcheck="false" placeholder="Type input and press Enter…">
+          <button type="submit" class="toolbar-btn">Send</button>
+        </form>`;
+    } else if (!res.ok && res.error) {
+      const lineBtn = res.error.line
+        ? ` <button class="error-line-btn" data-goto-line="${res.error.line}" title="Jump to line ${res.error.line}">(line ${res.error.line})</button>`
+        : "";
       html += `
         <div class="error-card">
           <div class="error-diagnosis">
-            <strong>${escapeHtml(res.error.type)}</strong>${res.error.line ? ` (line ${res.error.line})` : ""} — ${escapeHtml(res.error.diagnosis)}
+            <strong>${escapeHtml(res.error.type)}</strong>${lineBtn} — ${escapeHtml(res.error.diagnosis)}
           </div>
           <pre class="error-traceback">${escapeHtml(res.error.traceback)}</pre>
         </div>`;
@@ -1352,6 +1497,22 @@ class PyForgeApp {
       html += `<div class="empty-output">Finished with no printed output.</div>`;
     }
     this.$.panelConsole.innerHTML = html;
+
+    const form = document.getElementById("console-input-form");
+    const inputEl = document.getElementById("console-live-input");
+    if (form && inputEl) {
+      inputEl.focus();
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!this.interactiveSession || this.isRunning) return;
+        const val = inputEl.value;
+        const nextSession = {
+          ...this.interactiveSession,
+          inputs: [...this.interactiveSession.inputs, val],
+        };
+        await this._executeInteractiveTurn(nextSession);
+      });
+    }
   }
 
   renderVisualImages(images) {
@@ -1424,7 +1585,7 @@ class PyForgeApp {
       this.$.panelTests.innerHTML = `
         <div class="error-card">
           <div class="error-diagnosis">
-            <strong>${escapeHtml(res.syntaxError.type)}</strong> (line ${res.syntaxError.line}) — ${escapeHtml(res.syntaxError.diagnosis)}
+            <strong>${escapeHtml(res.syntaxError.type)}</strong>${res.syntaxError.line ? ` <button class="error-line-btn" data-goto-line="${res.syntaxError.line}" title="Jump to line ${res.syntaxError.line}">(line ${res.syntaxError.line})</button>` : ""} — ${escapeHtml(res.syntaxError.diagnosis)}
           </div>
           <pre class="error-traceback">${escapeHtml(res.syntaxError.traceback)}</pre>
         </div>`;
@@ -1464,7 +1625,7 @@ class PyForgeApp {
             <div style="padding:10px 12px;border-top:1px solid var(--border);">
               <div class="error-card" style="margin:0;">
                 <div class="error-diagnosis">
-                  <strong>${escapeHtml(r.error.type)}</strong>${r.error.line ? ` (line ${r.error.line})` : ""} — ${escapeHtml(r.error.diagnosis)}
+                  <strong>${escapeHtml(r.error.type)}</strong>${r.error.line ? ` <button class="error-line-btn" data-goto-line="${r.error.line}" title="Jump to line ${r.error.line}">(line ${r.error.line})</button>` : ""} — ${escapeHtml(r.error.diagnosis)}
                 </div>
                 <pre class="error-traceback">${escapeHtml(r.error.traceback)}</pre>
               </div>

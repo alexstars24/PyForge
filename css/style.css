@@ -914,7 +914,7 @@ html, body {
 .code-block-pre {
   margin: 0;
   padding: 14px 16px;
-  padding-right: 76px;
+  padding-right: 112px;
   font-family: var(--font-mono);
   font-size: 13.5px;
   line-height: 1.6;
@@ -922,11 +922,18 @@ html, body {
   overflow-x: auto;
 }
 
-.code-run-btn {
+.code-block-actions {
   position: absolute;
   top: 9px;
   right: 9px;
-  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.code-run-btn,
+.code-try-btn {
+  padding: 3px 9px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   background: var(--bg);
@@ -938,7 +945,14 @@ html, body {
   transition: border-color 0.14s, color 0.14s;
 }
 
-.code-run-btn:hover {
+.code-try-btn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.code-run-btn:hover,
+.code-try-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -2039,6 +2053,110 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: #fff;
+}
+
+/* Reference Jump Pills & Copy Feedback */
+.ref-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.ref-jump-pill {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 0.14s, color 0.14s, background 0.14s;
+}
+
+.ref-jump-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ref-code {
+  position: relative;
+  cursor: pointer;
+  transition: background 0.14s;
+}
+
+.ref-code:hover {
+  background: var(--accent-soft);
+}
+
+.ref-code.copied::after {
+  content: "Copied";
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Interactive Terminal Input Row */
+.console-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.console-prompt {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent);
+  white-space: pre-wrap;
+  flex-shrink: 0;
+}
+
+.console-live-input {
+  flex: 1;
+  min-width: 120px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  outline: none;
+}
+
+.console-live-input:focus {
+  border-color: var(--accent);
+}
+
+/* Clickable Error Line Jump */
+.error-line-btn {
+  padding: 0 3px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.error-line-btn:hover {
+  color: var(--accent);
 }
 
 @media (max-width: 900px) {

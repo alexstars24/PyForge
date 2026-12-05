@@ -154,15 +154,23 @@ def _values_equal(actual, expected, float_tol=1e-6):
         return actual.keys() == expected.keys() and all(_values_equal(actual[k], expected[k], float_tol) for k in expected)
     return actual == expected
 
-def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec=None, mock_choice=None, mock_randint=None):
+class _NeedInput(BaseException):
+    def __init__(self, prompt=""):
+        self.prompt = prompt
+
+def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec=None, mock_choice=None, mock_randint=None, interactive=False, seed=None):
     inputs_list = list(inputs or [])
     input_idx = [0]
 
     def fake_input(prompt=""):
         if input_idx[0] >= len(inputs_list):
+            if interactive:
+                raise _NeedInput(str(prompt))
             raise EOFError("No more input values available.")
         val = str(inputs_list[input_idx[0]])
         input_idx[0] += 1
+        if interactive:
+            stdout_buf.write(f"{prompt}{val}\\n")
         return val
 
     old_cwd = os.getcwd()
@@ -172,13 +180,18 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
     old_out, old_err = sys.stdout, sys.stderr
     orig_choice = random.choice
     orig_randint = random.randint
+    orig_random_state = random.getstate() if seed is not None else None
     ns = {"__name__": "__main__", "input": fake_input}
     if inject_vars:
         ns.update(inject_vars)
 
     error = None
     after_result = None
+    awaiting_input = False
+    input_prompt = ""
     try:
+        if seed is not None:
+            random.seed(seed)
         if mock_choice is not None:
             choice_queue = list(mock_choice)
             choice_idx = [0]
@@ -214,9 +227,14 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
         exec(compiled, ns, ns)
         if after_exec is not None:
             after_result = after_exec(ns, tmpdir)
+    except _NeedInput as ni:
+        awaiting_input = True
+        input_prompt = ni.prompt
     except Exception as exc:
         error = _extract_error_info(exc, code)
     finally:
+        if orig_random_state is not None:
+            random.setstate(orig_random_state)
         random.choice = orig_choice
         random.randint = orig_randint
         sys.stdout, sys.stderr = old_out, old_err
@@ -232,18 +250,22 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
         "images": images,
         "ns": ns,
         "after": after_result,
+        "awaitingInput": awaiting_input,
+        "inputPrompt": input_prompt,
     }
 
-def pyforge_run(code, inputs_json="[]", files_json="null"):
+def pyforge_run(code, inputs_json="[]", files_json="null", interactive=False, seed=None):
     inputs = json.loads(inputs_json)
     files = json.loads(files_json) if files_json else None
-    res = _exec_in_sandbox(code, inputs=inputs, files=files)
+    res = _exec_in_sandbox(code, inputs=inputs, files=files, interactive=bool(interactive), seed=seed)
     return json.dumps({
         "ok": res["ok"],
         "stdout": res["stdout"],
         "stderr": res["stderr"],
         "error": res["error"],
         "images": res["images"],
+        "awaitingInput": res["awaitingInput"],
+        "inputPrompt": res["inputPrompt"],
     })
 
 def _safe_repr(val):
@@ -694,7 +716,7 @@ async function initPyodide() {
 initPyodide();
 
 self.onmessage = async (event) => {
-  const { id, type, code, inputs, files, spec } = event.data;
+  const { id, type, code, inputs, files, spec, interactive, seed } = event.data;
   if (!pyodide) {
     self.postMessage({ id, type: "error", message: "Python runtime is still loading." });
     return;
@@ -709,7 +731,9 @@ self.onmessage = async (event) => {
       pyodide.globals.set("_pf_code", code);
       pyodide.globals.set("_pf_inputs", JSON.stringify(inputs || []));
       pyodide.globals.set("_pf_files", JSON.stringify(files || null));
-      const out = pyodide.runPython("pyforge_run(_pf_code, _pf_inputs, _pf_files)");
+      pyodide.globals.set("_pf_interactive", Boolean(interactive));
+      pyodide.globals.set("_pf_seed", seed ?? null);
+      const out = pyodide.runPython("pyforge_run(_pf_code, _pf_inputs, _pf_files, _pf_interactive, _pf_seed)");
       self.postMessage({ id, type: "run-result", result: JSON.parse(out) });
     } else if (type === "trace") {
       pyodide.globals.set("_pf_code", code);

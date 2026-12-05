@@ -58,6 +58,14 @@ export const ROADMAP = {
       summary: "Reading tracebacks, catching specific exceptions with try/except, class, __init__, self, and object methods.",
       available: true,
     },
+    {
+      id: "ch8",
+      number: 8,
+      title: "Mixed Practice",
+      miniProgram: "5 Unlabeled Synthesis Problems",
+      summary: "Five blank-canvas problems with no topic hints — choose your own data structures, loops, functions, error handling, and classes.",
+      available: true,
+    },
   ],
   stage2: [
     {
