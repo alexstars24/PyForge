@@ -10,24 +10,33 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>program</strong> is an exact sequence of instructions written in a formal language. <strong>Python</strong> is a general-purpose language built for clarity, widely used across web backends, automation, data analysis, AI, scientific computing, and software prototyping."
+        html: "A computer cannot guess what you mean — it only follows exact, step-by-step instructions. A <strong>program</strong> is a list of those instructions written in a language the computer can run."
       },
       {
         type: "p",
-        html: "Languages complement each other: browsers run JavaScript natively and systems or game-engine cores use C/C++/Rust for low-level speed, while Python focuses on clear logic and calls compiled C/C++/Rust libraries whenever heavy computation is needed."
+        html: "<strong>Python</strong> is a general-purpose programming language designed to read clearly. People use it for everyday automation, websites, data analysis, scientific computing, AI, and building software tools."
       },
       { type: "break" },
       {
         type: "p",
-        html: "When you click <strong>Run</strong>, Python first checks the entire file's grammar (<strong>syntax</strong>), then executes statements from top to bottom. A syntax error stops the file before line 1 runs; a runtime error stops on the exact line that failed."
+        html: "When you click <strong>Run</strong>, Python does two things in order. First, it scans your entire file to check its grammar (called <strong>syntax</strong>). If a line has a typo or missing quote, Python stops before running line 1."
       },
       {
         type: "p",
-        html: "<code>print(...)</code> displays values in Output: wrap text in quotes (<code>\"...\"</code> or <code>'...'</code>), leave numbers unquoted so Python calculates them, and start human notes with <code>#</code> (a <strong>comment</strong>)."
+        html: "Once the grammar checks out, Python executes your instructions strictly from <strong>top to bottom</strong>, one line at a time."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Your first instruction is <code>print(...)</code>, which displays a result in the <strong>Output</strong> panel. Quotes (<code>\"...\"</code> or <code>'...'</code>) tell Python to treat something as literal text; leaving quotes off tells Python to calculate it."
+      },
+      {
+        type: "p",
+        html: "Any text after <code>#</code> is a <strong>comment</strong> — a note for human readers that Python completely ignores. Click <strong>Run</strong> below to see the difference between quoted text and a calculation:"
       },
       {
         type: "code",
-        code: "# Lines starting with # are ignored by Python\nprint(\"Hello, Python!\")\nprint(\"Minutes in a day:\")\nprint(24 * 60)"
+        code: "# Lines starting with # are ignored by Python\nprint(\"Hello, Python!\")\nprint(\"24 * 60\")      # quoted: prints literal characters\nprint(24 * 60)        # unquoted: calculates 1440"
       }
     ],
     task: {
@@ -93,11 +102,20 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>variable</strong> attaches a name to a value using <code>=</code>. Python evaluates the right side first, then points the name on the left to that resulting value in memory."
+        html: "<strong>Why do we need variables?</strong> Imagine computing a shopping total and needing that same subtotal in three places: tax, discount, and the final receipt. Retyping the calculation three times is error-prone, and if one price changes you have to fix every copy."
       },
       {
         type: "p",
-        html: "Assignment runs once at that line — it does not create a permanent math equation. You can also update a variable from its own value: <code>score = score + 5</code> (or shorthand <code>score += 5</code>)."
+        html: "A <strong>variable</strong> solves this by giving a value a reusable name with <code>=</code>. Once you write <code>price = 19.99</code>, you can use the name <code>price</code> anywhere below it."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>How <code>=</code> works (it is not an algebra equation):</strong> in math class, <code>score = score + 15</code> makes no sense. In Python, <code>=</code> is an action: <em>evaluate the right side first, then point the name on the left to that new result</em>."
+      },
+      {
+        type: "p",
+        html: "So if <code>score</code> is <code>50</code>, running <code>score = score + 15</code> (or shorthand <code>score += 15</code>) computes <code>65</code> and moves the name <code>score</code> to <code>65</code>. Assignment runs once at that line — later changes to other variables do not automatically recalculate old ones."
       },
       {
         type: "predict",
@@ -105,12 +123,21 @@ export const CH1_LESSONS = [
         code: "a = 10\nb = a\na = 20\nprint(a, b)",
         options: ["20 20", "20 10", "10 10", "Error"],
         correctIndex: 1,
-        explanation: "<code>b = a</code> points <code>b</code> to <code>10</code>. Reassigning <code>a = 20</code> only moves <code>a</code>; <code>b</code> still points to <code>10</code>."
+        explanation: "<code>b = a</code> points <code>b</code> to <code>10</code> at that moment. Reassigning <code>a = 20</code> only moves <code>a</code>; <code>b</code> still points to <code>10</code>."
       },
       { type: "break" },
       {
         type: "p",
-        html: "Every value has a <strong>data type</strong> that determines which operations work on it. Inspect any value's type with <code>type(x)</code>:"
+        html: "<strong>Why do data types exist?</strong> Humans can tell from context whether <code>5</code> is a quantity to add or a digit in a street address. A computer cannot guess — it needs to know what <em>kind</em> of value it is holding so it knows which operations make sense."
+      },
+      {
+        type: "p",
+        html: "For example, adding two numbers (<code>5 + 3</code>) produces <code>8</code>, whereas adding two pieces of text (<code>\"5\" + \"3\"</code>) glues them together into <code>\"53\"</code>. Multiplying two pieces of text makes no sense and raises an error."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Every value in Python has a <strong>data type</strong>. Here are the 4 core types you will use constantly, and you can inspect any value with <code>type(x)</code>:"
       },
       {
         type: "table",
@@ -118,13 +145,13 @@ export const CH1_LESSONS = [
         rows: [
           ["int", "0, 42, -7", "Whole numbers of any size (no decimal point)"],
           ["float", "3.14, -0.5, 1e6", "Decimal or scientific-notation numbers"],
-          ["str", "\"hello\", 'A-01'", "Text (sequences of characters)"],
-          ["bool", "True, False", "Logic values (capital T and F)"]
+          ["str", "\"hello\", 'A-01'", "Text (sequences of characters in quotes)"],
+          ["bool", "True, False", "Yes/no logic values (capital T and F)"]
         ]
       },
       {
         type: "code",
-        code: "score = 50\nscore += 15\nprint(score, type(score), type(9.8), type(\"Mars\"))"
+        code: "score = 50\nscore += 15\nprint(5 + 3, \"5\" + \"3\")\nprint(score, type(score), type(9.8), type(\"Mars\"))"
       }
     ],
     task: {
@@ -196,15 +223,24 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Addition (<code>+</code>), subtraction (<code>-</code>), multiplication (<code>*</code>), and parentheses <code>(...)</code> follow standard math precedence. Powers use <code>**</code> (<code>3 ** 2</code> is <code>9</code>)."
+        html: "Addition (<code>+</code>), subtraction (<code>-</code>), multiplication (<code>*</code>), and parentheses <code>(...)</code> work just like a calculator, following standard order of operations. Exponents use <code>**</code> (so <code>3 ** 2</code> is <code>9</code>)."
+      },
+      {
+        type: "p",
+        html: "<strong>Why does Python have two division symbols?</strong> Sometimes you want an exact decimal answer (<code>7 / 2</code> is <code>3.5</code>). Other times you want <em>how many whole groups fit</em> (<code>135</code> minutes holds <code>2</code> whole hours) — for that, Python provides <strong>floor division</strong> (<code>//</code>)."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Floor division pairs naturally with <strong>modulo</strong> (<code>%</code>), which gives the <em>leftover remainder</em>. Together, <code>135 // 60</code> gives <code>2</code> whole hours and <code>135 % 60</code> gives the <code>15</code> leftover minutes. Modulo is also how programs check if a number is even (<code>n % 2 == 0</code>)."
       },
       {
         type: "table",
         headers: ["Expression", "Result", "Meaning"],
         rows: [
           ["7 / 2", "3.5", "Regular division — always returns a float"],
-          ["7 // 2", "3", "Floor division — quotient rounded down (-7 // 2 is -4)"],
-          ["7 % 2", "1", "Modulo — remainder matching floor division"],
+          ["7 // 2", "3", "Floor division — rounds down (-7 // 2 is -4)"],
+          ["7 % 2", "1", "Modulo — remainder left after floor division"],
           ["2 ** 5", "32", "Exponentiation — 2 to the power 5"]
         ]
       },
@@ -216,10 +252,6 @@ export const CH1_LESSONS = [
         options: ["5 5", "5.0 5", "5.0 5.0", "5 5.0"],
         correctIndex: 1,
         explanation: "Single <code>/</code> always produces a <code>float</code> (<code>5.0</code>), even when the division is exact; <code>//</code> on integers produces an <code>int</code> (<code>5</code>)."
-      },
-      {
-        type: "p",
-        html: "<code>//</code> and <code>%</code> split totals cleanly: <code>135 // 60</code> gives <code>2</code> whole hours and <code>135 % 60</code> gives <code>15</code> leftover minutes:"
       },
       {
         type: "code",
@@ -297,24 +329,33 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Calling <code>input()</code> reads one line of text from the user. <strong><code>input()</code> always returns a <code>str</code></strong>, even when the user types digits like <code>42</code>."
+        html: "So far every value was hard-coded into the program, so it gave the exact same output every run. Calling <code>input()</code> pauses the program and reads one line typed by the user, letting the same program work on any data."
       },
       {
+        type: "p",
+        html: "<strong>The key catch:</strong> anything typed on a keyboard arrives as text, so <strong><code>input()</code> always returns a <code>str</code></strong> — even when the user types <code>42</code>. Python does not guess whether <code>\"007\"</code> is a number or a code."
+      },
+      { type: "break" },
+      {
         type: "predict",
-        question: "What does this snippet print?",
+        question: "Because input() returns text, what does this snippet print?",
         code: "a = \"5\"\nb = \"3\"\nprint(a + b)",
         options: ["8", "53", "5 3", "TypeError"],
         correctIndex: 1,
-        explanation: "On two strings, <code>+</code> joins characters side by side into <code>\"53\"</code>. Convert strings with <code>int()</code> or <code>float()</code> before doing math."
+        explanation: "On two strings, <code>+</code> joins characters side by side into <code>\"53\"</code>. To do math, convert text into numbers first."
       },
       { type: "break" },
       {
         type: "p",
-        html: "Convert whole-number text with <code>int(...)</code>, decimal text with <code>float(...)</code>, and numbers back to text with <code>str(...)</code>. Use the <code>input():</code> box at the bottom right (separate multiple inputs with <code>|</code>) when testing with <strong>Run</strong>:"
+        html: "Convert whole-number text with <code>int(...)</code>, decimal text with <code>float(...)</code>, and numbers back to text with <code>str(...)</code>. Typically you convert right on the input line: <code>price = float(input())</code>."
+      },
+      {
+        type: "p",
+        html: "When you click <strong>Run</strong> on an <code>input()</code> exercise, you can either type answers interactively in the Output panel or pre-fill the <code>input():</code> box (separated by <code>|</code>) for quick re-runs:"
       },
       {
         type: "code",
-        code: "raw = \"25\"\nprint(raw + raw)              # \"2525\"\nprint(int(raw) + int(raw))    # 50\nprint(round(10 / 3, 2))       # 3.33"
+        code: "raw = \"25\"\nprint(raw + raw)              # \"2525\" (text joined)\nprint(int(raw) + int(raw))    # 50 (real math)\nprint(round(10 / 3, 2))       # 3.33"
       }
     ],
     task: {
@@ -387,11 +428,16 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "An <strong>f-string</strong> puts <code>f</code> right before the opening quote so Python evaluates expressions inside <code>{...}</code> directly inside text."
+        html: "<strong>Why do f-strings exist?</strong> Mixing text and variables with <code>+</code> requires calling <code>str(...)</code> on every number and manually inserting spaces — otherwise <code>\"Total: \" + 13.5</code> crashes with a <code>TypeError</code>."
       },
       {
         type: "p",
-        html: "Add a format spec after a colon to control display: <code>{val:.2f}</code> always prints 2 decimal places (keeping trailing zeros like <code>13.50</code>, unlike <code>round()</code>), and <code>{val:,.1f}</code> adds thousands commas."
+        html: "An <strong>f-string</strong> puts <code>f</code> right before the opening quote. Anything inside <code>{...}</code> is evaluated as Python code and cleanly inserted into the sentence."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Why format with <code>:.2f</code> when <code>round()</code> exists?</strong> <code>round(13.5, 2)</code> returns the number <code>13.5</code> and drops trailing zeros, whereas a receipt needs <code>$13.50</code>. Adding <code>:.2f</code> after a colon forces exactly 2 decimal places, and <code>:,.1f</code> adds thousands commas."
       },
       {
         type: "code",
@@ -400,7 +446,7 @@ export const CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Formatting changes only the displayed text — the variable keeps full precision. Notice also why <code>0.1 + 0.2</code> shows tiny trailing noise: floats are stored in binary, so formatting keeps displayed numbers crisp."
+        html: "Formatting only changes how the text looks — the underlying variable keeps full precision. Notice also why <code>0.1 + 0.2</code> shows tiny trailing noise: computers store decimals in binary, so formatting keeps displayed numbers clean."
       }
     ],
     task: {

@@ -10,7 +10,11 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "When Python hits an error at runtime, it prints a <strong>traceback</strong> — a stack report showing which function called which up to the failing line. Always read a traceback <strong>from the bottom up</strong>: the bottom line names the exception type and message, and the line right above it shows the exact source line."
+        html: "Every programmer hits errors — an error message is not a failure, it is Python handing you a diagnostic map. When a crash happens at runtime, Python prints a <strong>traceback</strong> listing which calls led up to the failing line."
+      },
+      {
+        type: "p",
+        html: "<strong>How to read a traceback fast:</strong> start at the <strong>bottom</strong>. The bottom line names the exact exception type and reason, and the line right above it points to the line of your code that triggered it:"
       },
       {
         type: "table",
@@ -74,11 +78,16 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "External input is often messy — users type <code>\"ten\"</code> instead of <code>10</code>, or divide by zero. Wrap risky lines in <strong><code>try / except</code></strong> so Python jumps cleanly to a recovery block instead of crashing."
+        html: "<strong>Why do we need <code>try / except</code> if we can just write careful code?</strong> You can control your own logic, but you cannot control external data — users type <code>\"ten\"</code> where a number is expected, or a spreadsheet row is blank. Without handling that, one bad line crashes the entire program."
       },
       {
         type: "p",
-        html: "Always name the <strong>specific exception type</strong> (such as <code>except ValueError:</code> or <code>except ZeroDivisionError:</code>) and keep the <code>try</code> block as small as possible. A bare <code>except:</code> hides typos, unrelated bugs, and even program-stop interrupts:"
+        html: "Wrapping risky lines in <strong><code>try / except</code></strong> tells Python: \"try running this block; if this specific error happens, jump cleanly to the recovery block instead of crashing.\""
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Always name the <strong>specific exception type</strong> (such as <code>except ValueError:</code> or <code>except ZeroDivisionError:</code>) and keep the <code>try</code> block as small as possible. A bare <code>except:</code> catches everything — silently hiding typos and unrelated bugs:"
       },
       {
         type: "code",
@@ -161,11 +170,16 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>class</strong> is a blueprint for creating custom objects that bundle their own data (<strong>attributes</strong>) and behavior (<strong>methods</strong>) together. Every object built from a class is an <strong>instance</strong>."
+        html: "<strong>Why do classes exist when we already have dictionaries and functions?</strong> Imagine tracking five bank accounts or five space probes, each with its own data (name, fuel) and rules (fuel can never drop below zero). Keeping loose dictionaries and separate functions scattered around makes it easy for stray code to break those rules."
       },
       {
         type: "p",
-        html: "When you call <code>Probe(\"Voyager\", 80)</code>, Python creates a fresh empty object and runs <strong><code>__init__(self, ...)</code></strong>, passing that new object automatically as the first parameter <code>self</code> (a universal naming convention for the receiving instance):"
+        html: "A <strong>class</strong> is a blueprint that bundles an object's data (<strong>attributes</strong>) and the functions that manage it (<strong>methods</strong>) into one self-contained unit. Each object created from that blueprint is an <strong>instance</strong>."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>What are <code>__init__</code> and <code>self</code>?</strong> When you call <code>Probe(\"Voyager\", 80)</code>, Python creates a fresh empty object and automatically runs <strong><code>__init__(self, ...)</code></strong> to set it up. <code>self</code> simply refers to <em>that specific object being created or used</em> — so <code>self.fuel = fuel</code> stores fuel on that probe rather than mixing it with other probes:"
       },
       {
         type: "code",
@@ -178,7 +192,7 @@ export const CH7_LESSONS = [
         code: "p1 = Probe(\"Voyager\", 80)\np2 = Probe(\"Pioneer\", 50)\np1.fuel -= 30\nprint(p2.fuel)",
         options: ["20", "50", "80", "Error"],
         correctIndex: 1,
-        explanation: "Each instance has its own separate attribute dictionary via <code>self</code>. Changing <code>p1.fuel</code> leaves <code>p2.fuel</code> completely untouched at <code>50</code>."
+        explanation: "Each instance has its own separate attributes attached to <code>self</code>. Changing <code>p1.fuel</code> leaves <code>p2.fuel</code> completely untouched at <code>50</code>."
       }
     ],
     task: {
@@ -265,11 +279,12 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "If you pass a custom object to <code>print()</code>, Python displays a cryptic memory address unless you define <strong><code>__str__(self)</code></strong> — a special (\"dunder\") method like <code>__init__</code> that Python calls automatically to format the object as text."
+        html: "<strong>Why define <code>__str__</code>?</strong> If you pass a custom object to <code>print()</code> without it, Python prints a cryptic memory address like <code>&lt;__main__.Battery object at 0x...&gt;</code>. Defining <strong><code>__str__(self)</code></strong> — a special \"dunder\" (double-underscore) method like <code>__init__</code> — tells Python what clean text to return for <code>print()</code> and <code>str()</code>."
       },
+      { type: "break" },
       {
         type: "p",
-        html: "Methods can also take <strong>another object</strong> as a parameter (like <code>other</code>) so two instances interact cleanly:"
+        html: "Methods can also accept <strong>another object</strong> as a parameter (conventionally named <code>other</code>) so two instances can interact cleanly without external code reaching into their internals:"
       },
       {
         type: "code",

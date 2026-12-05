@@ -41,7 +41,17 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>dictionary</strong> (<code>dict</code>) maps keys to values in insertion order: <code>masses = {\"Earth\": 1.0, \"Mars\": 0.107}</code>. Python hashes each key straight to a slot, giving average constant-time <code>key in d</code> lookup — which is why keys must be <strong>hashable</strong> (<code>str</code>, <code>int</code>, or a <code>tuple</code> of immutables, never a <code>list</code>)."
+        html: "<strong>Why do dictionaries exist when we already have lists?</strong> A list looks up items by numbered position (<code>0, 1, 2</code>). If you want to find a planet's mass by its <em>name</em> — or count how often each word appears — scanning a list from start to finish is awkward and slow."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "A <strong>dictionary</strong> (<code>dict</code>) pairs each <strong>key</strong> directly with a <strong>value</strong> in insertion order: <code>masses = {\"Earth\": 1.0, \"Mars\": 0.107}</code>. Under the hood, Python computes a numeric fingerprint (a <strong>hash</strong>) from the key to jump straight to its slot — which is why keys must be <strong>hashable</strong> (like <code>str</code>, <code>int</code>, or a <code>tuple</code> of immutables, never a mutable <code>list</code>)."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "One common surprise is looking up a key that does not exist yet:"
       },
       {
         type: "predict",
@@ -59,7 +69,7 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<code>counts.get(key, 0) + 1</code> is Python's idiomatic counting pattern:"
+        html: "Combining <code>.get(key, 0) + 1</code> gives Python's cleanest counting pattern: if a letter has not been seen yet, <code>.get</code> starts it at <code>0</code> and adds <code>1</code>:"
       },
       {
         type: "code",
@@ -134,7 +144,7 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Looping <code>for k in d:</code> yields keys, <code>d.values()</code> yields values, and <strong><code>d.items()</code></strong> yields <code>(key, value)</code> pairs together:"
+        html: "When you loop directly over a dictionary (<code>for k in d:</code>), Python hands you the <strong>keys</strong>. If you only want values, loop over <code>d.values()</code>. When you need both key and value together — the most common case — loop over <strong><code>d.items()</code></strong>:"
       },
       {
         type: "code",
@@ -143,7 +153,7 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "To <strong>group</strong> items into lists by category, initialize <code>groups[key] = []</code> the first time a key appears, then call <code>groups[key].append(item)</code>. Never add or delete keys while iterating directly over a dictionary."
+        html: "Dictionaries also let you <strong>group</strong> items into categories by storing a <em>list</em> as each value: the first time a category key appears, initialize <code>groups[key] = []</code>, then call <code>groups[key].append(item)</code>. Just like lists, never add or delete keys while looping directly over a dictionary."
       }
     ],
     task: {
@@ -212,11 +222,16 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>tuple</strong> is an immutable sequence like <code>point = (3, 4)</code>. Use lists for growing collections and tuples for fixed records or multiple return values (tuples of immutables work as dict keys). The <strong>comma</strong> actually builds a tuple, which is why a 1-element tuple needs a trailing comma: <code>(5,)</code>."
+        html: "<strong>Why do tuples exist if lists already hold ordered items?</strong> Use a list for a collection that grows or changes; use a <strong>tuple</strong> like <code>point = (3, 4)</code> for a fixed bundle of values (such as coordinates or multiple return values from a function). Because tuples are <strong>immutable</strong>, they cannot be changed by accident and can be used as dictionary keys."
       },
       {
         type: "p",
-        html: "<strong>Unpacking</strong> splits a tuple directly into named variables in one line:"
+        html: "<strong>Subtle detail:</strong> it is actually the <strong>comma</strong> that creates a tuple, not the parentheses — which is why a 1-element tuple needs a trailing comma: <code>(5,)</code> is a tuple, whereas <code>(5)</code> is just the integer <code>5</code>."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Unpacking</strong> assigns each element of a tuple straight into named variables in one readable line:"
       },
       {
         type: "code",
@@ -289,7 +304,16 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>set</strong> is an unordered collection of unique hashable items backed by a hash table — duplicates vanish automatically and <code>x in my_set</code> is average constant-time. Write <code>set()</code> for an empty set (<code>{}</code> creates an empty dict)."
+        html: "<strong>Why do sets exist when we already have lists?</strong> Two common jobs are slow or clunky with a list: removing duplicates and asking \"have I seen <code>x</code> before?\" (which has to scan a list item by item). A <strong>set</strong> stores only unique hashable items in a hash table, so duplicates vanish automatically and <code>x in my_set</code> is instant."
+      },
+      {
+        type: "p",
+        html: "Note: write <code>set()</code> for an empty set — empty braces <code>{}</code> always create an empty dictionary."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Sets also support mathematical comparisons between two groups in a single operator:"
       },
       {
         type: "table",
