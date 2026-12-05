@@ -589,6 +589,8 @@ def pyforge_check(code, spec_json):
                             passed = False
                             if info["ret"] is None and res["stdout"].strip():
                                 fail_reason = f"Your function returned \`None\` (it printed \`{res['stdout'].strip()}\` instead of using \`return\`)."
+                            elif type(info["ret"]) is not type(expected_val) and str(info["ret"]) == str(expected_val):
+                                fail_reason = f"Type mismatch: returned \`{type(info['ret']).__name__}\` ({info['ret']!r}), expected \`{type(expected_val).__name__}\` ({expected_val!r})."
                         if passed and info["mutated"]:
                             passed = False
                             fail_reason = "Your function modified the caller's original input list/dict in place. Build and return a new copy instead."
@@ -660,6 +662,12 @@ def pyforge_check(code, spec_json):
             else:
                 if expected_display is not None and actual_display != expected_display:
                     passed = False
+                    if not actual_display:
+                        fail_reason = "Your code printed nothing. Make sure you call \`print(...)\`."
+                    elif actual_display.lower() == expected_display.lower():
+                        fail_reason = "Capitalization mismatch — check uppercase and lowercase letters."
+                    elif actual_display.replace(" ", "") == expected_display.replace(" ", ""):
+                        fail_reason = "Spacing mismatch — check spaces between values or around punctuation."
                 if passed and "expectedVars" in t:
                     for var_name, expected_val in t["expectedVars"].items():
                         if var_name not in res["ns"]:
@@ -678,6 +686,7 @@ def pyforge_check(code, spec_json):
         results.append({
             "label": label,
             "passed": passed,
+            "inputs": inputs,
             "inputDisplay": input_display,
             "actual": actual_display,
             "expected": expected_display,
