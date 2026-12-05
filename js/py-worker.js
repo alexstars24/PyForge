@@ -47,7 +47,7 @@ def _diagnose_error(exc_type, msg, code_line=""):
         if "not callable" in m:
             return "You used parentheses () on something that is not a function — check whether you accidentally overwrote a built-in name like list, sum, str, or int."
         if "unhashable type" in m:
-            return "You tried to use a mutable object (like a list or dict) as a dictionary key or set element. Only immutable objects (str, int, tuple) can be hashed."
+            return "You tried to use an unhashable object (like a list or dict) as a dictionary key or set element. Only hashable objects (such as str, int, or a tuple of immutables) can be hashed."
         return f"An operation received a value of the wrong type ({m}). Check the types of each value involved."
     if t == "ValueError":
         if "invalid literal for int()" in m or "could not convert string to float" in m:
@@ -399,7 +399,7 @@ def _check_style(code):
             b, e = node.body[0], node.orelse[0]
             if isinstance(b, ast.Return) and isinstance(e, ast.Return):
                 if isinstance(b.value, ast.Constant) and isinstance(e.value, ast.Constant) and isinstance(b.value.value, bool) and isinstance(e.value.value, bool) and b.value.value != e.value.value:
-                    add_tip("return_bool", "Since the condition already evaluates to \`True\` or \`False\`, you can return the condition directly (for example, \`return x > 0\`).")
+                    add_tip("return_bool", "You can return the boolean condition directly instead of an if/else returning True/False (for example, \`return x > 0\` or \`return bool(expr)\`).")
 
         if isinstance(node, ast.For) and isinstance(node.iter, ast.Call):
             if isinstance(node.iter.func, ast.Name) and node.iter.func.id == "range" and len(node.iter.args) == 1:

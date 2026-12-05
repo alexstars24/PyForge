@@ -9,16 +9,16 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>program</strong> is an exact list of instructions written in a formal language. <strong>Python</strong> is built for clarity and versatility — it is widely used in physics, astronomy, data analysis, automation, and AI."
+        html: "A <strong>program</strong> is an exact sequence of instructions written in a formal language. <strong>Python</strong> is a general-purpose language built for clarity, widely used across web backends, automation, data analysis, AI, scientific computing, and software prototyping."
       },
       {
         type: "p",
-        html: "Different languages own different jobs: JavaScript runs browser interfaces and 3D web graphics, while C++ powers low-level game engines. Python excels at clear logic and orchestrating fast scientific libraries."
+        html: "Languages complement each other: browsers run JavaScript natively and systems or game-engine cores use C/C++/Rust for low-level speed, while Python focuses on clear logic and calls compiled C/C++/Rust libraries whenever heavy computation is needed."
       },
       { type: "break" },
       {
         type: "p",
-        html: "When you click <strong>Run</strong>, the <strong>Python interpreter</strong> reads your file line by line from top to bottom and executes each instruction immediately. A missing quote or typo stops execution and reports the exact line that failed."
+        html: "When you click <strong>Run</strong>, Python first checks the entire file's grammar (<strong>syntax</strong>), then executes statements from top to bottom. A syntax error stops the file before line 1 runs; a runtime error stops on the exact line that failed."
       },
       {
         type: "p",
@@ -114,8 +114,8 @@ export const CH1_LESSONS = [
         type: "table",
         headers: ["Type", "Examples", "Used for"],
         rows: [
-          ["int", "0, 42, -7", "Whole numbers with no decimal point"],
-          ["float", "3.14, -0.5, 9.8", "Numbers with a decimal point"],
+          ["int", "0, 42, -7", "Whole numbers of any size (no decimal point)"],
+          ["float", "3.14, -0.5, 1e6", "Decimal or scientific-notation numbers"],
           ["str", "\"hello\", 'A-01'", "Text (sequences of characters)"],
           ["bool", "True, False", "Logic values (capital T and F)"]
         ]
@@ -200,8 +200,8 @@ export const CH1_LESSONS = [
         headers: ["Expression", "Result", "Meaning"],
         rows: [
           ["7 / 2", "3.5", "Regular division — always returns a float"],
-          ["7 // 2", "3", "Floor division — whole quotient"],
-          ["7 % 2", "1", "Modulo — remainder after floor division"],
+          ["7 // 2", "3", "Floor division — quotient rounded down (-7 // 2 is -4)"],
+          ["7 % 2", "1", "Modulo — remainder matching floor division"],
           ["2 ** 5", "32", "Exponentiation — 2 to the power 5"]
         ]
       },
@@ -306,7 +306,7 @@ export const CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Convert text to numbers with <code>int(...)</code> or <code>float(...)</code>, and convert numbers back to text with <code>str(...)</code>. Use the <code>input():</code> box at the bottom right (separate multiple inputs with <code>|</code>) when testing with <strong>Run</strong>:"
+        html: "Convert whole-number text with <code>int(...)</code>, decimal text with <code>float(...)</code>, and numbers back to text with <code>str(...)</code>. Use the <code>input():</code> box at the bottom right (separate multiple inputs with <code>|</code>) when testing with <strong>Run</strong>:"
       },
       {
         type: "code",
@@ -386,7 +386,7 @@ export const CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "Add a format spec after a colon to control display: <code>{val:.2f}</code> prints exactly 2 decimal places (keeping trailing zeros like <code>13.50</code>), and <code>{val:,.1f}</code> adds thousands commas."
+        html: "Add a format spec after a colon to control display: <code>{val:.2f}</code> always prints 2 decimal places (keeping trailing zeros like <code>13.50</code>, unlike <code>round()</code>), and <code>{val:,.1f}</code> adds thousands commas."
       },
       {
         type: "code",
@@ -484,7 +484,7 @@ export const CH1_LESSONS = [
       specs: [
         "Read three inputs in order: <code>target</code> (str), <code>distance_mkm</code> (float, in million km), and <code>speed_kms</code> (float, in km/s).",
         "Convert distance to km: <code>distance_km = distance_mkm * 1_000_000</code>.",
-        "Compute total travel hours as a whole integer: <code>total_hours = int((distance_km / speed_kms) // 3600)</code>, then split into <code>days = total_hours // 24</code> and <code>hours = total_hours % 24</code>.",
+        "Compute total travel hours as a whole integer: <code>total_hours = int((distance_km / speed_kms) // 3600)</code> (<code>int()</code> drops the <code>.0</code> because <code>//</code> on floats returns a float), then split into <code>days = total_hours // 24</code> and <code>hours = total_hours % 24</code>.",
         "Compute one-way radio delay in minutes: <code>signal_min = (distance_km / 299792.458) / 60</code>.",
         "Print exactly 4 lines: <code>Mission: &lt;target&gt;</code>, <code>Distance: &lt;distance_mkm:.1f&gt; million km</code>, <code>Cruise time: &lt;days&gt; days, &lt;hours&gt; hours</code>, and <code>Signal delay: &lt;signal_min:.2f&gt; min</code>."
       ],

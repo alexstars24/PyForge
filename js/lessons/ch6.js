@@ -40,7 +40,7 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>dictionary</strong> (<code>dict</code>) maps keys to values inside curly braces: <code>masses = {\"Earth\": 1.0, \"Mars\": 0.107}</code>. Underneath, Python hashes each key straight to a memory slot, making <code>key in d</code> constant-time even with millions of entries (which is why keys must be immutable: <code>str</code>, <code>int</code>, or <code>tuple</code>, never a <code>list</code>)."
+        html: "A <strong>dictionary</strong> (<code>dict</code>) maps keys to values in insertion order: <code>masses = {\"Earth\": 1.0, \"Mars\": 0.107}</code>. Python hashes each key straight to a slot, giving average constant-time <code>key in d</code> lookup — which is why keys must be <strong>hashable</strong> (<code>str</code>, <code>int</code>, or a <code>tuple</code> of immutables, never a <code>list</code>)."
       },
       {
         type: "predict",
@@ -209,7 +209,7 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>tuple</strong> is an immutable sequence in parentheses: <code>point = (3, 4)</code>. Use lists for growing collections and tuples for fixed records like coordinates or multiple return values (and because tuples are immutable, they work as dict keys). A 1-element tuple needs a trailing comma: <code>(5,)</code>."
+        html: "A <strong>tuple</strong> is an immutable sequence like <code>point = (3, 4)</code>. Use lists for growing collections and tuples for fixed records or multiple return values (tuples of immutables work as dict keys). The <strong>comma</strong> actually builds a tuple, which is why a 1-element tuple needs a trailing comma: <code>(5,)</code>."
       },
       {
         type: "p",
@@ -285,7 +285,7 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>set</strong> is an unordered collection of <strong>unique</strong> items backed by a hash table — duplicates vanish automatically and <code>x in my_set</code> is instant. Write <code>set()</code> for an empty set (<code>{}</code> creates an empty dict)."
+        html: "A <strong>set</strong> is an unordered collection of unique hashable items backed by a hash table — duplicates vanish automatically and <code>x in my_set</code> is average constant-time. Write <code>set()</code> for an empty set (<code>{}</code> creates an empty dict)."
       },
       {
         type: "table",
