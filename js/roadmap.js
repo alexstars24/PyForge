@@ -1,4 +1,4 @@
-/* PyForge Curriculum Roadmap — Parallel 3-Stage / 4-Track Architecture (matches PLAN.md) */
+/* PyForge Curriculum Roadmap (matches PLAN.md) */
 
 export const ROADMAP = {
   stage1: [
@@ -7,7 +7,7 @@ export const ROADMAP = {
       number: 1,
       title: "Getting Started",
       miniProgram: "Space Mission Briefing",
-      summary: "What Python is, how the interpreter runs code, print(), variables and 4 types, arithmetic, input(), and f-strings.",
+      summary: "What Python is, how the interpreter runs code, print(), variables and 4 types, arithmetic and the math module, input(), and f-strings.",
       available: true,
     },
     {
@@ -71,18 +71,18 @@ export const ROADMAP = {
     {
       id: "s2-ch1",
       number: 1,
-      title: "Files & Data Formats",
+      title: "Writing Python Concisely",
       mode: "In-browser",
-      summary: "with open(), pathlib, .txt, CSV tables, JSON nested data, and introductory regular expressions (re).",
-      available: false,
+      summary: "List comprehensions, enumerate and zip, sorting with key and lambda; later: dict and set comprehensions, PEP 8, docstrings, type hints, and common gotchas.",
+      available: true,
     },
     {
       id: "s2-ch2",
       number: 2,
-      title: "Clean Python & Common Gotchas",
+      title: "Files & Data Formats",
       mode: "In-browser",
-      summary: "enumerate, zip, comprehensions, sorted(key=...), PEP 8, type hints, mutable defaults, and shallow vs deep copy.",
-      available: false,
+      summary: "Reading text and CSV files, ending with the Star Catalog Analyzer; later: writing files, pathlib, the csv module, JSON, and regular expressions.",
+      available: true,
     },
     {
       id: "s2-ch3",
@@ -113,7 +113,7 @@ export const ROADMAP = {
     {
       id: "track-science",
       label: "Track 1 · Next up",
-      unlock: "After Stage 1",
+      unlock: "After Stage 2 Ch 2 · in the browser",
       title: "Math, Physics & Astrophysics",
       summary: "NumPy arrays & linear algebra, Matplotlib error-bar plots, SciPy integration/ODE orbits, and Astropy light curves & H-R diagrams.",
       available: false,
@@ -121,15 +121,15 @@ export const ROADMAP = {
     {
       id: "track-games",
       label: "Track 2",
-      unlock: "After Stage 1",
+      unlock: "After Stage 2 Ch 4 · local",
       title: "Games",
-      summary: "Build 2048, Conway's Game of Life, and a 2D Space Shooter step by step in one evolving file, playable in the browser.",
+      summary: "Build 2048, Conway's Game of Life, and a 2D Space Shooter step by step on your own computer, first in the terminal and then with pygame.",
       available: false,
     },
     {
       id: "track-data",
       label: "Track 3",
-      unlock: "After Stage 1",
+      unlock: "After Stage 2 Ch 2 · in the browser",
       title: "Data Analysis & Visualization",
       summary: "pandas cleaning, filtering, grouping, and multi-chart exploratory analysis on real-format non-physics datasets.",
       available: false,
@@ -137,7 +137,7 @@ export const ROADMAP = {
     {
       id: "track-automation",
       label: "Track 4",
-      unlock: "After Stage 2",
+      unlock: "After Stage 2 Ch 4 · local",
       title: "Web Scraping & Automation",
       summary: "Public JSON APIs, requests + BeautifulSoup parsing (with rate-limit hygiene), and local file/report automation in venv.",
       available: false,

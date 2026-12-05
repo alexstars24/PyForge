@@ -215,7 +215,7 @@ export const CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Stopping one before the end value is the #1 <code>range()</code> surprise for beginners. Test your intuition below:"
+        html: "Because <code>range()</code> stops one before the end value, it is easy to be off by one. Test your intuition below:"
       },
       {
         type: "predict",
@@ -399,7 +399,7 @@ export const CH3_LESSONS = [
       },
       {
         type: "p",
-        html: "In a <strong>nested loop</strong>, the inner loop runs completely from start to finish on <em>every single step</em> of the outer loop. Think of a clock: the minute hand completes a full circle for every 1 step of the hour hand. Click <strong>Run</strong> to watch <code>row</code> stay at <code>1</code> while <code>col</code> runs <code>1, 2, 3</code>:"
+        html: "In a <strong>nested loop</strong>, the inner loop runs completely from start to finish on <em>every single step</em> of the outer loop. Click <strong>Run</strong> to watch <code>row</code> stay at <code>1</code> while <code>col</code> runs <code>1, 2, 3</code>:"
       },
       {
         type: "code",
@@ -550,5 +550,146 @@ export const CH3_LESSONS = [
       }
     },
     variant: null
+  },
+
+  /* ------------------------------------------------------------------ 3.7 Chapter review */
+  {
+    id: "3.7",
+    chapterId: "ch3",
+    number: "3.7",
+    title: "Chapter 3 Review",
+    body: [],
+    task: {
+      title: "Collatz Steps",
+      prompt: "Start from a positive whole number and repeat one rule until the number reaches 1. Count the steps.",
+      specs: [
+        "Read one positive whole number <code>n</code> with <code>input()</code>.",
+        "Rule: if <code>n</code> is even, replace it with <code>n // 2</code>; if it is odd, replace it with <code>3 * n + 1</code>.",
+        "Print how many times the rule was applied before <code>n</code> became 1. For <code>n = 1</code> the answer is <code>0</code>."
+      ],
+      starterCode: "",
+      usesInput: true,
+      defaultSampleInputs: [
+        "6"
+      ],
+      examples: [
+        {
+          input: "6",
+          output: "8"
+        }
+      ],
+      tests: [
+        {
+          label: "n = 6",
+          inputs: [
+            "6"
+          ],
+          expected: "8"
+        },
+        {
+          label: "n = 1",
+          inputs: [
+            "1"
+          ],
+          expected: "0"
+        },
+        {
+          label: "n = 7",
+          inputs: [
+            "7"
+          ],
+          expected: "16"
+        },
+        {
+          label: "n = 27",
+          inputs: [
+            "27"
+          ],
+          expected: "111"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "You do not know in advance how many steps there will be, so a <code>while</code> loop fits better than <code>for</code>.",
+        "Loop while <code>n != 1</code>. Inside, apply the rule once and add 1 to a counter."
+      ],
+      solution: {
+        code: "n = int(input())\nsteps = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\nprint(steps)",
+        explain: [
+          "6 goes 3, 10, 5, 16, 8, 4, 2, 1: eight applications of the rule."
+        ]
+      }
+    },
+    variant: {
+      title: "Numbers Until done",
+      prompt: "Keep reading numbers until the user types <code>done</code>, then report on them.",
+      specs: [
+        "Read lines with <code>input()</code> until a line equals <code>done</code>, ignoring surrounding spaces and letter case (so <code> Done </code> also stops).",
+        "Every other line is a number; convert it with <code>float()</code>.",
+        "Then print three lines: <code>Count: &lt;n&gt;</code>, <code>Average: &lt;value&gt;</code> and <code>Max: &lt;value&gt;</code>, with both values to 2 decimal places.",
+        "If no numbers were entered, print only <code>No numbers</code>."
+      ],
+      starterCode: "",
+      usesInput: true,
+      defaultSampleInputs: [
+        "4",
+        "1",
+        "7",
+        "done"
+      ],
+      examples: [
+        {
+          input: "4\n1\n7\ndone",
+          output: "Count: 3\nAverage: 4.00\nMax: 7.00"
+        }
+      ],
+      tests: [
+        {
+          label: "4, 1, 7",
+          inputs: [
+            "4",
+            "1",
+            "7",
+            "done"
+          ],
+          expected: "Count: 3\nAverage: 4.00\nMax: 7.00"
+        },
+        {
+          label: "Only negative numbers",
+          inputs: [
+            "-2",
+            "-5",
+            "done"
+          ],
+          expected: "Count: 2\nAverage: -3.50\nMax: -2.00"
+        },
+        {
+          label: "Nothing entered",
+          inputs: [
+            "done"
+          ],
+          expected: "No numbers"
+        },
+        {
+          label: "Stop word with spaces and capitals",
+          inputs: [
+            "3",
+            " Done "
+          ],
+          expected: "Count: 1\nAverage: 3.00\nMax: 3.00"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "Use <code>while True:</code> and <code>break</code> when the cleaned line is <code>done</code>.",
+        "Keep a running <code>total</code> and <code>count</code>. Start <code>largest</code> at <code>None</code>, so the first number always replaces it; starting at 0 fails when every number is negative."
+      ],
+      solution: {
+        code: "total = 0\ncount = 0\nlargest = None\nwhile True:\n    line = input()\n    if line.strip().lower() == \"done\":\n        break\n    x = float(line)\n    total += x\n    count += 1\n    if largest is None or x > largest:\n        largest = x\nif count == 0:\n    print(\"No numbers\")\nelse:\n    print(f\"Count: {count}\")\n    print(f\"Average: {total / count:.2f}\")\n    print(f\"Max: {largest:.2f}\")",
+        explain: [
+          "Checking <code>count == 0</code> before dividing avoids a <code>ZeroDivisionError</code>."
+        ]
+      }
+    }
   }
 ];

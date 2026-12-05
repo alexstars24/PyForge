@@ -20,6 +20,17 @@ function formatInlineBackticks(text) {
   return escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
 }
 
+const isStage2 = (lesson) => lesson.chapterId.startsWith("s2-");
+
+// Stage 2 lessons reuse chapter numbers (1.1, 2.1, ...), so links outside the sidebar name the stage.
+function lessonLabel(lesson) {
+  return isStage2(lesson) ? `Stage 2 · ${lesson.number}` : lesson.number;
+}
+
+function findChapter(lesson) {
+  return (isStage2(lesson) ? ROADMAP.stage2 : ROADMAP.stage1).find((c) => c.id === lesson.chapterId);
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("pyforge_state_v2");
@@ -713,7 +724,7 @@ class PyForgeApp {
       this.$.topbarCrumb.innerHTML = `<strong>Curriculum</strong>`;
     } else {
       const lesson = this.getCurrentLesson();
-      this.$.topbarCrumb.innerHTML = `<strong>${escapeHtml(lesson.number)} ${escapeHtml(lesson.title)}</strong>`;
+      this.$.topbarCrumb.innerHTML = `<strong>${escapeHtml(lessonLabel(lesson))} ${escapeHtml(lesson.title)}</strong>`;
     }
     const doneCount = LESSONS.filter((l) => this.getLessonRecord(l.id).passed).length;
     this.$.progressText.textContent = `${doneCount} / ${LESSONS.length}`;
@@ -721,12 +732,18 @@ class PyForgeApp {
 
   renderSidebar() {
     const currentId = this.state.currentLessonId;
-    let html = `<div class="nav-section-label">Stage 1 · Python Basics</div>`;
-
-    for (const ch of ROADMAP.stage1) {
+    const chapterHtml = (ch) => {
       const chLessons = getLessonsByChapter(ch.id);
+      if (!chLessons.length) {
+        return `<div class="nav-chapter">
+          <div class="nav-chapter-title locked">
+            <span>${ch.number}. ${escapeHtml(ch.title)}</span>
+            <span class="nav-chapter-badge">Next</span>
+          </div>
+        </div>`;
+      }
       const done = chLessons.filter((l) => this.getLessonRecord(l.id).passed).length;
-      html += `<div class="nav-chapter">
+      let out = `<div class="nav-chapter">
         <div class="nav-chapter-title">
           <span>${ch.number}. ${escapeHtml(ch.title)}</span>
           <span class="nav-chapter-badge">${done}/${chLessons.length}</span>
@@ -735,7 +752,7 @@ class PyForgeApp {
         const rec = this.getLessonRecord(l.id);
         const activeClass = l.id === currentId && this.viewMode === "lesson" ? "active" : "";
         const miniTag = l.isMiniProgram ? `<span class="nav-mini-tag">Mini</span>` : "";
-        html += `
+        out += `
           <button class="nav-lesson-btn ${activeClass}" data-lesson="${l.id}">
             <span class="status-icon ${rec.passed ? "done" : ""}">${rec.passed ? "✓" : ""}</span>
             <span class="nav-lesson-num">${l.number}</span>
@@ -743,18 +760,13 @@ class PyForgeApp {
             ${miniTag}
           </button>`;
       }
-      html += `</div>`;
-    }
+      return out + `</div>`;
+    };
 
-    html += `<div class="nav-section-label">Stage 2 · Dev Tools</div>`;
-    for (const ch of ROADMAP.stage2) {
-      html += `<div class="nav-chapter">
-        <div class="nav-chapter-title locked">
-          <span>${ch.number}. ${escapeHtml(ch.title)}</span>
-          <span class="nav-chapter-badge">Next</span>
-        </div>
-      </div>`;
-    }
+    let html = `<div class="nav-section-label">Stage 1 · Python Basics</div>`;
+    html += ROADMAP.stage1.map(chapterHtml).join("");
+    html += `<div class="nav-section-label">Stage 2 · Building Larger Programs</div>`;
+    html += ROADMAP.stage2.map(chapterHtml).join("");
 
     html += `<div class="nav-section-label">Stage 3 · Projects</div>`;
     for (const tr of ROADMAP.stage3) {
@@ -880,7 +892,7 @@ class PyForgeApp {
 
   renderLessonPane() {
     const lesson = this.getCurrentLesson();
-    const chapter = ROADMAP.stage1.find((c) => c.id === lesson.chapterId);
+    const chapter = findChapter(lesson);
     const rec = this.getLessonRecord(lesson.id);
     const task = this.getActiveTask(lesson);
     const idx = LESSONS.findIndex((l) => l.id === lesson.id);
@@ -1002,7 +1014,7 @@ class PyForgeApp {
 
     this.$.lessonContent.innerHTML = `
       <div class="lesson-top-row">
-        <div class="lesson-chapter-tag">Chapter ${chapter.number}: ${escapeHtml(chapter.title)} · ${escapeHtml(lesson.number)}</div>
+        <div class="lesson-chapter-tag">${isStage2(lesson) ? "Stage 2 · " : ""}Chapter ${chapter.number}: ${escapeHtml(chapter.title)} · ${escapeHtml(lesson.number)}</div>
         ${topControlsHtml}
       </div>
       <h1 class="lesson-title">${escapeHtml(lesson.title)}</h1>
@@ -1010,8 +1022,8 @@ class PyForgeApp {
       ${pageNavHtml}
 
       <div class="lesson-footer-nav">
-        ${prevLesson ? `<button class="lesson-nav-link" id="btn-prev-lesson">← ${prevLesson.number} ${escapeHtml(prevLesson.title)}</button>` : `<span></span>`}
-        ${nextLesson ? `<button class="lesson-nav-link" id="btn-next-lesson">${nextLesson.number} ${escapeHtml(nextLesson.title)} →</button>` : `<button class="lesson-nav-link" id="btn-all-curriculum">Curriculum →</button>`}
+        ${prevLesson ? `<button class="lesson-nav-link" id="btn-prev-lesson">← ${escapeHtml(lessonLabel(prevLesson))} ${escapeHtml(prevLesson.title)}</button>` : `<span></span>`}
+        ${nextLesson ? `<button class="lesson-nav-link" id="btn-next-lesson">${escapeHtml(lessonLabel(nextLesson))} ${escapeHtml(nextLesson.title)} →</button>` : `<button class="lesson-nav-link" id="btn-all-curriculum">Curriculum →</button>`}
       </div>
     `;
 
@@ -1071,7 +1083,7 @@ class PyForgeApp {
         : `<span></span>`;
 
     const nextBtn = nextLesson
-      ? `<button class="primary-btn" id="btn-postpass-next">Next: ${nextLesson.number} ${escapeHtml(nextLesson.title)} →</button>`
+      ? `<button class="primary-btn" id="btn-postpass-next">Next: ${escapeHtml(lessonLabel(nextLesson))} ${escapeHtml(nextLesson.title)} →</button>`
       : `<button class="primary-btn" id="btn-postpass-roadmap">View Curriculum →</button>`;
 
     return `
@@ -1332,7 +1344,7 @@ class PyForgeApp {
       };
       this.renderStepView();
     } catch (err) {
-      this.$.panelConsole.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>Step Error</strong> — ${escapeHtml(err.message)}</div></div>`;
+      this.$.panelConsole.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>${err.name === "TimeoutError" ? "Time limit" : "Step Error"}</strong> — ${escapeHtml(err.message)}</div></div>`;
     } finally {
       this.setRunningState(false);
     }
@@ -1475,7 +1487,7 @@ class PyForgeApp {
       }
     } catch (err) {
       this.interactiveSession = null;
-      this.$.panelConsole.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>Notice</strong> — ${escapeHtml(err.message)}</div></div>`;
+      this.$.panelConsole.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>${err.name === "TimeoutError" ? "Time limit" : "Notice"}</strong> — ${escapeHtml(err.message)}</div></div>`;
     } finally {
       this.setRunningState(false);
     }
@@ -1588,7 +1600,7 @@ class PyForgeApp {
         if (box) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     } catch (err) {
-      this.$.panelTests.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>Check Error</strong> — ${escapeHtml(err.message)}</div></div>`;
+      this.$.panelTests.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>${err.name === "TimeoutError" ? "Time limit" : "Check Error"}</strong> — ${escapeHtml(err.message)}</div></div>`;
     } finally {
       this.setRunningState(false);
     }
@@ -1710,8 +1722,10 @@ class PyForgeApp {
       .join("");
 
     const stage2Cards = ROADMAP.stage2
-      .map(
-        (ch) => `
+      .map((ch) => {
+        const chLessons = getLessonsByChapter(ch.id);
+        if (!chLessons.length) {
+          return `
           <div class="chapter-card planned">
             <div class="chapter-card-top">
               <span>Chapter ${ch.number}</span>
@@ -1719,8 +1733,21 @@ class PyForgeApp {
             </div>
             <h3 class="chapter-card-title">${escapeHtml(ch.title)}</h3>
             <p class="chapter-card-desc">${escapeHtml(ch.summary)}</p>
-          </div>`
-      )
+          </div>`;
+        }
+        const done = chLessons.filter((l) => this.getLessonRecord(l.id).passed).length;
+        const pct = Math.round((done / chLessons.length) * 100);
+        return `
+          <div class="chapter-card available" data-open-chapter="${ch.id}">
+            <div class="chapter-card-top">
+              <span>Chapter ${ch.number} · ${escapeHtml(ch.mode)}</span>
+              <span style="color:var(--green)">${done} / ${chLessons.length} done</span>
+            </div>
+            <h3 class="chapter-card-title">${escapeHtml(ch.title)}</h3>
+            <p class="chapter-card-desc">${escapeHtml(ch.summary)}</p>
+            <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      })
       .join("");
 
     this.$.roadmapView.innerHTML = `
@@ -1728,23 +1755,24 @@ class PyForgeApp {
         <div class="page-header">
           <div>
             <h1 class="page-title">Curriculum</h1>
-            <p class="page-subtitle">Seven chapters of Python Basics, branching directly into Projects and Developer Tools in parallel.</p>
+            <p class="page-subtitle">Stage 1 teaches the basic syntax. Stage 2 takes you from short programs to larger ones. Stage 3 applies Python in different directions.</p>
           </div>
           <button class="toolbar-btn" id="btn-back-to-lesson">Back to Lesson</button>
         </div>
 
-        <div class="roadmap-group-title">Stage 1 · Python Basics (Chapters 1–7)</div>
+        <div class="roadmap-group-title">Stage 1 · Python Basics</div>
         <div class="chapter-grid">${stage1Cards}</div>
 
+        <div class="roadmap-group-title">Stage 2 · Building Larger Programs</div>
+        <div class="chapter-grid">${stage2Cards}</div>
+
         <div class="roadmap-branch-note">
-          Once you finish Stage 1, <strong>Stage 3 (Tracks 1–3)</strong> and <strong>Stage 2 (Developer Tools)</strong> open in parallel — jump straight into Math/Physics/Astrophysics or 2048 without waiting on Git or virtual environments.
+          Track 1 (Math, Physics &amp; Astrophysics) and Track 3 run here in the browser and can start after Stage 2 Chapter 2. Tracks 2 and 4 run on your own computer and start after Stage 2 Chapter 4, which covers the terminal and installing packages.
         </div>
 
-        <div class="roadmap-group-title">Stage 3 · Projects (4 Pure-Python Tracks)</div>
+        <div class="roadmap-group-title">Stage 3 · Projects</div>
         <div class="chapter-grid">${stage3Cards}</div>
 
-        <div class="roadmap-group-title">Stage 2 · Files, Debugging & Developer Tools (5 Chapters)</div>
-        <div class="chapter-grid">${stage2Cards}</div>
       </div>`;
 
     document.getElementById("btn-back-to-lesson").addEventListener("click", () => this.setViewMode("lesson"));

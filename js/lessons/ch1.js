@@ -1,4 +1,4 @@
-/* Chapter 1: Getting Started (Lessons 1.1–1.5 + 1.6 Mini-Program) */
+/* Chapter 1: Getting Started (Lessons 1.1–1.5, 1.6 Mini-Program, 1.7 Review) */
 
 export const CH1_LESSONS = [
   {
@@ -231,11 +231,11 @@ export const CH1_LESSONS = [
     chapterId: "ch1",
     number: "1.3",
     title: "Arithmetic Operators",
-    pin: "<code>/</code> float · <code>//</code> floor · <code>%</code> remainder · <code>**</code> power",
+    pin: "<code>/</code> float · <code>//</code> floor · <code>%</code> remainder · <code>**</code> power · <code>import math</code> → <code>math.sqrt(x)</code>, <code>math.pi</code>",
     body: [
       {
         type: "p",
-        html: "Addition (<code>+</code>), subtraction (<code>-</code>), multiplication (<code>*</code>), and parentheses <code>(...)</code> work just like a calculator, following standard order of operations. Exponents use <code>**</code> (so <code>3 ** 2</code> is <code>9</code>)."
+        html: "Addition (<code>+</code>), subtraction (<code>-</code>), multiplication (<code>*</code>), and parentheses <code>(...)</code> work as in mathematics, following the usual order of operations. Exponents use <code>**</code> (so <code>3 ** 2</code> is <code>9</code>)."
       },
       {
         type: "p",
@@ -268,6 +268,19 @@ export const CH1_LESSONS = [
       {
         type: "code",
         code: "print(135 // 60, \"hours and\", 135 % 60, \"minutes\")\nprint(\"Even check (14 % 2):\", 14 % 2)"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>What about square roots, π and trigonometry?</strong> They are not operators. They live in Python's <strong>math module</strong>. A <strong>module</strong> is a file of ready-made Python code that you can load into your program."
+      },
+      {
+        type: "p",
+        html: "Write <code>import math</code> once at the top of your file. After that, write <code>math.</code> followed by the name you need: <code>math.sqrt(x)</code>, <code>math.pi</code>, <code>math.sin(x)</code>. Trigonometric functions expect angles in radians."
+      },
+      {
+        type: "code",
+        code: "import math\n\nprint(math.sqrt(16))\nprint(math.pi)\nprint(math.sin(math.pi / 2))"
       }
     ],
     task: {
@@ -594,5 +607,131 @@ export const CH1_LESSONS = [
       }
     },
     variant: null
+  },
+
+  /* ------------------------------------------------------------------ 1.7 Chapter review */
+  {
+    id: "1.7",
+    chapterId: "ch1",
+    number: "1.7",
+    title: "Chapter 1 Review",
+    body: [],
+    task: {
+      title: "Circle from a Radius",
+      prompt: "Read the radius of a circle and print its area and its circumference.",
+      specs: [
+        "Read one number with <code>input()</code> and turn it into a <code>float</code>.",
+        "Line 1: <code>Area: &lt;value&gt;</code>, where the area is πr<sup>2</sup>.",
+        "Line 2: <code>Circumference: &lt;value&gt;</code>, where the circumference is 2πr.",
+        "Use <code>math.pi</code> for π and show both values with exactly 2 decimal places."
+      ],
+      starterCode: "",
+      usesInput: true,
+      defaultSampleInputs: [
+        "5"
+      ],
+      examples: [
+        {
+          input: "5",
+          output: "Area: 78.54\nCircumference: 31.42"
+        }
+      ],
+      tests: [
+        {
+          label: "r = 5",
+          inputs: [
+            "5"
+          ],
+          expected: "Area: 78.54\nCircumference: 31.42"
+        },
+        {
+          label: "r = 1.5",
+          inputs: [
+            "1.5"
+          ],
+          expected: "Area: 7.07\nCircumference: 9.42"
+        },
+        {
+          label: "r = 0",
+          inputs: [
+            "0"
+          ],
+          expected: "Area: 0.00\nCircumference: 0.00"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "<code>input()</code> returns text, so wrap it in <code>float(...)</code> before doing any arithmetic.",
+        "Put <code>import math</code> on the first line, then write r<sup>2</sup> as <code>r ** 2</code>.",
+        "Inside an f-string, <code>{area:.2f}</code> shows a number with 2 decimal places."
+      ],
+      solution: {
+        code: "import math\n\nr = float(input())\narea = math.pi * r ** 2\ncircumference = 2 * math.pi * r\nprint(f\"Area: {area:.2f}\")\nprint(f\"Circumference: {circumference:.2f}\")",
+        explain: [
+          "<code>float(input())</code> converts the typed text into a number.",
+          "<code>:.2f</code> only changes how the number is displayed; the stored value keeps its full precision."
+        ]
+      }
+    },
+    variant: {
+      title: "Seconds to Hours, Minutes, Seconds",
+      prompt: "Read a whole number of seconds and split it into hours, minutes and seconds.",
+      specs: [
+        "Read one whole number of seconds with <code>input()</code>.",
+        "Print one line in the form <code>&lt;h&gt; h &lt;m&gt; min &lt;s&gt; s</code>, where minutes and seconds are each less than 60."
+      ],
+      starterCode: "",
+      usesInput: true,
+      defaultSampleInputs: [
+        "3725"
+      ],
+      examples: [
+        {
+          input: "3725",
+          output: "1 h 2 min 5 s"
+        }
+      ],
+      tests: [
+        {
+          label: "3725 s",
+          inputs: [
+            "3725"
+          ],
+          expected: "1 h 2 min 5 s"
+        },
+        {
+          label: "59 s",
+          inputs: [
+            "59"
+          ],
+          expected: "0 h 0 min 59 s"
+        },
+        {
+          label: "86399 s",
+          inputs: [
+            "86399"
+          ],
+          expected: "23 h 59 min 59 s"
+        },
+        {
+          label: "7200 s",
+          inputs: [
+            "7200"
+          ],
+          expected: "2 h 0 min 0 s"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "One hour is 3600 seconds. <code>total // 3600</code> gives the whole hours.",
+        "<code>total % 3600</code> is what is left after removing the hours. Split that leftover into minutes and seconds the same way, using 60."
+      ],
+      solution: {
+        code: "total = int(input())\nhours = total // 3600\nleft = total % 3600\nminutes = left // 60\nseconds = left % 60\nprint(f\"{hours} h {minutes} min {seconds} s\")",
+        explain: [
+          "Each <code>//</code> takes out whole units, and the matching <code>%</code> keeps the remainder for the next, smaller unit."
+        ]
+      }
+    }
   }
 ];

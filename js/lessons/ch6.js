@@ -60,7 +60,8 @@ export const CH6_LESSONS = [
       {
         type: "predict",
         question: "What happens when you look up a missing key with d['z'] vs d.get('z', 0)?",
-        code: "counts = {\"a\": 2, \"b\": 1}",
+        code: "d = {\"a\": 2, \"b\": 1}\nd.get(\"z\", 0)\nd[\"z\"]",
+        verify: false,
         options: [
           "Both return 0",
           "d['z'] raises KeyError; d.get('z', 0) returns 0",
@@ -521,5 +522,151 @@ _result = ok
       }
     },
     variant: null
+  },
+
+  /* ------------------------------------------------------------------ 6.6 Chapter review */
+  {
+    id: "6.6",
+    chapterId: "ch6",
+    number: "6.6",
+    title: "Chapter 6 Review",
+    body: [],
+    task: {
+      title: "Most Common Word",
+      prompt: "Write a function that finds the most frequent word in a piece of text.",
+      specs: [
+        "Define <code>most_common_word(text)</code> that returns a tuple <code>(word, count)</code>.",
+        "Treat words case-insensitively and remove the punctuation characters <code>.,!?</code> from the ends of each word.",
+        "If several words share the highest count, return the one that comes first alphabetically."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        {
+          input: "most_common_word(\"the cat and the hat\")",
+          output: "('the', 2)"
+        }
+      ],
+      tests: [
+        {
+          label: "Simple sentence",
+          call: "most_common_word",
+          args: [
+            "the cat and the hat"
+          ],
+          expectedReturnPy: "('the', 2)"
+        },
+        {
+          label: "Case and punctuation",
+          call: "most_common_word",
+          args: [
+            "Hello, hello! HELLO."
+          ],
+          expectedReturnPy: "('hello', 3)"
+        },
+        {
+          label: "Tie goes to alphabetical order",
+          call: "most_common_word",
+          args: [
+            "b a b a"
+          ],
+          expectedReturnPy: "('a', 2)"
+        },
+        {
+          label: "One word",
+          call: "most_common_word",
+          args: [
+            "Mars"
+          ],
+          expectedReturnPy: "('mars', 1)"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "Clean each word with <code>word.lower().strip(\".,!?\")</code> and count it in a dict.",
+        "To handle ties, loop over <code>sorted(counts)</code>: the keys arrive in alphabetical order, so only replace your best word when a count is strictly greater."
+      ],
+      solution: {
+        code: "def most_common_word(text):\n    counts = {}\n    for word in text.split():\n        word = word.lower().strip(\".,!?\")\n        counts[word] = counts.get(word, 0) + 1\n    best = None\n    for word in sorted(counts):\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return (best, counts[best])",
+        explain: [
+          "Using <code>&gt;</code> instead of <code>&gt;=</code> keeps the alphabetically first word when counts are equal."
+        ]
+      }
+    },
+    variant: {
+      title: "Shared and Unique",
+      prompt: "Two clubs keep lists of member names, possibly with repeats. Compare them.",
+      specs: [
+        "Define <code>compare(a, b)</code> that takes two lists of names.",
+        "Return a tuple of two lists: the names that appear in both lists, and the names that appear in exactly one of them.",
+        "Each list in the result is sorted alphabetically and has no repeats."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        {
+          input: "compare([\"ann\", \"bob\", \"cy\"], [\"bob\", \"dee\", \"cy\", \"bob\"])",
+          output: "(['bob', 'cy'], ['ann', 'dee'])"
+        }
+      ],
+      tests: [
+        {
+          label: "Overlap with repeats",
+          call: "compare",
+          args: [
+            [
+              "ann",
+              "bob",
+              "cy"
+            ],
+            [
+              "bob",
+              "dee",
+              "cy",
+              "bob"
+            ]
+          ],
+          expectedReturnPy: "(['bob', 'cy'], ['ann', 'dee'])"
+        },
+        {
+          label: "One empty list",
+          call: "compare",
+          args: [
+            [],
+            [
+              "x"
+            ]
+          ],
+          expectedReturnPy: "([], ['x'])"
+        },
+        {
+          label: "Repeats in one list",
+          call: "compare",
+          args: [
+            [
+              "a",
+              "a"
+            ],
+            [
+              "a"
+            ]
+          ],
+          expectedReturnPy: "(['a'], [])"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "Turn each list into a set; that also removes the repeats.",
+        "Sets have operators for exactly these two questions: <code>&amp;</code> (in both) and <code>^</code> (in exactly one). <code>sorted()</code> turns a set into a sorted list."
+      ],
+      solution: {
+        code: "def compare(a, b):\n    set_a = set(a)\n    set_b = set(b)\n    return (sorted(set_a & set_b), sorted(set_a ^ set_b))",
+        explain: [
+          "<code>set_a ^ set_b</code> is the symmetric difference: everything in one set or the other but not in both."
+        ]
+      }
+    }
   }
 ];

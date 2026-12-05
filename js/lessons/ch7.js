@@ -190,6 +190,7 @@ export const CH7_LESSONS = [
         type: "predict",
         question: "If we now run p1.fuel -= 30, what is p2.fuel?",
         code: "p1 = Probe(\"Voyager\", 80)\np2 = Probe(\"Pioneer\", 50)\np1.fuel -= 30\nprint(p2.fuel)",
+        verify: false,
         options: ["20", "50", "80", "Error"],
         correctIndex: 1,
         explanation: "Each instance has its own separate attributes attached to <code>self</code>. Changing <code>p1.fuel</code> leaves <code>p2.fuel</code> completely untouched at <code>50</code>."
@@ -415,5 +416,128 @@ export const CH7_LESSONS = [
       }
     },
     variant: null
+  },
+
+  /* ------------------------------------------------------------------ 7.6 Chapter review */
+  {
+    id: "7.6",
+    chapterId: "ch7",
+    number: "7.6",
+    title: "Chapter 7 Review",
+    body: [],
+    task: {
+      title: "Average of the Valid Entries",
+      prompt: "A sensor log arrives as one line of comma-separated entries, and some entries are broken. Average the ones that are real numbers.",
+      specs: [
+        "Define <code>parse_average(text)</code>.",
+        "Split <code>text</code> on commas. Try to convert each entry with <code>float()</code>; skip any entry that raises <code>ValueError</code> (including empty entries).",
+        "Return the average of the valid numbers, or <code>None</code> if there are none."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        {
+          input: "parse_average(\"4, 7, x, 9\")",
+          output: "6.666666666666667"
+        }
+      ],
+      tests: [
+        {
+          label: "One broken entry",
+          call: "parse_average",
+          args: [
+            "4, 7, x, 9"
+          ],
+          expectedReturnPy: "20 / 3"
+        },
+        {
+          label: "Decimals and negatives",
+          call: "parse_average",
+          args: [
+            "2.5,-1"
+          ],
+          expectedReturn: 0.75
+        },
+        {
+          label: "Nothing valid",
+          call: "parse_average",
+          args: [
+            "a,b"
+          ],
+          expectedReturn: null
+        },
+        {
+          label: "Empty text",
+          call: "parse_average",
+          args: [
+            ""
+          ],
+          expectedReturn: null
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "<code>float(\" 7\")</code> works: <code>float()</code> ignores spaces around a number, so you do not need to strip each entry.",
+        "Put only the conversion inside <code>try</code>, and use <code>except ValueError:</code> with <code>continue</code> to skip the entry."
+      ],
+      solution: {
+        code: "def parse_average(text):\n    numbers = []\n    for entry in text.split(\",\"):\n        try:\n            numbers.append(float(entry))\n        except ValueError:\n            continue\n    if not numbers:\n        return None\n    return sum(numbers) / len(numbers)",
+        explain: [
+          "Catching only <code>ValueError</code> means a real bug elsewhere, such as a misspelled name, still shows up as an error instead of being hidden."
+        ]
+      }
+    },
+    variant: {
+      title: "Vector2 Class",
+      prompt: "Write a class for 2D vectors, like the velocity or displacement vectors in mechanics.",
+      specs: [
+        "Define <code>class Vector2</code> whose <code>__init__(self, x, y)</code> stores <code>x</code> and <code>y</code>.",
+        "<code>length()</code> returns the magnitude √(x<sup>2</sup> + y<sup>2</sup>).",
+        "<code>add(other)</code> returns a <strong>new</strong> <code>Vector2</code> that is the sum, leaving both original vectors unchanged.",
+        "<code>__str__</code> returns text like <code>(3, 4)</code>."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        {
+          input: "Vector2(3, 4).length()",
+          output: "5.0"
+        },
+        {
+          input: "print(Vector2(1, 2).add(Vector2(3, -1)))",
+          output: "(4, 1)"
+        }
+      ],
+      tests: [
+        {
+          label: "length of (3, 4)",
+          testCode: "_result = Vector2(3, 4).length()",
+          expectedReturn: 5.0
+        },
+        {
+          label: "add returns a new vector",
+          testCode: "a = Vector2(1, 2)\nb = Vector2(3, -1)\nc = a.add(b)\n_result = (c.x, c.y, a.x, a.y, b.x, b.y)",
+          expectedReturnPy: "(4, 1, 1, 2, 3, -1)"
+        },
+        {
+          label: "str()",
+          testCode: "_result = str(Vector2(3, 4))",
+          expectedReturn: "(3, 4)"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "<code>add</code> should end with <code>return Vector2(..., ...)</code>, built from <code>self.x + other.x</code> and <code>self.y + other.y</code>.",
+        "For the square root, use <code>math.sqrt()</code> (with <code>import math</code>) or <code>** 0.5</code>."
+      ],
+      solution: {
+        code: "import math\n\n\nclass Vector2:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def length(self):\n        return math.sqrt(self.x ** 2 + self.y ** 2)\n\n    def add(self, other):\n        return Vector2(self.x + other.x, self.y + other.y)\n\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"",
+        explain: [
+          "Returning a new object from <code>add</code> keeps <code>a</code> and <code>b</code> unchanged, the same way <code>a + b</code> leaves two numbers unchanged."
+        ]
+      }
+    }
   }
 ];
