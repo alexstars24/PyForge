@@ -1,0 +1,729 @@
+/* PyForge Python Execution Worker (Pyodide WebAssembly) */
+/* Runs in a dedicated Web Worker so infinite loops can be stopped cleanly. */
+
+const PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v0.27.5/full/";
+let pyodide = null;
+
+const HARNESS_CODE = `
+import ast
+import copy
+import io
+import json
+import os
+import random
+import shutil
+import sys
+import tempfile
+import traceback
+
+def _normalize_output(text):
+    lines = text.replace("\\r\\n", "\\n").split("\\n")
+    while lines and lines[-1] == "":
+        lines.pop()
+    return "\\n".join(line.rstrip() for line in lines)
+
+def _diagnose_error(exc_type, msg, code_line=""):
+    t = exc_type
+    m = str(msg)
+    if t == "IndentationError":
+        return "Python uses indentation (4 spaces) to mark code blocks. Check that lines inside an if, loop, function, or class are indented evenly."
+    if t == "TabError":
+        return "Tabs and spaces are mixed in your indentation. Use 4 spaces per indentation level consistently."
+    if t == "SyntaxError":
+        if "expected ':'" in m:
+            return "A colon (:) is missing at the end of a header line (such as if, elif, else, for, while, def, with, try, or class)."
+        if "unterminated string" in m or "EOL while scanning" in m:
+            return "A string quote was opened but never closed on that line."
+        if "was never closed" in m or "EOF" in m:
+            return "An opening parenthesis (, bracket [, or brace { is missing its matching closing symbol."
+        if ("cannot assign to" in m or "invalid syntax" in m) and "=" in code_line and "==" not in code_line and code_line.strip().startswith(("if ", "elif ", "while ")):
+            return "Use == to compare two values in a condition; single = is only for assigning a variable."
+        return "Python could not parse this line. Check for missing colons, unmatched parentheses or quotes, or a typo in a keyword."
+    if t == "NameError":
+        return f"Python does not recognize a variable or function name here ({m}). Check spelling, capitalization, and make sure it is defined before use."
+    if t == "TypeError":
+        if "concatenate str" in m or "unsupported operand" in m:
+            return "You mixed incompatible types in an operation (for example, adding a string and a number, or operating on None returned by a function without a return statement)."
+        if "not callable" in m:
+            return "You used parentheses () on something that is not a function — check whether you accidentally overwrote a built-in name like list, sum, str, or int."
+        if "unhashable type" in m:
+            return "You tried to use a mutable object (like a list or dict) as a dictionary key or set element. Only immutable objects (str, int, tuple) can be hashed."
+        return f"An operation received a value of the wrong type ({m}). Check the types of each value involved."
+    if t == "ValueError":
+        if "invalid literal for int()" in m or "could not convert string to float" in m:
+            return "int() or float() received text that is not a valid number. Check your input or guard conversion with try/except ValueError."
+        return f"A function received the right type but an invalid value ({m})."
+    if t == "ZeroDivisionError":
+        return "Division or modulo by zero is undefined. Guard the denominator (such as b != 0) or catch ZeroDivisionError."
+    if t == "IndexError":
+        return "You tried to access an index outside the valid range. Remember indices start at 0, so a sequence of length n only has indices 0 to n - 1."
+    if t == "KeyError":
+        return f"That key does not exist in the dictionary ({m}). Check spelling, test with \`in\`, or use \`.get(key, default)\`."
+    if t == "AttributeError":
+        return f"That object does not have the method or attribute you called ({m}). Check the object's type and method spelling."
+    if t == "FileNotFoundError":
+        return f"Could not find that file ({m}). Check the exact filename and mode ('r' requires the file to exist; 'w' creates it)."
+    if t == "UnboundLocalError":
+        return "You read a local variable inside a function before assigning to it. Remember assigning anywhere in a function makes that name local."
+    if t == "EOFError":
+        return "Your program called input() more times than inputs were provided. Check how many input() calls your code makes, or add values in the input(): box below (separate multiple inputs with |)."
+    if t == "RecursionError":
+        return "A function called itself too many times without reaching a base case."
+    return f"{t}: {m}"
+
+def _extract_error_info(exc, code):
+    lines = code.splitlines()
+    exc_type = type(exc).__name__
+    msg = str(exc)
+    user_line = None
+
+    if isinstance(exc, SyntaxError):
+        user_line = exc.lineno
+        code_line = lines[user_line - 1] if user_line and 1 <= user_line <= len(lines) else ""
+        pointer = ""
+        if exc.offset and code_line:
+            pointer = "\\n    " + (" " * max(0, exc.offset - 1)) + "^"
+        tb_text = f'  File "<main.py>", line {user_line}\\n    {code_line}{pointer}\\n{exc_type}: {exc.msg}'
+        return {
+            "type": exc_type,
+            "message": exc.msg or msg,
+            "line": user_line,
+            "traceback": tb_text,
+            "diagnosis": _diagnose_error(exc_type, exc.msg or msg, code_line),
+        }
+
+    tb_frames = traceback.extract_tb(exc.__traceback__)
+    user_frames = [f for f in tb_frames if f.filename == "<main.py>"]
+    formatted = ["Traceback (most recent call last):"]
+    for frame in user_frames:
+        user_line = frame.lineno
+        src = lines[user_line - 1].strip() if 1 <= user_line <= len(lines) else ""
+        formatted.append(f'  File "<main.py>", line {user_line}, in {frame.name}')
+        if src:
+            formatted.append(f"    {src}")
+    formatted.append(f"{exc_type}: {msg}")
+    code_line = lines[user_line - 1] if user_line and 1 <= user_line <= len(lines) else ""
+    return {
+        "type": exc_type,
+        "message": msg,
+        "line": user_line,
+        "traceback": "\\n".join(formatted),
+        "diagnosis": _diagnose_error(exc_type, msg, code_line),
+    }
+
+def pyforge_lint(code):
+    if not code.strip():
+        return json.dumps([])
+    try:
+        ast.parse(code, filename="<main.py>")
+        return json.dumps([])
+    except SyntaxError as exc:
+        return json.dumps([{
+            "line": exc.lineno or 1,
+            "col": exc.offset or 1,
+            "endLine": getattr(exc, "end_lineno", None) or exc.lineno or 1,
+            "endCol": getattr(exc, "end_offset", None) or ((exc.offset or 1) + 1),
+            "message": f"{type(exc).__name__}: {exc.msg}",
+        }])
+
+def _capture_matplotlib():
+    images = []
+    if "matplotlib.pyplot" in sys.modules:
+        import base64
+        plt = sys.modules["matplotlib.pyplot"]
+        for num in plt.get_fignums():
+            fig = plt.figure(num)
+            buf = io.BytesIO()
+            fig.savefig(buf, format="png", dpi=140, bbox_inches="tight")
+            images.append("data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii"))
+        plt.close("all")
+    return images
+
+def _values_equal(actual, expected, float_tol=1e-6):
+    if isinstance(expected, bool) or isinstance(actual, bool):
+        return type(actual) is type(expected) and actual == expected
+    if isinstance(expected, (int, float)) and isinstance(actual, (int, float)):
+        if isinstance(expected, float) or isinstance(actual, float):
+            return abs(actual - expected) <= float_tol
+        return actual == expected
+    if isinstance(expected, tuple) and isinstance(actual, tuple):
+        return len(actual) == len(expected) and all(_values_equal(a, e, float_tol) for a, e in zip(actual, expected))
+    if isinstance(expected, list) and isinstance(actual, list):
+        return len(actual) == len(expected) and all(_values_equal(a, e, float_tol) for a, e in zip(actual, expected))
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        return actual.keys() == expected.keys() and all(_values_equal(actual[k], expected[k], float_tol) for k in expected)
+    return actual == expected
+
+def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec=None, mock_choice=None, mock_randint=None):
+    inputs_list = list(inputs or [])
+    input_idx = [0]
+
+    def fake_input(prompt=""):
+        if input_idx[0] >= len(inputs_list):
+            raise EOFError("No more input values available.")
+        val = str(inputs_list[input_idx[0]])
+        input_idx[0] += 1
+        return val
+
+    old_cwd = os.getcwd()
+    tmpdir = tempfile.mkdtemp(prefix="pf_")
+    stdout_buf = io.StringIO()
+    stderr_buf = io.StringIO()
+    old_out, old_err = sys.stdout, sys.stderr
+    orig_choice = random.choice
+    orig_randint = random.randint
+    ns = {"__name__": "__main__", "input": fake_input}
+    if inject_vars:
+        ns.update(inject_vars)
+
+    error = None
+    after_result = None
+    try:
+        if mock_choice is not None:
+            choice_queue = list(mock_choice)
+            choice_idx = [0]
+            def _fake_choice(seq):
+                if choice_idx[0] < len(choice_queue):
+                    val = choice_queue[choice_idx[0]]
+                    choice_idx[0] += 1
+                    return val
+                return orig_choice(seq)
+            random.choice = _fake_choice
+        if mock_randint is not None:
+            ri_queue = list(mock_randint)
+            ri_idx = [0]
+            def _fake_randint(a, b):
+                if ri_idx[0] < len(ri_queue):
+                    val = ri_queue[ri_idx[0]]
+                    ri_idx[0] += 1
+                    return val
+                return orig_randint(a, b)
+            random.randint = _fake_randint
+
+        os.chdir(tmpdir)
+        if files:
+            for fname, content in files.items():
+                parent = os.path.dirname(fname)
+                if parent:
+                    os.makedirs(parent, exist_ok=True)
+                with open(fname, "w", encoding="utf-8") as fh:
+                    fh.write(content)
+
+        sys.stdout, sys.stderr = stdout_buf, stderr_buf
+        compiled = compile(code, "<main.py>", "exec")
+        exec(compiled, ns, ns)
+        if after_exec is not None:
+            after_result = after_exec(ns, tmpdir)
+    except Exception as exc:
+        error = _extract_error_info(exc, code)
+    finally:
+        random.choice = orig_choice
+        random.randint = orig_randint
+        sys.stdout, sys.stderr = old_out, old_err
+        os.chdir(old_cwd)
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+    images = _capture_matplotlib()
+    return {
+        "ok": error is None,
+        "stdout": stdout_buf.getvalue(),
+        "stderr": stderr_buf.getvalue(),
+        "error": error,
+        "images": images,
+        "ns": ns,
+        "after": after_result,
+    }
+
+def pyforge_run(code, inputs_json="[]", files_json="null"):
+    inputs = json.loads(inputs_json)
+    files = json.loads(files_json) if files_json else None
+    res = _exec_in_sandbox(code, inputs=inputs, files=files)
+    return json.dumps({
+        "ok": res["ok"],
+        "stdout": res["stdout"],
+        "stderr": res["stderr"],
+        "error": res["error"],
+        "images": res["images"],
+    })
+
+def _safe_repr(val):
+    try:
+        cls = type(val)
+        if cls.__repr__ is object.__repr__ and hasattr(val, "__dict__"):
+            fields = ", ".join(f"{k}={v!r}" for k, v in val.__dict__.items() if not k.startswith("_"))
+            r = f"{cls.__name__}({fields})"
+        else:
+            r = repr(val)
+    except Exception:
+        r = f"<{type(val).__name__}>"
+    return r if len(r) <= 72 else r[:69] + "..."
+
+def _snapshot_vars(frame_locals):
+    out = []
+    for k, v in frame_locals.items():
+        if k.startswith("__") or k == "input":
+            continue
+        tname = type(v).__name__
+        if tname in ("module", "function", "type", "builtin_function_or_method"):
+            continue
+        out.append({"name": k, "type": tname, "value": _safe_repr(v)})
+    return out
+
+def pyforge_trace(code, inputs_json="[]", files_json="null", max_steps=250):
+    inputs = json.loads(inputs_json)
+    files = json.loads(files_json) if files_json else None
+    try:
+        tree = ast.parse(code, filename="<main.py>")
+    except SyntaxError as exc:
+        return json.dumps({
+            "ok": False,
+            "steps": [],
+            "truncated": False,
+            "onlyDefs": False,
+            "error": _extract_error_info(exc, code),
+        })
+
+    only_defs = bool(tree.body) and all(
+        isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom))
+        for node in tree.body
+    )
+
+    inputs_list = list(inputs or [])
+    input_idx = [0]
+    def fake_input(prompt=""):
+        if input_idx[0] >= len(inputs_list):
+            raise EOFError("No more input values available.")
+        val = str(inputs_list[input_idx[0]])
+        input_idx[0] += 1
+        return val
+
+    old_cwd = os.getcwd()
+    tmpdir = tempfile.mkdtemp(prefix="pf_tr_")
+    stdout_buf = io.StringIO()
+    old_out = sys.stdout
+    ns = {"__name__": "__main__", "input": fake_input}
+    steps = []
+    truncated = [False]
+    error = None
+
+    class _StepLimit(Exception):
+        pass
+
+    def tracer(frame, event, arg):
+        if frame.f_code.co_filename != "<main.py>":
+            return None
+        if event in ("line", "return"):
+            if len(steps) >= max_steps:
+                truncated[0] = True
+                raise _StepLimit()
+            func_name = frame.f_code.co_name
+            steps.append({
+                "line": frame.f_lineno,
+                "event": event,
+                "scope": "main" if func_name == "<module>" else func_name + "()",
+                "vars": _snapshot_vars(frame.f_locals),
+                "stdout": stdout_buf.getvalue(),
+                "returnVal": _safe_repr(arg) if event == "return" and func_name != "<module>" else None,
+            })
+        return tracer
+
+    try:
+        os.chdir(tmpdir)
+        if files:
+            for fname, content in files.items():
+                parent = os.path.dirname(fname)
+                if parent:
+                    os.makedirs(parent, exist_ok=True)
+                with open(fname, "w", encoding="utf-8") as fh:
+                    fh.write(content)
+        sys.stdout = stdout_buf
+        compiled = compile(code, "<main.py>", "exec")
+        sys.settrace(tracer)
+        exec(compiled, ns, ns)
+    except _StepLimit:
+        pass
+    except Exception as exc:
+        error = _extract_error_info(exc, code)
+    finally:
+        sys.settrace(None)
+        sys.stdout = old_out
+        os.chdir(old_cwd)
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+    return json.dumps({
+        "ok": error is None,
+        "steps": steps,
+        "truncated": truncated[0],
+        "onlyDefs": only_defs,
+        "error": error,
+    })
+
+def _check_style(code):
+    tips = []
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return tips
+
+    seen = set()
+    def add_tip(key, text):
+        if key not in seen and len(tips) < 2:
+            seen.add(key)
+            tips.append(text)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Compare) and len(node.ops) == 1:
+            op = node.ops[0]
+            comp = node.comparators[0]
+            if isinstance(op, (ast.Eq, ast.NotEq)) and isinstance(comp, ast.Constant) and isinstance(comp.value, bool):
+                add_tip("bool_cmp", "You can test boolean expressions directly (for example, write \`if is_valid:\` or \`if not is_valid:\` instead of comparing with \`== True\` or \`== False\`).")
+
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            target = node.targets[0].id
+            val = node.value
+            if isinstance(val, ast.BinOp) and isinstance(val.left, ast.Name) and val.left.id == target:
+                if isinstance(val.op, (ast.Add, ast.Sub, ast.Mult)):
+                    sym = {ast.Add: "+=", ast.Sub: "-=", ast.Mult: "*="}[type(val.op)]
+                    add_tip("aug_assign", f"Shorthand assignment works here: \`{target} {sym} ...\` updates \`{target}\` cleanly.")
+
+        if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.And) and len(node.values) == 2:
+            v1, v2 = node.values
+            if isinstance(v1, ast.Compare) and isinstance(v2, ast.Compare) and len(v1.ops) == 1 and len(v2.ops) == 1:
+                if isinstance(v1.left, ast.Name) and isinstance(v2.left, ast.Name) and v1.left.id == v2.left.id:
+                    ops = (type(v1.ops[0]), type(v2.ops[0]))
+                    if (ops[0] in (ast.Gt, ast.GtE) and ops[1] in (ast.Lt, ast.LtE)) or (ops[0] in (ast.Lt, ast.LtE) and ops[1] in (ast.Gt, ast.GtE)):
+                        name = v1.left.id
+                        add_tip("chained_cmp", f"Python supports chained comparisons like \`0 <= {name} <= 100\`, which reads directly like mathematics.")
+
+        if isinstance(node, ast.If) and len(node.body) == 1 and len(node.orelse) == 1:
+            b, e = node.body[0], node.orelse[0]
+            if isinstance(b, ast.Return) and isinstance(e, ast.Return):
+                if isinstance(b.value, ast.Constant) and isinstance(e.value, ast.Constant) and isinstance(b.value.value, bool) and isinstance(e.value.value, bool) and b.value.value != e.value.value:
+                    add_tip("return_bool", "Since the condition already evaluates to \`True\` or \`False\`, you can return the condition directly (for example, \`return x > 0\`).")
+
+        if isinstance(node, ast.For) and isinstance(node.iter, ast.Call):
+            if isinstance(node.iter.func, ast.Name) and node.iter.func.id == "range" and len(node.iter.args) == 1:
+                arg0 = node.iter.args[0]
+                if isinstance(arg0, ast.Call) and isinstance(arg0.func, ast.Name) and arg0.func.id == "len":
+                    add_tip("range_len", "Instead of \`for i in range(len(items)):\`, you can iterate directly (\`for item in items:\`) or use \`enumerate(items)\` when you also need the index.")
+
+    return tips
+
+def _check_ast_constraints(code, constraints):
+    if not constraints:
+        return None
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return None
+
+    for rule in constraints:
+        kind = rule.get("kind")
+        if kind == "require_op":
+            op_map = {"FloorDiv": ast.FloorDiv, "Mod": ast.Mod, "Pow": ast.Pow}
+            cls = op_map.get(rule["op"])
+            if not any(isinstance(n, ast.BinOp) and isinstance(n.op, cls) for n in ast.walk(tree)):
+                return rule["message"]
+        elif kind == "require_node":
+            node_map = {
+                "JoinedStr": ast.JoinedStr,
+                "If": ast.If,
+                "For": ast.For,
+                "While": ast.While,
+                "FunctionDef": ast.FunctionDef,
+                "ListComp": ast.ListComp,
+                "DictComp": ast.DictComp,
+                "Try": ast.Try,
+                "With": ast.With,
+                "ClassDef": ast.ClassDef,
+            }
+            cls = node_map.get(rule["node"])
+            if not any(isinstance(n, cls) for n in ast.walk(tree)):
+                return rule["message"]
+        elif kind == "require_call":
+            target = rule["name"]
+            found = any(
+                isinstance(n, ast.Call) and (
+                    (isinstance(n.func, ast.Name) and n.func.id == target) or
+                    (isinstance(n.func, ast.Attribute) and n.func.attr == target)
+                )
+                for n in ast.walk(tree)
+            )
+            if not found:
+                return rule["message"]
+    return None
+
+def pyforge_check(code, spec_json):
+    spec = json.loads(spec_json)
+    tests = spec.get("tests", [])
+    constraints = spec.get("astConstraints", [])
+
+    try:
+        ast.parse(code, filename="<main.py>")
+    except SyntaxError as exc:
+        err = _extract_error_info(exc, code)
+        return json.dumps({
+            "allPassed": False,
+            "syntaxError": err,
+            "results": [],
+            "styleTips": [],
+            "constraintError": None,
+        })
+
+    results = []
+    all_passed = True
+
+    for idx, t in enumerate(tests):
+        inputs = t.get("inputs", [])
+        files = t.get("files", None)
+        inject_vars = t.get("injectVars", None)
+        mock_choice = t.get("mockChoice", None)
+        mock_randint = t.get("mockRandint", None)
+        label = t.get("label", f"Test {idx + 1}")
+        float_tol = t.get("floatTol", 1e-6)
+
+        passed = True
+        fail_reason = None
+        actual_display = ""
+        expected_display = None
+        input_display = t.get("displayInput", None)
+        if input_display is None and inputs:
+            input_display = "\\n".join(str(x) for x in inputs)
+
+        # Mode B: Function Call Test
+        if "call" in t:
+            fn_name = t["call"]
+            args_src = t.get("argsPy", None)
+            args = eval(args_src, {"__builtins__": __builtins__}, {}) if args_src is not None else t.get("args", [])
+            kwargs = t.get("kwargs", {})
+            if input_display is None:
+                parts = [repr(a) for a in args] + [f"{k}={v!r}" for k, v in kwargs.items()]
+                input_display = f"{fn_name}({', '.join(parts)})"
+
+            expected_exc = t.get("expectedException", None)
+            has_expected_ret = ("expectedReturn" in t) or ("expectedReturnPy" in t)
+            expected_val = eval(t["expectedReturnPy"], {"__builtins__": __builtins__}, {}) if "expectedReturnPy" in t else t.get("expectedReturn", None)
+            expected_files = t.get("expectedFiles", None)
+            check_unmutated = t.get("checkUnmutated", False)
+
+            if expected_exc:
+                expected_display = f"Raises {expected_exc}"
+            elif has_expected_ret:
+                expected_display = repr(expected_val)
+
+            def _after_call(ns, tmpdir):
+                if fn_name not in ns or not callable(ns[fn_name]):
+                    return {"missing": True}
+                fn = ns[fn_name]
+                call_args = copy.deepcopy(args)
+                orig_args = copy.deepcopy(args)
+                call_kwargs = copy.deepcopy(kwargs)
+                raised = None
+                ret = None
+                try:
+                    ret = fn(*call_args, **call_kwargs)
+                except Exception as e:
+                    raised = e
+                mutated = check_unmutated and (call_args != orig_args)
+                file_reads = {}
+                if expected_files:
+                    for ef_name in expected_files:
+                        if os.path.exists(ef_name):
+                            with open(ef_name, "r", encoding="utf-8") as fh:
+                                file_reads[ef_name] = fh.read()
+                        else:
+                            file_reads[ef_name] = None
+                return {"missing": False, "ret": ret, "raised": raised, "mutated": mutated, "file_reads": file_reads}
+
+            res = _exec_in_sandbox(code, inputs=inputs, files=files, inject_vars=inject_vars, after_exec=_after_call, mock_choice=mock_choice, mock_randint=mock_randint)
+            if not res["ok"]:
+                passed = False
+                fail_reason = res["error"]["diagnosis"]
+            else:
+                info = res["after"]
+                if info["missing"]:
+                    passed = False
+                    actual_display = "(not defined)"
+                    fail_reason = f"Function \`{fn_name}\` was not defined."
+                elif expected_exc:
+                    if info["raised"] is None:
+                        passed = False
+                        actual_display = f"Returned {info['ret']!r} (no exception)"
+                        fail_reason = f"Expected \`{fn_name}\` to raise \`{expected_exc}\`, but it returned normally."
+                    elif type(info["raised"]).__name__ != expected_exc:
+                        passed = False
+                        actual_display = f"Raised {type(info['raised']).__name__}: {info['raised']}"
+                        fail_reason = f"Expected \`{expected_exc}\`, but got \`{type(info['raised']).__name__}\`."
+                    else:
+                        actual_display = f"Raised {expected_exc}"
+                else:
+                    if info["raised"] is not None:
+                        passed = False
+                        res["error"] = _extract_error_info(info["raised"], code)
+                        fail_reason = res["error"]["diagnosis"]
+                    else:
+                        actual_display = repr(info["ret"])
+                        if has_expected_ret and not _values_equal(info["ret"], expected_val, float_tol):
+                            passed = False
+                            if info["ret"] is None and res["stdout"].strip():
+                                fail_reason = f"Your function returned \`None\` (it printed \`{res['stdout'].strip()}\` instead of using \`return\`)."
+                        if passed and info["mutated"]:
+                            passed = False
+                            fail_reason = "Your function modified the caller's original input list/dict in place. Build and return a new copy instead."
+                        if passed and expected_files:
+                            for ef_name, ef_exp in expected_files.items():
+                                got_txt = info["file_reads"].get(ef_name)
+                                if got_txt is None:
+                                    passed = False
+                                    fail_reason = f"Expected file \`{ef_name}\` to be created."
+                                    break
+                                if ef_name.endswith(".json"):
+                                    try:
+                                        if json.loads(got_txt) != json.loads(ef_exp):
+                                            passed = False
+                                            actual_display = got_txt.strip()
+                                            expected_display = ef_exp.strip()
+                                            fail_reason = f"Contents of \`{ef_name}\` did not match expected JSON."
+                                            break
+                                    except Exception:
+                                        passed = False
+                                        actual_display = got_txt.strip()
+                                        expected_display = ef_exp.strip()
+                                        fail_reason = f"File \`{ef_name}\` does not contain valid JSON."
+                                        break
+                                elif _normalize_output(got_txt) != _normalize_output(ef_exp):
+                                    passed = False
+                                    actual_display = _normalize_output(got_txt)
+                                    expected_display = _normalize_output(ef_exp)
+                                    fail_reason = f"Contents of \`{ef_name}\` did not match expected text."
+                                    break
+
+        # Mode C: Custom Test Script (for Classes & Multi-Step Tests)
+        elif "testCode" in t:
+            test_code = t["testCode"]
+            expected_val = eval(t["expectedReturnPy"], {"__builtins__": __builtins__}, {}) if "expectedReturnPy" in t else t.get("expectedReturn", None)
+            expected_display = t.get("expectedDisplay", repr(expected_val))
+
+            def _after_script(ns, tmpdir):
+                local_ns = dict(ns)
+                exec(test_code, local_ns, local_ns)
+                return {
+                    "result": local_ns.get("_result"),
+                    "actualDisplay": local_ns.get("_actual_display"),
+                    "failReason": local_ns.get("_fail_reason"),
+                }
+
+            res = _exec_in_sandbox(code, inputs=inputs, files=files, inject_vars=inject_vars, after_exec=_after_script, mock_choice=mock_choice, mock_randint=mock_randint)
+            if not res["ok"]:
+                passed = False
+                fail_reason = res["error"]["diagnosis"]
+            else:
+                info = res["after"]
+                got = info["result"]
+                actual_display = info["actualDisplay"] if info["actualDisplay"] is not None else repr(got)
+                if not _values_equal(got, expected_val, float_tol):
+                    passed = False
+                    if info["failReason"]:
+                        fail_reason = info["failReason"]
+
+        # Mode A: Script stdout / variables Test
+        else:
+            res = _exec_in_sandbox(code, inputs=inputs, files=files, inject_vars=inject_vars, mock_choice=mock_choice, mock_randint=mock_randint)
+            actual_display = _normalize_output(res["stdout"])
+            expected_display = _normalize_output(t["expected"]) if "expected" in t else None
+
+            if not res["ok"]:
+                passed = False
+                fail_reason = res["error"]["diagnosis"]
+            else:
+                if expected_display is not None and actual_display != expected_display:
+                    passed = False
+                if passed and "expectedVars" in t:
+                    for var_name, expected_val in t["expectedVars"].items():
+                        if var_name not in res["ns"]:
+                            passed = False
+                            fail_reason = f"Expected variable \`{var_name}\` to be defined."
+                            break
+                        actual_val = res["ns"][var_name]
+                        if not _values_equal(actual_val, expected_val, float_tol):
+                            passed = False
+                            fail_reason = f"Variable \`{var_name}\` was {actual_val!r}, expected {expected_val!r}."
+                            break
+
+        if not passed:
+            all_passed = False
+
+        results.append({
+            "label": label,
+            "passed": passed,
+            "inputDisplay": input_display,
+            "actual": actual_display,
+            "expected": expected_display,
+            "error": res["error"],
+            "reason": fail_reason,
+        })
+
+    constraint_error = None
+    if all_passed:
+        constraint_error = _check_ast_constraints(code, constraints)
+        if constraint_error:
+            all_passed = False
+
+    style_tips = _check_style(code) if all_passed else []
+
+    return json.dumps({
+        "allPassed": all_passed,
+        "syntaxError": None,
+        "results": results,
+        "styleTips": style_tips,
+        "constraintError": constraint_error,
+    })
+`;
+
+async function initPyodide() {
+  try {
+    importScripts(PYODIDE_INDEX + "pyodide.js");
+    pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX });
+    await pyodide.runPythonAsync(HARNESS_CODE);
+    self.postMessage({ type: "ready" });
+  } catch (err) {
+    self.postMessage({ type: "init-error", message: String(err) });
+  }
+}
+
+initPyodide();
+
+self.onmessage = async (event) => {
+  const { id, type, code, inputs, files, spec } = event.data;
+  if (!pyodide) {
+    self.postMessage({ id, type: "error", message: "Python runtime is still loading." });
+    return;
+  }
+
+  try {
+    if (type === "lint") {
+      pyodide.globals.set("_pf_code", code);
+      const out = pyodide.runPython("pyforge_lint(_pf_code)");
+      self.postMessage({ id, type: "lint-result", diagnostics: JSON.parse(out) });
+    } else if (type === "run") {
+      pyodide.globals.set("_pf_code", code);
+      pyodide.globals.set("_pf_inputs", JSON.stringify(inputs || []));
+      pyodide.globals.set("_pf_files", JSON.stringify(files || null));
+      const out = pyodide.runPython("pyforge_run(_pf_code, _pf_inputs, _pf_files)");
+      self.postMessage({ id, type: "run-result", result: JSON.parse(out) });
+    } else if (type === "trace") {
+      pyodide.globals.set("_pf_code", code);
+      pyodide.globals.set("_pf_inputs", JSON.stringify(inputs || []));
+      pyodide.globals.set("_pf_files", JSON.stringify(files || null));
+      const out = pyodide.runPython("pyforge_trace(_pf_code, _pf_inputs, _pf_files)");
+      self.postMessage({ id, type: "trace-result", result: JSON.parse(out) });
+    } else if (type === "check") {
+      pyodide.globals.set("_pf_code", code);
+      pyodide.globals.set("_pf_spec", JSON.stringify(spec || {}));
+      const out = pyodide.runPython("pyforge_check(_pf_code, _pf_spec)");
+      self.postMessage({ id, type: "check-result", result: JSON.parse(out) });
+    }
+  } catch (err) {
+    self.postMessage({ id, type: "error", message: String(err) });
+  }
+};

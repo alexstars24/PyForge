@@ -1,0 +1,451 @@
+/* Chapter 5: Strings & Lists (Lessons 5.1–5.5 + 5.6 Mini-Program) */
+
+export const CH5_LESSONS = [
+  {
+    id: "5.1",
+    chapterId: "ch5",
+    number: "5.1",
+    title: "Indexing & Slicing",
+    body: [
+      {
+        type: "p",
+        html: "Every character in a string has an <strong>index</strong> starting at <code>0</code> (so length <code>n</code> has indices <code>0</code> through <code>n - 1</code>). Negative indices count backward from the end: <code>-1</code> is always the last character."
+      },
+      {
+        type: "p",
+        html: "A <strong>slice</strong> <code>s[start:stop]</code> extracts characters from <code>start</code> up to (but excluding) <code>stop</code>. Adding a third step <code>s[::-1]</code> returns a reversed copy:"
+      },
+      {
+        type: "code",
+        code: "word = \"ORBIT\"\nprint(word[0], word[-1])    # O T\nprint(word[1:4])            # RBI\nprint(word[:2] + word[2:])  # ORBIT\nprint(word[::-1])           # TIBRO"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "An out-of-range single index (<code>word[10]</code>) raises <code>IndexError</code>, whereas slicing clamps cleanly to the ends (<code>word[2:99]</code> returns <code>\"BIT\"</code>)."
+      }
+    ],
+    task: {
+      title: "Palindrome Checker",
+      prompt: "Write <code>is_palindrome(text)</code> returning <code>True</code> if <code>text</code> reads the same forward and backward (ignoring spaces and case).",
+      specs: [
+        "Define <code>def is_palindrome(text):</code>.",
+        "Lowercase with <code>.lower()</code> and strip all spaces with <code>.replace(\" \", \"\")</code>.",
+        "Compare the cleaned string to <code>cleaned[::-1]</code> and return the boolean."
+      ],
+      examples: [
+        { input: "is_palindrome('Race car')", output: "True" },
+        { input: "is_palindrome('Python')", output: "False" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "Race car -> True", call: "is_palindrome", args: ["Race car"], expectedReturn: true },
+        { label: "level -> True", call: "is_palindrome", args: ["level"], expectedReturn: true },
+        { label: "Never odd or even -> True", call: "is_palindrome", args: ["Never odd or even"], expectedReturn: true },
+        { label: "Python -> False", call: "is_palindrome", args: ["Python"], expectedReturn: false },
+        { label: "Empty string -> True", call: "is_palindrome", args: [""], expectedReturn: true }
+      ],
+      astConstraints: [],
+      hints: [
+        "Clean first: <code>cleaned = text.lower().replace(\" \", \"\")</code>.",
+        "Return <code>cleaned == cleaned[::-1]</code>."
+      ],
+      solution: {
+        code: "def is_palindrome(text):\n    cleaned = text.lower().replace(\" \", \"\")\n    return cleaned == cleaned[::-1]",
+        explain: [
+          "<code>.replace(\" \", \"\")</code> removes interior spaces too, and <code>[::-1]</code> reverses the cleaned string."
+        ]
+      }
+    },
+    variant: {
+      title: "Mask Card Digits",
+      prompt: "Write <code>mask_card(number)</code> replacing every character except the last 4 with <code>*</code>.",
+      specs: [
+        "Define <code>def mask_card(number):</code>.",
+        "If <code>len(number) &lt;= 4</code>, return <code>number</code> unchanged; else mask the prefix and append <code>number[-4:]</code>."
+      ],
+      examples: [
+        { input: "mask_card('4111222233334444')", output: "'************4444'" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "16-digit card", call: "mask_card", args: ["4111222233334444"], expectedReturn: "************4444" },
+        { label: "6-char code", call: "mask_card", args: ["998877"], expectedReturn: "**8877" },
+        { label: "4 chars unchanged", call: "mask_card", args: ["1234"], expectedReturn: "1234" },
+        { label: "2 chars unchanged", call: "mask_card", args: ["42"], expectedReturn: "42" }
+      ],
+      astConstraints: [],
+      hints: [
+        "Return <code>\"*\" * (len(number) - 4) + number[-4:]</code> when length exceeds 4."
+      ],
+      solution: {
+        code: "def mask_card(number):\n    if len(number) <= 4:\n        return number\n    return \"*\" * (len(number) - 4) + number[-4:]",
+        explain: [
+          "Negative slice <code>number[-4:]</code> always captures the final four characters."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "5.2",
+    chapterId: "ch5",
+    number: "5.2",
+    title: "String Immutability, split() & join()",
+    body: [
+      {
+        type: "p",
+        html: "Strings are <strong>immutable</strong>: you cannot edit a character in place (<code>s[0] = \"X\"</code> raises <code>TypeError</code>). Every string method returns a <em>new</em> string, so save the result: <code>s = s.upper()</code>."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<code>.split()</code> with no argument splits on any whitespace run and drops outer spaces, returning a list. <code>sep.join(words)</code> glues a list of strings back together using <code>sep</code>:"
+      },
+      {
+        type: "code",
+        code: "messy = \"  ada   lovelace  \"\nwords = messy.split()\nprint(words)\nprint(\"-\".join(words))\nprint(\"a,b,c\".split(\",\"))"
+      }
+    ],
+    task: {
+      title: "Normalize Full Name",
+      prompt: "Write <code>normalize_name(raw)</code> removing extra whitespace and capitalizing each word.",
+      specs: [
+        "Define <code>def normalize_name(raw):</code>.",
+        "Split on whitespace with <code>.split()</code>, rejoin with single spaces using <code>\" \".join(...)</code>, and format with <code>.title()</code>."
+      ],
+      examples: [
+        { input: "normalize_name('  ada   LOVELACE ')", output: "'Ada Lovelace'" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "Extra spaces & mixed case", call: "normalize_name", args: ["  ada   LOVELACE "], expectedReturn: "Ada Lovelace" },
+        { label: "Lowercase two words", call: "normalize_name", args: ["marie curie"], expectedReturn: "Marie Curie" },
+        { label: "Tabs & multiple spaces", call: "normalize_name", args: ["  carl\t edward   sagan "], expectedReturn: "Carl Edward Sagan" },
+        { label: "Blank input -> ''", call: "normalize_name", args: ["   "], expectedReturn: "" }
+      ],
+      astConstraints: [],
+      hints: [
+        "<code>\" \".join(raw.split()).title()</code> handles tabs, extra spaces, and blank input cleanly."
+      ],
+      solution: {
+        code: "def normalize_name(raw):\n    return \" \".join(raw.split()).title()",
+        explain: [
+          "<code>raw.split()</code> collapses all whitespace runs and produces <code>[]</code> for blank input."
+        ]
+      }
+    },
+    variant: {
+      title: "Initials Extractor",
+      prompt: "Write <code>initials(full_name)</code> returning dot-separated uppercase initials (e.g., <code>'Albert Einstein'</code> → <code>'A.E.'</code>).",
+      specs: [
+        "Define <code>def initials(full_name):</code> returning <code>\"\"</code> on blank input."
+      ],
+      examples: [
+        { input: "initials('Albert Einstein')", output: "'A.E.'" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "Albert Einstein -> A.E.", call: "initials", args: ["Albert Einstein"], expectedReturn: "A.E." },
+        { label: "Three names", call: "initials", args: ["  carl   edward sagan "], expectedReturn: "C.E.S." },
+        { label: "Blank -> ''", call: "initials", args: ["   "], expectedReturn: "" }
+      ],
+      astConstraints: [],
+      hints: [
+        "Loop over <code>full_name.split()</code> and append <code>word[0].upper() + \".\"</code>."
+      ],
+      solution: {
+        code: "def initials(full_name):\n    result = \"\"\n    for word in full_name.split():\n        result += word[0].upper() + \".\"\n    return result",
+        explain: [
+          "Splitting first handles arbitrary spaces and returns <code>\"\"</code> on blank strings."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "5.3",
+    chapterId: "ch5",
+    number: "5.3",
+    title: "Lists & Transforming Collections",
+    body: [
+      {
+        type: "p",
+        html: "A <strong>list</strong> holds an ordered sequence in square brackets: <code>scores = [88, 92, 79]</code>. Indexing, slicing, <code>len()</code>, <code>sum()</code>, <code>min()</code>, and <code>max()</code> work directly on lists."
+      },
+      {
+        type: "p",
+        html: "Unlike strings, <strong>lists are mutable</strong>: edit elements in place (<code>scores[0] = 95</code>), add to the end with <code>.append(x)</code>, or remove the last item with <code>.pop()</code>. Note that <code>.append()</code> returns <code>None</code>, so never write <code>scores = scores.append(100)</code>."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Iterate directly over elements with <code>for x in nums:</code> and collect matching results into a fresh list:"
+      },
+      {
+        type: "code",
+        code: "nums = [4, 12, 7, 19]\nnums.append(3)\nprint(\"Mean:\", sum(nums) / len(nums))\n\nbig = []\nfor x in nums:\n    if x >= 10:\n        big.append(x)\nprint(\"At least 10:\", big)"
+      }
+    ],
+    task: {
+      title: "Filter Above Average",
+      prompt: "Write <code>above_average(nums)</code> returning a new list of all numbers strictly greater than the list's mean.",
+      specs: [
+        "Define <code>def above_average(nums):</code>.",
+        "Return <code>[]</code> if <code>nums</code> is empty (avoid division by zero).",
+        "Otherwise return elements strictly greater than <code>sum(nums) / len(nums)</code> in original order."
+      ],
+      examples: [
+        { input: "above_average([10, 20, 30, 40])", output: "[30, 40]" },
+        { input: "above_average([])", output: "[]" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "[10, 20, 30, 40] -> [30, 40]", call: "above_average", args: [[10, 20, 30, 40]], expectedReturn: [30, 40] },
+        { label: "All equal -> []", call: "above_average", args: [[5, 5, 5]], expectedReturn: [] },
+        { label: "Negatives [-10, -2, -6] -> [-2]", call: "above_average", args: [[-10, -2, -6]], expectedReturn: [-2] },
+        { label: "Empty -> []", call: "above_average", args: [[]], expectedReturn: [] }
+      ],
+      astConstraints: [],
+      hints: [
+        "Guard empty input with <code>if not nums: return []</code> before computing <code>mean</code>."
+      ],
+      solution: {
+        code: "def above_average(nums):\n    if not nums:\n        return []\n    mean = sum(nums) / len(nums)\n    result = []\n    for x in nums:\n        if x > mean:\n            result.append(x)\n    return result",
+        explain: [
+          "Checking <code>if not nums:</code> avoids dividing by zero on empty lists."
+        ]
+      }
+    },
+    variant: {
+      title: "Running Cumulative Sum",
+      prompt: "Write <code>running_sum(nums)</code> returning the prefix sums of <code>nums</code>.",
+      specs: [
+        "Define <code>def running_sum(nums):</code> (<code>[2, 5, -1, 4]</code> → <code>[2, 7, 6, 10]</code>)."
+      ],
+      examples: [
+        { input: "running_sum([2, 5, -1, 4])", output: "[2, 7, 6, 10]" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "[2, 5, -1, 4] -> [2, 7, 6, 10]", call: "running_sum", args: [[2, 5, -1, 4]], expectedReturn: [2, 7, 6, 10] },
+        { label: "Single item", call: "running_sum", args: [[9]], expectedReturn: [9] },
+        { label: "Empty", call: "running_sum", args: [[]], expectedReturn: [] }
+      ],
+      astConstraints: [],
+      hints: [
+        "Update <code>total += x</code> on each pass and append <code>total</code> to <code>out</code>."
+      ],
+      solution: {
+        code: "def running_sum(nums):\n    total = 0\n    out = []\n    for x in nums:\n        total += x\n        out.append(total)\n    return out",
+        explain: [
+          "One pass computes every cumulative sum cleanly."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "5.4",
+    chapterId: "ch5",
+    number: "5.4",
+    title: "Mutability, Aliasing & Safe Copying",
+    body: [
+      {
+        type: "p",
+        html: "Assignment never copies data — it attaches another name to the same object. When two names point to the same mutable list (<strong>aliasing</strong>), editing through one changes what the other sees."
+      },
+      {
+        type: "predict",
+        question: "What does this snippet print?",
+        code: "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
+        options: ["[1, 2]", "[1, 2, 3]", "[3]", "Error"],
+        correctIndex: 1,
+        explanation: "<code>b = a</code> makes both names point to the exact same list object in memory, so <code>b.append(3)</code> mutates <code>a</code> too. Make an independent copy with <code>a[:]</code> or <code>list(a)</code>."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "A second classic trap: <strong>never remove items from a list while looping over that same list</strong>. Removing shifts remaining elements left while the loop index advances, skipping elements:"
+      },
+      {
+        type: "code",
+        code: "bad = [1, -1, -2, 3]\nfor x in bad:\n    if x < 0:\n        bad.remove(x)   # skips -2!\nprint(\"Buggy result:\", bad)"
+      },
+      {
+        type: "p",
+        html: "Build and return a brand-new list instead — it avoids both skipping elements and mutating a caller's input list."
+      }
+    ],
+    task: {
+      title: "Remove Negatives Without Mutating",
+      prompt: "Write <code>remove_negatives(nums)</code> returning a new list containing only elements <code>&gt;= 0</code>, without mutating <code>nums</code>.",
+      specs: [
+        "Define <code>def remove_negatives(nums):</code>.",
+        "Preserve order and handle consecutive negatives like <code>[-1, -2, -3]</code>.",
+        "Leave the caller's original list untouched."
+      ],
+      examples: [
+        { input: "remove_negatives([1, -1, -2, 0, 3])", output: "[1, 0, 3]" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "Consecutive negatives", call: "remove_negatives", args: [[1, -1, -2, 0, 3]], expectedReturn: [1, 0, 3], checkUnmutated: true },
+        { label: "All negatives -> []", call: "remove_negatives", args: [[-5, -2, -9]], expectedReturn: [], checkUnmutated: true },
+        { label: "No negatives", call: "remove_negatives", args: [[0, 4, 8]], expectedReturn: [0, 4, 8], checkUnmutated: true },
+        { label: "Empty", call: "remove_negatives", args: [[]], expectedReturn: [], checkUnmutated: true }
+      ],
+      astConstraints: [],
+      hints: [
+        "Create <code>kept = []</code> and append every <code>x &gt;= 0</code> instead of calling <code>.remove()</code>."
+      ],
+      solution: {
+        code: "def remove_negatives(nums):\n    kept = []\n    for x in nums:\n        if x >= 0:\n            kept.append(x)\n    return kept",
+        explain: [
+          "Building a new list leaves the caller's list untouched and never skips elements."
+        ]
+      }
+    },
+    variant: {
+      title: "Deduplicate Preserving Order",
+      prompt: "Write <code>unique_in_order(items)</code> returning a new list keeping only the first occurrence of each item.",
+      specs: [
+        "Define <code>def unique_in_order(items):</code> without mutating <code>items</code>."
+      ],
+      examples: [
+        { input: "unique_in_order([3, 1, 3, 2, 1])", output: "[3, 1, 2]" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "Integers", call: "unique_in_order", args: [[3, 1, 3, 2, 1]], expectedReturn: [3, 1, 2], checkUnmutated: true },
+        { label: "Strings", call: "unique_in_order", args: [["a", "a", "b", "a"]], expectedReturn: ["a", "b"], checkUnmutated: true },
+        { label: "Empty", call: "unique_in_order", args: [[]], expectedReturn: [], checkUnmutated: true }
+      ],
+      astConstraints: [],
+      hints: [
+        "Append <code>item</code> only when <code>item not in result</code>."
+      ],
+      solution: {
+        code: "def unique_in_order(items):\n    result = []\n    for item in items:\n        if item not in result:\n            result.append(item)\n    return result",
+        explain: [
+          "Testing <code>item not in result</code> preserves first-seen order without touching the input."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "5.5",
+    chapterId: "ch5",
+    number: "5.5",
+    title: "Fix the Bug: List Loop Traps",
+    body: [
+      {
+        type: "p",
+        html: "The starter code in the editor hits two common list bugs: accessing <code>nums[i + 1]</code> on the last index (<code>IndexError</code>), and mutating the caller's list with <code>nums.sort()</code> instead of returning a sorted copy via <code>sorted(nums)</code>."
+      },
+      {
+        type: "p",
+        html: "Click <strong>Check</strong> or <strong>Step</strong> to inspect the failure, then fix both bugs."
+      }
+    ],
+    task: {
+      title: "Fix sorted_gaps(nums)",
+      prompt: "Return the gaps between consecutive values in ascending order without mutating <code>nums</code>.",
+      specs: [
+        "Sort a copy with <code>s = sorted(nums)</code>.",
+        "Loop safely up to <code>range(len(s) - 1)</code> and append <code>s[i + 1] - s[i]</code>.",
+        "Return <code>[]</code> when <code>nums</code> has fewer than 2 items."
+      ],
+      starterCode: "def sorted_gaps(nums):\n    nums.sort()\n    gaps = []\n    for i in range(len(nums)):\n        gaps.append(nums[i + 1] - nums[i])\n    return gaps\n",
+      examples: [
+        { input: "sorted_gaps([10, 3, 7, 15])", output: "[4, 3, 5]" },
+        { input: "sorted_gaps([5])", output: "[]" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "[10, 3, 7, 15] -> [4, 3, 5]", call: "sorted_gaps", args: [[10, 3, 7, 15]], expectedReturn: [4, 3, 5], checkUnmutated: true },
+        { label: "Single item -> []", call: "sorted_gaps", args: [[5]], expectedReturn: [], checkUnmutated: true },
+        { label: "Empty -> []", call: "sorted_gaps", args: [[]], expectedReturn: [], checkUnmutated: true }
+      ],
+      astConstraints: [],
+      hints: [
+        "Replace <code>nums.sort()</code> with <code>s = sorted(nums)</code>.",
+        "Stop the index loop one step earlier: <code>range(len(s) - 1)</code>."
+      ],
+      solution: {
+        code: "def sorted_gaps(nums):\n    s = sorted(nums)\n    gaps = []\n    for i in range(len(s) - 1):\n        gaps.append(s[i + 1] - s[i])\n    return gaps",
+        explain: [
+          "<code>sorted(nums)</code> avoids mutating the caller's list, and <code>range(len(s) - 1)</code> stays strictly within bounds."
+        ]
+      }
+    },
+    variant: null
+  },
+
+  {
+    id: "5.6",
+    chapterId: "ch5",
+    number: "5.6",
+    title: "Word Guessing Core (Hangman)",
+    isMiniProgram: true,
+    body: [
+      {
+        type: "p",
+        html: "Build the core logic engine behind a <strong>Hangman / Word Guessing</strong> game using strings, lists, and helper functions."
+      },
+      {
+        type: "p",
+        html: "A word game splits neatly into two clean functions: <code>mask_word(secret, guessed)</code> displays the hidden progress (like <code>p _ t h _ n</code>), and <code>game_status(secret, guessed, max_wrong=6)</code> tracks wrong letters and decides if the player won, lost, or is still playing."
+      }
+    ],
+    task: {
+      title: "Hangman Engine",
+      prompt: "Implement the display mask and win/loss status functions for a word guessing game.",
+      specs: [
+        "Define <code>def mask_word(secret, guessed):</code> where <code>secret</code> is a lowercase word and <code>guessed</code> is a list of lowercase guessed letters.",
+        "For each character in <code>secret</code>, show the character if it is in <code>guessed</code>, otherwise <code>\"_\"</code>, and join them with single spaces (e.g., <code>\"p _ t h _ n\"</code>).",
+        "Define <code>def game_status(secret, guessed, max_wrong=6):</code>.",
+        "Count how many unique letters in <code>guessed</code> do <em>not</em> appear in <code>secret</code>. If every letter of <code>secret</code> is in <code>guessed</code>, return <code>\"won\"</code>; else if wrong guesses <code>&gt;= max_wrong</code>, return <code>\"lost\"</code>; otherwise return <code>\"playing\"</code>."
+      ],
+      examples: [
+        { input: "mask_word('python', ['p', 't', 'h', 'n'])", output: "'p _ t h _ n'" },
+        { input: "game_status('mars', ['m', 'a', 'r', 's'])", output: "'won'" },
+        { input: "game_status('mars', ['x', 'y', 'z'], max_wrong=3)", output: "'lost'" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "Partial mask", call: "mask_word", args: ["python", ["p", "t", "h", "n"]], expectedReturn: "p _ t h _ n" },
+        { label: "No matches yet", call: "mask_word", args: ["orbit", ["a", "e"]], expectedReturn: "_ _ _ _ _" },
+        { label: "Repeated letters revealed together", call: "mask_word", args: ["stellar", ["l", "s"]], expectedReturn: "s _ _ l l _ _" },
+        { label: "All letters found -> won", call: "game_status", args: ["mars", ["m", "x", "a", "r", "s"]], expectedReturn: "won" },
+        { label: "Reached max_wrong -> lost", call: "game_status", args: ["mars", ["x", "y", "z"], 3], expectedReturn: "lost" },
+        { label: "Duplicate wrong guess counted once", call: "game_status", args: ["mars", ["x", "x", "y"], 3], expectedReturn: "playing" },
+        { label: "Still in progress -> playing", call: "game_status", args: ["mars", ["m", "x"]], expectedReturn: "playing" }
+      ],
+      astConstraints: [],
+      hints: [
+        "In <code>mask_word</code>, build a list <code>pieces = []</code> appending <code>ch</code> if <code>ch in guessed</code> else <code>\"_\"</code>, then return <code>\" \".join(pieces)</code>.",
+        "In <code>game_status</code>, first check if every <code>ch</code> in <code>secret</code> is in <code>guessed</code> — if so, return <code>\"won\"</code>.",
+        "To count unique wrong guesses, collect each <code>g</code> in <code>guessed</code> where <code>g not in secret</code> and <code>g not in wrong</code>, then compare <code>len(wrong) &gt;= max_wrong</code>."
+      ],
+      solution: {
+        code: "def mask_word(secret, guessed):\n    pieces = []\n    for ch in secret:\n        if ch in guessed:\n            pieces.append(ch)\n        else:\n            pieces.append(\"_\")\n    return \" \".join(pieces)\n\ndef game_status(secret, guessed, max_wrong=6):\n    all_found = True\n    for ch in secret:\n        if ch not in guessed:\n            all_found = False\n            break\n    if all_found:\n        return \"won\"\n\n    wrong = []\n    for g in guessed:\n        if g not in secret and g not in wrong:\n            wrong.append(g)\n    if len(wrong) >= max_wrong:\n        return \"lost\"\n    return \"playing\"",
+        explain: [
+          "Keeping <code>mask_word</code> and <code>game_status</code> as pure functions makes the game logic easy to test and connect to any user interface."
+        ]
+      }
+    },
+    variant: null
+  }
+];

@@ -1,0 +1,1517 @@
+/* PyForge — Main Application Controller */
+
+import { ROADMAP } from "./roadmap.js";
+import { LESSONS, LESSON_MAP, getLessonsByChapter } from "./lessons/index.js";
+import { PyRunner } from "./py-runner.js";
+import { PyEditor } from "./editor.js";
+
+const STORAGE_KEY = "pyforge_state_v3";
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatInlineBackticks(text) {
+  return escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("pyforge_state_v2");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        theme: parsed.theme || "light",
+        autocomplete: parsed.autocomplete !== false,
+        currentLessonId: LESSON_MAP.has(parsed.currentLessonId) ? parsed.currentLessonId : "1.1",
+        playgroundCode: parsed.playgroundCode || "# Playground — experiment freely with Python\n",
+        lessons: parsed.lessons || {},
+      };
+    }
+  } catch {
+    // Ignore corrupted storage
+  }
+  return {
+    theme: "light",
+    autocomplete: true,
+    currentLessonId: "1.1",
+    playgroundCode: "# Playground — experiment freely with Python\n",
+    lessons: {},
+  };
+}
+
+/**
+ * Splits a lesson's body blocks into short, digestible reading beats so the learner
+ * never faces a wall of text all at once.
+ * Explicit `{ type: "break" }` splits beats directly; otherwise groups 1–2 prose
+ * paragraphs together with their following code/table/predict block.
+ */
+function splitBodyIntoBeats(body = []) {
+  const hasExplicitBreaks = body.some((b) => b.type === "break");
+  const beats = [];
+  let current = [];
+
+  if (hasExplicitBreaks) {
+    body.forEach((block, idx) => {
+      if (block.type === "break") {
+        if (current.length) {
+          beats.push(current);
+          current = [];
+        }
+      } else {
+        current.push({ block, idx });
+      }
+    });
+    if (current.length) beats.push(current);
+    return beats;
+  }
+
+  let proseCount = 0;
+  body.forEach((block, idx) => {
+    if (block.type === "p") {
+      if (proseCount >= 2 && current.length) {
+        beats.push(current);
+        current = [];
+        proseCount = 0;
+      }
+      current.push({ block, idx });
+      proseCount++;
+    } else if (block.type === "code" || block.type === "table" || block.type === "predict") {
+      current.push({ block, idx });
+      beats.push(current);
+      current = [];
+      proseCount = 0;
+    } else {
+      current.push({ block, idx });
+    }
+  });
+  if (current.length) beats.push(current);
+  return beats;
+}
+
+class PyForgeApp {
+  constructor() {
+    this.state = loadState();
+    this.viewMode = "lesson";     // "lesson" | "roadmap" | "playground"
+    this.editorTarget = "lesson"; // "lesson" | "playground" (tracks what editor buffer holds)
+    this.taskMode = "main";       // "main" | "variant"
+    this.isRunning = false;
+    this.hintLevel = {};
+    this.solutionOpen = {};
+    this.beatProgress = {};   // lessonId -> revealed beat count (1-based; Infinity = all)
+    this.predictAnswers = {}; // `${lessonId}:${blockIdx}` -> selected option index
+    this.snippetOutputs = {}; // `${lessonId}:${blockIdx}` -> { text: string, state: "ok"|"error"|"pending" }
+    this.cards24State = null; // { cards: number[], expr: string, revealed: boolean, error: string|null, loading?: boolean }
+    this.traceState = null;   // { steps, index, truncated, onlyDefs, error }
+    this._syncingHash = false;
+
+    this.$ = {
+      sidebar: document.getElementById("sidebar"),
+      sidebarBackdrop: document.getElementById("sidebar-backdrop"),
+      sidebarNav: document.getElementById("sidebar-nav"),
+      topbarCrumb: document.getElementById("topbar-crumb"),
+      progressText: document.getElementById("progress-text"),
+      btnPlayground: document.getElementById("btn-playground"),
+      btnRoadmap: document.getElementById("btn-roadmap"),
+      btnTheme: document.getElementById("btn-theme"),
+      iconSun: document.getElementById("icon-sun"),
+      iconMoon: document.getElementById("icon-moon"),
+      workspace: document.getElementById("workspace"),
+      roadmapView: document.getElementById("roadmap-view"),
+      lessonPane: document.getElementById("lesson-pane"),
+      lessonContent: document.getElementById("lesson-content"),
+      editorContainer: document.getElementById("editor-container"),
+      pyStatus: document.getElementById("py-status"),
+      btnAutocomplete: document.getElementById("btn-autocomplete"),
+      btnResetCode: document.getElementById("btn-reset-code"),
+      btnStop: document.getElementById("btn-stop"),
+      btnStep: document.getElementById("btn-step"),
+      btnRun: document.getElementById("btn-run"),
+      btnCheck: document.getElementById("btn-check"),
+      sampleInputWrap: document.getElementById("sample-input-wrap"),
+      sampleInputField: document.getElementById("sample-input-field"),
+      panelConsole: document.getElementById("panel-console"),
+      panelTests: document.getElementById("panel-tests"),
+      panelVisual: document.getElementById("panel-visual"),
+      tabVisual: document.getElementById("tab-visual"),
+      testBadge: document.getElementById("test-badge"),
+      visualBadge: document.getElementById("visual-badge"),
+      outputDeck: document.getElementById("output-deck"),
+      workbenchPane: document.getElementById("workbench-pane"),
+    };
+  }
+
+  saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+    } catch {
+      // Ignore storage failures
+    }
+  }
+
+  getLessonRecord(lessonId) {
+    if (!this.state.lessons[lessonId]) {
+      this.state.lessons[lessonId] = {
+        code: null,
+        variantCode: null,
+        passed: false,
+        variantPassed: false,
+        lastStyleTips: [],
+      };
+    }
+    return this.state.lessons[lessonId];
+  }
+
+  getCurrentLesson() {
+    return LESSON_MAP.get(this.state.currentLessonId) || LESSONS[0];
+  }
+
+  getActiveTask(lesson) {
+    return this.taskMode === "variant" && lesson.variant ? lesson.variant : lesson.task;
+  }
+
+  getInitialCodeForCurrentTask() {
+    const lesson = this.getCurrentLesson();
+    const rec = this.getLessonRecord(lesson.id);
+    const task = this.getActiveTask(lesson);
+    const saved = this.taskMode === "variant" ? rec.variantCode : rec.code;
+    if (saved !== null && saved !== undefined) return saved;
+    return task.starterCode || "";
+  }
+
+  getRevealedBeatCount(lesson, totalBeats) {
+    const rec = this.getLessonRecord(lesson.id);
+    // Already completed lessons or variant mode open fully expanded for fast review
+    if (rec.passed || this.taskMode === "variant") return totalBeats + 1;
+    const saved = this.beatProgress[lesson.id];
+    if (saved !== undefined) return saved;
+    return 1;
+  }
+
+  async start() {
+    this.applyTheme(this.state.theme);
+    this.updateAutocompleteButton();
+
+    this.runner = new PyRunner((kind, label) => {
+      this.$.pyStatus.className = `engine-status ${kind}`;
+      this.$.pyStatus.querySelector(".status-label").textContent = label;
+    });
+
+    // Respect initial URL hash (#1.4, #curriculum, #playground) if present
+    const initialRoute = this._parseHash();
+    if (initialRoute.mode === "lesson" && initialRoute.lessonId) {
+      this.state.currentLessonId = initialRoute.lessonId;
+    }
+
+    this.editor = new PyEditor(this.$.editorContainer, {
+      onChange: (code) => this.handleCodeChange(code),
+      lintFn: (code) => this.runner.lint(code),
+    });
+
+    await this.editor.init(this.getInitialCodeForCurrentTask(), this.state.theme);
+    this.editor.setAutocomplete(this.state.autocomplete);
+
+    this.bindEvents();
+    this.initSplitResizers();
+    this.renderAll();
+
+    if (initialRoute.mode === "roadmap" || initialRoute.mode === "playground") {
+      this.setViewMode(initialRoute.mode, { updateHash: false });
+    } else {
+      this._updateHash(`#${this.state.currentLessonId}`, true);
+    }
+  }
+
+  _parseHash() {
+    const raw = (window.location.hash || "").replace(/^#\/?/, "").trim();
+    if (raw === "curriculum" || raw === "roadmap") return { mode: "roadmap" };
+    if (raw === "playground") return { mode: "playground" };
+    if (LESSON_MAP.has(raw)) return { mode: "lesson", lessonId: raw };
+    return { mode: "lesson", lessonId: null };
+  }
+
+  _updateHash(targetHash, replace = false) {
+    if (window.location.hash === targetHash) return;
+    this._syncingHash = true;
+    try {
+      if (replace) {
+        window.history.replaceState(null, "", targetHash);
+      } else {
+        window.location.hash = targetHash;
+      }
+    } catch {
+      // Ignore history API restrictions
+    } finally {
+      setTimeout(() => {
+        this._syncingHash = false;
+      }, 0);
+    }
+  }
+
+  bindEvents() {
+    document.getElementById("btn-sidebar").addEventListener("click", () => this.toggleSidebar());
+    document.getElementById("btn-sidebar-close").addEventListener("click", () => this.toggleSidebar(false));
+    this.$.sidebarBackdrop.addEventListener("click", () => this.toggleSidebar(false));
+
+    document.getElementById("brand-link").addEventListener("click", (e) => {
+      e.preventDefault();
+      this.setViewMode("lesson");
+    });
+
+    this.$.btnPlayground.addEventListener("click", () => {
+      this.setViewMode(this.viewMode === "playground" ? "lesson" : "playground");
+    });
+
+    this.$.btnRoadmap.addEventListener("click", () => {
+      this.setViewMode(this.viewMode === "roadmap" ? "lesson" : "roadmap");
+    });
+
+    this.$.btnTheme.addEventListener("click", () => {
+      const next = this.state.theme === "dark" ? "light" : "dark";
+      this.state.theme = next;
+      this.applyTheme(next);
+      this.editor.setTheme(next);
+      this.saveState();
+    });
+
+    this.$.btnAutocomplete.addEventListener("click", () => {
+      this.state.autocomplete = !this.state.autocomplete;
+      this.editor.setAutocomplete(this.state.autocomplete);
+      this.updateAutocompleteButton();
+      this.saveState();
+    });
+
+    this.$.btnResetCode.addEventListener("click", () => {
+      this.exitStepMode();
+      if (this.viewMode === "playground") {
+        this.editor.setValue("");
+      } else {
+        const task = this.getActiveTask(this.getCurrentLesson());
+        this.editor.setValue(task.starterCode || "");
+      }
+      this.editor.focus();
+      this.clearOutput();
+    });
+
+    this.$.btnStep.addEventListener("click", () => this.startStepTrace());
+    this.$.btnRun.addEventListener("click", () => this.runCode());
+    this.$.btnCheck.addEventListener("click", () => this.checkCode());
+    this.$.btnStop.addEventListener("click", () => {
+      this.runner.stop();
+      this.setRunningState(false);
+      this.exitStepMode();
+      this.renderConsoleOutput({
+        ok: false,
+        stdout: "",
+        error: {
+          type: "Interrupted",
+          diagnosis: "Execution was stopped. Check for an infinite loop if your program did not finish.",
+          traceback: "Execution stopped by user.",
+        },
+      });
+    });
+
+    document.querySelectorAll(".output-tab").forEach((tab) => {
+      tab.addEventListener("click", () => this.switchOutputTab(tab.dataset.tab));
+    });
+
+    document.getElementById("btn-export").addEventListener("click", () => this.exportProgress());
+    const importFile = document.getElementById("import-file");
+    document.getElementById("btn-import").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", (e) => this.importProgress(e));
+    document.getElementById("btn-reset-all").addEventListener("click", () => {
+      if (confirm("Reset all saved code and progress?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem("pyforge_state_v2");
+        this.state = loadState();
+        this.taskMode = "main";
+        this.hintLevel = {};
+        this.solutionOpen = {};
+        this.beatProgress = {};
+        this.predictAnswers = {};
+        this.snippetOutputs = {};
+        this.cards24State = null;
+        this.applyTheme(this.state.theme);
+        this.editor.setTheme(this.state.theme);
+        this.editor.setAutocomplete(this.state.autocomplete);
+        this.updateAutocompleteButton();
+        this.openLesson("1.1", "main");
+        this.toggleSidebar(false);
+      }
+    });
+
+    this.$.sampleInputField.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        this.runCode();
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      if (this._syncingHash) return;
+      const route = this._parseHash();
+      if (route.mode === "roadmap") {
+        this.setViewMode("roadmap", { updateHash: false });
+      } else if (route.mode === "playground") {
+        this.setViewMode("playground", { updateHash: false });
+      } else if (route.lessonId && route.lessonId !== this.state.currentLessonId) {
+        this.openLesson(route.lessonId, "main", { updateHash: false });
+      } else if (this.viewMode !== "lesson") {
+        this.setViewMode("lesson", { updateHash: false });
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        this.toggleSidebar(false);
+      }
+    });
+  }
+
+  initSplitResizers() {
+    const splitV = document.getElementById("split-v");
+    let draggingV = false;
+    splitV.addEventListener("mousedown", () => {
+      draggingV = true;
+      splitV.classList.add("dragging");
+      document.body.style.userSelect = "none";
+      document.body.style.cursor = "col-resize";
+    });
+    splitV.addEventListener("dblclick", () => {
+      this.$.lessonPane.style.width = "48%";
+    });
+
+    const splitH = document.getElementById("split-h");
+    let draggingH = false;
+    splitH.addEventListener("mousedown", () => {
+      draggingH = true;
+      splitH.classList.add("dragging");
+      document.body.style.userSelect = "none";
+      document.body.style.cursor = "row-resize";
+    });
+    splitH.addEventListener("dblclick", () => {
+      this.$.outputDeck.style.height = "36%";
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (draggingV) {
+        const pct = (e.clientX / window.innerWidth) * 100;
+        this.$.lessonPane.style.width = `${Math.min(68, Math.max(28, pct))}%`;
+      } else if (draggingH) {
+        const rect = this.$.workbenchPane.getBoundingClientRect();
+        const pct = ((rect.bottom - e.clientY) / rect.height) * 100;
+        this.$.outputDeck.style.height = `${Math.min(68, Math.max(18, pct))}%`;
+      }
+    });
+
+    const stopDrag = () => {
+      if (draggingV || draggingH) {
+        draggingV = false;
+        draggingH = false;
+        splitV.classList.remove("dragging");
+        splitH.classList.remove("dragging");
+        document.body.style.userSelect = "";
+        document.body.style.cursor = "";
+      }
+    };
+    window.addEventListener("mouseup", stopDrag);
+    window.addEventListener("blur", stopDrag);
+  }
+
+  applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    this.$.iconSun.classList.toggle("hidden", theme !== "dark");
+    this.$.iconMoon.classList.toggle("hidden", theme === "dark");
+  }
+
+  updateAutocompleteButton() {
+    const on = this.state.autocomplete;
+    this.$.btnAutocomplete.textContent = on ? "Autocomplete: On" : "Autocomplete: Off";
+    this.$.btnAutocomplete.classList.toggle("active", on);
+  }
+
+  toggleSidebar(force) {
+    const open = typeof force === "boolean" ? force : !this.$.sidebar.classList.contains("open");
+    this.$.sidebar.classList.toggle("open", open);
+    this.$.sidebarBackdrop.classList.toggle("hidden", !open);
+    if (open) {
+      const activeBtn = this.$.sidebarNav.querySelector(".nav-lesson-btn.active");
+      if (activeBtn) activeBtn.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  setViewMode(mode, { updateHash = true } = {}) {
+    this.exitStepMode();
+    this.viewMode = mode;
+
+    this.$.workspace.classList.toggle("hidden", mode === "roadmap");
+    this.$.workspace.classList.toggle("playground-mode", mode === "playground");
+    this.$.roadmapView.classList.toggle("hidden", mode !== "roadmap");
+    this.$.btnRoadmap.classList.toggle("active", mode === "roadmap");
+    this.$.btnPlayground.classList.toggle("active", mode === "playground");
+
+    if (mode === "roadmap") {
+      this.renderRoadmapView();
+      this.renderTopbar();
+      if (updateHash) this._updateHash("#curriculum");
+    } else if (mode === "playground") {
+      if (this.editorTarget !== "playground") {
+        this.editorTarget = "playground";
+        this.editor.setValue(this.state.playgroundCode || "", { silent: true });
+        this.clearOutput();
+      }
+      this.$.sampleInputWrap.classList.remove("hidden");
+      this.$.sampleInputField.value = "";
+      this.$.btnResetCode.textContent = "Clear";
+      this.renderTopbar();
+      this.editor.focus();
+      if (updateHash) this._updateHash("#playground");
+    } else {
+      if (this.editorTarget !== "lesson") {
+        this.editorTarget = "lesson";
+        this.editor.setValue(this.getInitialCodeForCurrentTask(), { silent: true });
+        this.clearOutput();
+      }
+      this.syncSampleInputBar();
+      this.renderTopbar();
+      if (updateHash) this._updateHash(`#${this.state.currentLessonId}`);
+    }
+  }
+
+  openLesson(lessonId, taskMode = "main", { updateHash = true } = {}) {
+    if (!LESSON_MAP.has(lessonId)) return;
+    this.exitStepMode();
+    this.state.currentLessonId = lessonId;
+    this.taskMode = taskMode;
+    this.cards24State = null;
+    this.saveState();
+    this.viewMode = "lesson";
+    this.editorTarget = "lesson";
+    this.$.workspace.classList.remove("hidden", "playground-mode");
+    this.$.roadmapView.classList.add("hidden");
+    this.$.btnRoadmap.classList.remove("active");
+    this.$.btnPlayground.classList.remove("active");
+    this.toggleSidebar(false);
+
+    this.editor.setValue(this.getInitialCodeForCurrentTask(), { silent: true });
+    this.clearOutput();
+    this.renderAll();
+    this.$.lessonPane.scrollTop = 0;
+    if (updateHash) this._updateHash(`#${lessonId}`);
+  }
+
+  handleCodeChange(code) {
+    if (this.traceState) this.exitStepMode();
+    if (this.editorTarget === "playground") {
+      this.state.playgroundCode = code;
+      this.saveState();
+      return;
+    }
+    const lesson = this.getCurrentLesson();
+    const rec = this.getLessonRecord(lesson.id);
+    if (this.taskMode === "variant") rec.variantCode = code;
+    else rec.code = code;
+    this.saveState();
+  }
+
+  renderAll() {
+    this.renderTopbar();
+    this.renderSidebar();
+    this.renderLessonPane();
+    this.syncSampleInputBar();
+  }
+
+  renderTopbar() {
+    if (this.viewMode === "playground") {
+      this.$.topbarCrumb.innerHTML = `<strong>Playground</strong>`;
+    } else if (this.viewMode === "roadmap") {
+      this.$.topbarCrumb.innerHTML = `<strong>Curriculum</strong>`;
+    } else {
+      const lesson = this.getCurrentLesson();
+      this.$.topbarCrumb.innerHTML = `<strong>${escapeHtml(lesson.number)} ${escapeHtml(lesson.title)}</strong>`;
+    }
+    const doneCount = LESSONS.filter((l) => this.getLessonRecord(l.id).passed).length;
+    this.$.progressText.textContent = `${doneCount} / ${LESSONS.length}`;
+  }
+
+  renderSidebar() {
+    const currentId = this.state.currentLessonId;
+    let html = `<div class="nav-section-label">Stage 1 · Python Basics</div>`;
+
+    for (const ch of ROADMAP.stage1) {
+      const chLessons = getLessonsByChapter(ch.id);
+      const done = chLessons.filter((l) => this.getLessonRecord(l.id).passed).length;
+      html += `<div class="nav-chapter">
+        <div class="nav-chapter-title">
+          <span>${ch.number}. ${escapeHtml(ch.title)}</span>
+          <span class="nav-chapter-badge">${done}/${chLessons.length}</span>
+        </div>`;
+      for (const l of chLessons) {
+        const rec = this.getLessonRecord(l.id);
+        const activeClass = l.id === currentId && this.viewMode === "lesson" ? "active" : "";
+        const miniTag = l.isMiniProgram ? `<span class="nav-mini-tag">Mini</span>` : "";
+        html += `
+          <button class="nav-lesson-btn ${activeClass}" data-lesson="${l.id}">
+            <span class="status-icon ${rec.passed ? "done" : ""}">${rec.passed ? "✓" : ""}</span>
+            <span class="nav-lesson-num">${l.number}</span>
+            <span class="nav-lesson-name">${escapeHtml(l.title)}</span>
+            ${miniTag}
+          </button>`;
+      }
+      html += `</div>`;
+    }
+
+    html += `<div class="nav-section-label">Stage 2 · Dev Tools</div>`;
+    for (const ch of ROADMAP.stage2) {
+      html += `<div class="nav-chapter">
+        <div class="nav-chapter-title locked">
+          <span>${ch.number}. ${escapeHtml(ch.title)}</span>
+          <span class="nav-chapter-badge">Next</span>
+        </div>
+      </div>`;
+    }
+
+    html += `<div class="nav-section-label">Stage 3 · Projects</div>`;
+    for (const tr of ROADMAP.stage3) {
+      html += `<div class="nav-chapter">
+        <div class="nav-chapter-title locked">
+          <span>${escapeHtml(tr.title)}</span>
+          <span class="nav-chapter-badge">Next</span>
+        </div>
+      </div>`;
+    }
+
+    this.$.sidebarNav.innerHTML = html;
+    this.$.sidebarNav.querySelectorAll(".nav-lesson-btn").forEach((btn) => {
+      btn.addEventListener("click", () => this.openLesson(btn.dataset.lesson, "main"));
+    });
+  }
+
+  syncSampleInputBar() {
+    if (this.viewMode === "playground") {
+      this.$.sampleInputWrap.classList.remove("hidden");
+      return;
+    }
+    const lesson = this.getCurrentLesson();
+    const task = this.getActiveTask(lesson);
+    if (task.usesInput) {
+      this.$.sampleInputWrap.classList.remove("hidden");
+      this.$.sampleInputField.value = (task.defaultSampleInputs || []).join(" | ");
+    } else {
+      this.$.sampleInputWrap.classList.add("hidden");
+      this.$.sampleInputField.value = "";
+    }
+    this.$.btnResetCode.textContent = task.starterCode ? "Reset" : "Clear";
+  }
+
+  renderSingleBlock(lesson, block, idx) {
+    if (block.type === "p") {
+      return `<p>${block.html}</p>`;
+    }
+    if (block.type === "code") {
+      const savedOut = this.snippetOutputs[`${lesson.id}:${idx}`];
+      const outClass = savedOut
+        ? `code-block-out${savedOut.state === "error" ? " error" : savedOut.state === "pending" ? " pending" : ""}`
+        : "code-block-out hidden";
+      const outText = savedOut ? escapeHtml(savedOut.text) : "";
+      return `
+        <div class="code-block">
+          <pre class="code-block-pre">${escapeHtml(block.code)}</pre>
+          <button class="code-run-btn" data-run-block="${idx}">Run</button>
+          <pre id="code-out-${idx}" class="${outClass}">${outText}</pre>
+        </div>`;
+    }
+    if (block.type === "table") {
+      const ths = block.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+      const trs = block.rows
+        .map(
+          (row) =>
+            `<tr>${row
+              .map((cell, ci) => `<td class="${ci === row.length - 1 ? "desc" : ""}">${escapeHtml(cell)}</td>`)
+              .join("")}</tr>`
+        )
+        .join("");
+      return `<table class="clean-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+    if (block.type === "predict") {
+      const key = `${lesson.id}:${idx}`;
+      const chosen = this.predictAnswers[key];
+      const answered = chosen !== undefined;
+      const codeHtml = block.code ? `<pre class="predict-code">${escapeHtml(block.code)}</pre>` : "";
+      const optsHtml = block.options
+        .map((opt, oi) => {
+          let cls = "predict-opt";
+          if (answered) {
+            if (oi === block.correctIndex) cls += " correct";
+            else if (oi === chosen) cls += " wrong";
+          }
+          return `<button class="${cls}" data-predict-idx="${idx}" data-opt-idx="${oi}" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+        })
+        .join("");
+      const feedbackHtml = answered
+        ? `<p class="predict-feedback">${block.explanation}</p>`
+        : "";
+      return `
+        <div class="predict-block">
+          <div class="predict-question">${block.question}</div>
+          ${codeHtml}
+          <div class="predict-options">${optsHtml}</div>
+          ${feedbackHtml}
+        </div>`;
+    }
+    return "";
+  }
+
+  buildCards24WidgetHtml() {
+    const st = this.cards24State;
+    const isLoading = Boolean(st && st.loading);
+    const cardsHtml = st && st.cards
+      ? st.cards.map((n) => `<span class="mini-24-card">${escapeHtml(n)}</span>`).join("")
+      : `<span class="mini-24-card">?</span><span class="mini-24-card">?</span><span class="mini-24-card">?</span><span class="mini-24-card">?</span>`;
+    const ansHtml = st && st.revealed && st.expr
+      ? `<div class="mini-24-answer">${escapeHtml(st.expr)} = 24</div>`
+      : "";
+    const errHtml = st && st.error
+      ? `<div class="mini-24-error">${escapeHtml(st.error)}</div>`
+      : "";
+
+    return `
+      <div class="mini-24-widget">
+        <div class="mini-24-head">
+          <span class="mini-24-label">Interactive 24-Point Table (runs your deal_24())</span>
+        </div>
+        <div class="mini-24-cards">${cardsHtml}</div>
+        <div class="mini-24-actions">
+          <button class="toolbar-btn" id="btn-24-deal" ${isLoading ? "disabled" : ""}>${isLoading ? "Dealing…" : "Deal 4 Cards"}</button>
+          <button class="toolbar-btn" id="btn-24-reveal" ${!(st && st.cards && !st.revealed && !isLoading) ? "disabled" : ""}>Reveal Solution</button>
+        </div>
+        ${ansHtml}
+        ${errHtml}
+      </div>`;
+  }
+
+  renderLessonPane() {
+    const lesson = this.getCurrentLesson();
+    const chapter = ROADMAP.stage1.find((c) => c.id === lesson.chapterId);
+    const rec = this.getLessonRecord(lesson.id);
+    const task = this.getActiveTask(lesson);
+    const idx = LESSONS.findIndex((l) => l.id === lesson.id);
+    const prevLesson = idx > 0 ? LESSONS[idx - 1] : null;
+    const nextLesson = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+
+    const beats = splitBodyIntoBeats(lesson.body || []);
+    const totalSteps = beats.length + 1; // reading beats + practice
+    const revealed = this.getRevealedBeatCount(lesson, beats.length);
+    const allRevealed = revealed > beats.length;
+
+    const visibleBeats = beats.slice(0, Math.min(revealed, beats.length));
+    const bodyHtml = visibleBeats
+      .map((beat) => beat.map((entry) => this.renderSingleBlock(lesson, entry.block, entry.idx)).join(""))
+      .join("");
+
+    let continueRowHtml = "";
+    if (!allRevealed) {
+      const nextLabel = revealed === beats.length ? "Continue to Practice →" : "Continue →";
+      continueRowHtml = `
+        <div class="beat-continue-row">
+          <button class="beat-continue-btn" id="btn-beat-next">${nextLabel}</button>
+          <span class="beat-progress">${revealed} / ${totalSteps}</span>
+        </div>`;
+    }
+
+    let practiceHtml = "";
+    if (allRevealed) {
+      const specsHtml = task.specs.map((s) => `<li>${s}</li>`).join("");
+      const sampleFilesHtml = task.sampleFiles
+        ? Object.entries(task.sampleFiles)
+            .map(
+              ([fname, content]) => `
+              <div class="io-card single">
+                <div>
+                  <div class="io-col-label">Preloaded file: ${escapeHtml(fname)}</div>
+                  <pre class="io-val">${escapeHtml(content)}</pre>
+                </div>
+              </div>`
+            )
+            .join("")
+        : "";
+      const examplesHtml = (task.examples || [])
+        .map((ex) => {
+          if (ex.input === null || ex.input === undefined) {
+            return `<div class="io-card single">
+              <div><div class="io-col-label">Expected output</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
+            </div>`;
+          }
+          return `<div class="io-card">
+            <div><div class="io-col-label">Input</div><pre class="io-val">${escapeHtml(ex.input)}</pre></div>
+            <div><div class="io-col-label">Expected output</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
+          </div>`;
+        })
+        .join("");
+
+      const hintsHtml = this.buildHintsHtml(lesson, task);
+      const widgetHtml = task.widget === "cards24" ? this.buildCards24WidgetHtml() : "";
+      const isPassed = this.taskMode === "variant" ? rec.variantPassed : rec.passed;
+      const passedHtml = isPassed ? this.buildPassedHtml(lesson, rec, nextLesson) : "";
+
+      const switchLink =
+        this.taskMode === "variant"
+          ? `<button class="practice-switch-link" id="btn-switch-task">Back to main exercise</button>`
+          : lesson.variant && rec.passed
+          ? `<button class="practice-switch-link" id="btn-switch-task">Try extra problem</button>`
+          : "";
+
+      const headingPrefix = lesson.isMiniProgram && this.taskMode === "main" ? "Mini-Program" : "Practice";
+
+      practiceHtml = `
+        <hr class="section-divider">
+        <div class="practice-heading">
+          <h2 class="practice-title">${headingPrefix}: ${escapeHtml(task.title)}</h2>
+          ${switchLink}
+        </div>
+        <div class="prose"><p>${task.prompt}</p></div>
+        <ul class="task-specs">${specsHtml}</ul>
+        <div class="io-examples">${sampleFilesHtml}${examplesHtml}</div>
+        ${widgetHtml}
+        ${hintsHtml}
+        ${passedHtml}`;
+    }
+
+    const expandToggleHtml = !allRevealed
+      ? `<button class="lesson-expand-btn" id="btn-expand-all">Show all</button>`
+      : "";
+
+    this.$.lessonContent.innerHTML = `
+      <div class="lesson-top-row">
+        <div class="lesson-chapter-tag">Chapter ${chapter.number}: ${escapeHtml(chapter.title)} · ${escapeHtml(lesson.number)}</div>
+        ${expandToggleHtml}
+      </div>
+      <h1 class="lesson-title">${escapeHtml(lesson.title)}</h1>
+
+      <div class="prose">${bodyHtml}</div>
+      ${continueRowHtml}
+      ${practiceHtml}
+
+      <div class="lesson-footer-nav">
+        ${prevLesson ? `<button class="toolbar-btn" id="btn-prev-lesson">← ${prevLesson.number} ${escapeHtml(prevLesson.title)}</button>` : `<span></span>`}
+        ${nextLesson ? `<button class="toolbar-btn" id="btn-next-lesson">${nextLesson.number} ${escapeHtml(nextLesson.title)} →</button>` : `<button class="toolbar-btn" id="btn-all-curriculum">Curriculum →</button>`}
+      </div>
+    `;
+
+    this.bindLessonEvents(lesson, beats.length, prevLesson, nextLesson);
+  }
+
+  buildHintsHtml(lesson, task) {
+    const key = `${lesson.id}:${this.taskMode}`;
+    const shownCount = this.hintLevel[key] || 0;
+    const showSol = Boolean(this.solutionOpen[key]);
+    const totalHints = (task.hints || []).length;
+
+    let boxesHtml = "";
+    for (let i = 0; i < shownCount && i < totalHints; i++) {
+      boxesHtml += `
+        <div class="hint-box">
+          <div class="hint-box-label">Hint ${i + 1}</div>
+          <div>${task.hints[i]}</div>
+        </div>`;
+    }
+
+    if (showSol && task.solution) {
+      const explain = (task.solution.explain || []).map((li) => `<li>${li}</li>`).join("");
+      boxesHtml += `
+        <div class="hint-box">
+          <div class="hint-box-label">Solution</div>
+          <pre>${escapeHtml(task.solution.code)}</pre>
+          ${explain ? `<ul class="solution-explain">${explain}</ul>` : ""}
+        </div>`;
+    }
+
+    const nextHintBtn =
+      shownCount < totalHints
+        ? `<button class="hint-btn" id="btn-next-hint">${shownCount === 0 ? "Show hint" : `Next hint (${shownCount}/${totalHints})`}</button>`
+        : "";
+
+    const solBtn = !showSol
+      ? `<button class="hint-btn subtle" id="btn-show-solution">Show solution</button>`
+      : "";
+
+    return `
+      <div class="hint-area">
+        ${boxesHtml ? `<div class="revealed-hints">${boxesHtml}</div>` : ""}
+        <div class="hint-actions">${nextHintBtn}${solBtn}</div>
+      </div>`;
+  }
+
+  buildPassedHtml(lesson, rec, nextLesson) {
+    const tips = rec.lastStyleTips || [];
+    const tipHtml = tips.length
+      ? tips.map((t) => `<p class="passed-note">${formatInlineBackticks(t)}</p>`).join("")
+      : "";
+
+    const extraBtn =
+      this.taskMode === "main" && lesson.variant && !rec.variantPassed
+        ? `<button class="toolbar-btn" id="btn-try-variant">Practice one more on this topic</button>`
+        : `<span></span>`;
+
+    const nextBtn = nextLesson
+      ? `<button class="primary-btn" id="btn-postpass-next">Next: ${nextLesson.number} ${escapeHtml(nextLesson.title)} →</button>`
+      : `<button class="primary-btn" id="btn-postpass-roadmap">View Curriculum →</button>`;
+
+    return `
+      <div class="passed-box">
+        <div class="passed-title">✓ Passed</div>
+        ${tipHtml}
+        <div class="passed-actions">
+          ${extraBtn}
+          ${nextBtn}
+        </div>
+      </div>`;
+  }
+
+  async dealCards24() {
+    if (this.isRunning) return;
+    const userCode = this.editor.getValue();
+    if (!userCode.trim()) {
+      this.cards24State = { cards: null, expr: null, revealed: false, error: "Write solve_24() and deal_24() in the editor first." };
+      this.renderLessonPane();
+      return;
+    }
+    this.cards24State = { ...(this.cards24State || {}), loading: true, error: null };
+    this.renderLessonPane();
+    this.setRunningState(true);
+    try {
+      const driver =
+        userCode +
+        `\n\nimport json as _pf_json\n_pf_cards, _pf_expr = deal_24()\nprint("__PYFORGE_24__" + _pf_json.dumps({"cards": list(_pf_cards), "expr": _pf_expr}))\n`;
+      const res = await this.runner.run(driver, []);
+      if (!res.ok) {
+        this.cards24State = {
+          cards: null,
+          expr: null,
+          revealed: false,
+          loading: false,
+          error: res.error ? `${res.error.type}: ${res.error.message}` : "Could not run deal_24().",
+        };
+      } else {
+        const markerLine = res.stdout
+          .split("\n")
+          .reverse()
+          .find((l) => l.startsWith("__PYFORGE_24__"));
+        if (!markerLine) {
+          this.cards24State = { cards: null, expr: null, revealed: false, loading: false, error: "deal_24() did not return a (cards, solution) pair." };
+        } else {
+          const parsed = JSON.parse(markerLine.slice("__PYFORGE_24__".length));
+          this.cards24State = { cards: parsed.cards, expr: parsed.expr, revealed: false, loading: false, error: null };
+        }
+      }
+    } catch (err) {
+      this.cards24State = { cards: null, expr: null, revealed: false, loading: false, error: err.message };
+    } finally {
+      this.setRunningState(false);
+      this.renderLessonPane();
+    }
+  }
+
+  bindLessonEvents(lesson, totalBeats, prevLesson, nextLesson) {
+    document.getElementById("btn-beat-next")?.addEventListener("click", () => {
+      const cur = this.getRevealedBeatCount(lesson, totalBeats);
+      this.beatProgress[lesson.id] = cur + 1;
+      this.renderLessonPane();
+      const target =
+        this.$.lessonContent.querySelector(".beat-continue-row") ||
+        this.$.lessonContent.querySelector(".practice-heading");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    document.getElementById("btn-expand-all")?.addEventListener("click", () => {
+      this.beatProgress[lesson.id] = totalBeats + 1;
+      this.renderLessonPane();
+    });
+
+    this.$.lessonContent.querySelectorAll("[data-predict-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const blockIdx = Number(btn.dataset.predictIdx);
+        const optIdx = Number(btn.dataset.optIdx);
+        this.predictAnswers[`${lesson.id}:${blockIdx}`] = optIdx;
+        this.renderLessonPane();
+      });
+    });
+
+    this.$.lessonContent.querySelectorAll("[data-run-block]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const idx = Number(btn.dataset.runBlock);
+        const block = lesson.body[idx];
+        const outEl = document.getElementById(`code-out-${idx}`);
+        if (!block || !outEl) return;
+        const key = `${lesson.id}:${idx}`;
+        btn.disabled = true;
+        outEl.className = "code-block-out pending";
+        outEl.textContent = "Running…";
+        this.snippetOutputs[key] = { text: "Running…", state: "pending" };
+        try {
+          const res = await this.runner.run(block.code, [], block.files || null);
+          const text = res.ok
+            ? (res.stdout || "(no output)").trimEnd()
+            : res.error?.traceback || "Error running example";
+          const state = res.ok ? "ok" : "error";
+          this.snippetOutputs[key] = { text, state };
+          const liveOut = document.getElementById(`code-out-${idx}`);
+          if (liveOut) {
+            liveOut.className = `code-block-out${state === "error" ? " error" : ""}`;
+            liveOut.textContent = text;
+          }
+        } catch (err) {
+          this.snippetOutputs[key] = { text: err.message, state: "error" };
+          const liveOut = document.getElementById(`code-out-${idx}`);
+          if (liveOut) {
+            liveOut.className = "code-block-out error";
+            liveOut.textContent = err.message;
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    document.getElementById("btn-24-deal")?.addEventListener("click", () => this.dealCards24());
+    document.getElementById("btn-24-reveal")?.addEventListener("click", () => {
+      if (this.cards24State) {
+        this.cards24State.revealed = true;
+        this.renderLessonPane();
+      }
+    });
+
+    document.getElementById("btn-switch-task")?.addEventListener("click", () => {
+      this.openLesson(lesson.id, this.taskMode === "variant" ? "main" : "variant");
+    });
+
+    document.getElementById("btn-next-hint")?.addEventListener("click", () => {
+      const key = `${lesson.id}:${this.taskMode}`;
+      this.hintLevel[key] = (this.hintLevel[key] || 0) + 1;
+      this.renderLessonPane();
+    });
+
+    document.getElementById("btn-show-solution")?.addEventListener("click", () => {
+      const key = `${lesson.id}:${this.taskMode}`;
+      this.solutionOpen[key] = true;
+      this.renderLessonPane();
+    });
+
+    document.getElementById("btn-try-variant")?.addEventListener("click", () => this.openLesson(lesson.id, "variant"));
+    document.getElementById("btn-postpass-next")?.addEventListener("click", () => {
+      if (nextLesson) this.openLesson(nextLesson.id, "main");
+    });
+    document.getElementById("btn-postpass-roadmap")?.addEventListener("click", () => this.setViewMode("roadmap"));
+    document.getElementById("btn-prev-lesson")?.addEventListener("click", () => {
+      if (prevLesson) this.openLesson(prevLesson.id, "main");
+    });
+    document.getElementById("btn-next-lesson")?.addEventListener("click", () => {
+      if (nextLesson) this.openLesson(nextLesson.id, "main");
+    });
+    document.getElementById("btn-all-curriculum")?.addEventListener("click", () => this.setViewMode("roadmap"));
+  }
+
+  parseSampleInputs() {
+    const raw = this.$.sampleInputField.value;
+    if (raw === "") return [];
+    if (!raw.includes("|")) return [raw];
+    const parts = raw.split("|");
+    return parts.map((part, idx) => {
+      let s = part;
+      if (idx > 0 && s.startsWith(" ")) s = s.slice(1);
+      if (idx < parts.length - 1 && s.endsWith(" ")) s = s.slice(0, -1);
+      return s;
+    });
+  }
+
+  setRunningState(running) {
+    this.isRunning = running;
+    this.$.btnRun.disabled = running;
+    this.$.btnStep.disabled = running;
+    this.$.btnCheck.disabled = running;
+    this.$.btnStop.classList.toggle("hidden", !running);
+  }
+
+  switchOutputTab(tabName) {
+    document.querySelectorAll(".output-tab").forEach((t) => {
+      t.classList.toggle("active", t.dataset.tab === tabName);
+    });
+    this.$.panelConsole.classList.toggle("active", tabName === "console");
+    this.$.panelTests.classList.toggle("active", tabName === "tests");
+    this.$.panelVisual.classList.toggle("active", tabName === "visual");
+  }
+
+  clearOutput() {
+    this.exitStepMode();
+    this.editor.clearErrorLine();
+    this.$.panelConsole.innerHTML = `<div class="empty-output">Click <strong>Run</strong> to test your code, <strong>Step</strong> to trace line by line${this.viewMode === "playground" ? "." : ", or <strong>Check</strong> to verify your solution."}</div>`;
+    this.$.panelTests.innerHTML = `<div class="empty-output">Click <strong>Check</strong> to run the tests for this exercise.</div>`;
+    this.$.panelVisual.innerHTML = "";
+    this.$.tabVisual.classList.add("hidden");
+    this.$.testBadge.classList.add("hidden");
+    this.$.visualBadge.classList.add("hidden");
+    this.switchOutputTab("console");
+  }
+
+  /* ---------- Step-by-Step Tracer ---------- */
+
+  exitStepMode() {
+    if (this.traceState) {
+      this.traceState = null;
+      this.editor.clearStepLine();
+    }
+  }
+
+  async startStepTrace() {
+    if (this.isRunning) return;
+    const code = this.editor.getValue();
+    this.editor.clearErrorLine();
+    this.switchOutputTab("console");
+
+    if (!code.trim()) {
+      this.$.panelConsole.innerHTML = `<div class="empty-output">Write some Python code in the editor first.</div>`;
+      return;
+    }
+
+    this.setRunningState(true);
+    try {
+      const files =
+        this.viewMode === "lesson" ? this.getActiveTask(this.getCurrentLesson()).sampleFiles || null : null;
+      const res = await this.runner.trace(code, this.parseSampleInputs(), files);
+      if (!res.steps || res.steps.length === 0) {
+        this.renderConsoleOutput({ ok: false, stdout: "", error: res.error });
+        if (res.error?.line) this.editor.setErrorLine(res.error.line);
+        return;
+      }
+      this.traceState = {
+        steps: res.steps,
+        index: 0,
+        truncated: res.truncated,
+        onlyDefs: Boolean(res.onlyDefs),
+        error: res.error,
+      };
+      this.renderStepView();
+    } catch (err) {
+      this.$.panelConsole.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>Step Error</strong> — ${escapeHtml(err.message)}</div></div>`;
+    } finally {
+      this.setRunningState(false);
+    }
+  }
+
+  renderStepView() {
+    if (!this.traceState) return;
+    const { steps, index, truncated, onlyDefs, error } = this.traceState;
+    const step = steps[index];
+    const prevStep = index > 0 ? steps[index - 1] : null;
+    const isLast = index === steps.length - 1;
+
+    this.editor.setStepLine(step.line);
+
+    const prevMap = new Map();
+    if (prevStep && prevStep.scope === step.scope) {
+      for (const v of prevStep.vars) prevMap.set(v.name, v.value);
+    }
+
+    const varsRows = step.vars.length
+      ? `<table class="step-vars-table">${step.vars
+          .map((v) => {
+            const changed = prevStep && prevStep.scope === step.scope && prevMap.get(v.name) !== v.value;
+            return `<tr class="${changed ? "step-var-changed" : ""}"><td class="step-var-name">${escapeHtml(v.name)}</td><td>${escapeHtml(v.value)}</td><td class="step-var-type">${escapeHtml(v.type)}</td></tr>`;
+          })
+          .join("")}</table>`
+      : `<div class="empty-output">No local variables yet.</div>`;
+
+    const retHtml =
+      step.returnVal !== null && step.returnVal !== undefined
+        ? `<div style="margin-top:6px;font-family:var(--font-mono);font-size:12px;color:var(--green);">returns ${escapeHtml(step.returnVal)}</div>`
+        : "";
+
+    const outHtml = step.stdout
+      ? `<pre class="console-pre">${escapeHtml(step.stdout)}</pre>`
+      : `<div class="empty-output">(no output yet)</div>`;
+
+    let phaseLabel = `Line ${step.line} · ${step.scope}`;
+    if (step.event === "return" && step.scope === "main") {
+      phaseLabel = `Done (after line ${step.line}) · main`;
+    } else if (step.event === "return") {
+      phaseLabel = `Returning · line ${step.line} · ${step.scope}`;
+    }
+
+    const defsTip =
+      onlyDefs
+        ? `<div class="step-tip">This file defines functions or classes without calling them yet. Add a temporary test call at the bottom (e.g., <code>print(...)</code>) and click <strong>Step</strong> again to trace inside it.</div>`
+        : "";
+
+    const tailNote =
+      isLast && error
+        ? `<div class="error-card" style="margin-top:10px;"><div class="error-diagnosis"><strong>${escapeHtml(error.type)}</strong> (line ${error.line}) — ${escapeHtml(error.diagnosis)}</div><pre class="error-traceback">${escapeHtml(error.traceback)}</pre></div>`
+        : isLast && truncated
+        ? `<div class="empty-output" style="margin-top:8px;">Trace paused at ${steps.length} steps to keep the browser fast.</div>`
+        : "";
+
+    this.$.panelConsole.innerHTML = `
+      <div class="step-bar">
+        <span class="step-bar-info">Step ${index + 1} / ${steps.length} · ${escapeHtml(phaseLabel)}</span>
+        <div class="step-bar-controls">
+          <button class="toolbar-btn" id="btn-step-prev" ${index === 0 ? "disabled" : ""}>← Prev</button>
+          <button class="primary-btn" id="btn-step-next" ${isLast ? "disabled" : ""}>Next →</button>
+          <button class="toolbar-btn" id="btn-step-exit">Exit</button>
+        </div>
+      </div>
+      <div class="step-grid">
+        <div class="step-card">
+          <div class="step-card-title">Variables (${escapeHtml(step.scope)})</div>
+          ${varsRows}
+          ${retHtml}
+        </div>
+        <div class="step-card">
+          <div class="step-card-title">Output so far</div>
+          ${outHtml}
+        </div>
+      </div>
+      ${defsTip}
+      ${tailNote}
+    `;
+
+    document.getElementById("btn-step-prev")?.addEventListener("click", () => {
+      if (this.traceState && this.traceState.index > 0) {
+        this.traceState.index--;
+        this.renderStepView();
+      }
+    });
+    document.getElementById("btn-step-next")?.addEventListener("click", () => {
+      if (this.traceState && this.traceState.index < this.traceState.steps.length - 1) {
+        this.traceState.index++;
+        this.renderStepView();
+      }
+    });
+    document.getElementById("btn-step-exit")?.addEventListener("click", () => {
+      this.exitStepMode();
+      this.clearOutput();
+    });
+  }
+
+  /* ---------- Run & Check ---------- */
+
+  async runCode() {
+    if (this.isRunning) return;
+    this.exitStepMode();
+    const code = this.editor.getValue();
+    this.editor.clearErrorLine();
+    this.switchOutputTab("console");
+
+    if (!code.trim()) {
+      this.$.panelConsole.innerHTML = `<div class="empty-output">Write some Python code in the editor first.</div>`;
+      return;
+    }
+
+    this.setRunningState(true);
+    try {
+      const files =
+        this.viewMode === "lesson" ? this.getActiveTask(this.getCurrentLesson()).sampleFiles || null : null;
+      const res = await this.runner.run(code, this.parseSampleInputs(), files);
+      this.renderConsoleOutput(res);
+      if (res.images && res.images.length) {
+        this.renderVisualImages(res.images);
+      }
+      if (!res.ok && res.error?.line) {
+        this.editor.setErrorLine(res.error.line);
+      }
+    } catch (err) {
+      this.$.panelConsole.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>Notice</strong> — ${escapeHtml(err.message)}</div></div>`;
+    } finally {
+      this.setRunningState(false);
+    }
+  }
+
+  renderConsoleOutput(res) {
+    let html = "";
+    if (res.stdout) {
+      html += `<pre class="console-pre">${escapeHtml(res.stdout)}</pre>`;
+    }
+    if (res.stderr) {
+      html += `<pre class="console-pre" style="color:var(--red)">${escapeHtml(res.stderr)}</pre>`;
+    }
+    if (!res.ok && res.error) {
+      html += `
+        <div class="error-card">
+          <div class="error-diagnosis">
+            <strong>${escapeHtml(res.error.type)}</strong>${res.error.line ? ` (line ${res.error.line})` : ""} — ${escapeHtml(res.error.diagnosis)}
+          </div>
+          <pre class="error-traceback">${escapeHtml(res.error.traceback)}</pre>
+        </div>`;
+    } else if (!res.stdout && !res.stderr) {
+      html += `<div class="empty-output">Finished with no printed output.</div>`;
+    }
+    this.$.panelConsole.innerHTML = html;
+  }
+
+  renderVisualImages(images) {
+    this.$.tabVisual.classList.remove("hidden");
+    this.$.panelVisual.innerHTML = images
+      .map((src) => `<img class="visual-img" src="${src}" alt="Plot output">`)
+      .join("");
+    this.$.visualBadge.textContent = String(images.length);
+    this.$.visualBadge.className = "tab-badge pass";
+    this.$.visualBadge.classList.remove("hidden");
+  }
+
+  async checkCode() {
+    if (this.isRunning || this.viewMode !== "lesson") return;
+    this.exitStepMode();
+    const code = this.editor.getValue();
+    const lesson = this.getCurrentLesson();
+    const task = this.getActiveTask(lesson);
+    const rec = this.getLessonRecord(lesson.id);
+
+    this.editor.clearErrorLine();
+    this.switchOutputTab("tests");
+
+    if (!code.trim()) {
+      this.$.panelTests.innerHTML = `<div class="empty-output">Write your solution before clicking Check.</div>`;
+      return;
+    }
+
+    this.setRunningState(true);
+    try {
+      const res = await this.runner.check(code, {
+        tests: task.tests,
+        astConstraints: task.astConstraints || [],
+      });
+
+      this.renderTestResults(res);
+
+      if (res.syntaxError && res.syntaxError.line) {
+        this.editor.setErrorLine(res.syntaxError.line);
+      } else {
+        const firstErr = (res.results || []).find((r) => r.error && r.error.line);
+        if (firstErr) this.editor.setErrorLine(firstErr.error.line);
+      }
+
+      if (res.allPassed) {
+        rec.lastStyleTips = res.styleTips || [];
+        if (this.taskMode === "variant") rec.variantPassed = true;
+        else rec.passed = true;
+        this.saveState();
+        this.renderTopbar();
+        this.renderSidebar();
+        this.renderLessonPane();
+        const box = this.$.lessonContent.querySelector(".passed-box");
+        if (box) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    } catch (err) {
+      this.$.panelTests.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>Check Error</strong> — ${escapeHtml(err.message)}</div></div>`;
+    } finally {
+      this.setRunningState(false);
+    }
+  }
+
+  renderTestResults(res) {
+    if (res.syntaxError) {
+      this.$.testBadge.textContent = "Syntax";
+      this.$.testBadge.className = "tab-badge fail";
+      this.$.testBadge.classList.remove("hidden");
+      this.$.panelTests.innerHTML = `
+        <div class="error-card">
+          <div class="error-diagnosis">
+            <strong>${escapeHtml(res.syntaxError.type)}</strong> (line ${res.syntaxError.line}) — ${escapeHtml(res.syntaxError.diagnosis)}
+          </div>
+          <pre class="error-traceback">${escapeHtml(res.syntaxError.traceback)}</pre>
+        </div>`;
+      return;
+    }
+
+    const total = res.results.length;
+    const passedCount = res.results.filter((r) => r.passed).length;
+
+    this.$.testBadge.textContent = `${passedCount}/${total}`;
+    this.$.testBadge.className = `tab-badge ${res.allPassed ? "pass" : "fail"}`;
+    this.$.testBadge.classList.remove("hidden");
+
+    let html = `
+      <div class="tests-summary ${res.allPassed ? "pass" : "fail"}">
+        ${res.allPassed ? "All tests passed" : `${passedCount} of ${total} tests passed`}
+      </div>`;
+
+    if (res.constraintError) {
+      html += `
+        <div class="error-card" style="margin-bottom:10px;">
+          <div class="error-diagnosis"><strong>Note</strong> — ${formatInlineBackticks(res.constraintError)}</div>
+        </div>`;
+    }
+
+    html += `<div class="test-case-list">`;
+    for (const r of res.results) {
+      html += `<div class="test-case ${r.passed ? "pass" : "fail"}">
+        <div class="test-case-head">
+          <span>${escapeHtml(r.label)}</span>
+          <span class="test-status-pill ${r.passed ? "pass" : "fail"}">${r.passed ? "PASS" : "FAIL"}</span>
+        </div>`;
+
+      if (!r.passed) {
+        if (r.error) {
+          html += `
+            <div style="padding:10px 12px;border-top:1px solid var(--border);">
+              <div class="error-card" style="margin:0;">
+                <div class="error-diagnosis">
+                  <strong>${escapeHtml(r.error.type)}</strong>${r.error.line ? ` (line ${r.error.line})` : ""} — ${escapeHtml(r.error.diagnosis)}
+                </div>
+                <pre class="error-traceback">${escapeHtml(r.error.traceback)}</pre>
+              </div>
+            </div>`;
+        } else {
+          const inputCol = r.inputDisplay
+            ? `<div><div class="diff-col-label">Input</div><pre class="diff-box">${escapeHtml(r.inputDisplay)}</pre></div>`
+            : "";
+          const actualCol = `<div><div class="diff-col-label">Your Output</div><pre class="diff-box actual-fail">${escapeHtml(r.actual || "(empty)")}</pre></div>`;
+          const expectedCol =
+            r.expected !== null
+              ? `<div><div class="diff-col-label">Expected</div><pre class="diff-box expected-box">${escapeHtml(r.expected)}</pre></div>`
+              : "";
+          const reasonNote = r.reason
+            ? `<div style="padding:8px 12px;border-top:1px solid var(--border);font-size:12.5px;color:var(--red);">${formatInlineBackticks(r.reason)}</div>`
+            : "";
+          html += `<div class="test-diff-grid">${inputCol}${actualCol}${expectedCol}</div>${reasonNote}`;
+        }
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+    this.$.panelTests.innerHTML = html;
+  }
+
+  renderRoadmapView() {
+    const stage1Cards = ROADMAP.stage1
+      .map((ch) => {
+        const chLessons = getLessonsByChapter(ch.id);
+        const done = chLessons.filter((l) => this.getLessonRecord(l.id).passed).length;
+        const pct = chLessons.length ? Math.round((done / chLessons.length) * 100) : 0;
+        return `
+          <div class="chapter-card available" data-open-chapter="${ch.id}">
+            <div class="chapter-card-top">
+              <span>Chapter ${ch.number}</span>
+              <span style="color:var(--green)">${done} / ${chLessons.length} done</span>
+            </div>
+            <h3 class="chapter-card-title">${escapeHtml(ch.title)}</h3>
+            <p class="chapter-card-desc">${escapeHtml(ch.summary)}</p>
+            <p class="chapter-card-desc" style="color:var(--accent);font-size:12px;">Mini-Program: ${escapeHtml(ch.miniProgram)}</p>
+            <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      })
+      .join("");
+
+    const stage3Cards = ROADMAP.stage3
+      .map(
+        (tr) => `
+          <div class="chapter-card planned">
+            <div class="chapter-card-top">
+              <span>${escapeHtml(tr.label)}</span>
+              <span>${escapeHtml(tr.unlock)}</span>
+            </div>
+            <h3 class="chapter-card-title">${escapeHtml(tr.title)}</h3>
+            <p class="chapter-card-desc">${escapeHtml(tr.summary)}</p>
+          </div>`
+      )
+      .join("");
+
+    const stage2Cards = ROADMAP.stage2
+      .map(
+        (ch) => `
+          <div class="chapter-card planned">
+            <div class="chapter-card-top">
+              <span>Chapter ${ch.number}</span>
+              <span>${escapeHtml(ch.mode)}</span>
+            </div>
+            <h3 class="chapter-card-title">${escapeHtml(ch.title)}</h3>
+            <p class="chapter-card-desc">${escapeHtml(ch.summary)}</p>
+          </div>`
+      )
+      .join("");
+
+    this.$.roadmapView.innerHTML = `
+      <div class="page-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Curriculum</h1>
+            <p class="page-subtitle">Seven chapters of Python Basics, branching directly into Projects and Developer Tools in parallel.</p>
+          </div>
+          <button class="toolbar-btn" id="btn-back-to-lesson">Back to Lesson</button>
+        </div>
+
+        <div class="roadmap-group-title">Stage 1 · Python Basics (Chapters 1–7)</div>
+        <div class="chapter-grid">${stage1Cards}</div>
+
+        <div class="roadmap-branch-note">
+          Once you finish Stage 1, <strong>Stage 3 (Tracks 1–3)</strong> and <strong>Stage 2 (Developer Tools)</strong> open in parallel — jump straight into Math/Physics/Astrophysics or 2048 without waiting on Git or virtual environments.
+        </div>
+
+        <div class="roadmap-group-title">Stage 3 · Projects (4 Pure-Python Tracks)</div>
+        <div class="chapter-grid">${stage3Cards}</div>
+
+        <div class="roadmap-group-title">Stage 2 · Files, Debugging & Developer Tools (5 Chapters)</div>
+        <div class="chapter-grid">${stage2Cards}</div>
+      </div>`;
+
+    document.getElementById("btn-back-to-lesson").addEventListener("click", () => this.setViewMode("lesson"));
+    this.$.roadmapView.querySelectorAll("[data-open-chapter]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const chLessons = getLessonsByChapter(card.dataset.openChapter);
+        const firstIncomplete = chLessons.find((l) => !this.getLessonRecord(l.id).passed);
+        this.openLesson((firstIncomplete || chLessons[0]).id, "main");
+      });
+    });
+  }
+
+  exportProgress() {
+    const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "pyforge-progress.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  importProgress(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(String(reader.result));
+        if (imported && typeof imported === "object" && imported.lessons) {
+          this.state = {
+            theme: imported.theme || this.state.theme,
+            autocomplete: imported.autocomplete !== false,
+            currentLessonId: LESSON_MAP.has(imported.currentLessonId) ? imported.currentLessonId : "1.1",
+            playgroundCode: imported.playgroundCode || this.state.playgroundCode,
+            lessons: imported.lessons,
+          };
+          this.saveState();
+          this.hintLevel = {};
+          this.solutionOpen = {};
+          this.beatProgress = {};
+          this.predictAnswers = {};
+          this.snippetOutputs = {};
+          this.cards24State = null;
+          this.applyTheme(this.state.theme);
+          this.editor.setTheme(this.state.theme);
+          this.editor.setAutocomplete(this.state.autocomplete);
+          this.updateAutocompleteButton();
+          this.openLesson(this.state.currentLessonId, "main");
+        }
+      } catch {
+        alert("Could not import progress: invalid JSON file.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
+}
+
+const app = new PyForgeApp();
+app.start();
