@@ -6,6 +6,7 @@ export const CH7_LESSONS = [
     chapterId: "ch7",
     number: "7.1",
     title: "Reading Tracebacks & Debugging",
+    pin: "Read tracebacks bottom-up: exception type + message → failing source line",
     body: [
       {
         type: "p",
@@ -69,6 +70,7 @@ export const CH7_LESSONS = [
     chapterId: "ch7",
     number: "7.2",
     title: "Catching Exceptions with try / except",
+    pin: "<code>try:</code> ... <code>except SpecificError:</code> (never bare <code>except:</code>)",
     body: [
       {
         type: "p",
@@ -155,6 +157,7 @@ export const CH7_LESSONS = [
     chapterId: "ch7",
     number: "7.3",
     title: "Classes, __init__ & self",
+    pin: "<code>class Name:</code> · <code>def __init__(self, ...): self.attr = ...</code>",
     body: [
       {
         type: "p",
@@ -258,6 +261,7 @@ export const CH7_LESSONS = [
     chapterId: "ch7",
     number: "7.4",
     title: "Methods, Object Interaction & __str__",
+    pin: "<code>def __str__(self): return \"...\"</code> · methods can accept <code>other</code> instances",
     body: [
       {
         type: "p",
@@ -326,6 +330,7 @@ export const CH7_LESSONS = [
     number: "7.5",
     title: "Turn-Based Battle Simulator",
     isMiniProgram: true,
+    pin: "Clamp HP with <code>max(0, ...)</code> and <code>min(self.max_hp, ...)</code>",
     body: [
       {
         type: "p",

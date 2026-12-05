@@ -6,6 +6,7 @@ export const CH3_LESSONS = [
     chapterId: "ch3",
     number: "3.1",
     title: "while Loops & Loop State",
+    pin: "<code>while cond:</code> · initialize state before loop → update inside",
     body: [
       {
         type: "p",
@@ -95,6 +96,7 @@ export const CH3_LESSONS = [
     chapterId: "ch3",
     number: "3.2",
     title: "Sentinel Loops, break & continue",
+    pin: "<code>while True:</code> · <code>break</code> (exit) · <code>continue</code> (skip to next pass)",
     body: [
       {
         type: "p",
@@ -182,6 +184,7 @@ export const CH3_LESSONS = [
     chapterId: "ch3",
     number: "3.3",
     title: "for Loops & range()",
+    pin: "<code>for x in iterable:</code> · <code>range(start, stop, step)</code>",
     body: [
       {
         type: "p",
@@ -281,6 +284,7 @@ export const CH3_LESSONS = [
     chapterId: "ch3",
     number: "3.4",
     title: "Tracking Extremes with None",
+    pin: "<code>best = None</code> · <code>if best is None or x &gt; best:</code>",
     body: [
       {
         type: "p",
@@ -362,6 +366,7 @@ export const CH3_LESSONS = [
     chapterId: "ch3",
     number: "3.5",
     title: "Nested Loops & Patterns",
+    pin: "Outer loop = rows · inner loop runs start-to-finish on every row",
     body: [
       {
         type: "p",
@@ -448,6 +453,7 @@ export const CH3_LESSONS = [
     number: "3.6",
     title: "Smart Number Guessing Game",
     isMiniProgram: true,
+    pin: "<code>random.randint(1, 100)</code> (both 1 and 100 inclusive)",
     body: [
       {
         type: "p",

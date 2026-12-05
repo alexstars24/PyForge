@@ -102,7 +102,8 @@ class PyForgeApp {
     this.isRunning = false;
     this.hintLevel = {};
     this.solutionOpen = {};
-    this.beatProgress = {};   // lessonId -> revealed beat count (1-based; Infinity = all)
+    this.lessonPage = {};     // lessonId -> 0-based page index (0..beats.length-1 = reading, beats.length = Practice)
+    this.lessonViewAll = {};  // lessonId -> boolean (quiet opt-in full-page view)
     this.predictAnswers = {}; // `${lessonId}:${blockIdx}` -> selected option index
     this.snippetOutputs = {}; // `${lessonId}:${blockIdx}` -> { text: string, state: "ok"|"error"|"pending" }
     this.cards24State = null; // { cards: number[], expr: string, revealed: boolean, error: string|null, loading?: boolean }
@@ -183,13 +184,12 @@ class PyForgeApp {
     return task.starterCode || "";
   }
 
-  getRevealedBeatCount(lesson, totalBeats) {
+  getCurrentPage(lesson, totalBeats) {
+    const saved = this.lessonPage[lesson.id];
+    if (saved !== undefined) return Math.min(Math.max(0, saved), totalBeats);
     const rec = this.getLessonRecord(lesson.id);
-    // Already completed lessons or variant mode open fully expanded for fast review
-    if (rec.passed || this.taskMode === "variant") return totalBeats + 1;
-    const saved = this.beatProgress[lesson.id];
-    if (saved !== undefined) return saved;
-    return 1;
+    if (rec.passed || this.taskMode === "variant") return totalBeats;
+    return 0;
   }
 
   async start() {
@@ -331,7 +331,8 @@ class PyForgeApp {
         this.taskMode = "main";
         this.hintLevel = {};
         this.solutionOpen = {};
-        this.beatProgress = {};
+        this.lessonPage = {};
+        this.lessonViewAll = {};
         this.predictAnswers = {};
         this.snippetOutputs = {};
         this.cards24State = null;
@@ -488,6 +489,11 @@ class PyForgeApp {
     this.state.currentLessonId = lessonId;
     this.taskMode = taskMode;
     this.cards24State = null;
+    if (taskMode === "variant") {
+      const lessonObj = LESSON_MAP.get(lessonId);
+      const beats = splitBodyIntoBeats(lessonObj?.body || []);
+      this.lessonPage[lessonId] = beats.length;
+    }
     this.saveState();
     this.viewMode = "lesson";
     this.editorTarget = "lesson";
@@ -704,27 +710,12 @@ class PyForgeApp {
     const nextLesson = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
 
     const beats = splitBodyIntoBeats(lesson.body || []);
-    const totalSteps = beats.length + 1; // reading beats + practice
-    const revealed = this.getRevealedBeatCount(lesson, beats.length);
-    const allRevealed = revealed > beats.length;
+    const practicePageIdx = beats.length;
+    const viewAll = Boolean(this.lessonViewAll[lesson.id]);
+    const currentPage = this.getCurrentPage(lesson, beats.length);
+    const onPractice = currentPage === practicePageIdx;
 
-    const visibleBeats = beats.slice(0, Math.min(revealed, beats.length));
-    const bodyHtml = visibleBeats
-      .map((beat) => beat.map((entry) => this.renderSingleBlock(lesson, entry.block, entry.idx)).join(""))
-      .join("");
-
-    let continueRowHtml = "";
-    if (!allRevealed) {
-      const nextLabel = revealed === beats.length ? "Continue to Practice →" : "Continue →";
-      continueRowHtml = `
-        <div class="beat-continue-row">
-          <button class="beat-continue-btn" id="btn-beat-next">${nextLabel}</button>
-          <span class="beat-progress">${revealed} / ${totalSteps}</span>
-        </div>`;
-    }
-
-    let practiceHtml = "";
-    if (allRevealed) {
+    const buildPracticeBlock = (withDivider) => {
       const specsHtml = task.specs.map((s) => `<li>${s}</li>`).join("");
       const sampleFilesHtml = task.sampleFiles
         ? Object.entries(task.sampleFiles)
@@ -767,8 +758,8 @@ class PyForgeApp {
 
       const headingPrefix = lesson.isMiniProgram && this.taskMode === "main" ? "Mini-Program" : "Practice";
 
-      practiceHtml = `
-        <hr class="section-divider">
+      return `
+        ${withDivider ? `<hr class="section-divider">` : ""}
         <div class="practice-heading">
           <h2 class="practice-title">${headingPrefix}: ${escapeHtml(task.title)}</h2>
           ${switchLink}
@@ -779,26 +770,66 @@ class PyForgeApp {
         ${widgetHtml}
         ${hintsHtml}
         ${passedHtml}`;
+    };
+
+    const pinHtml = lesson.pin ? `<div class="lesson-pin">${lesson.pin}</div>` : "";
+
+    let stageHtml = "";
+    let pageNavHtml = "";
+    if (viewAll) {
+      const allBeatsHtml = beats
+        .map((beat) => beat.map((entry) => this.renderSingleBlock(lesson, entry.block, entry.idx)).join(""))
+        .join("");
+      stageHtml = `<div class="prose">${allBeatsHtml}</div>${buildPracticeBlock(true)}`;
+    } else if (onPractice) {
+      stageHtml = `<div class="page-stage">${buildPracticeBlock(false)}</div>`;
+      if (beats.length > 0) {
+        pageNavHtml = `
+          <div class="page-nav-row">
+            <button class="page-nav-btn" id="btn-page-prev">← Back</button>
+            <span></span>
+          </div>`;
+      }
+    } else {
+      const activeBeat = beats[currentPage] || [];
+      const beatHtml = activeBeat.map((entry) => this.renderSingleBlock(lesson, entry.block, entry.idx)).join("");
+      const nextLabel = currentPage === beats.length - 1 ? "Practice →" : "Next →";
+      stageHtml = `<div class="page-stage"><div class="prose">${beatHtml}</div></div>`;
+      pageNavHtml = `
+        <div class="page-nav-row">
+          ${currentPage > 0 ? `<button class="page-nav-btn" id="btn-page-prev">← Back</button>` : `<span></span>`}
+          <button class="page-nav-btn primary" id="btn-page-next">${nextLabel}</button>
+        </div>`;
     }
 
-    const expandToggleHtml = !allRevealed
-      ? `<button class="lesson-expand-btn" id="btn-expand-all">Show all</button>`
-      : "";
+    // Minimal inline step switcher (1 · 2 · Practice) + quiet All/Paged toggle
+    const stepPillsHtml = beats
+      .map(
+        (_, bi) =>
+          `<button class="page-step-pill ${!viewAll && currentPage === bi ? "active" : ""}" data-goto-page="${bi}">${bi + 1}</button>`
+      )
+      .join("") +
+      `<button class="page-step-pill ${!viewAll && onPractice ? "active" : ""}" data-goto-page="${practicePageIdx}">Practice</button>`;
+
+    const viewToggleHtml = `<button class="lesson-expand-btn" id="btn-toggle-view-all">${viewAll ? "Paged" : "All"}</button>`;
 
     this.$.lessonContent.innerHTML = `
       <div class="lesson-top-row">
         <div class="lesson-chapter-tag">Chapter ${chapter.number}: ${escapeHtml(chapter.title)} · ${escapeHtml(lesson.number)}</div>
-        ${expandToggleHtml}
+        <div class="lesson-top-controls">
+          <div class="page-steps" role="tablist" aria-label="Lesson pages">${stepPillsHtml}</div>
+          <span class="top-ctrl-sep">·</span>
+          ${viewToggleHtml}
+        </div>
       </div>
       <h1 class="lesson-title">${escapeHtml(lesson.title)}</h1>
-
-      <div class="prose">${bodyHtml}</div>
-      ${continueRowHtml}
-      ${practiceHtml}
+      ${pinHtml}
+      ${stageHtml}
+      ${pageNavHtml}
 
       <div class="lesson-footer-nav">
-        ${prevLesson ? `<button class="toolbar-btn" id="btn-prev-lesson">← ${prevLesson.number} ${escapeHtml(prevLesson.title)}</button>` : `<span></span>`}
-        ${nextLesson ? `<button class="toolbar-btn" id="btn-next-lesson">${nextLesson.number} ${escapeHtml(nextLesson.title)} →</button>` : `<button class="toolbar-btn" id="btn-all-curriculum">Curriculum →</button>`}
+        ${prevLesson ? `<button class="lesson-nav-link" id="btn-prev-lesson">← ${prevLesson.number} ${escapeHtml(prevLesson.title)}</button>` : `<span></span>`}
+        ${nextLesson ? `<button class="lesson-nav-link" id="btn-next-lesson">${nextLesson.number} ${escapeHtml(nextLesson.title)} →</button>` : `<button class="lesson-nav-link" id="btn-all-curriculum">Curriculum →</button>`}
       </div>
     `;
 
@@ -917,19 +948,29 @@ class PyForgeApp {
   }
 
   bindLessonEvents(lesson, totalBeats, prevLesson, nextLesson) {
-    document.getElementById("btn-beat-next")?.addEventListener("click", () => {
-      const cur = this.getRevealedBeatCount(lesson, totalBeats);
-      this.beatProgress[lesson.id] = cur + 1;
+    const goToPage = (pageIdx) => {
+      this.lessonViewAll[lesson.id] = false;
+      this.lessonPage[lesson.id] = Math.min(Math.max(0, pageIdx), totalBeats);
       this.renderLessonPane();
-      const target =
-        this.$.lessonContent.querySelector(".beat-continue-row") ||
-        this.$.lessonContent.querySelector(".practice-heading");
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      this.$.lessonPane.scrollTop = 0;
+    };
+
+    document.getElementById("btn-page-prev")?.addEventListener("click", () => {
+      goToPage(this.getCurrentPage(lesson, totalBeats) - 1);
     });
 
-    document.getElementById("btn-expand-all")?.addEventListener("click", () => {
-      this.beatProgress[lesson.id] = totalBeats + 1;
+    document.getElementById("btn-page-next")?.addEventListener("click", () => {
+      goToPage(this.getCurrentPage(lesson, totalBeats) + 1);
+    });
+
+    this.$.lessonContent.querySelectorAll("[data-goto-page]").forEach((btn) => {
+      btn.addEventListener("click", () => goToPage(Number(btn.dataset.gotoPage)));
+    });
+
+    document.getElementById("btn-toggle-view-all")?.addEventListener("click", () => {
+      this.lessonViewAll[lesson.id] = !this.lessonViewAll[lesson.id];
       this.renderLessonPane();
+      this.$.lessonPane.scrollTop = 0;
     });
 
     this.$.lessonContent.querySelectorAll("[data-predict-idx]").forEach((btn) => {
@@ -1296,6 +1337,8 @@ class PyForgeApp {
         rec.lastStyleTips = res.styleTips || [];
         if (this.taskMode === "variant") rec.variantPassed = true;
         else rec.passed = true;
+        const beats = splitBodyIntoBeats(lesson.body || []);
+        this.lessonPage[lesson.id] = beats.length;
         this.saveState();
         this.renderTopbar();
         this.renderSidebar();
@@ -1494,7 +1537,8 @@ class PyForgeApp {
           this.saveState();
           this.hintLevel = {};
           this.solutionOpen = {};
-          this.beatProgress = {};
+          this.lessonPage = {};
+          this.lessonViewAll = {};
           this.predictAnswers = {};
           this.snippetOutputs = {};
           this.cards24State = null;
