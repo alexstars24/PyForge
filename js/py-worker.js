@@ -9,6 +9,7 @@ import ast
 import copy
 import io
 import json
+import numbers
 import os
 os.environ.setdefault("MPLBACKEND", "AGG")  # no DOM inside a Web Worker; render plots off-screen
 import random
@@ -72,6 +73,10 @@ def _diagnose_error(exc_type, msg, code_line=""):
         return "Your program called input() more times than inputs were provided. Check how many input() calls your code makes, or add values in the input(): box below (separate multiple inputs with |)."
     if t == "RecursionError":
         return "A function called itself too many times without reaching a base case."
+    if t == "AssertionError":
+        return f"An assert check failed ({m or 'condition evaluated to False'}). Inspect the values right before the assert statement."
+    if t in ("ModuleNotFoundError", "ImportError"):
+        return f"Python could not import that module or name ({m}). Check the spelling of the package and imported names."
     return f"{t}: {m}"
 
 def _extract_error_info(exc, code):
@@ -142,13 +147,22 @@ def _capture_matplotlib():
         plt.close("all")
     return images
 
+def _unwrap_value(val):
+    if hasattr(val, "tolist") and hasattr(val, "shape"):
+        return val.tolist()
+    if hasattr(val, "item") and isinstance(val, numbers.Number):
+        return val.item()
+    return val
+
 def _values_equal(actual, expected, float_tol=1e-6):
+    actual = _unwrap_value(actual)
+    expected = _unwrap_value(expected)
     if isinstance(expected, bool) or isinstance(actual, bool):
         return type(actual) is type(expected) and actual == expected
-    if isinstance(expected, (int, float)) and isinstance(actual, (int, float)):
+    if isinstance(expected, numbers.Real) and isinstance(actual, numbers.Real):
         if isinstance(expected, float) or isinstance(actual, float):
-            return abs(actual - expected) <= float_tol
-        return actual == expected
+            return abs(float(actual) - float(expected)) <= float_tol
+        return int(actual) == int(expected)
     if isinstance(expected, tuple) and isinstance(actual, tuple):
         return len(actual) == len(expected) and all(_values_equal(a, e, float_tol) for a, e in zip(actual, expected))
     if isinstance(expected, list) and isinstance(actual, list):
@@ -462,12 +476,15 @@ def _check_ast_constraints(code, constraints):
                 "FunctionDef": ast.FunctionDef,
                 "ListComp": ast.ListComp,
                 "DictComp": ast.DictComp,
+                "SetComp": ast.SetComp,
                 "Try": ast.Try,
                 "With": ast.With,
                 "ClassDef": ast.ClassDef,
+                "Raise": ast.Raise,
+                "Assert": ast.Assert,
             }
-            cls = node_map.get(rule["node"])
-            if not any(isinstance(n, cls) for n in ast.walk(tree)):
+            cls = node_map.get(rule["node"]) or getattr(ast, rule["node"], None)
+            if cls is not None and not any(isinstance(n, cls) for n in ast.walk(tree)):
                 return rule["message"]
         elif kind == "require_call":
             target = rule["name"]
@@ -501,6 +518,7 @@ def pyforge_check(code, spec_json):
 
     results = []
     all_passed = True
+    last_images = []
 
     for idx, t in enumerate(tests):
         inputs = t.get("inputs", [])
@@ -657,9 +675,22 @@ def pyforge_check(code, spec_json):
                     if info["failReason"]:
                         fail_reason = info["failReason"]
 
-        # Mode A: Script stdout / variables Test
+        # Mode A: Script stdout / variables / files Test
         else:
-            res = _exec_in_sandbox(code, inputs=inputs, files=files, inject_vars=inject_vars, mock_choice=mock_choice, mock_randint=mock_randint)
+            expected_files = t.get("expectedFiles", None)
+            def _after_script_files(ns, tmpdir):
+                if not expected_files:
+                    return {}
+                reads = {}
+                for ef_name in expected_files:
+                    if os.path.exists(ef_name):
+                        with open(ef_name, "r", encoding="utf-8") as fh:
+                            reads[ef_name] = fh.read()
+                    else:
+                        reads[ef_name] = None
+                return reads
+
+            res = _exec_in_sandbox(code, inputs=inputs, files=files, inject_vars=inject_vars, after_exec=_after_script_files if expected_files else None, mock_choice=mock_choice, mock_randint=mock_randint)
             actual_display = _normalize_output(res["stdout"])
             expected_display = _normalize_output(t["expected"]) if "expected" in t else None
 
@@ -686,6 +717,37 @@ def pyforge_check(code, spec_json):
                             passed = False
                             fail_reason = f"Variable \`{var_name}\` was {actual_val!r}, expected {expected_val!r}."
                             break
+                if passed and expected_files:
+                    file_reads = res["after"] or {}
+                    for ef_name, ef_exp in expected_files.items():
+                        got_txt = file_reads.get(ef_name)
+                        if got_txt is None:
+                            passed = False
+                            fail_reason = f"Expected file \`{ef_name}\` to be created."
+                            break
+                        if ef_name.endswith(".json"):
+                            try:
+                                if json.loads(got_txt) != json.loads(ef_exp):
+                                    passed = False
+                                    actual_display = got_txt.strip()
+                                    expected_display = ef_exp.strip()
+                                    fail_reason = f"Contents of \`{ef_name}\` did not match expected JSON."
+                                    break
+                            except Exception:
+                                passed = False
+                                actual_display = got_txt.strip()
+                                expected_display = ef_exp.strip()
+                                fail_reason = f"File \`{ef_name}\` does not contain valid JSON."
+                                break
+                        elif _normalize_output(got_txt) != _normalize_output(ef_exp):
+                            passed = False
+                            actual_display = _normalize_output(got_txt)
+                            expected_display = _normalize_output(ef_exp)
+                            fail_reason = f"Contents of \`{ef_name}\` did not match expected text."
+                            break
+
+        if res.get("images"):
+            last_images = res["images"]
 
         if not passed:
             all_passed = False
@@ -715,6 +777,7 @@ def pyforge_check(code, spec_json):
         "results": results,
         "styleTips": style_tips,
         "constraintError": constraint_error,
+        "images": last_images,
     })
 `;
 

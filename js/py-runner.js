@@ -2,10 +2,10 @@
 
 // Time limits apply only to executing the learner's code. The clock starts when the
 // worker reports "started", i.e. after any packages (numpy, matplotlib, ...) finish loading.
-const RUN_LIMIT_MS = 10000;
+const RUN_LIMIT_MS = 15000;
 const TRACE_LIMIT_MS = 10000;
-const CHECK_LIMIT_PER_TEST_MS = 3000;
-const CHECK_LIMIT_MIN_MS = 5000;
+const CHECK_LIMIT_PER_TEST_MS = 4000;
+const CHECK_LIMIT_MIN_MS = 12000;
 
 function timeoutError(ms) {
   const seconds = Math.round(ms / 1000);

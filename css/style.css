@@ -232,6 +232,8 @@ button:active:not(:disabled) {
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background 0.14s, color 0.14s;
 }
@@ -331,6 +333,10 @@ button:active:not(:disabled) {
 }
 
 .nav-chapter {
+  margin-bottom: 6px;
+}
+
+.nav-chapter.open {
   margin-bottom: 12px;
 }
 
@@ -338,10 +344,41 @@ button:active:not(:disabled) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-secondary);
+  text-align: left;
+}
+
+.nav-chapter-toggle {
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.nav-chapter-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.nav-chapter-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.nav-chevron {
+  display: inline-block;
+  width: 10px;
+  font-size: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .nav-chapter-title.locked {
@@ -732,6 +769,8 @@ button:active:not(:disabled) {
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color 0.14s, color 0.14s, background 0.14s;
 }
@@ -994,6 +1033,8 @@ button:active:not(:disabled) {
   font-family: var(--font-sans);
   font-size: 11.5px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color 0.14s, color 0.14s;
 }
@@ -1028,6 +1069,23 @@ button:active:not(:disabled) {
 
 .code-block-out.pending {
   color: var(--text-muted);
+}
+
+.code-block-plots {
+  padding: 10px 14px 12px;
+  border-top: 1px dashed var(--border);
+  background: var(--code-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.code-block-plot-img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: #fff;
 }
 
 /* Clean Inline Table (no heavy box chrome) */
@@ -1158,6 +1216,8 @@ button:active:not(:disabled) {
   white-space: pre-wrap;
   color: var(--text);
   line-height: 1.48;
+  max-height: 200px;
+  overflow: auto;
 }
 
 /* Simple Progressive Hints */
@@ -1238,6 +1298,8 @@ button:active:not(:disabled) {
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color 0.14s, color 0.14s;
 }
@@ -1423,6 +1485,8 @@ button:active:not(:disabled) {
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background 0.14s, border-color 0.14s;
 }
@@ -1455,6 +1519,8 @@ button:active:not(:disabled) {
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background 0.14s;
 }
@@ -1772,6 +1838,8 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
@@ -2121,10 +2189,40 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
 }
 
 .visual-img {
+  display: block;
   max-width: 100%;
+  height: auto;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: #fff;
+  margin-bottom: 10px;
+}
+
+.visual-img,
+.code-block-plot-img {
+  cursor: zoom-in;
+  padding: 4px;
+}
+
+.plot-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(15, 16, 18, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: zoom-out;
+}
+
+.plot-lightbox-img {
+  max-width: 92vw;
+  max-height: 90vh;
+  border-radius: var(--radius-md);
+  background: #fff;
+  padding: 8px;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.45);
 }
 
 /* Reference Jump Pills & Copy Feedback */
@@ -2246,6 +2344,8 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
   font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color 0.14s, color 0.14s;
 }

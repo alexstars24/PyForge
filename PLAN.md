@@ -88,19 +88,19 @@ Chapters 1–7 each have 3–4 short, focused lessons, **1 chapter-end Mini-Prog
 
 Keep Stage 2 concise and practical (no bloated standalone CS algorithms course). Ch 1–3 run in the browser (with 1 VS Code debugger lab in Ch 3); Ch 4–5 combine site guides with local labs:
 
-1. **Ch 1 · Writing Python Concisely** (in-browser): list comprehensions, `enumerate` & `zip`, `sorted`/`max`/`min` with `key=` and `lambda` *(built)*; dict & set comprehensions, PEP 8 & docstrings, basic type hints, mutable default arguments, shallow vs. deep copy.
-2. **Ch 2 · Files & Data Formats** (in-browser): reading text and CSV files, Mini-Program **Star Catalog Analyzer** *(built)*; writing files, `pathlib`, the `csv` module, `JSON`, introductory `re` (optional `sqlite3` note later).
-3. **Ch 3 · OOP, Debugging & Efficiency** (in-browser + 1 VS Code local lab): practical OOP (inheritance, `__repr__`/`__eq__`, `@dataclass`, when to use classes vs. functions), multi-frame tracebacks, `raise`, `assert` & `pytest`, VS Code breakpoint debugger, Big-O intuition (`set`/`dict` vs. `list` lookup, linear vs. binary search).
-4. **Ch 4 · Modules, Terminal & `venv`** (site guide + local lab): running `python3` in macOS Terminal, splitting code across `.py` modules, `if __name__ == "__main__":`, `python3 -m venv .venv`, `pip`, `requirements.txt`, `PATH`.
-5. **Ch 5 · Git & GitHub** (site guide + local lab): working directory -> staging (`git add`) -> snapshots (`git commit`) -> `.gitignore` (excluding `.venv`) -> branching & merging -> GitHub `remote`/`push`/`pull`; learner independently creates and pushes a real repo without AI.
+1. **Ch 1 · Writing Python Concisely** *(in-browser · built)*: list, dict, and set comprehensions, `enumerate` & `zip`, `sorted`/`max`/`min` with `key=` and `lambda`, docstrings/type hints, mutable default arguments, shallow vs. deep copy, Chapter 1 Review.
+2. **Ch 2 · Files & Data Formats** *(in-browser · built)*: reading text/CSV files, writing files & `pathlib`, `csv.DictReader` & `JSON`, introductory `re`, Mini-Program **Star Catalog Analyzer**.
+3. **Ch 3 · OOP, Debugging & Efficiency** *(in-browser · built; local VS Code debugger optional in Ch 4)*: practical OOP (`__repr__`, `__eq__`, `@dataclass`, inheritance vs. composition), `raise`, `assert` & unit tests, Big-O lookup intuition (`set`/`dict` vs. `list`, binary search), Mini-Program **Observation Log Engine**.
+4. **Ch 4 · Modules, Terminal & `venv`** *(site guide + local lab · planned)*: running `python3` in macOS Terminal, VS Code breakpoints, splitting code across `.py` modules, `if __name__ == "__main__":`, `python3 -m venv .venv`, `pip`, `requirements.txt`, `PATH`.
+5. **Ch 5 · Git & GitHub** *(site guide + local lab · planned)*: working directory -> staging (`git add`) -> snapshots (`git commit`) -> `.gitignore` (excluding `.venv`) -> branching & merging -> GitHub `remote`/`push`/`pull`; learner independently creates and pushes a real repo without AI.
 
 ### Stage 3 · Projects (4 Pure-Python Multi-Step Tracks)
 
-Each project evolves continuously across multiple steps in one growing file:
+Each project evolves continuously across multiple steps:
 
-1. **Track 1 · Math, Physics & Astrophysics** *(unlocks after Stage 1 · in-browser; larger projects optional locally)*
+1. **Track 1 · Math, Physics & Astrophysics** *(unlocks after Stage 1 · in-browser · built)*
    - Math level: high-school math/physics + single-variable calculus + intro linear algebra (no complex numbers or PDEs).
-   - Progression: `NumPy` arrays & linear algebra -> `Matplotlib` scientific plotting & error bars (rendered in the `Plot` tab) -> `SciPy` numerical integration, curve fitting & ODEs (drag projectile, gravitational orbits) -> `Astropy` (or NumPy/SciPy fallback if a wheel is unavailable in Pyodide) physical units, Gaia H-R diagram, exoplanet transit light curve.
+   - Progression: `NumPy` arrays, vectorization & linear algebra -> `Matplotlib` scientific plotting & error bars (live inline & `Plot` tab with click-to-zoom) -> `SciPy` numerical integration, curve fitting & ODEs (drag projectile, gravitational orbits) -> `Astropy` units & constants -> Gaia-style H-R diagram & exoplanet transit light curve capstone.
 2. **Track 2 · Games** *(unlocks after Stage 2 Ch 4 · local)*
    - Progression: **2048** -> **Conway's Game of Life** -> **2D Space Shooter**. Each starts with the game logic as testable functions in a terminal version, then adds a `pygame` window.
 3. **Track 3 · Data Analysis & Visualization** *(unlocks after Stage 1 · in-browser)*
@@ -116,5 +116,5 @@ Each project evolves continuously across multiple steps in one growing file:
 
 ## 6. Execution Order
 
-1. **Step 1 (Complete)**: all of Stage 1, Stage 2 Ch 1–2 starter lessons, the editor and workbench (with timeouts, Pyodide auto-package loading, and off-screen `matplotlib`), Curriculum view, `tools/verify.py`, local launcher, and GitHub Pages deployment. Run `python3 tools/verify.py` for current lesson and test counts.
-2. **Step 2 (Next)**: Build **Stage 3 · Track 1** (Math, Physics & Astrophysics, in-browser) and finish **Stage 2** (Ch 1–5) in parallel, then build Tracks 2–4.
+1. **Step 1 (Complete)**: all of **Stage 1 · Python Basics** (Ch 1–8), all in-browser **Stage 2 · Intermediate Python** chapters (Ch 1–3), all of **Stage 3 · Track 1** (Math, Physics & Astrophysics, in-browser with `NumPy`/`Matplotlib`/`SciPy`/`Astropy`), full workbench (collapsible sidebar, inline & workbench plot rendering with lightbox zoom, timeouts, Pyodide auto-package loading, `Reference` formula sheet across all 3 stages), `tools/verify.py`, and GitHub Pages deployment. Run `python3 tools/verify.py` for current lesson and test counts.
+2. **Step 2 (Next)**: Build **Stage 2 · Ch 4–5** (local Modules/Terminal/`venv` & Git/GitHub guides), then **Stage 3 · Track 3** (Data Analysis in-browser), **Track 2** (Games locally), and **Track 4** (Web Scraping & Automation locally).

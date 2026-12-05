@@ -73,7 +73,7 @@ export const ROADMAP = {
       number: 1,
       title: "Writing Python Concisely",
       mode: "In-browser",
-      summary: "List comprehensions, enumerate and zip, sorting with key and lambda; later: dict and set comprehensions, PEP 8, docstrings, type hints, and common gotchas.",
+      summary: "List, dict, and set comprehensions, enumerate and zip, sorting with key and lambda, docstrings/type hints, mutable defaults, and deep copies.",
       available: true,
     },
     {
@@ -81,16 +81,16 @@ export const ROADMAP = {
       number: 2,
       title: "Files & Data Formats",
       mode: "In-browser",
-      summary: "Reading text and CSV files, ending with the Star Catalog Analyzer; later: writing files, pathlib, the csv module, JSON, and regular expressions.",
+      summary: "Reading and writing files, pathlib, csv.DictReader, JSON, introductory regular expressions (re), and the Star Catalog Analyzer.",
       available: true,
     },
     {
       id: "s2-ch3",
       number: 3,
       title: "OOP, Debugging & Efficiency",
-      mode: "In-browser + VS Code",
-      summary: "Practical OOP (inheritance, dunder methods, dataclasses), multi-frame tracebacks, raise, assert & pytest, VS Code breakpoints, and Big-O lookup intuition.",
-      available: false,
+      mode: "In-browser",
+      summary: "Practical OOP (__repr__, __eq__, @dataclass, inheritance vs. composition), raise & assert testing, Big-O lookup intuition, binary search, and the Observation Log Engine.",
+      available: true,
     },
     {
       id: "s2-ch4",
@@ -112,11 +112,11 @@ export const ROADMAP = {
   stage3: [
     {
       id: "track-science",
-      label: "Track 1 · Next up",
+      label: "Track 1",
       unlock: "After Stage 1 · in the browser",
       title: "Math, Physics & Astrophysics",
-      summary: "NumPy arrays & linear algebra, Matplotlib error-bar plots, SciPy integration/ODE orbits, and Astropy light curves & H-R diagrams.",
-      available: false,
+      summary: "NumPy vectorization & linear algebra, Matplotlib error-bar plots, SciPy integration, curve fitting & ODEs (drag projectile, orbits), Astropy units, and Gaia H-R diagrams & exoplanet transits.",
+      available: true,
     },
     {
       id: "track-games",
