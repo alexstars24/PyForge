@@ -30,5 +30,5 @@ PyForge is a standalone, all-English, browser-based interactive Python learning 
 - Local: double-click `Open PyForge.command`, or `python3 -m http.server 8765 --bind 127.0.0.1`.
 
 ## Status (2026-12-05)
-- Stage 1 (Ch 1–7 with chapter reviews, Ch 8 Mixed Practice) is complete. Stage 2 has its first lessons: Ch 1 (comprehensions, enumerate/zip, key/lambda) and Ch 2 (reading files, Star Catalog Analyzer), in `js/lessons/stage2.js` with ids `s2-<chapter>.<lesson>`.
-- Next: finish Stage 2, then Stage 3. Stages run in order; Stage 1 is in the browser, Stage 2 moves from browser to local, Stage 3 is local projects guided by the site, with the learner's code in the git-ignored `my-projects/`. Details in `PLAN.md` §4.
+- Stage 1 (Ch 1–7, each ending with a mini-program and a Chapter Review lesson; Ch 8 Mixed Practice) is complete. Stage 2 has its first lessons: Ch 1 Writing Python Concisely (comprehensions, enumerate/zip, key/lambda) and Ch 2 Files & Data Formats (reading files, Star Catalog Analyzer), in `js/lessons/stage2.js` with ids `s2-<chapter>.<lesson>`.
+- Stages run in order: Stage 1 in the browser; Stage 2 moves from browser to local; Stage 3 is local projects guided by the site, with the learner's code in the git-ignored `my-projects/`. Details in `PLAN.md` §4.
