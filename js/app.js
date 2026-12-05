@@ -331,10 +331,25 @@ class PyForgeApp {
     });
 
     this.$.outputDeck.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-goto-line]");
-      if (!btn) return;
-      const lineNum = Number(btn.dataset.gotoLine);
-      if (lineNum > 0) this.editor.goToLine(lineNum);
+      const lineBtn = e.target.closest("[data-goto-line]");
+      if (lineBtn) {
+        const lineNum = Number(lineBtn.dataset.gotoLine);
+        if (lineNum > 0) this.editor.goToLine(lineNum);
+        return;
+      }
+      const stepBtn = e.target.closest("[data-step-inputs]");
+      if (stepBtn) {
+        try {
+          const vals = JSON.parse(stepBtn.dataset.stepInputs);
+          if (Array.isArray(vals)) {
+            this.$.sampleInputField.value = vals.join(" | ");
+            this.$.sampleInputWrap.classList.remove("hidden");
+            this.startStepTrace();
+          }
+        } catch {
+          // Ignore malformed input payload
+        }
+      }
     });
 
     document.querySelectorAll(".output-tab").forEach((tab) => {
@@ -915,8 +930,8 @@ class PyForgeApp {
       const switchLink =
         this.taskMode === "variant"
           ? `<button class="practice-switch-link" id="btn-switch-task">Back to main exercise</button>`
-          : lesson.variant && rec.passed
-          ? `<button class="practice-switch-link" id="btn-switch-task">Try extra problem</button>`
+          : lesson.variant
+          ? `<button class="practice-switch-link" id="btn-switch-task">${rec.variantPassed ? "Extra problem ✓" : "Extra problem →"}</button>`
           : "";
 
       const headingPrefix = lesson.isMiniProgram && this.taskMode === "main" ? "Mini-Program" : "Practice";
@@ -1613,10 +1628,17 @@ class PyForgeApp {
 
     html += `<div class="test-case-list">`;
     for (const r of res.results) {
+      const stepCaseBtn =
+        !r.passed && Array.isArray(r.inputs) && r.inputs.length > 0
+          ? `<button class="test-step-btn" data-step-inputs="${escapeHtml(JSON.stringify(r.inputs))}" title="Load these inputs and step through your code">Step this case</button>`
+          : "";
       html += `<div class="test-case ${r.passed ? "pass" : "fail"}">
         <div class="test-case-head">
           <span>${escapeHtml(r.label)}</span>
-          <span class="test-status-pill ${r.passed ? "pass" : "fail"}">${r.passed ? "PASS" : "FAIL"}</span>
+          <div class="test-head-right">
+            ${stepCaseBtn}
+            <span class="test-status-pill ${r.passed ? "pass" : "fail"}">${r.passed ? "PASS" : "FAIL"}</span>
+          </div>
         </div>`;
 
       if (!r.passed) {
