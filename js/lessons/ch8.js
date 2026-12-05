@@ -102,7 +102,7 @@ export const CH8_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Think of a stack (a Python list with <code>.append()</code> and <code>.pop()</code>): push opening brackets as you see them.",
+        "Use a stack (a Python list with <code>.append()</code> and <code>.pop()</code>): push opening brackets as you see them.",
         "Store matching pairs in a dict like <code>pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}</code>.",
         "On a closing bracket, fail if the stack is empty or <code>stack.pop() != pairs[ch]</code>. At the end, return <code>len(stack) == 0</code>.",
       ],

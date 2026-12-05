@@ -18,7 +18,7 @@ This document is the source of truth for PyForge's curriculum, pedagogy, UI prin
 - **True single-page pacing + active rhythm + Practice-only 1-line syntax anchor (never a wall of text, never too terse)**: Every lesson splits into 2–4 short, scannable pages (`1`, `2`, ..., `Practice`, <= ~105 words/page) navigated via `← Back` / `Next →` (or quiet top step pills / keyboard `←`/`→`). Flipping to the next page **replaces** the previous page so earlier prose never piles up on screen. Rather than compressing lessons into bare conclusions, use multiple short pages to motivate **why each concept exists** from a concrete problem, explain **how Python executes it** in plain language, and directly resolve common beginner confusions. Keep **zero consecutive prose-only pages** by alternating short explanations with runnable snippets or predict-output checks. When the learner reaches `Practice` (and never before a concept is taught), a single concise line of that lesson's new syntax (`pin`) appears right above the prompt (omitted on bug-fix lessons `2.5` and `5.5` and unlabeled Ch 8 Mixed Practice). An optional quiet `All` / `Paged` toggle remains available.
 - **Never stuck for long, never bored when fluent**:
   - When uncertain: single-page pacing, `Practice`-only 1-line syntax anchor, always-available `Reference` formula sheet (search + category jump + click-to-copy), smart test diagnostics (detects `print()`-instead-of-`return`, type mismatch, capitalization/spacing mismatch), clickable `(line N)` error jump, and one-click `Step this case` on failed `input()` tests.
-  - When already comfortable: one-click jump to `Practice`, always-accessible `Extra problem` (`Variant`) toggle without forcing warm-up completion first, blank-canvas Chapter 8 Mixed Practice, and immediate unlock of Stage 3 Track 1 (Math/Physics/Astrophysics) and Track 2 (Games) after Stage 1.
+  - When already comfortable: one-click jump to `Practice`, always-accessible `Extra problem` (`Variant`) toggle without forcing warm-up completion first, Chapter Review lessons and blank-canvas Chapter 8 Mixed Practice, and Stage 3 Track 1 (Math/Physics/Astrophysics) available early.
 - **Zero logical jumps**: Explain *how* and *why* Python executes each construct from first principles. Define every term on first use. Explain mechanisms directly rather than relying on loose analogies.
 - **Balanced pacing**: Group closely related small tools cleanly (never Duolingo-slow), while giving core mental models (variable binding, loops, functions/scope, list aliasing, hash lookup, classes) dedicated room.
 - **Light inline "predict the output" checks**: Place occasional minimal multiple-choice prediction checks only on high-misconception points (e.g., `/` vs `//`, `"5" + "3"`, variable rebinding, `elif` order, `range()` stop value, `return` vs `print`, list aliasing, missing dict key, independent class instances) before the learner writes code.
@@ -44,22 +44,27 @@ This document is the source of truth for PyForge's curriculum, pedagogy, UI prin
   - **GitHub Pages**: Static ES module repo deployed from `main` / `(root)` (with `.nojekyll`) at `https://alexstars24.github.io/PyForge/`.
 - **Disk constraint**: Zero-build static ES modules, zero `node_modules`.
 
-## 4. Parallel 3-Stage / 4-Track Architecture
+## 4. Stage & Track Architecture
 
-Stage 1 is the prerequisite for everything. Once Stage 1 is complete, **Stage 2** and **Stage 3 Tracks 1–3** unlock in parallel so math/physics/astrophysics and 2048 are never blocked by Git or `venv`. **Stage 3 Track 4** builds on Stage 2's local `venv` setup.
+- **Stage 1 · Python Basics**: the basic syntax of the language, practised in short programs.
+- **Stage 2 · Building Larger Programs**: the tools and habits that take a learner from short programs to larger, multi-part projects.
+- **Stage 3 · Projects**: applying Python in different directions (science, games, data, automation).
+
+Track 1 and Track 3 run in the browser (Pyodide loads `numpy`, `scipy`, `matplotlib`, `astropy`, `pandas` on import) and need only Stage 2 Ch 1–2, so math/physics/astrophysics, the learner's main interest, can start early while the rest of Stage 2 continues alongside. Track 2 and Track 4 run locally and start after Stage 2 Ch 4 (terminal, running `.py` files, `venv`, `pip`).
 
 ```text
-                  ┌─▶ Stage 3 · Track 1 Math/Physics/Astro | Track 2 Games | Track 3 Data Analysis
-Stage 1 (Basics) ─┤
-                  └─▶ Stage 2 · Files, Debugging & Dev Tools ─▶ Stage 3 · Track 4 Web Scraping & Automation
+Stage 1 ─▶ Stage 2 Ch 1–2 ─┬─▶ Track 1 Math/Physics/Astro · Track 3 Data Analysis   (browser)
+                           └─▶ Stage 2 Ch 3–5 ─(after Ch 4)─▶ Track 2 Games · Track 4 Scraping & Automation   (local)
 ```
 
-### Stage 1 · Python Basics (8 Chapters, all in-browser)
+**Local projects** (Tracks 2 and 4): the learner writes real `.py` files in VS Code and runs them from the terminal. The site guides each step (what to build, why, hints) and supplies a test file per step that the learner runs locally in place of `Check`. The learner's project code lives in `my-projects/` inside this folder, which is git-ignored so it is never published.
 
-Chapters 1–7 each have 3–4 short, focused lessons followed by **1 chapter-end Mini-Program** (scaling smoothly from ~10 lines to ~40–50 lines), followed by **Chapter 8 · Mixed Practice** (5 unlabeled, blank-canvas synthesis problems with no topic hints):
+### Stage 1 · Python Basics (all in-browser)
+
+Chapters 1–7 each have 3–4 short, focused lessons, **1 chapter-end Mini-Program** (scaling smoothly from ~10 lines to ~40–50 lines), and a **Chapter Review** lesson with 2 unlabeled problems that may use anything taught so far (spaced retrieval without extra UI). **Chapter 8 · Mixed Practice** closes the stage:
 
 1. **Ch 1 · Getting Started**
-   - Topics: What Python is, what it excels at vs. where JS/C++ fit, how the interpreter executes code line by line, `print()`, comments, variables & 4 core types, arithmetic, `input()` & type conversion, f-strings.
+   - Topics: What Python is, what it excels at vs. where JS/C++ fit, how the interpreter executes code line by line, `print()`, comments, variables & 4 core types, arithmetic and the `math` module (`import math`, `sqrt`, `pi`), `input()` & type conversion, f-strings.
    - Mini-Program: **Space Mission Briefing** (take planet/speed inputs, compute travel metrics, print a formatted mission brief).
 2. **Ch 2 · Conditionals**
    - Topics: Comparisons, `if`/`elif`/`else`, `and`/`or`/`not` & short-circuiting, input cleaning (`.strip().lower()`) & truthiness, 1 short bug-fix lesson.
@@ -82,39 +87,37 @@ Chapters 1–7 each have 3–4 short, focused lessons followed by **1 chapter-en
 8. **Ch 8 · Mixed Practice** *(Stage 1 Capstone)*
    - 5 unlabeled, blank-canvas synthesis problems (`Run-Length Compressor`, `Balanced Brackets`, `Anagram Groups`, `Score Table Cleaner`, `Inventory Ledger`) with no chapter/topic hints and no starter code, testing independent choice of control flow, functions, collections, error handling, and classes.
 
-### Stage 2 · Files, Debugging & Developer Tools (5 Chapters)
+### Stage 2 · Building Larger Programs (5 Chapters)
 
-All 5 chapters are presented clearly on the site; Ch 1–3 run directly in-browser, while Ch 4–5 combine site explanations with guided local labs:
+Ch 1–3 run in the browser; Ch 4–5 combine site explanations with guided local labs:
 
-1. **Ch 1 · Files & Data Formats** (in-browser): `with open()`, `pathlib`, `.txt`, `CSV`, `JSON`, introductory `re` (optional `sqlite3` note later if needed).
-2. **Ch 2 · Clean Python & Common Gotchas** (in-browser): `enumerate`, `zip`, comprehensions, `sorted(key=...)` & `lambda`, PEP 8 & docstrings, basic type hints, mutable default arguments, shallow vs. deep copy.
+1. **Ch 1 · Writing Python Concisely** (in-browser): list comprehensions, `enumerate` & `zip`, `sorted`/`max`/`min` with `key=` and `lambda` *(built)*; dict & set comprehensions, PEP 8 & docstrings, basic type hints, mutable default arguments, shallow vs. deep copy.
+2. **Ch 2 · Files & Data Formats** (in-browser): reading text and CSV files, Mini-Program **Star Catalog Analyzer** *(built)*; writing files, `pathlib`, the `csv` module, `JSON`, introductory `re` (optional `sqlite3` note later).
 3. **Ch 3 · Debugging, Testing & Efficiency** (in-browser + 1 VS Code local lab): Multi-frame tracebacks, `raise`, `assert` & `pytest`, VS Code breakpoint debugger, Big-O intuition (`timeit`, `set`/`dict` vs. `list` lookup, linear vs. binary search).
 4. **Ch 4 · Terminal, Multi-File Projects & Virtual Environments** (site guide + local lab): Running `python3` in macOS Terminal, splitting code across `.py` modules, `if __name__ == "__main__":`, `python3 -m venv .venv`, `pip`, `requirements.txt`, `PATH`.
 5. **Ch 5 · Git & GitHub from First Principles** (site guide + local lab): Working directory -> staging (`git add`) -> snapshots (`git commit`) -> `.gitignore` (excluding `.venv`) -> branching & merging -> GitHub `remote`/`push`/`pull`; learner independently creates and pushes a real repo without AI.
 
 ### Stage 3 · Projects (4 Pure-Python Multi-Step Tracks)
 
-Each project is built continuously across multiple steps in one growing file:
+Each project is built continuously across multiple steps in one growing file. Tracks 1 and 3 run in the browser; Tracks 2 and 4 run locally (see the start of this section):
 
-1. **Track 1 · Math, Physics & Astrophysics** *(unlocks right after Stage 1 — top priority after Stage 1)*
+1. **Track 1 · Math, Physics & Astrophysics** *(after Stage 2 Ch 2, in the browser)*
    - Math level: high-school math/physics + single-variable calculus + intro linear algebra (no complex numbers or PDEs).
    - Progression: `NumPy` arrays & linear algebra -> `Matplotlib` scientific plotting & error bars -> `SciPy` numerical integration, curve fitting & ODEs (drag projectile, gravitational orbits) -> `Astropy` physical units, Gaia H-R diagram, exoplanet transit light curve.
-2. **Track 2 · Games** *(unlocks right after Stage 1; playable in browser canvas)*
-   - Progression: **2048** -> **Conway's Game of Life** -> **2D Space Shooter**.
-3. **Track 3 · Data Analysis & Visualization** *(unlocks right after Stage 1)*
+2. **Track 2 · Games** *(after Stage 2 Ch 4, local)*
+   - Progression: **2048** -> **Conway's Game of Life** -> **2D Space Shooter**. Each starts with the game logic as testable functions in a terminal version, then adds a `pygame` window.
+3. **Track 3 · Data Analysis & Visualization** *(after Stage 2 Ch 2, in the browser)*
    - Progression: `pandas` cleaning, filtering, grouping & joining -> `Matplotlib` multi-chart analysis on real-format non-physics datasets.
-4. **Track 4 · Web Scraping & Automation** *(unlocks after Stage 2; runs locally in `venv`)*
+4. **Track 4 · Web Scraping & Automation** *(after Stage 2 Ch 4, local in `venv`)*
    - Progression: HTTP & public JSON APIs (e.g., NASA / ISS) -> `requests` + `BeautifulSoup` parsing (with compliance/rate-limit boundaries) -> local automation scripts (batch file organizing, summary reports, CLI utilities).
 
-## 5. Settled Decisions (Do Not Undo)
+## 5. Working Principles
 
-- **No Chapter Skip-Gates**: Learners may have gaps within a chapter; keep lessons individually accessible rather than gating chapters behind skip exams.
-- **No 2048 inside Stage 1**: 2048 requires 2D grids, merge-once logic, rotation reuse, and deadlock checks (~100–150 lines) and belongs as Track 2 Project 1.
-- **Plain, direct naming**: Avoid AI-sounding stage names such as "Core Trunk" or "Core Craft".
-- **No bookmark feature** unless explicitly requested later.
-- **Discuss big-direction changes before editing**: Do not jump straight into modifying files while architecture or curriculum questions are still under discussion.
+- Plain, direct naming; avoid AI-sounding names.
+- Discuss big-direction changes with Alex before editing files.
+- Everything in this plan can change when a better idea comes up; it records the current direction, not fixed rules.
 
 ## 6. Execution Order
 
-1. **Step 1 (Complete & live on GitHub Pages)**: All of **Stage 1** (8 chapters — 7 teaching chapters + Ch 8 Mixed Practice, 45 lessons, 29 extra variants, 7 chapter-end Mini-Programs incl. interactive 24-Point Table, 13 predict-output checks, 36 inline runnable snippets with `Run`/`Try`, zero consecutive prose-only pages, max 102 words/page, Practice-only syntax pins, non-blocking desktop `Reference` Formula Sheet with category jump pills & click-to-copy, turn-by-turn interactive `input()` in `Run`, smart test diagnostics + `Step this case`, always-accessible `Extra problem` toggle, keyboard `←`/`→` navigation for paging & `Step`, clickable error line jump), VS Code-like CodeMirror 6 editor, `Step` tracer with auto-scroll, `Playground`, URL hash routing, parallel 3-Stage / 4-Track Curriculum view, `Open PyForge.command`, and GitHub Pages deployment.
-2. **Step 2 (Next)**: Build **Stage 3 · Track 1 (Math, Physics & Astrophysics)** first (top priority), followed by **Stage 2** and **Stage 3 · Tracks 2–4**.
+1. **Step 1 (Complete & live on GitHub Pages)**: all of Stage 1, Stage 2 Ch 1–2 lessons built so far, the editor and workbench, Curriculum view, local launcher, and GitHub Pages deployment. Run `python3 tools/verify.py` for current lesson and test counts.
+2. **Step 2 (Next)**: Build **Stage 3 · Track 1 (Math, Physics & Astrophysics)** in the browser (bundle its datasets in `data/`; lessons need a longer Run time limit than the 10 s default), alongside the rest of **Stage 2**; then **Track 3** and the local **Tracks 2 and 4**.

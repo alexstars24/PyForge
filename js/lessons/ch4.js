@@ -105,7 +105,7 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>The #1 beginner confusion with functions:</strong> why do we need <code>return</code> when <code>print()</code> already shows the answer? Because <code>print()</code> only displays text for human eyes — the rest of your program cannot store it or do math with it."
+        html: "<strong>Why do we need <code>return</code> when <code>print()</code> already shows the answer?</strong> Because <code>print()</code> only displays text for human eyes — the rest of your program cannot store it or do math with it."
       },
       {
         type: "p",
@@ -509,5 +509,182 @@ export const CH4_LESSONS = [
       }
     },
     variant: null
+  },
+
+  /* ------------------------------------------------------------------ 4.7 Chapter review */
+  {
+    id: "4.7",
+    chapterId: "ch4",
+    number: "4.7",
+    title: "Chapter 4 Review",
+    body: [],
+    task: {
+      title: "Primes",
+      prompt: "Write two functions: one that tests whether a number is prime, and one that finds the next prime after a number.",
+      specs: [
+        "<code>is_prime(n)</code> returns <code>True</code> if <code>n</code> is prime and <code>False</code> otherwise. A prime is a whole number greater than 1 whose only divisors are 1 and itself.",
+        "<code>next_prime(n)</code> returns the smallest prime that is strictly greater than <code>n</code>.",
+        "<code>next_prime</code> should call <code>is_prime</code> instead of repeating its logic."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        {
+          input: "is_prime(97)",
+          output: "True"
+        },
+        {
+          input: "next_prime(13)",
+          output: "17"
+        }
+      ],
+      tests: [
+        {
+          label: "is_prime(1)",
+          call: "is_prime",
+          args: [
+            1
+          ],
+          expectedReturn: false
+        },
+        {
+          label: "is_prime(2)",
+          call: "is_prime",
+          args: [
+            2
+          ],
+          expectedReturn: true
+        },
+        {
+          label: "is_prime(15)",
+          call: "is_prime",
+          args: [
+            15
+          ],
+          expectedReturn: false
+        },
+        {
+          label: "is_prime(97)",
+          call: "is_prime",
+          args: [
+            97
+          ],
+          expectedReturn: true
+        },
+        {
+          label: "next_prime(13)",
+          call: "next_prime",
+          args: [
+            13
+          ],
+          expectedReturn: 17
+        },
+        {
+          label: "next_prime(0)",
+          call: "next_prime",
+          args: [
+            0
+          ],
+          expectedReturn: 2
+        },
+        {
+          label: "next_prime(89)",
+          call: "next_prime",
+          args: [
+            89
+          ],
+          expectedReturn: 97
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "In <code>is_prime</code>, return <code>False</code> straight away for <code>n &lt; 2</code>.",
+        "Then try every divisor <code>d</code> from 2 up to <code>n - 1</code>; if <code>n % d == 0</code>, return <code>False</code>. If the loop finishes, return <code>True</code>.",
+        "In <code>next_prime</code>, start at <code>n + 1</code> and keep adding 1 until <code>is_prime</code> says yes."
+      ],
+      solution: {
+        code: "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, n):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef next_prime(n):\n    candidate = n + 1\n    while not is_prime(candidate):\n        candidate += 1\n    return candidate",
+        explain: [
+          "The early <code>return False</code> inside the loop stops as soon as one divisor is found.",
+          "It is enough to test divisors up to √n, because a larger divisor always pairs with a smaller one; that version is faster but gives the same answers."
+        ]
+      }
+    },
+    variant: {
+      title: "Temperature Converter",
+      prompt: "Write a function that converts a Celsius temperature to Fahrenheit or kelvin, with Fahrenheit as the default.",
+      specs: [
+        "Define <code>convert(celsius, to=\"F\")</code>.",
+        "<code>to=\"F\"</code> returns <code>celsius * 9 / 5 + 32</code>; <code>to=\"K\"</code> returns <code>celsius + 273.15</code>.",
+        "Any other value of <code>to</code> returns <code>None</code>.",
+        "The function returns the number; it does not print anything."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        {
+          input: "convert(100)",
+          output: "212.0"
+        },
+        {
+          input: "convert(0, to=\"K\")",
+          output: "273.15"
+        }
+      ],
+      tests: [
+        {
+          label: "convert(100)",
+          call: "convert",
+          args: [
+            100
+          ],
+          expectedReturn: 212.0
+        },
+        {
+          label: "convert(-40, \"F\")",
+          call: "convert",
+          args: [
+            -40,
+            "F"
+          ],
+          expectedReturn: -40.0
+        },
+        {
+          label: "convert(0, to=\"K\")",
+          call: "convert",
+          args: [
+            0
+          ],
+          kwargs: {
+            to: "K"
+          },
+          expectedReturn: 273.15
+        },
+        {
+          label: "convert(25, to=\"X\")",
+          call: "convert",
+          args: [
+            25
+          ],
+          kwargs: {
+            to: "X"
+          },
+          expectedReturn: null
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "A default value goes in the parameter list: <code>def convert(celsius, to=\"F\"):</code>.",
+        "Use <code>if</code>/<code>elif</code> on <code>to</code>, each branch with its own <code>return</code>. A function that reaches its end without <code>return</code> gives back <code>None</code>."
+      ],
+      solution: {
+        code: "def convert(celsius, to=\"F\"):\n    if to == \"F\":\n        return celsius * 9 / 5 + 32\n    elif to == \"K\":\n        return celsius + 273.15\n    return None",
+        explain: [
+          "The last <code>return None</code> could be left out, since that is what Python returns anyway, but writing it shows the intent."
+        ]
+      }
+    }
   }
 ];

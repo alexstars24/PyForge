@@ -482,5 +482,162 @@ export const CH5_LESSONS = [
       }
     },
     variant: null
+  },
+
+  /* ------------------------------------------------------------------ 5.7 Chapter review */
+  {
+    id: "5.7",
+    chapterId: "ch5",
+    number: "5.7",
+    title: "Chapter 5 Review",
+    body: [],
+    task: {
+      title: "Initials",
+      prompt: "Write a function that turns a full name into its initials.",
+      specs: [
+        "Define <code>initials(name)</code> that returns a string such as <code>\"A.L.\"</code> for <code>\"Ada Lovelace\"</code>.",
+        "Each word contributes its first letter in upper case, followed by a dot.",
+        "Extra spaces at the ends or between words must not create empty initials."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        {
+          input: "initials(\"Ada Lovelace\")",
+          output: "\"A.L.\""
+        }
+      ],
+      tests: [
+        {
+          label: "Two words",
+          call: "initials",
+          args: [
+            "Ada Lovelace"
+          ],
+          expectedReturn: "A.L."
+        },
+        {
+          label: "Lower case, extra spaces",
+          call: "initials",
+          args: [
+            "  grace   brewster hopper "
+          ],
+          expectedReturn: "G.B.H."
+        },
+        {
+          label: "One word",
+          call: "initials",
+          args: [
+            "Feynman"
+          ],
+          expectedReturn: "F."
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "<code>name.split()</code> with no argument splits on any run of spaces and ignores spaces at the ends.",
+        "Build a list of pieces like <code>\"A.\"</code> and join them with <code>\"\".join(...)</code>."
+      ],
+      solution: {
+        code: "def initials(name):\n    parts = []\n    for word in name.split():\n        parts.append(word[0].upper() + \".\")\n    return \"\".join(parts)",
+        explain: [
+          "<code>.split()</code> without an argument is what makes the extra spaces harmless; <code>.split(\" \")</code> would produce empty strings."
+        ]
+      }
+    },
+    variant: {
+      title: "Trim the Extremes",
+      prompt: "Write a function that removes the smallest and the largest value from a list of measurements, without changing the original list.",
+      specs: [
+        "Define <code>trimmed(values)</code> that returns a <strong>new</strong> list.",
+        "Remove one copy of the smallest value and one copy of the largest value (the first occurrence of each). Keep the rest in their original order.",
+        "If the list has fewer than 3 values, return an empty list.",
+        "The caller's list must be unchanged afterwards."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        {
+          input: "trimmed([5, 1, 9, 3])",
+          output: "[5, 3]"
+        }
+      ],
+      tests: [
+        {
+          label: "[5, 1, 9, 3]",
+          call: "trimmed",
+          args: [
+            [
+              5,
+              1,
+              9,
+              3
+            ]
+          ],
+          expectedReturn: [
+            5,
+            3
+          ],
+          checkUnmutated: true
+        },
+        {
+          label: "Repeated largest value",
+          call: "trimmed",
+          args: [
+            [
+              4,
+              8,
+              1,
+              8
+            ]
+          ],
+          expectedReturn: [
+            4,
+            8
+          ],
+          checkUnmutated: true
+        },
+        {
+          label: "All equal",
+          call: "trimmed",
+          args: [
+            [
+              2,
+              2,
+              2
+            ]
+          ],
+          expectedReturn: [
+            2
+          ],
+          checkUnmutated: true
+        },
+        {
+          label: "Too short",
+          call: "trimmed",
+          args: [
+            [
+              1,
+              2
+            ]
+          ],
+          expectedReturn: [],
+          checkUnmutated: true
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "Make a copy first with <code>values.copy()</code> or <code>values[:]</code>, and only change the copy.",
+        "<code>min()</code> and <code>max()</code> find the values; <code>.remove(x)</code> deletes the first occurrence of <code>x</code>."
+      ],
+      solution: {
+        code: "def trimmed(values):\n    if len(values) < 3:\n        return []\n    result = values.copy()\n    result.remove(min(result))\n    result.remove(max(result))\n    return result",
+        explain: [
+          "<code>result = values</code> would only create a second name for the same list, so <code>.remove()</code> would change the caller's list too."
+        ]
+      }
+    }
   }
 ];

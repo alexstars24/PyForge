@@ -520,5 +520,182 @@ export const CH2_LESSONS = [
       }
     },
     variant: null
+  },
+
+  /* ------------------------------------------------------------------ 2.7 Chapter review */
+  {
+    id: "2.7",
+    chapterId: "ch2",
+    number: "2.7",
+    title: "Chapter 2 Review",
+    body: [],
+    task: {
+      title: "Leap Year",
+      prompt: "Read a year and say whether it is a leap year in the Gregorian calendar.",
+      specs: [
+        "Read one whole number with <code>input()</code>.",
+        "A year is a leap year if it is divisible by 4, except years divisible by 100, which are leap years only if they are also divisible by 400.",
+        "Print exactly <code>Leap year</code> or <code>Not a leap year</code>."
+      ],
+      starterCode: "",
+      usesInput: true,
+      defaultSampleInputs: [
+        "2024"
+      ],
+      examples: [
+        {
+          input: "2024",
+          output: "Leap year"
+        },
+        {
+          input: "1900",
+          output: "Not a leap year"
+        }
+      ],
+      tests: [
+        {
+          label: "2024",
+          inputs: [
+            "2024"
+          ],
+          expected: "Leap year"
+        },
+        {
+          label: "2023",
+          inputs: [
+            "2023"
+          ],
+          expected: "Not a leap year"
+        },
+        {
+          label: "1900 (divisible by 100)",
+          inputs: [
+            "1900"
+          ],
+          expected: "Not a leap year"
+        },
+        {
+          label: "2000 (divisible by 400)",
+          inputs: [
+            "2000"
+          ],
+          expected: "Leap year"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "Divisible by 4 means <code>year % 4 == 0</code>.",
+        "Write the rule as one condition: divisible by 4 <code>and</code> (not divisible by 100 <code>or</code> divisible by 400). The parentheses matter."
+      ],
+      solution: {
+        code: "year = int(input())\nif year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):\n    print(\"Leap year\")\nelse:\n    print(\"Not a leap year\")",
+        explain: [
+          "Without the parentheses, <code>and</code> would be evaluated before <code>or</code>, which changes the rule."
+        ]
+      }
+    },
+    variant: {
+      title: "Triangle Classifier",
+      prompt: "Read three side lengths and classify the triangle they make.",
+      specs: [
+        "Read three numbers, one per <code>input()</code> call, as <code>float</code>s.",
+        "If any side is 0 or negative, or the two shorter sides together are not longer than the longest side, print <code>Not a triangle</code>.",
+        "Otherwise print <code>Equilateral</code> (all three equal), <code>Isosceles</code> (exactly two equal) or <code>Scalene</code> (all different)."
+      ],
+      starterCode: "",
+      usesInput: true,
+      defaultSampleInputs: [
+        "3",
+        "4",
+        "5"
+      ],
+      examples: [
+        {
+          input: "3\n4\n5",
+          output: "Scalene"
+        },
+        {
+          input: "1\n2\n3",
+          output: "Not a triangle"
+        }
+      ],
+      tests: [
+        {
+          label: "3, 3, 3",
+          inputs: [
+            "3",
+            "3",
+            "3"
+          ],
+          expected: "Equilateral"
+        },
+        {
+          label: "3, 3, 5",
+          inputs: [
+            "3",
+            "3",
+            "5"
+          ],
+          expected: "Isosceles"
+        },
+        {
+          label: "5, 3, 3 (equal sides last)",
+          inputs: [
+            "5",
+            "3",
+            "3"
+          ],
+          expected: "Isosceles"
+        },
+        {
+          label: "3, 4, 5",
+          inputs: [
+            "3",
+            "4",
+            "5"
+          ],
+          expected: "Scalene"
+        },
+        {
+          label: "1, 2, 3 (flat)",
+          inputs: [
+            "1",
+            "2",
+            "3"
+          ],
+          expected: "Not a triangle"
+        },
+        {
+          label: "0, 1, 1",
+          inputs: [
+            "0",
+            "1",
+            "1"
+          ],
+          expected: "Not a triangle"
+        },
+        {
+          label: "10, 2, 3",
+          inputs: [
+            "10",
+            "2",
+            "3"
+          ],
+          expected: "Not a triangle"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "Handle the invalid case first, so the later branches only run for real triangles.",
+        "You do not need to know which side is longest: a triangle is valid only if <code>a + b &gt; c</code>, <code>a + c &gt; b</code> and <code>b + c &gt; a</code> are all true.",
+        "For the type, test the most specific case first: all three equal, then any two equal."
+      ],
+      solution: {
+        code: "a = float(input())\nb = float(input())\nc = float(input())\nif a <= 0 or b <= 0 or c <= 0 or a + b <= c or a + c <= b or b + c <= a:\n    print(\"Not a triangle\")\nelif a == b == c:\n    print(\"Equilateral\")\nelif a == b or b == c or a == c:\n    print(\"Isosceles\")\nelse:\n    print(\"Scalene\")",
+        explain: [
+          "The order of the <code>elif</code> branches matters: an equilateral triangle would also pass the isosceles test."
+        ]
+      }
+    }
   }
 ];

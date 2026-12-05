@@ -1,20 +1,22 @@
 # PyForge
 
-A minimalist, interactive browser-based Python learning environment built with zero build tools (`index.html` + static ES modules + CodeMirror 6 + Pyodide Python 3.12 Web Worker).
+A minimalist browser-based Python learning site: static ES modules with no build step, a CodeMirror 6 editor, and real Python 3.12 (Pyodide) running in a Web Worker.
 
 **Live site**: https://alexstars24.github.io/PyForge/
 
-## Highlights
+## What it has
 
-- **Stage 1 · Python Basics (8 Chapters, 45 Lessons)** — short single-page explanations (motivating *why* each concept exists with zero consecutive prose-only pages), 36 inline runnable snippets (`Run` / `Try` in Playground), 13 predict-the-output checks, Practice-only syntax pins, an always-available non-blocking `Reference` Python formula sheet (search, category jump, click-to-copy), real Python 3.12 execution with turn-by-turn interactive `input()`, `Step` line-by-line variable tracing, `Playground` scratchpad, 7 chapter-end Mini-Programs (including a live interactive 24-Point Generator & Solver powered by your own Python code), and Chapter 8 Mixed Practice (5 unlabeled blank-canvas synthesis problems).
-- **VS Code-like Editor** — multi-cursor (`Cmd+D`), Find/Replace (`Cmd+F`), bracket matching & auto-close, line comment toggle (`Cmd+/`), live syntax linting, and Paper (light) / Obsidian (dark) themes.
-- **Planned Parallel Continuation** — Stage 2 (Files, Debugging, `venv`, Git & GitHub) and Stage 3 (Math/Physics/Astrophysics, Games including 2048, Data Analysis, Web Scraping & Automation). See [PLAN.md](./PLAN.md).
+- **Stage 1 · Python Basics**: short single-page lessons, runnable snippets, predict-the-output checks, a Practice task and an extra problem per lesson, a mini-program at the end of each chapter, and a mixed-practice chapter.
+- **Workbench**: Run with interactive `input()`, Check against tests with plain-English diagnostics, Step through code line by line, a Playground, and a Reference syntax sheet.
+- **Stage 2 · Building Larger Programs**: first lessons on concise Python and reading data files; debugging, multi-file projects, `venv` and Git are planned.
+- **Planned**: Stage 3 projects (math/physics/astrophysics, games, data analysis, automation). See [PLAN.md](./PLAN.md).
 
-## Running Locally
+## Running locally
 
-- **macOS one-click**: double-click `Open PyForge.command`.
-- **Any OS**: run `python3 -m http.server 8765 --bind 127.0.0.1` in this folder and open `http://127.0.0.1:8765/`.
+- macOS: double-click `Open PyForge.command`.
+- Any OS: `python3 -m http.server 8765 --bind 127.0.0.1`, then open `http://127.0.0.1:8765/`.
+- Verify lessons: `python3 tools/verify.py`.
 
-## Deploying to GitHub Pages
+## Deploying
 
-Push this repository to GitHub (`main` branch) and enable **Settings → Pages → Deploy from a branch → `main` / `(root)`**. Because PyForge uses static ES modules with zero build step (`.nojekyll` included), it works directly on GitHub Pages.
+GitHub Pages from `main` / `(root)`; `.nojekyll` is included.

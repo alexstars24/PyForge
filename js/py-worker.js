@@ -10,11 +10,14 @@ import copy
 import io
 import json
 import os
+os.environ.setdefault("MPLBACKEND", "AGG")  # no DOM inside a Web Worker; render plots off-screen
 import random
 import shutil
 import sys
 import tempfile
 import traceback
+import warnings
+warnings.filterwarnings("ignore", message=".*non-interactive.*")  # plt.show() under AGG
 
 def _normalize_output(text):
     lines = text.replace("\\r\\n", "\\n").split("\\n")
@@ -242,10 +245,14 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
         shutil.rmtree(tmpdir, ignore_errors=True)
 
     images = _capture_matplotlib()
+    stderr_text = "".join(
+        line for line in stderr_buf.getvalue().splitlines(keepends=True)
+        if not line.startswith("Matplotlib is building the font cache")
+    )
     return {
         "ok": error is None,
         "stdout": stdout_buf.getvalue(),
-        "stderr": stderr_buf.getvalue(),
+        "stderr": stderr_text,
         "error": error,
         "images": images,
         "ns": ns,
@@ -724,6 +731,21 @@ async function initPyodide() {
 
 initPyodide();
 
+// Load any Pyodide packages (numpy, scipy, matplotlib, astropy, ...) that the code imports.
+// Only reports progress when something actually needs downloading.
+async function ensurePackages(id, source) {
+  try {
+    await pyodide.loadPackagesFromImports(source, {
+      messageCallback: (text) => {
+        if (/^Loading /.test(text)) self.postMessage({ id, type: "status", text: "Loading packages…" });
+      },
+      errorCallback: () => {},
+    });
+  } catch {
+    // A failed import will surface as ModuleNotFoundError when the code runs.
+  }
+}
+
 self.onmessage = async (event) => {
   const { id, type, code, inputs, files, spec, interactive, seed } = event.data;
   if (!pyodide) {
@@ -732,6 +754,12 @@ self.onmessage = async (event) => {
   }
 
   try {
+    if (type === "run" || type === "trace" || type === "check") {
+      const extra = type === "check" ? (spec?.tests || []).map((t) => t.testCode || "").join("\n") : "";
+      await ensurePackages(id, code + "\n" + extra);
+      self.postMessage({ id, type: "started" });
+    }
+
     if (type === "lint") {
       pyodide.globals.set("_pf_code", code);
       const out = pyodide.runPython("pyforge_lint(_pf_code)");

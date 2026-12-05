@@ -1,5 +1,23 @@
 /* Main-thread controller for the Pyodide Web Worker */
 
+// Time limits apply only to executing the learner's code. The clock starts when the
+// worker reports "started", i.e. after any packages (numpy, matplotlib, ...) finish loading.
+const RUN_LIMIT_MS = 10000;
+const TRACE_LIMIT_MS = 10000;
+const CHECK_LIMIT_PER_TEST_MS = 3000;
+const CHECK_LIMIT_MIN_MS = 5000;
+
+function timeoutError(ms) {
+  const seconds = Math.round(ms / 1000);
+  const err = new Error(
+    `Stopped after ${seconds} seconds because your code was still running. ` +
+      "The most common cause is a loop whose condition never becomes False. " +
+      "Python has been restarted."
+  );
+  err.name = "TimeoutError";
+  return err;
+}
+
 export class PyRunner {
   constructor(onStatusChange) {
     this.onStatusChange = onStatusChange || (() => {});
@@ -27,15 +45,26 @@ export class PyRunner {
       if (msg.type === "init-error") {
         this.ready = false;
         this.onStatusChange("error", "Failed to load Python");
-        for (const [, p] of this.pending) {
-          p.reject(new Error(msg.message));
-        }
-        this.pending.clear();
+        this._rejectAll(new Error(msg.message));
         return;
       }
       const entry = this.pending.get(msg.id);
       if (!entry) return;
+
+      if (msg.type === "status") {
+        this.onStatusChange("running", msg.text);
+        return;
+      }
+      if (msg.type === "started") {
+        if (entry.label) this.onStatusChange("running", entry.label);
+        if (entry.limitMs) {
+          entry.timer = setTimeout(() => this._onTimeout(msg.id), entry.limitMs);
+        }
+        return;
+      }
+
       this.pending.delete(msg.id);
+      clearTimeout(entry.timer);
       if (msg.type === "error") {
         entry.reject(new Error(msg.message));
       } else {
@@ -46,21 +75,44 @@ export class PyRunner {
     this.worker.onerror = (err) => {
       this.activeRuns = 0;
       this.onStatusChange("error", "Worker error");
-      for (const [, p] of this.pending) {
-        p.reject(new Error(err.message || "Worker crashed"));
-      }
-      this.pending.clear();
+      this._rejectAll(new Error(err.message || "Worker crashed"));
     };
   }
 
-  _send(payload) {
+  _rejectAll(error) {
+    for (const [, p] of this.pending) {
+      clearTimeout(p.timer);
+      p.reject(error);
+    }
+    this.pending.clear();
+  }
+
+  _restart(error) {
+    if (this.worker) {
+      this.worker.terminate();
+      this.worker = null;
+    }
+    this.activeRuns = 0;
+    this._rejectAll(error);
+    this._spawn();
+  }
+
+  _onTimeout(id) {
+    const entry = this.pending.get(id);
+    if (!entry) return;
+    this.pending.delete(id);
+    entry.reject(timeoutError(entry.limitMs));
+    this._restart(new Error("Python was restarted after a time limit."));
+  }
+
+  _send(payload, { limitMs = 0, label = "" } = {}) {
     return new Promise((resolve, reject) => {
       if (!this.ready) {
         reject(new Error("Python runtime is still loading. Please wait a moment."));
         return;
       }
       const id = ++this.reqId;
-      this.pending.set(id, { resolve, reject });
+      this.pending.set(id, { resolve, reject, limitMs, label, timer: null });
       this.worker.postMessage({ id, ...payload });
     });
   }
@@ -89,43 +141,42 @@ export class PyRunner {
   }
 
   async run(code, inputs = [], files = null, options = {}) {
-    return this._withStatus("Running…", async () => {
-      const res = await this._send({
-        type: "run",
-        code,
-        inputs,
-        files,
-        interactive: Boolean(options.interactive),
-        seed: options.seed ?? null,
-      });
+    const label = "Running…";
+    return this._withStatus(label, async () => {
+      const res = await this._send(
+        {
+          type: "run",
+          code,
+          inputs,
+          files,
+          interactive: Boolean(options.interactive),
+          seed: options.seed ?? null,
+        },
+        { limitMs: options.timeoutMs ?? RUN_LIMIT_MS, label }
+      );
       return res.result;
     });
   }
 
   async trace(code, inputs = [], files = null) {
-    return this._withStatus("Tracing…", async () => {
-      const res = await this._send({ type: "trace", code, inputs, files });
+    const label = "Tracing…";
+    return this._withStatus(label, async () => {
+      const res = await this._send({ type: "trace", code, inputs, files }, { limitMs: TRACE_LIMIT_MS, label });
       return res.result;
     });
   }
 
   async check(code, spec) {
-    return this._withStatus("Testing…", async () => {
-      const res = await this._send({ type: "check", code, spec });
+    const label = "Testing…";
+    const testCount = (spec && spec.tests ? spec.tests.length : 0) || 1;
+    const limitMs = Math.max(CHECK_LIMIT_MIN_MS, testCount * CHECK_LIMIT_PER_TEST_MS);
+    return this._withStatus(label, async () => {
+      const res = await this._send({ type: "check", code, spec }, { limitMs, label });
       return res.result;
     });
   }
 
   stop() {
-    if (this.worker) {
-      this.worker.terminate();
-      this.worker = null;
-    }
-    this.activeRuns = 0;
-    for (const [, p] of this.pending) {
-      p.reject(new Error("Execution stopped by user."));
-    }
-    this.pending.clear();
-    this._spawn();
+    this._restart(new Error("Execution stopped by user."));
   }
 }
