@@ -1,0 +1,493 @@
+/* Chapter 4: Functions (Lessons 4.1–4.5 + 4.6 Mini-Program) */
+
+export const CH4_LESSONS = [
+  {
+    id: "4.1",
+    chapterId: "ch4",
+    number: "4.1",
+    title: "Defining Functions & Parameters",
+    body: [
+      {
+        type: "p",
+        html: "A <strong>function</strong> bundles reusable logic under a name with explicit inputs (<strong>parameters</strong>) and an output. Define one with <code>def</code>, a name, parameters in parentheses, a colon, and an indented body."
+      },
+      {
+        type: "p",
+        html: "Defining a function stores its recipe without running it yet. When you <strong>call</strong> it with concrete values (<strong>arguments</strong>), Python runs the body and substitutes the returned result:"
+      },
+      {
+        type: "code",
+        code: "def kelvin_to_celsius(k):\n    return k - 273.15\n\nprint(kelvin_to_celsius(300))\nprint(kelvin_to_celsius(273.15))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "From this chapter onward, most exercises ask you to define functions rather than calling <code>input()</code>. The test runner calls your function directly on multiple test inputs."
+      }
+    ],
+    task: {
+      title: "Clamping a Value",
+      prompt: "Write <code>clamp(value, low, high)</code> restricting a number to the closed interval <code>[low, high]</code>.",
+      specs: [
+        "Define <code>def clamp(value, low, high):</code>.",
+        "Return <code>low</code> if <code>value &lt; low</code>, <code>high</code> if <code>value &gt; high</code>, else <code>value</code>."
+      ],
+      examples: [
+        { input: "clamp(15, 0, 10)", output: "10" },
+        { input: "clamp(-3, 0, 10)", output: "0" },
+        { input: "clamp(7, 0, 10)", output: "7" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "Above upper bound", call: "clamp", args: [15, 0, 10], expectedReturn: 10 },
+        { label: "Below lower bound", call: "clamp", args: [-3, 0, 10], expectedReturn: 0 },
+        { label: "Inside bounds", call: "clamp", args: [7, 0, 10], expectedReturn: 7 },
+        { label: "Exact boundary", call: "clamp", args: [10, 0, 10], expectedReturn: 10 },
+        { label: "Negative float range", call: "clamp", args: [-2.5, -5.0, -1.0], expectedReturn: -2.5 }
+      ],
+      astConstraints: [
+        { kind: "require_node", node: "FunctionDef", message: "Define clamp using def." }
+      ],
+      hints: [
+        "Use <code>return</code> in every branch — never <code>print</code>.",
+        "<pre>def clamp(value, low, high):\n    if value &lt; low:\n        return low\n    if value &gt; high:\n        return high\n    return value</pre>"
+      ],
+      solution: {
+        code: "def clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return high\n    return value",
+        explain: [
+          "Because <code>return</code> exits immediately, reaching the last line guarantees <code>value</code> is already within bounds."
+        ]
+      }
+    },
+    variant: {
+      title: "Celsius to Fahrenheit",
+      prompt: "Write <code>c_to_f(celsius)</code> returning <code>celsius * 9 / 5 + 32</code>.",
+      specs: [
+        "Define <code>def c_to_f(celsius):</code> and return the floating-point result without rounding."
+      ],
+      examples: [
+        { input: "c_to_f(0)", output: "32.0" },
+        { input: "c_to_f(100)", output: "212.0" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "0 C -> 32.0 F", call: "c_to_f", args: [0], expectedReturn: 32.0 },
+        { label: "100 C -> 212.0 F", call: "c_to_f", args: [100], expectedReturn: 212.0 },
+        { label: "-40 C -> -40.0 F", call: "c_to_f", args: [-40], expectedReturn: -40.0 }
+      ],
+      astConstraints: [],
+      hints: [
+        "Return <code>celsius * 9 / 5 + 32</code> directly."
+      ],
+      solution: {
+        code: "def c_to_f(celsius):\n    return celsius * 9 / 5 + 32",
+        explain: [
+          "Returning the value lets callers reuse <code>c_to_f</code> inside other expressions."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "4.2",
+    chapterId: "ch4",
+    number: "4.2",
+    title: "return vs. print & Early Returns",
+    body: [
+      {
+        type: "p",
+        html: "<code>print()</code> displays text for humans; <strong><code>return</code></strong> hands a value back to the caller and exits the function immediately. Any function that finishes without hitting <code>return</code> automatically returns <code>None</code>."
+      },
+      {
+        type: "predict",
+        question: "What does this snippet print on the second line?",
+        code: "def double(x):\n    print(x * 2)\n\nresult = double(5)\nprint(\"result is:\", result)",
+        options: ["result is: 10", "result is: None", "result is: 5", "Error"],
+        correctIndex: 1,
+        explanation: "<code>double(5)</code> prints <code>10</code> to the console, then reaches the end without a <code>return</code> statement, so <code>result</code> receives <code>None</code>."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Because <code>return</code> exits immediately, you can return early inside a loop the instant you know the answer — no flag variable needed:"
+      },
+      {
+        type: "code",
+        code: "def good_double(x):\n    return x * 2\n\nprint(good_double(5) + 1)"
+      }
+    ],
+    task: {
+      title: "Sum of Digits",
+      prompt: "Write <code>sum_digits(n)</code> returning the sum of the decimal digits of integer <code>n</code> (ignoring any minus sign).",
+      specs: [
+        "Define <code>def sum_digits(n):</code> and start with <code>n = abs(n)</code>.",
+        "Use a <code>while</code> loop with <code>% 10</code> (last digit) and <code>// 10</code> (drop last digit) and <code>return</code> the sum."
+      ],
+      examples: [
+        { input: "sum_digits(405)", output: "9" },
+        { input: "sum_digits(-99)", output: "18" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "405 -> 9", call: "sum_digits", args: [405], expectedReturn: 9 },
+        { label: "-99 -> 18", call: "sum_digits", args: [-99], expectedReturn: 18 },
+        { label: "0 -> 0", call: "sum_digits", args: [0], expectedReturn: 0 },
+        { label: "123456 -> 21", call: "sum_digits", args: [123456], expectedReturn: 21 }
+      ],
+      astConstraints: [],
+      hints: [
+        "While <code>n &gt; 0</code>, add <code>n % 10</code> to <code>total</code>, then update <code>n //= 10</code>."
+      ],
+      solution: {
+        code: "def sum_digits(n):\n    n = abs(n)\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total",
+        explain: [
+          "<code>n % 10</code> peels off the ones digit and <code>n //= 10</code> shifts the remaining digits right."
+        ]
+      }
+    },
+    variant: {
+      title: "Early Return: Has Digit",
+      prompt: "Write <code>has_digit(n, digit)</code> returning <code>True</code> if decimal digit <code>digit</code> appears in <code>n</code>.",
+      specs: [
+        "Define <code>def has_digit(n, digit):</code> (handle <code>n == 0</code> properly).",
+        "Return <code>True</code> immediately when a digit matches; return <code>False</code> after the loop."
+      ],
+      examples: [
+        { input: "has_digit(405, 0)", output: "True" },
+        { input: "has_digit(405, 7)", output: "False" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "405 contains 0", call: "has_digit", args: [405, 0], expectedReturn: true },
+        { label: "405 lacks 7", call: "has_digit", args: [405, 7], expectedReturn: false },
+        { label: "0 contains 0", call: "has_digit", args: [0, 0], expectedReturn: true },
+        { label: "-82 contains 8", call: "has_digit", args: [-82, 8], expectedReturn: true }
+      ],
+      astConstraints: [],
+      hints: [
+        "Check <code>if n == 0: return digit == 0</code> first."
+      ],
+      solution: {
+        code: "def has_digit(n, digit):\n    if n == 0:\n        return digit == 0\n    n = abs(n)\n    while n > 0:\n        if n % 10 == digit:\n            return True\n        n //= 10\n    return False",
+        explain: [
+          "Early <code>return True</code> stops the loop as soon as the digit appears."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "4.3",
+    chapterId: "ch4",
+    number: "4.3",
+    title: "Default & Keyword Arguments",
+    body: [
+      {
+        type: "p",
+        html: "Give a parameter a <strong>default value</strong> in the header (<code>def greet(name, greeting=\"Hello\"):</code>) so callers can omit it. Required parameters without defaults must always come before optional ones."
+      },
+      {
+        type: "p",
+        html: "Callers can also pass values by name — <strong>keyword arguments</strong> — to skip middle defaults and make calls self-explanatory:"
+      },
+      {
+        type: "code",
+        code: "def greet(name, greeting=\"Hello\", punctuation=\"!\"):\n    return f\"{greeting}, {name}{punctuation}\"\n\nprint(greet(\"Ada\"))\nprint(greet(\"Ada\", punctuation=\".\"))"
+      }
+    ],
+    task: {
+      title: "Flexible Price Formatter",
+      prompt: "Write <code>format_price(amount, currency=\"$\", tax_rate=0.0)</code> returning a formatted price string with tax applied.",
+      specs: [
+        "Define <code>def format_price(amount, currency=\"$\", tax_rate=0.0):</code>.",
+        "Compute <code>total = amount * (1 + tax_rate)</code> and return <code>f\"{currency}{total:.2f}\"</code>."
+      ],
+      examples: [
+        { input: "format_price(10)", output: "'$10.00'" },
+        { input: "format_price(10, tax_rate=0.08)", output: "'$10.80'" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "Default currency and 0% tax", call: "format_price", args: [10], expectedReturn: "$10.00" },
+        { label: "Keyword tax_rate only", call: "format_price", args: [10], kwargs: { tax_rate: 0.08 }, expectedReturn: "$10.80" },
+        { label: "Custom currency + tax", call: "format_price", args: [25, "€", 0.2], expectedReturn: "€30.00" },
+        { label: "Zero amount", call: "format_price", args: [0, "£"], expectedReturn: "£0.00" }
+      ],
+      astConstraints: [],
+      hints: [
+        "Match the exact parameter names <code>amount, currency=\"$\", tax_rate=0.0</code> so keyword calls work."
+      ],
+      solution: {
+        code: "def format_price(amount, currency=\"$\", tax_rate=0.0):\n    total = amount * (1 + tax_rate)\n    return f\"{currency}{total:.2f}\"",
+        explain: [
+          "Defaults let callers override only <code>tax_rate</code> by keyword while keeping <code>\"$\"</code>."
+        ]
+      }
+    },
+    variant: {
+      title: "Configurable Step Counter",
+      prompt: "Write <code>sum_range(stop, start=0, step=1)</code> returning the sum of <code>range(start, stop, step)</code>.",
+      specs: [
+        "Define <code>def sum_range(stop, start=0, step=1):</code> and return the sum."
+      ],
+      examples: [
+        { input: "sum_range(5)", output: "10" },
+        { input: "sum_range(10, start=2, step=2)", output: "20" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "sum_range(5) -> 10", call: "sum_range", args: [5], expectedReturn: 10 },
+        { label: "sum_range(10, start=2, step=2) -> 20", call: "sum_range", args: [10], kwargs: { start: 2, step: 2 }, expectedReturn: 20 },
+        { label: "sum_range(5, 5) -> 0", call: "sum_range", args: [5, 5], expectedReturn: 0 }
+      ],
+      astConstraints: [],
+      hints: [
+        "Loop over <code>range(start, stop, step)</code> and accumulate into <code>total</code>."
+      ],
+      solution: {
+        code: "def sum_range(stop, start=0, step=1):\n    total = 0\n    for n in range(start, stop, step):\n        total += n\n    return total",
+        explain: [
+          "Required parameter <code>stop</code> comes before the two optional defaults."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "4.4",
+    chapterId: "ch4",
+    number: "4.4",
+    title: "Scope & Local Variables",
+    body: [
+      {
+        type: "p",
+        html: "Each function call gets its own private workspace — a <strong>local frame</strong> — for its parameters and variables. They exist while the function runs and vanish on return."
+      },
+      {
+        type: "p",
+        html: "Assigning <code>x = 5</code> inside a function creates a new local <code>x</code> and leaves any outer global <code>x</code> untouched:"
+      },
+      {
+        type: "code",
+        code: "x = 100\n\ndef test():\n    x = 5\n    print(\"inside:\", x)\n\ntest()\nprint(\"outside:\", x)"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Reading a global constant (like <code>G = 6.674e-11</code>) is fine, but trying to both read and reassign a global name inside a function raises <code>UnboundLocalError</code>. Pass changing data in via parameters and out via <code>return</code>."
+      }
+    ],
+    task: {
+      title: "Compound Growth Calculator",
+      prompt: "Write a pure function <code>compound_amount(principal, annual_rate, years)</code> using only local variables.",
+      specs: [
+        "Define <code>def compound_amount(principal, annual_rate, years):</code>.",
+        "Start with <code>amount = float(principal)</code> and multiply by <code>(1 + annual_rate)</code> for each year in <code>range(years)</code>.",
+        "Return <code>round(amount, 2)</code>."
+      ],
+      examples: [
+        { input: "compound_amount(1000, 0.05, 2)", output: "1102.5" },
+        { input: "compound_amount(500, 0.1, 0)", output: "500.0" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "1000 at 5% for 2 years", call: "compound_amount", args: [1000, 0.05, 2], expectedReturn: 1102.5 },
+        { label: "0 years -> 500.0", call: "compound_amount", args: [500, 0.1, 0], expectedReturn: 500.0 },
+        { label: "1000 at 7% for 10 years", call: "compound_amount", args: [1000, 0.07, 10], expectedReturn: 1967.15 }
+      ],
+      astConstraints: [],
+      hints: [
+        "Keep <code>amount</code> local inside the function and loop <code>for _ in range(years):</code>."
+      ],
+      solution: {
+        code: "def compound_amount(principal, annual_rate, years):\n    amount = float(principal)\n    for _ in range(years):\n        amount *= 1 + annual_rate\n    return round(amount, 2)",
+        explain: [
+          "Local state guarantees repeated calls never leak values into one another."
+        ]
+      }
+    },
+    variant: {
+      title: "1D Motion Stepper",
+      prompt: "Write <code>position_after(x0, v0, a, dt, steps)</code> updating <code>x += v * dt</code> then <code>v += a * dt</code> for <code>steps</code> steps.",
+      specs: [
+        "Define <code>def position_after(x0, v0, a, dt, steps):</code> and return <code>round(x, 4)</code>."
+      ],
+      examples: [
+        { input: "position_after(0, 10, 0, 0.5, 4)", output: "20.0" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "Constant velocity", call: "position_after", args: [0, 10, 0, 0.5, 4], expectedReturn: 20.0 },
+        { label: "Constant acceleration", call: "position_after", args: [0, 0, 2, 1.0, 3], expectedReturn: 6.0 },
+        { label: "0 steps -> x0", call: "position_after", args: [5.5, 10, -9.8, 0.1, 0], expectedReturn: 5.5 }
+      ],
+      astConstraints: [],
+      hints: [
+        "Update <code>x</code> before <code>v</code> inside <code>for _ in range(steps):</code>."
+      ],
+      solution: {
+        code: "def position_after(x0, v0, a, dt, steps):\n    x = float(x0)\n    v = float(v0)\n    for _ in range(steps):\n        x += v * dt\n        v += a * dt\n    return round(x, 4)",
+        explain: [
+          "Local variables keep each simulation run isolated from previous calls."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "4.5",
+    chapterId: "ch4",
+    number: "4.5",
+    title: "Helper Functions & Decomposition",
+    body: [
+      {
+        type: "p",
+        html: "<strong>Decomposition</strong> splits a larger task into small functions where each function does one clear job, and a higher-level function combines them."
+      },
+      {
+        type: "p",
+        html: "Notice how <code>is_even(n)</code> below returns the boolean comparison directly instead of wrapping it in an <code>if ... return True else: return False</code>:"
+      },
+      {
+        type: "code",
+        code: "def is_even(n):\n    return n % 2 == 0\n\ndef count_evens(limit):\n    count = 0\n    for i in range(1, limit + 1):\n        if is_even(i):\n            count += 1\n    return count\n\nprint(count_evens(10))"
+      }
+    ],
+    task: {
+      title: "Calendar Helper: Days in a Month",
+      prompt: "Write a helper <code>is_leap_year(year)</code> and a function <code>days_in_month(year, month)</code> that calls it.",
+      specs: [
+        "Define <code>def is_leap_year(year):</code> returning <code>True</code> or <code>False</code>.",
+        "Define <code>def days_in_month(year, month):</code> returning <code>30</code> for months 4, 6, 9, 11; <code>29</code> or <code>28</code> for month 2 (via <code>is_leap_year</code>); and <code>31</code> otherwise."
+      ],
+      examples: [
+        { input: "days_in_month(2024, 2)", output: "29" },
+        { input: "days_in_month(1900, 2)", output: "28" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "is_leap_year(2024) -> True", call: "is_leap_year", args: [2024], expectedReturn: true },
+        { label: "is_leap_year(1900) -> False", call: "is_leap_year", args: [1900], expectedReturn: false },
+        { label: "Feb 2024 -> 29", call: "days_in_month", args: [2024, 2], expectedReturn: 29 },
+        { label: "Feb 1900 -> 28", call: "days_in_month", args: [1900, 2], expectedReturn: 28 },
+        { label: "Feb 2000 -> 29", call: "days_in_month", args: [2000, 2], expectedReturn: 29 },
+        { label: "April -> 30", call: "days_in_month", args: [2026, 4], expectedReturn: 30 },
+        { label: "December -> 31", call: "days_in_month", args: [2026, 12], expectedReturn: 31 }
+      ],
+      astConstraints: [],
+      hints: [
+        "Return <code>year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)</code> from <code>is_leap_year</code>.",
+        "Call <code>is_leap_year(year)</code> inside the <code>if month == 2:</code> branch."
+      ],
+      solution: {
+        code: "def is_leap_year(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\ndef days_in_month(year, month):\n    if month == 2:\n        return 29 if is_leap_year(year) else 28\n    if month in (4, 6, 9, 11):\n        return 30\n    return 31",
+        explain: [
+          "Isolating leap-year logic inside a helper keeps <code>days_in_month</code> clear and testable."
+        ]
+      }
+    },
+    variant: {
+      title: "Prime Counter Using a Helper",
+      prompt: "Write <code>is_prime(n)</code> and <code>count_primes(limit)</code> counting primes from <code>2</code> to <code>limit</code> inclusive.",
+      specs: [
+        "Define <code>def is_prime(n):</code> checking divisors from <code>2</code> to <code>int(n ** 0.5)</code>.",
+        "Define <code>def count_primes(limit):</code> calling <code>is_prime</code>."
+      ],
+      examples: [
+        { input: "count_primes(10)", output: "4" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "is_prime(1) -> False", call: "is_prime", args: [1], expectedReturn: false },
+        { label: "is_prime(2) -> True", call: "is_prime", args: [2], expectedReturn: true },
+        { label: "is_prime(9) -> False", call: "is_prime", args: [9], expectedReturn: false },
+        { label: "count_primes(10) -> 4", call: "count_primes", args: [10], expectedReturn: 4 },
+        { label: "count_primes(30) -> 10", call: "count_primes", args: [30], expectedReturn: 10 }
+      ],
+      astConstraints: [],
+      hints: [
+        "Return <code>False</code> early if <code>n &lt; 2</code> or if any <code>d</code> in <code>range(2, int(n ** 0.5) + 1)</code> divides <code>n</code>."
+      ],
+      solution: {
+        code: "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\ndef count_primes(limit):\n    count = 0\n    for n in range(2, limit + 1):\n        if is_prime(n):\n            count += 1\n    return count",
+        explain: [
+          "Checking divisors up to √n is sufficient because larger factors always pair with smaller ones."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "4.6",
+    chapterId: "ch4",
+    number: "4.6",
+    title: "Caesar Cipher",
+    isMiniProgram: true,
+    body: [
+      {
+        type: "p",
+        html: "A <strong>Caesar cipher</strong> encodes text by shifting every letter forward in the alphabet by <code>shift</code> positions (wrapping from <code>z</code> back to <code>a</code>), while leaving spaces and punctuation unchanged. Shifting by <code>-shift</code> decodes it right back."
+      },
+      {
+        type: "p",
+        html: "Two tiny built-ins make letter math effortless: <code>ord(ch)</code> converts a character to its numeric code (<code>'a'</code> is 97, <code>'A'</code> is 65), and <code>chr(code)</code> converts the code back to a character:"
+      },
+      {
+        type: "code",
+        code: "base = ord(\"a\")\n# Shift 'y' forward by 3 -> wraps to 'b'\npos = (ord(\"y\") - base + 3) % 26\nprint(chr(base + pos))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Split the program cleanly into two functions: a single-character helper <code>shift_char(ch, shift)</code> and a message transformer <code>caesar(text, shift)</code>."
+      }
+    ],
+    task: {
+      title: "Caesar Cipher Encoder & Decoder",
+      prompt: "Build a Caesar cipher that preserves uppercase/lowercase letters and leaves non-letters untouched.",
+      specs: [
+        "Define <code>def shift_char(ch, shift):</code>.",
+        "If <code>'a' &lt;= ch &lt;= 'z'</code>, shift within lowercase <code>a</code>–<code>z</code> using <code>% 26</code>. If <code>'A' &lt;= ch &lt;= 'Z'</code>, shift within uppercase <code>A</code>–<code>Z</code>. Otherwise return <code>ch</code> unchanged.",
+        "Define <code>def caesar(text, shift):</code> calling <code>shift_char(ch, shift)</code> for every character in <code>text</code> and returning the resulting string."
+      ],
+      examples: [
+        { input: "caesar('Hello, Mars!', 3)", output: "'Khoor, Pduv!'" },
+        { input: "caesar('Khoor, Pduv!', -3)", output: "'Hello, Mars!'" },
+        { input: "shift_char('z', 2)", output: "'b'" }
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        { label: "Wrap lowercase z + 2 -> b", call: "shift_char", args: ["z", 2], expectedReturn: "b" },
+        { label: "Wrap uppercase A - 1 -> Z", call: "shift_char", args: ["A", -1], expectedReturn: "Z" },
+        { label: "Non-letter unchanged", call: "shift_char", args: ["!", 5], expectedReturn: "!" },
+        { label: "Encode 'Hello, Mars!' (+3)", call: "caesar", args: ["Hello, Mars!", 3], expectedReturn: "Khoor, Pduv!" },
+        { label: "Decode back (-3)", call: "caesar", args: ["Khoor, Pduv!", -3], expectedReturn: "Hello, Mars!" },
+        { label: "Large shift (+29 == +3)", call: "caesar", args: ["XYZ", 29], expectedReturn: "ABC" }
+      ],
+      astConstraints: [],
+      hints: [
+        "For lowercase: <code>base = ord('a')</code>, then <code>return chr(base + (ord(ch) - base + shift) % 26)</code>. Python's <code>%</code> handles negative shifts automatically!",
+        "Repeat the same formula with <code>ord('A')</code> for uppercase letters.",
+        "In <code>caesar(text, shift)</code>, accumulate <code>out += shift_char(ch, shift)</code> in a <code>for ch in text:</code> loop."
+      ],
+      solution: {
+        code: "def shift_char(ch, shift):\n    if \"a\" <= ch <= \"z\":\n        base = ord(\"a\")\n        return chr(base + (ord(ch) - base + shift) % 26)\n    if \"A\" <= ch <= \"Z\":\n        base = ord(\"A\")\n        return chr(base + (ord(ch) - base + shift) % 26)\n    return ch\n\ndef caesar(text, shift):\n    result = \"\"\n    for ch in text:\n        result += shift_char(ch, shift)\n    return result",
+        explain: [
+          "Python's modulo <code>% 26</code> always wraps negative offsets cleanly into <code>0..25</code>, so encoding (<code>+shift</code>) and decoding (<code>-shift</code>) share the exact same function."
+        ]
+      }
+    },
+    variant: null
+  }
+];

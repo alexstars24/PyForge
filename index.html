@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PyForge — Learn Python</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "@codemirror/state": "https://esm.sh/@codemirror/state@6.4.1",
+      "@codemirror/view": "https://esm.sh/@codemirror/view@6.34.1?deps=@codemirror/state@6.4.1",
+      "@codemirror/language": "https://esm.sh/@codemirror/language@6.10.3?deps=@codemirror/state@6.4.1,@codemirror/view@6.34.1",
+      "@codemirror/commands": "https://esm.sh/@codemirror/commands@6.7.1?deps=@codemirror/state@6.4.1,@codemirror/view@6.34.1,@codemirror/language@6.10.3",
+      "@codemirror/autocomplete": "https://esm.sh/@codemirror/autocomplete@6.18.2?deps=@codemirror/state@6.4.1,@codemirror/view@6.34.1,@codemirror/language@6.10.3",
+      "@codemirror/lint": "https://esm.sh/@codemirror/lint@6.8.2?deps=@codemirror/state@6.4.1,@codemirror/view@6.34.1",
+      "@codemirror/search": "https://esm.sh/@codemirror/search@6.5.8?deps=@codemirror/state@6.4.1,@codemirror/view@6.34.1",
+      "@codemirror/lang-python": "https://esm.sh/@codemirror/lang-python@6.1.6?deps=@codemirror/state@6.4.1,@codemirror/view@6.34.1,@codemirror/language@6.10.3",
+      "@lezer/highlight": "https://esm.sh/@lezer/highlight@1.2.1"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-sidebar" class="icon-btn" title="Lessons" aria-label="Toggle lessons menu">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <a href="#/" id="brand-link" class="brand">
+          <span class="brand-mark">Py</span><span class="brand-name">Forge</span>
+        </a>
+        <span class="topbar-sep">/</span>
+        <div id="topbar-crumb" class="topbar-crumb"></div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-playground" class="text-btn">Playground</button>
+        <button id="btn-roadmap" class="text-btn">Curriculum</button>
+
+        <div class="progress-chip" title="Completed lessons">
+          <span id="progress-text">0 / 40</span>
+        </div>
+
+        <button id="btn-theme" class="icon-btn" title="Switch light / dark theme" aria-label="Switch theme">
+          <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Collapsible Lesson Menu -->
+      <aside id="sidebar" class="sidebar" aria-label="Course navigation">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Lessons</span>
+          <button id="btn-sidebar-close" class="icon-btn small" aria-label="Close menu">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="sidebar-nav" class="sidebar-nav"></div>
+        <div class="sidebar-footer">
+          <button id="btn-export" class="sidebar-action">Export</button>
+          <button id="btn-import" class="sidebar-action">Import</button>
+          <button id="btn-reset-all" class="sidebar-action danger">Reset</button>
+          <input type="file" id="import-file" accept=".json" class="hidden">
+        </div>
+      </aside>
+      <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+      <!-- Curriculum Overview -->
+      <section id="roadmap-view" class="roadmap-view hidden"></section>
+
+      <!-- Split Lesson + Code Workspace -->
+      <main id="workspace" class="workspace">
+        <article id="lesson-pane" class="lesson-pane">
+          <div id="lesson-content" class="lesson-content"></div>
+        </article>
+
+        <div id="split-v" class="split-handle-v" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+
+        <section id="workbench-pane" class="workbench-pane">
+          <div class="editor-toolbar">
+            <div class="toolbar-left">
+              <span class="file-tab">main.py</span>
+              <span id="py-status" class="engine-status loading" title="Python runtime status">
+                <span class="status-dot"></span>
+                <span class="status-label">Loading Python…</span>
+              </span>
+            </div>
+            <div class="toolbar-right">
+              <button id="btn-autocomplete" class="toggle-btn active" title="Toggle code autocomplete">
+                Autocomplete: On
+              </button>
+              <button id="btn-reset-code" class="toolbar-btn" title="Clear editor">Clear</button>
+              <button id="btn-stop" class="toolbar-btn danger hidden" title="Stop running">Stop</button>
+              <button id="btn-step" class="toolbar-btn" title="Step through execution line by line">Step</button>
+              <button id="btn-run" class="toolbar-btn" title="Run code">Run</button>
+              <button id="btn-check" class="primary-btn" title="Check solution">Check</button>
+            </div>
+          </div>
+
+          <div id="editor-container" class="editor-container"></div>
+
+          <div id="split-h" class="split-handle-h" role="separator" aria-orientation="horizontal" title="Drag to resize output"></div>
+
+          <div id="output-deck" class="output-deck">
+            <div class="output-header">
+              <div class="output-tabs" role="tablist">
+                <button class="output-tab active" data-tab="console" role="tab">Output</button>
+                <button class="output-tab" data-tab="tests" role="tab">
+                  Tests <span id="test-badge" class="tab-badge hidden"></span>
+                </button>
+                <button id="tab-visual" class="output-tab hidden" data-tab="visual" role="tab">
+                  Plot <span id="visual-badge" class="tab-badge hidden"></span>
+                </button>
+              </div>
+              <div id="sample-input-wrap" class="sample-input-wrap hidden" title="Values sent to input() when you click Run (separate multiple inputs with |)">
+                <label for="sample-input-field" class="sample-label">input():</label>
+                <input id="sample-input-field" type="text" class="sample-input" placeholder="e.g. 80 | 15 | 4">
+              </div>
+            </div>
+
+            <div class="output-body">
+              <div id="panel-console" class="output-panel active">
+                <div class="empty-output">Click <strong>Run</strong> to test your code, <strong>Step</strong> to trace line by line, or <strong>Check</strong> to verify your solution.</div>
+              </div>
+              <div id="panel-tests" class="output-panel">
+                <div class="empty-output">Click <strong>Check</strong> to run the tests for this exercise.</div>
+              </div>
+              <div id="panel-visual" class="output-panel"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
