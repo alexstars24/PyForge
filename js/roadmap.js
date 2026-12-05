@@ -113,7 +113,7 @@ export const ROADMAP = {
     {
       id: "track-science",
       label: "Track 1 · Next up",
-      unlock: "After Stage 2 Ch 2 · in the browser",
+      unlock: "After Stage 2 · local",
       title: "Math, Physics & Astrophysics",
       summary: "NumPy arrays & linear algebra, Matplotlib error-bar plots, SciPy integration/ODE orbits, and Astropy light curves & H-R diagrams.",
       available: false,
@@ -121,7 +121,7 @@ export const ROADMAP = {
     {
       id: "track-games",
       label: "Track 2",
-      unlock: "After Stage 2 Ch 4 · local",
+      unlock: "After Stage 2 · local",
       title: "Games",
       summary: "Build 2048, Conway's Game of Life, and a 2D Space Shooter step by step on your own computer, first in the terminal and then with pygame.",
       available: false,
@@ -129,7 +129,7 @@ export const ROADMAP = {
     {
       id: "track-data",
       label: "Track 3",
-      unlock: "After Stage 2 Ch 2 · in the browser",
+      unlock: "After Stage 2 · local",
       title: "Data Analysis & Visualization",
       summary: "pandas cleaning, filtering, grouping, and multi-chart exploratory analysis on real-format non-physics datasets.",
       available: false,
@@ -137,9 +137,9 @@ export const ROADMAP = {
     {
       id: "track-automation",
       label: "Track 4",
-      unlock: "After Stage 2 Ch 4 · local",
+      unlock: "After Stage 2 · local",
       title: "Web Scraping & Automation",
-      summary: "Public JSON APIs, requests + BeautifulSoup parsing (with rate-limit hygiene), and local file/report automation in venv.",
+      summary: "Public JSON APIs, requests + BeautifulSoup parsing (with rate-limit hygiene), and file and report automation.",
       available: false,
     },
   ],
