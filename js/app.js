@@ -1516,6 +1516,8 @@ class PyForgeApp {
     const form = document.getElementById("console-input-form");
     const inputEl = document.getElementById("console-live-input");
     if (form && inputEl) {
+      const outputBody = this.$.panelConsole.parentElement;
+      if (outputBody) outputBody.scrollTop = outputBody.scrollHeight;
       inputEl.focus();
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
