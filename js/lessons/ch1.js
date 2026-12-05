@@ -14,7 +14,11 @@ export const CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "<strong>Python</strong> is a general-purpose programming language designed to read clearly. People use it for everyday automation, websites, data analysis, scientific computing, AI, and building software tools."
+        html: "<strong>Python</strong> is a general-purpose programming language designed to read clearly. People use it for everyday automation, websites, data analysis, scientific computing, AI, and building software tools. Click <strong>Run</strong> below to execute your first line:"
+      },
+      {
+        type: "code",
+        code: "print(\"Hello, Python!\")"
       },
       { type: "break" },
       {
@@ -24,6 +28,14 @@ export const CH1_LESSONS = [
       {
         type: "p",
         html: "Once the grammar checks out, Python executes your instructions strictly from <strong>top to bottom</strong>, one line at a time."
+      },
+      {
+        type: "predict",
+        question: "What does print(\"2 + 3\") display?",
+        code: "print(\"2 + 3\")",
+        options: ["5", "2 + 3", "2 + 3 = 5", "Error"],
+        correctIndex: 1,
+        explanation: "Because <code>\"2 + 3\"</code> is wrapped in quotes, Python treats it as literal text instead of math. Leaving quotes off (<code>print(2 + 3)</code>) calculates <code>5</code>."
       },
       { type: "break" },
       {

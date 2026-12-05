@@ -202,6 +202,14 @@ export const CH5_LESSONS = [
         type: "p",
         html: "<strong>Common beginner bug:</strong> because <code>.append()</code> edits the list in place, it returns <code>None</code>. Writing <code>scores = scores.append(100)</code> accidentally overwrites <code>scores</code> with <code>None</code> — just write <code>scores.append(100)</code> on its own line."
       },
+      {
+        type: "predict",
+        question: "What does this buggy snippet print?",
+        code: "nums = [1, 2]\nnums = nums.append(3)\nprint(nums)",
+        options: ["[1, 2, 3]", "[1, 2]", "None", "Error"],
+        correctIndex: 2,
+        explanation: "<code>nums.append(3)</code> modifies the list in place and returns <code>None</code>, so assigning the result back replaces <code>nums</code> with <code>None</code>."
+      },
       { type: "break" },
       {
         type: "p",
