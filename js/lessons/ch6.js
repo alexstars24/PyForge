@@ -48,6 +48,10 @@ export const CH6_LESSONS = [
         type: "p",
         html: "A <strong>dictionary</strong> (<code>dict</code>) pairs each <strong>key</strong> directly with a <strong>value</strong> in insertion order: <code>masses = {\"Earth\": 1.0, \"Mars\": 0.107}</code>. Under the hood, Python computes a numeric fingerprint (a <strong>hash</strong>) from the key to jump straight to its slot — which is why keys must be <strong>hashable</strong> (like <code>str</code>, <code>int</code>, or a <code>tuple</code> of immutables, never a mutable <code>list</code>)."
       },
+      {
+        type: "code",
+        code: "masses = {\"Earth\": 1.0, \"Mars\": 0.107}\nmasses[\"Venus\"] = 0.815\nprint(masses[\"Mars\"], \"Venus\" in masses)"
+      },
       { type: "break" },
       {
         type: "p",
@@ -417,7 +421,11 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Watch one float detail: <code>8 / (3 - 8 / 3)</code> evaluates to <code>23.999999999999996</code> in binary floating point. Check <code>abs(val - 24) &lt; 1e-6</code> instead of <code>val == 24</code>, and write a helper <code>apply_op(x, op, y)</code> returning <code>None</code> on division by zero."
+        html: "Watch one float detail: <code>8 / (3 - 8 / 3)</code> evaluates to <code>23.999999999999996</code> in binary floating point. Check <code>abs(val - 24) &lt; 1e-6</code> instead of <code>val == 24</code>, and write a helper <code>apply_op(x, op, y)</code> returning <code>None</code> on division by zero:"
+      },
+      {
+        type: "code",
+        code: "val = 8 / (3 - 8 / 3)\nprint(val)\nprint(\"Exact == 24:\", val == 24, \"| Close:\", abs(val - 24) < 1e-6)"
       }
     ],
     task: {

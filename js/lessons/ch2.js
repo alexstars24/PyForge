@@ -25,6 +25,14 @@ export const CH2_LESSONS = [
         type: "p",
         html: "Also watch exact boundaries: when <code>temp = 0</code>, <code>temp &gt; 0</code> is <code>False</code> while <code>temp &gt;= 0</code> is <code>True</code>."
       },
+      {
+        type: "predict",
+        question: "What does this snippet print?",
+        code: "temp = 0\nprint(temp > 0, temp >= 0)",
+        options: ["True True", "False False", "False True", "True False"],
+        correctIndex: 2,
+        explanation: "<code>0 &gt; 0</code> is <code>False</code> (strictly greater), whereas <code>0 &gt;= 0</code> is <code>True</code> (greater than or equal)."
+      },
       { type: "break" },
       {
         type: "p",
@@ -325,6 +333,14 @@ export const CH2_LESSONS = [
       {
         type: "p",
         html: "<strong>Watch out for a classic beginner trap:</strong> writing <code>if cmd == \"start\" or \"s\":</code> does <em>not</em> mean \"cmd is start or s\". Python groups it as <code>(cmd == \"start\") or \"s\"</code>, and because <code>\"s\"</code> is non-empty (truthy), the condition is <strong>always True</strong>! Always write <code>cmd in (\"start\", \"s\")</code> instead."
+      },
+      {
+        type: "predict",
+        question: "What does this buggy check print when cmd is \"quit\"?",
+        code: "cmd = \"quit\"\nif cmd == \"start\" or \"s\":\n    print(\"Starting\")\nelse:\n    print(\"Other\")",
+        options: ["Other", "Starting", "Error", "Nothing"],
+        correctIndex: 1,
+        explanation: "<code>cmd == \"start\"</code> is <code>False</code>, so Python evaluates the right side <code>\"s\"</code> — which is a non-empty (truthy) string — and enters the <code>if</code> branch anyway."
       }
     ],
     task: {
