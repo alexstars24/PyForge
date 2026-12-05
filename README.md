@@ -6,7 +6,7 @@ A minimalist, interactive browser-based Python learning environment built with z
 
 ## Highlights
 
-- **Stage 1 · Python Basics (7 Chapters, 40 Lessons)** — short progressive reading beats, inline runnable snippets, predict-the-output checks, real Python 3.12 execution, `Step` line-by-line variable tracing, `Playground` scratchpad, and 7 chapter-end Mini-Programs (including a live interactive 24-Point Generator & Solver powered by your own Python code).
+- **Stage 1 · Python Basics (8 Chapters, 45 Lessons)** — short single-page explanations (motivating *why* each concept exists with zero consecutive prose-only pages), 36 inline runnable snippets (`Run` / `Try` in Playground), 13 predict-the-output checks, Practice-only syntax pins, an always-available non-blocking `Reference` Python formula sheet (search, category jump, click-to-copy), real Python 3.12 execution with turn-by-turn interactive `input()`, `Step` line-by-line variable tracing, `Playground` scratchpad, 7 chapter-end Mini-Programs (including a live interactive 24-Point Generator & Solver powered by your own Python code), and Chapter 8 Mixed Practice (5 unlabeled blank-canvas synthesis problems).
 - **VS Code-like Editor** — multi-cursor (`Cmd+D`), Find/Replace (`Cmd+F`), bracket matching & auto-close, line comment toggle (`Cmd+/`), live syntax linting, and Paper (light) / Obsidian (dark) themes.
 - **Planned Parallel Continuation** — Stage 2 (Files, Debugging, `venv`, Git & GitHub) and Stage 3 (Math/Physics/Astrophysics, Games including 2048, Data Analysis, Web Scraping & Automation). See [PLAN.md](./PLAN.md).
 
