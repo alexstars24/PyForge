@@ -155,7 +155,7 @@ export const S2_CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "<code>enumerate(items)</code> pairs each element with its index one at a time: <code>(0, first)</code>, <code>(1, second)</code>, and so on. Passing <code>start=1</code> begins numbering at 1, and tuple unpacking assigns both names directly in the loop header:"
+        html: "<code>enumerate(items)</code> (meaning \"number each item as you list it\") pairs each element with its index one at a time: <code>(0, first)</code>, <code>(1, second)</code>, and so on. Passing <code>start=1</code> begins numbering at 1, and tuple unpacking assigns both names directly in the loop header:"
       },
       {
         type: "code",
@@ -284,7 +284,7 @@ export const S2_CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "When a key function is one short expression used in only one place, writing a full <code>def</code> block is noisy. <code>lambda params: expression</code> builds the same unnamed function inline and returns the expression automatically. Both <code>sorted()</code> and <code>max()</code>/<code>min()</code> accept any key function:"
+        html: "When a key function is one short expression used in only one place, writing a full <code>def</code> block is noisy. <code>lambda params: expression</code> (named after mathematical lambda notation for anonymous functions) builds the same unnamed function inline and returns the expression automatically. Both <code>sorted()</code> and <code>max()</code>/<code>min()</code> accept any key function:"
       },
       {
         type: "code",
@@ -672,7 +672,7 @@ export const S2_CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "Putting a single star <code>*</code> before a parameter name tells Python to pack any extra positional arguments into a <code>tuple</code>. Putting double stars <code>**</code> packs any extra keyword arguments into a <code>dict</code>. The names <code>args</code> and <code>kwargs</code> are convention; the stars do the work:"
+        html: "Putting a single star <code>*</code> before a parameter name packs extra positional arguments into a <code>tuple</code>. Double stars <code>**</code> pack extra keyword arguments into a <code>dict</code>. The names <code>args</code> (<em>arguments</em>) and <code>kwargs</code> (<em>keyword arguments</em>) are convention; the stars do the work:"
       },
       {
         type: "code",

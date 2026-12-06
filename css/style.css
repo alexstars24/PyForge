@@ -51,6 +51,22 @@
   --topbar-h: 48px;
 }
 
+html[lang="zh-CN"] {
+  --font-serif: "Anthropic Serif", "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+}
+
+.lang-btn {
+  border: 1px solid var(--border);
+  padding: 4px 9px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.lang-btn:hover {
+  border-color: var(--border-strong);
+}
+
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #121110;

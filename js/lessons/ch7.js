@@ -179,7 +179,7 @@ export const CH7_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>How <code>__init__</code> and <code>self</code> work:</strong> Calling <code>Probe(\"Voyager\", 80)</code> creates a new empty object and automatically runs <strong><code>__init__(self, ...)</code></strong> with that new object passed in as <code>self</code>. Likewise, every method receives its owning object as <code>self</code> automatically (<code>p1.burn(10)</code> passes <code>p1</code> as <code>self</code>), keeping each probe's data separate:"
+        html: "<strong>How <code>__init__</code> and <code>self</code> work:</strong> Calling <code>Probe(\"Voyager\", 80)</code> creates a new empty object and automatically runs <strong><code>__init__(self, ...)</code></strong> (short for <em>initialize</em>) with that new object passed in as <code>self</code>. Every method likewise receives its owning object as <code>self</code> automatically (<code>p1.burn(10)</code> passes <code>p1</code> as <code>self</code>):"
       },
       {
         type: "code",

@@ -35,7 +35,7 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "A NumPy <strong><code>ndarray</code></strong> gives up mixed types for speed. Every element shares one fixed data type (<code>dtype</code>, usually <code>float64</code>—about 16 decimal digits) packed side by side in a contiguous block of memory."
+        html: "A <strong>NumPy</strong> (<em>Numerical Python</em>, usually imported as <code>np</code>) <strong><code>ndarray</code></strong> (<em>N-dimensional array</em>) gives up mixed types for speed. Every element shares one fixed data type (<code>dtype</code>, usually <code>float64</code>—64-bit float, about 16 decimal digits) packed side by side in memory."
       },
       {
         type: "p",
@@ -48,7 +48,7 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Create arrays with <code>np.array([...])</code>, <code>np.asarray(..., dtype=float)</code>, <code>np.linspace(a, b, n)</code> for <code>n</code> evenly spaced points, or <code>np.arange(a, b, step)</code> for a fixed step."
+        html: "Create arrays with <code>np.array([...])</code>, <code>np.asarray(..., dtype=float)</code>, <code>np.linspace(a, b, n)</code> (<em>linearly spaced</em>: <code>n</code> evenly spaced points), or <code>np.arange(a, b, step)</code> (<em>array range</em>: fixed step)."
       },
       {
         type: "p",
@@ -484,7 +484,7 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "When you have a Python function <code>f(x)</code>, <code>scipy.integrate.quad(f, a, b)</code> places extra sample points wherever the curve bends sharply. It returns a 2-tuple <code>(value, error_estimate)</code>:"
+        html: "When you have a Python function <code>f(x)</code>, <code>scipy.integrate.quad(f, a, b)</code> (<code>SciPy</code> = <em>Scientific Python</em>; <code>quad</code> = <em>quadrature</em>, the classical term for area integration) places extra points wherever the curve bends sharply. It returns <code>(value, error_estimate)</code>:"
       },
       {
         type: "code",
@@ -611,7 +611,7 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "Starting from your initial guess <code>p0</code>, <code>curve_fit</code> steps downhill to the minimum. Your model must take the independent variable <code>x</code> first, followed by every parameter to fit:"
+        html: "Starting from your initial guess <code>p0</code> (<em>parameters at step 0</em>), <code>curve_fit</code> steps downhill and returns <code>popt</code> (<em>optimal parameters</em>) and <code>pcov</code> (<em>parameter covariance</em>). Your model must take <code>x</code> first, followed by every fitted parameter:"
       },
       {
         type: "code",
@@ -734,7 +734,7 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "<code>scipy.integrate.solve_ivp(deriv, (t0, tf), y0)</code> uses adaptive Runge-Kutta (RK45) steps that sample the slope multiple times per step for high accuracy. Always pass <code>y0</code> as a list; <code>sol.y</code> comes back as a 2D array with one row per variable:"
+        html: "<code>scipy.integrate.solve_ivp(deriv, (t0, tf), y0)</code> (<em>Initial Value Problem</em>: an ODE plus its starting state) uses adaptive 4th/5th-order Runge-Kutta (<code>RK45</code>) steps that sample the slope several times per step. Always pass <code>y0</code> as a list; <code>sol.y</code> is a 2D array with one row per variable:"
       },
       {
         type: "code",
@@ -1157,7 +1157,7 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Real astronomy catalogs live in CSV or FITS tables and contain noisy measurements, including negative parallaxes on very distant stars. Stream rows with <code>csv.DictReader</code>, discard rows with \\(p \\le 0\\), and convert clean columns into NumPy arrays:"
+        html: "Real astronomy catalogs live in CSV or <strong>FITS</strong> (Flexible Image Transport System, astronomy's standard file format) tables and contain noisy rows, including negative parallaxes. Stream rows with <code>csv.DictReader</code>, discard \\(p \\le 0\\), and convert clean columns into NumPy arrays:"
       },
       {
         type: "code",
@@ -1378,7 +1378,7 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "The <strong>Discrete Fourier Transform (DFT)</strong> breaks any \\(N\\)-point signal into a sum of pure sine and cosine waves at discrete frequencies. NumPy's Fast Fourier Transform <code>np.fft.rfft(y)</code> computes that spectrum in \\(O(N\\log N)\\) time:"
+        html: "The <strong>Discrete Fourier Transform (DFT)</strong> breaks an \\(N\\)-point signal into pure sine and cosine waves at discrete frequencies. NumPy's <code>np.fft.rfft(y)</code> (<em>Real-input Fast Fourier Transform</em>, keeping only non-negative frequencies of a real signal) computes that spectrum in \\(O(N\\log N)\\) time:"
       },
       {
         type: "code",

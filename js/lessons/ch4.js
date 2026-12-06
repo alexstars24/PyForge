@@ -14,7 +14,7 @@ export const CH4_LESSONS = [
       },
       {
         type: "p",
-        html: "A <strong>function</strong> packages a reusable recipe under one name with inputs (called <strong>parameters</strong>) and an output. Write <code>def</code>, the function name, parameters in parentheses, a colon <code>:</code>, and an indented body."
+        html: "A <strong>function</strong> packages a reusable recipe under one name with inputs (called <strong>parameters</strong>) and an output. Write <code>def</code> (short for <em>define</em>), the function name, parameters in parentheses, a colon <code>:</code>, and an indented body."
       },
       { type: "break" },
       {
@@ -462,7 +462,7 @@ export const CH4_LESSONS = [
       },
       {
         type: "p",
-        html: "Computer memory can only store numbers, so the <strong>Unicode</strong> standard assigns every character a unique integer ID (<code>'a'</code> is 97, <code>'A'</code> is 65). Two built-ins convert between them: <code>ord(ch)</code> returns a character's integer code point, and <code>chr(code)</code> converts a code point back to a character:"
+        html: "Computer memory stores only numbers, so the <strong>Unicode</strong> standard assigns every character a unique integer ID (<code>'a'</code> is 97, <code>'A'</code> is 65). Two built-ins convert between them: <code>ord(ch)</code> (short for <em>ordinal</em>, its position number) returns that integer code, and <code>chr(code)</code> (short for <em>character</em>) converts a code back:"
       },
       {
         type: "code",

@@ -13,7 +13,7 @@ export function formatInlineBackticks(text) {
 }
 
 export function renderSingleBlock(lesson, block, idx, ctx) {
-  const { snippetOutputs, predictAnswers, labsDone } = ctx;
+  const { snippetOutputs, predictAnswers, labsDone, ui = {} } = ctx;
 
   if (block.type === "p") {
     return `<p>${block.html}</p>`;
@@ -36,8 +36,8 @@ export function renderSingleBlock(lesson, block, idx, ctx) {
       <div class="code-block">
         <pre class="code-block-pre">${escapeHtml(block.code)}</pre>
         <div class="code-block-actions">
-          <button class="code-try-btn" data-try-block="${idx}" title="Open this example in Playground">Try</button>
-          <button class="code-run-btn" data-run-block="${idx}">Run</button>
+          <button class="code-try-btn" data-try-block="${idx}" title="${escapeHtml(ui.tryTitle || "Open this example in Playground")}">${escapeHtml(ui.tryBtn || "Try")}</button>
+          <button class="code-run-btn" data-run-block="${idx}">${escapeHtml(ui.run || "Run")}</button>
         </div>
         <pre id="code-out-${idx}" class="${outClass}">${outText}</pre>
         ${plotsHtml}
@@ -86,16 +86,18 @@ export function renderSingleBlock(lesson, block, idx, ctx) {
     const labId = block.id || `lab-${idx}`;
     const isDone = Boolean(labsDone && labsDone[labId]);
     const introHtml = block.intro ? `<p class="lab-intro">${block.intro}</p>` : "";
+    const copyLabel = escapeHtml(ui.copy || "Copy");
+    const expectLabel = escapeHtml(ui.expectedLabel || "Expected:");
     const stepsHtml = (block.steps || [])
       .map((step, sidx) => {
         const cmdHtml = step.cmd
           ? `<div class="lab-cmd-row">
               <pre class="lab-cmd-pre">${escapeHtml(step.cmd)}</pre>
-              <button type="button" class="lab-copy-btn" data-lab-copy="${escapeHtml(step.cmd)}">Copy</button>
+              <button type="button" class="lab-copy-btn" data-lab-copy="${escapeHtml(step.cmd)}">${copyLabel}</button>
             </div>`
           : "";
         const expectHtml = step.expect
-          ? `<div class="lab-expect"><span class="lab-expect-label">Expected:</span> <code>${escapeHtml(step.expect)}</code></div>`
+          ? `<div class="lab-expect"><span class="lab-expect-label">${expectLabel}</span> <code>${escapeHtml(step.expect)}</code></div>`
           : "";
         return `
           <div class="lab-step">
@@ -112,14 +114,14 @@ export function renderSingleBlock(lesson, block, idx, ctx) {
     return `
       <div class="lab-block ${isDone ? "done" : ""}">
         <div class="lab-head">
-          <span class="lab-tag">Local Terminal Lab</span>
-          <span class="lab-title">${escapeHtml(block.title || "Hands-on Practice")}</span>
+          <span class="lab-tag">${escapeHtml(ui.localLabTag || "Local Terminal Lab")}</span>
+          <span class="lab-title">${escapeHtml(block.title || ui.localLabFallbackTitle || "Hands-on Practice")}</span>
         </div>
         ${introHtml}
         <div class="lab-steps">${stepsHtml}</div>
         <label class="lab-complete-row">
           <input type="checkbox" class="lab-checkbox" data-lab-check="${escapeHtml(labId)}" ${isDone ? "checked" : ""}>
-          <span>${isDone ? "Completed locally (counted toward progress)" : "Mark this local lab completed"}</span>
+          <span>${escapeHtml(isDone ? ui.localLabDone || "Completed locally (counted toward progress)" : ui.localLabMarkDone || "Mark this local lab completed")}</span>
         </label>
       </div>`;
   }
@@ -127,14 +129,14 @@ export function renderSingleBlock(lesson, block, idx, ctx) {
   return "";
 }
 
-export function renderOpenExploration(openExp) {
+export function renderOpenExploration(openExp, ui = {}) {
   if (!openExp || !openExp.prompts || !openExp.prompts.length) return "";
   const itemsHtml = openExp.prompts.map((p) => `<li>${p}</li>`).join("");
   return `
     <div class="open-exp-card">
       <div class="open-exp-head">
-        <span class="open-exp-tag">Open Exploration</span>
-        <span class="open-exp-title">${escapeHtml(openExp.title || "Go Further (No Single Right Answer)")}</span>
+        <span class="open-exp-tag">${escapeHtml(ui.openExpTag || "Open Exploration")}</span>
+        <span class="open-exp-title">${escapeHtml(openExp.title || ui.openExpFallbackTitle || "Go Further (No Single Right Answer)")}</span>
       </div>
       ${openExp.intro ? `<p class="open-exp-intro">${openExp.intro}</p>` : ""}
       <ul class="open-exp-list">${itemsHtml}</ul>
