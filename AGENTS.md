@@ -25,7 +25,7 @@ PyForge is a standalone, all-English, zero-build browser-based Python learning w
 - `tools/export_book.py`: exports all lessons (or a single stage/chapter) into readable Markdown (`my-projects/pyforge-book.md`, git-ignored) for end-to-end review.
 
 ## Verifying changes
-- Run `python3 tools/verify.py --strict-style` (requires `node`). To verify Stage 3 scientific lessons locally without installing extra packages, run with the learner's shared scientific venv (see global agent instructions); `pandas` checks (Track 2) are reported as skipped when `pandas` is not installed locally and should be verified live in browser Pyodide.
+- Run `python3 tools/verify.py --strict-style` (requires `node`). Running with the learner's shared scientific venv (see global agent instructions, which has `numpy`, `scipy`, `matplotlib`, `pandas`, and `astropy`) verifies every lesson across Stages 1–3 with zero skipped checks; in an environment without those optional libraries, scientific checks are reported as skipped rather than failed.
 - Check UI changes visually in a real browser in both Paper (`light`) and Obsidian (`dark`) themes (`Open PyForge.command`, `python3 -m http.server 8765 --bind 127.0.0.1`, or headless Chrome).
 
 ## Status (2026-12-05)
