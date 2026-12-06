@@ -7,6 +7,44 @@ import { PyRunner } from "./py-runner.js";
 import { PyEditor } from "./editor.js";
 
 const STORAGE_KEY = "pyforge_state_v3";
+const STATE_VERSION = 1;
+
+// Ordered, one-shot lesson-ID migrations applied only when saved stateVersion < toVersion.
+const LESSON_ID_MIGRATIONS = [
+  {
+    toVersion: 1,
+    map: {
+      "s2-1.6": "s2-1.9",
+      "s2-1.7": "s2-1.10",
+    },
+  },
+];
+
+function migrateState(parsed) {
+  let version = Number.isInteger(parsed.stateVersion) ? parsed.stateVersion : 0;
+  let lessons = parsed.lessons && typeof parsed.lessons === "object" ? { ...parsed.lessons } : {};
+  let currentLessonId = parsed.currentLessonId || "1.1";
+  let migrated = false;
+
+  for (const step of LESSON_ID_MIGRATIONS) {
+    if (version >= step.toVersion) continue;
+    const nextLessons = {};
+    for (const [oldId, entry] of Object.entries(lessons)) {
+      const targetId = step.map[oldId] || oldId;
+      if (!(targetId in nextLessons)) {
+        nextLessons[targetId] = entry;
+      }
+    }
+    lessons = nextLessons;
+    if (step.map[currentLessonId]) {
+      currentLessonId = step.map[currentLessonId];
+    }
+    version = step.toVersion;
+    migrated = true;
+  }
+
+  return { version, lessons, currentLessonId, migrated };
+}
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -45,18 +83,29 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("pyforge_state_v2");
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
+      const { version, lessons, currentLessonId, migrated } = migrateState(parsed);
+      const state = {
+        stateVersion: version,
         theme: parsed.theme || "light",
         autocomplete: parsed.autocomplete !== false,
-        currentLessonId: LESSON_MAP.has(parsed.currentLessonId) ? parsed.currentLessonId : "1.1",
+        currentLessonId: LESSON_MAP.has(currentLessonId) ? currentLessonId : "1.1",
         playgroundCode: parsed.playgroundCode || "# Playground — experiment freely with Python\n",
-        lessons: parsed.lessons || {},
+        lessons,
       };
+      if (migrated) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+      return state;
     }
   } catch {
     // Ignore corrupted storage
   }
   return {
+    stateVersion: STATE_VERSION,
     theme: "light",
     autocomplete: true,
     currentLessonId: "1.1",

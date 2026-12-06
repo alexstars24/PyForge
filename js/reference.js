@@ -145,6 +145,7 @@ export const REFERENCE_SECTIONS = [
       { code: "sorted(items, key=lambda x: (-x[1], x[0]))", desc: "Multi-key sort (negate numbers for descending)" },
       { code: "sum(x*x for x in xs)  /  any(...)  /  all(...)", desc: "Lazy generator expressions and short-circuit checks" },
       { code: "def f(*args, **kwargs):", desc: "Accept variable positional / keyword arguments" },
+      { code: "from collections import Counter, defaultdict", desc: "Counter(xs).most_common(n) / defaultdict(list)" },
       { code: "def f(x, items=None):\n    if items is None: items = []", desc: "Safe mutable default pattern" },
       { code: "import copy; copy.deepcopy(nested)", desc: "Independent copy of nested lists/dicts" },
     ],
