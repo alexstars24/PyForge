@@ -1,38 +1,32 @@
 # PyForge — Project Instructions
 
-Read `PLAN.md` in this folder for the full 3-Stage / 4-Track curriculum, pedagogy rules, UI principles, and build order before making changes.
+Read `PLAN.md` for the curriculum, pedagogy standards, UI principles, and execution roadmap before making changes.
 
 ## What this project is
-PyForge is a standalone, all-English, browser-based interactive Python learning website designed for mastering Python deeply without AI, hosted directly on GitHub Pages.
+PyForge is a standalone, all-English, zero-build browser-based Python learning website hosted on GitHub Pages (`https://alexstars24.github.io/PyForge/`), designed for deep independent Python mastery without relying on AI.
 
-## Core Design & Learning Philosophy
-- **First-principles mastery on every new concept**: Never assume prior familiarity with a topic, and never settle for a 2-sentence surface summary. Motivate *why* a concept exists from a concrete problem, then explain the underlying mechanism directly from first principles (memory layout, interpreter execution, mathematical structure — no loose analogies or marketing phrasing) so the learner can look down on the concept and see why every rule follows naturally.
-- **Short screens, deep lessons, active rhythm**: Keep each individual screen light and scannable (`<= ~120` words/page) so prose never piles into a dense wall of text, while giving complex Stage 2 and Stage 3 topics enough pages (typically 4–6 short interactive pages) to build full understanding without rushing. Flipping replaces the previous page rather than stacking it, and short explanations alternate with runnable snippets, tables, or predict-the-output checks so there are no consecutive prose-only pages.
-- **Never stuck for long, never bored when fluent**:
-  - When uncertain, help should be one glance away without spoiling the lesson: show each lesson's 1-line syntax anchor (`pin`) only on `Practice` (omitted on bug-fix, review, and unlabeled mixed-practice lessons), keep the `Reference` syntax sheet openable alongside the live editor, give plain-English error and diff diagnostics with clickable line jumps, and support line-by-line `Step` tracing.
-  - When fluent, avoid artificial friction: allow jumping straight to `Practice`, keep `Extra problem` (`Variant`) always accessible, and include unlabeled reviews and blank-canvas synthesis problems.
-- **Calm editorial UI & real-tool feel**: Keep the Paper (light) & Obsidian (dark) Anthropic Serif style (`assets/claude-serif.woff2`) clean and distraction-free while keeping every essential workbench control visible (`Reference`, `Playground`, `Curriculum`, `Autocomplete`, `Reset`/`Clear`, `Stop`, `Step`, `Run`, `Check`). Keep the editor genuinely VS Code-like (`EditorView.theme(..., { dark })` inside the theme compartment so cursor and selection stay crisp in both themes; never hijack `Cmd+Enter`).
-- **Simple 3-stage structure & browser-first**: Keep the curriculum architecture clean and non-overlapping: `Stage 1 · Python Basics → Stage 2 · Intermediate Python → Stage 3 · Projects` (recommended order, with nothing locked; learners can optionally start browser-based Track 1 after Stage 2 Ch 3). Keep as much interactive learning in the browser as Pyodide handles cleanly, pairing local macOS labs inside `my-projects/` for Terminal/`venv`/Git and desktop/network tracks. Keep the repo static ES modules with zero `node_modules`.
-- **Public repo hygiene**: Keep tracked files free of personal identifiers, school names, local file paths, or machine details.
-- **Follow `PLAN.md` as a living direction**: Propose changes when a better structure comes up, and discuss major direction shifts before editing.
+## Working Rules
+- **Public repo hygiene**: Never commit personal identifiers, school names, raw personal IA/YPT datasets, local file paths, or machine specs into tracked files. Use synthetic or small bundled sample data in projects.
+- **Preserve learner progress**: Whenever lesson IDs are split, renamed, or reorganized, add a migration map in the browser state loader (`js/app.js`) so existing `localStorage` progress and saved code carry over cleanly.
+- **Batch large content edits**: Refactor one chapter at a time, run `tools/verify.py`, export the chapter with `tools/export_book.py`, and wait for user review before continuing.
+- **Zero-build static repo**: Keep all code as static ES modules with zero `node_modules`. Pin exact CDN versions for any external asset (CodeMirror 6, Pyodide, KaTeX).
+- **Single source of truth**: Curriculum/pedagogy standards live in `PLAN.md`; numeric verification thresholds and lesson/test counts live only in `tools/verify.py` (do not duplicate counts in docs).
+- **Keep `CHANGELOG.md` compact**: One short line per settled milestone, newest first.
 
 ## Architecture
-- `index.html`: app shell and the pinned CodeMirror 6 importmap (single `@codemirror/state` instance).
-- `css/style.css`: Paper / Obsidian themes and all UI styling.
-- `js/app.js`: UI controller (lesson paging, predict checks, Practice, Step, inline & workbench Plot rendering, Playground, Curriculum, Reference drawer, hash routing, `localStorage` progress).
-- `js/editor.js`: CodeMirror 6 wrapper (VS Code-like editing, lint squiggles, error and Step line highlights).
-- `js/py-runner.js` + `js/py-worker.js`: Pyodide in a Web Worker. Auto-loads imported Pyodide packages (`numpy`, `matplotlib`, `scipy`, `astropy`, `pandas`, etc.), supports multi-file local module imports in sandbox `tmpdir`, renders matplotlib off-screen (AGG), supports deterministic replay for interactive `input()`, and enforces execution time limits (Run 15 s, Step 10 s, Check 4 s/test min 12 s) that start after package loading and restart Python on timeout.
+- `index.html`: app shell and pinned CDN importmap.
+- `css/style.css`: Paper (light) and Obsidian (dark) themes and all UI styles.
+- `js/app.js`: UI controller (lesson paging, predict checks, Practice, Step, inline/workbench Plot rendering, Playground, Curriculum, Reference drawer, hash routing, `localStorage` state & migrations). Split by feature when adding new block types like interactive `lab` blocks.
+- `js/editor.js`: CodeMirror 6 wrapper (VS Code-like editing, lint squiggles, error/Step highlights; never hijack `Cmd+Enter`).
+- `js/py-runner.js` + `js/py-worker.js`: Pyodide 3.12 in a Web Worker (auto-loads imported packages, isolated `tmpdir` multi-file imports, off-screen Matplotlib AGG rendering, deterministic `input()` replay, execution timeouts with worker restart).
 - `js/lessons/`: `ch1.js`–`ch8.js` (Stage 1), `s2_ch1.js`–`s2_ch5.js` (Stage 2), `s3_science.js` (Stage 3 Track 1), `index.js` (registry); `js/roadmap.js` (Curriculum metadata); `js/reference.js` (syntax formula sheet).
-- `tools/verify.py`: runs every solution against its tests, checks predict answers against real output, runs every snippet, and checks page word budgets and reading rhythm using the same harness as the site. Mark a predict block `verify: false` only when its code cannot run on its own.
+- `tools/verify.py`: verifies every solution/test, predict check, snippet, page word budget, reading rhythm, and flags overly long sentences; skips tests requiring optional scientific packages if absent in the active Python environment.
+- `tools/export_book.py`: exports all lessons (or a single stage/chapter) into readable Markdown for end-to-end review.
 
 ## Verifying changes
-- After any lesson or harness change, run `python3 tools/verify.py` (needs `node`; use an environment with `numpy`/`matplotlib`/`scipy`/`astropy` to verify Stage 3 Track 1). Its printed counts are the single source for lesson and test numbers; do not repeat them in docs.
-- Check UI changes in a real browser (local launcher or the live site).
-
-## Local preview & GitHub Pages
-- Live: `https://alexstars24.github.io/PyForge/`, deployed from `main` / `(root)`.
-- Local: double-click `Open PyForge.command`, or `python3 -m http.server 8765 --bind 127.0.0.1`.
+- Run `python3 tools/verify.py` (requires `node`). To verify Stage 3 scientific lessons locally without installing new packages, run it with an environment that has `numpy`, `matplotlib`, `scipy`, and `astropy`; otherwise Stage 3 scientific checks are reported as skipped rather than failed.
+- Check UI changes visually in a real browser in both Paper and Obsidian themes (`Open PyForge.command`, `python3 -m http.server 8765 --bind 127.0.0.1`, or headless Chrome).
 
 ## Status (2026-12-05)
-- **Stage 1 · Python Basics** (Ch 1–8), **Stage 2 · Intermediate Python** (all 5 chapters: `s2_ch1.js`–`s2_ch5.js`), and **Stage 3 · Projects · Track 1** (Math, Physics & Astrophysics in `s3_science.js`, running `NumPy`, `Matplotlib`, `SciPy`, and `Astropy` in Pyodide) are complete and verified.
-- Planned next: remaining Stage 3 tracks as needed — Track 3 (Data Analysis in-browser), Track 2 (Games locally), and Track 4 (Web Scraping & Automation locally in git-ignored `my-projects/`). Details in `PLAN.md` §4.
+- Stage 1 (Ch 1–8), Stage 2 (Ch 1–5), and Stage 3 Track 1 (Scientific Computing Tools) are live on GitHub Pages.
+- Executing the 5-phase overhaul in `PLAN.md` §5: Phase 1 (docs/verify/export tooling) done; Phase 2 (chapter-by-chapter Stage 2 refactor) up next.
