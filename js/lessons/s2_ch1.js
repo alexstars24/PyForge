@@ -1,4 +1,4 @@
-/* Stage 2 · Chapter 1: Writing Python Concisely (s2-1.1 to s2-1.6) */
+/* Stage 2 · Chapter 1: Writing Python Concisely (s2-1.1 to s2-1.7) */
 
 export const S2_CH1_LESSONS = [
   {
@@ -32,7 +32,7 @@ export const S2_CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "To keep only some items, add <code>if</code> at the end: <code>[x for x in values if x &gt; 0]</code>. For each item, Python tests the condition first. Only items that pass go through the expression and into the new list."
+        html: "To keep only some items, add <code>if</code> at the end: <code>[x for x in values if x &gt; 0]</code>. For each item, Python tests the condition first. Only items that pass go through the expression and into the new list. Keep comprehensions short: if a loop needs multiple steps or nested branches, a regular <code>for</code> loop is easier to read."
       },
       {
         type: "predict",
@@ -240,7 +240,7 @@ export const S2_CH1_LESSONS = [
     chapterId: "s2-ch1",
     number: "1.3",
     title: "Sorting with key & lambda",
-    pin: "<code>sorted(items, key=lambda x: x[1])</code> · <code>reverse=True</code> · <code>max(items, key=...)</code>",
+    pin: "<code>sorted(items, key=lambda x: x[1])</code> · <code>key=lambda x: (-x[1], x[0])</code> · <code>max(items, key=...)</code>",
     body: [
       {
         type: "p",
@@ -257,11 +257,7 @@ export const S2_CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Writing a full <code>def</code> for a one-line key is bulky, so Python provides <code>lambda</code>. <code>lambda star: star[1]</code> builds the same unnamed function inline; the expression after the colon is returned automatically."
-      },
-      {
-        type: "p",
-        html: "<code>reverse=True</code> sorts largest first, and <code>max()</code> and <code>min()</code> accept a <code>key</code> too:"
+        html: "Writing a full <code>def</code> for a one-line key is bulky, so Python provides <code>lambda</code>. <code>lambda star: star[1]</code> builds the same unnamed function inline; the expression after the colon is returned automatically. <code>reverse=True</code> sorts largest first, and <code>max()</code>/<code>min()</code> accept a <code>key</code> too:"
       },
       {
         type: "code",
@@ -270,7 +266,16 @@ export const S2_CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<code>key</code> can also be a built-in function. With <code>key=len</code>, strings are compared by their length:"
+        html: "<strong>Breaking ties with a tuple key:</strong> What if you want highest score first, and alphabetical order on ties? Return a <em>tuple</em> from your key, negating numeric fields that should go descending: <code>key=lambda row: (-row[1], row[0])</code>. Python compares the first element first, and uses the second only when tied:"
+      },
+      {
+        type: "code",
+        code: "scores = [(\"Kai\", 90), (\"Ada\", 90), (\"Lin\", 95)]\nprint(sorted(scores, key=lambda row: (-row[1], row[0])))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<code>key</code> can also be a built-in function like <code>len</code>:"
       },
       {
         type: "predict",
@@ -371,7 +376,7 @@ export const S2_CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Dict comprehensions shine when filtering or transforming an existing dictionary using <code>.items()</code>. You can also choose between two values inline with a <strong>conditional expression</strong>: <code>\"pass\" if score &gt;= 60 else \"fail\"</code>."
+        html: "Dict comprehensions work cleanly with <code>.items()</code> to filter or transform an existing dictionary. You can also pick between two values inline using a <strong>conditional expression</strong>: <code>\"pass\" if score &gt;= 60 else \"fail\"</code>."
       },
       {
         type: "p",
@@ -491,11 +496,140 @@ export const S2_CH1_LESSONS = [
     id: "s2-1.5",
     chapterId: "s2-ch1",
     number: "1.5",
-    title: "Clean Style & Classic Gotchas",
+    title: "Generators, any/all & *args/**kwargs",
+    pin: "<code>sum(x*x for x in xs)</code> · <code>any(...)</code> / <code>all(...)</code> · <code>def f(*args, **kwargs):</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why do readable code and Python's memory model matter?</strong> Once programs pass 50 lines, most bugs come from unclear interfaces or hidden shared state. Two habits keep functions self-explanatory: a <strong>docstring</strong> (triple-quoted summary right under <code>def</code>) and <strong>type hints</strong> (<code>def area(r: float) -&gt; float:</code>), which document expected types without changing runtime behavior."
+        html: "<strong>Why generator expressions?</strong> Writing <code>sum([x * x for x in range(100000)])</code> builds a 100,000-element list in memory just to add it up and throw it away. Drop the square brackets—<code>sum(x * x for x in range(100000))</code>—and Python creates a <strong>generator expression</strong> that computes one value at a time on demand."
+      },
+      {
+        type: "code",
+        code: "nums = [2, 4, 6, 8]\nprint(\"Sum of squares:\", sum(x * x for x in nums))\nprint(\"Max halved:\", max(x / 2 for x in nums))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Two built-in functions pair naturally with generators: <strong><code>any(...)</code></strong> returns <code>True</code> if at least one item is truthy, and <strong><code>all(...)</code></strong> returns <code>True</code> only if every item is truthy. Both <strong>short-circuit</strong>—stopping the instant the answer is decided:"
+      },
+      {
+        type: "code",
+        code: "readings = [18.5, 21.0, 24.2, 19.8]\nprint(\"All positive:\", all(x > 0 for x in readings))\nprint(\"Any over 23:\", any(x > 23 for x in readings))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Why <code>*args</code> and <code>**kwargs</code>?</strong> Libraries like Matplotlib accept flexible numbers of arguments (for instance <code>print(a, b, c)</code> or <code>ax.plot(x, y, color=\"red\", alpha=0.5)</code>). In a function header, <code>*args</code> collects extra positional arguments into a <code>tuple</code>, and <code>**kwargs</code> collects extra keyword arguments into a <code>dict</code>."
+      },
+      {
+        type: "p",
+        html: "In a function <em>call</em>, <code>*seq</code> and <code>**mapping</code> work in reverse—unpacking items out into separate arguments:"
+      },
+      {
+        type: "code",
+        code: "def summarize(*values, unit=\"m\"):\n    return f\"{len(values)} values, total={sum(values)} {unit}\"\n\nprint(summarize(3, 5, 7))\nopts = {\"unit\": \"km\"}\nprint(summarize(*[10, 20], **opts))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Check how <code>all()</code> behaves on an empty sequence (there are zero counterexamples):"
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "nums = [2, 4, 5, 8]\nprint(all(n % 2 == 0 for n in nums), any(n % 2 == 1 for n in nums))",
+        options: ["False True", "True False", "True True", "False False"],
+        correctIndex: 0,
+        explanation: "<code>5</code> is odd, so <code>all(... == 0)</code> stops at 5 and returns <code>False</code>, while <code>any(... == 1)</code> returns <code>True</code>."
+      }
+    ],
+    task: {
+      title: "Flexible Data Checkers",
+      prompt: "Write two concise helpers using generator expressions, <code>all()</code>/<code>any()</code>, and <code>*args</code>.",
+      specs: [
+        "Define <code>all_in_range(values, lo, hi)</code> returning <code>True</code> if every number in <code>values</code> satisfies <code>lo &lt;= x &lt;= hi</code> (using <code>all(...)</code>).",
+        "Define <code>mean_of(*nums)</code> accepting any number of numeric arguments (via <code>*nums</code>) and returning their average as a <code>float</code>, or <code>0.0</code> if no numbers were passed."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "mean_of(10, 20, 30)  |  all_in_range([2, 5, 9], 0, 10)", output: "20.0  |  True" }
+      ],
+      tests: [
+        {
+          label: "all_in_range checks bounds",
+          testCode: "_result = (all_in_range([2, 5, 10], 0, 10), all_in_range([2, 11], 0, 10))",
+          expectedReturnPy: "(True, False)"
+        },
+        {
+          label: "mean_of accepts variable positional arguments",
+          testCode: "_result = (mean_of(10, 20, 30), mean_of(5), mean_of())",
+          expectedReturnPy: "(20.0, 5.0, 0.0)"
+        }
+      ],
+      astConstraints: [
+        { kind: "require_call", name: "all", message: "Use all() in all_in_range." }
+      ],
+      hints: [
+        "<code>return all(lo &lt;= x &lt;= hi for x in values)</code> checks every element lazily.",
+        "Inside <code>def mean_of(*nums):</code>, <code>nums</code> is a tuple, so return <code>sum(nums) / len(nums)</code> when <code>nums</code> is non-empty."
+      ],
+      solution: {
+        code: "def all_in_range(values, lo, hi):\n    return all(lo <= x <= hi for x in values)\n\n\ndef mean_of(*nums):\n    if not nums:\n        return 0.0\n    return sum(nums) / len(nums)",
+        explain: [
+          "<code>*nums</code> packs any number of positional arguments into a tuple, so callers write <code>mean_of(10, 20, 30)</code> without wrapping values in a list."
+        ]
+      }
+    },
+    variant: {
+      title: "Build Formatted Tag with **kwargs",
+      prompt: "Write <code>format_meta(name, **attrs)</code> that formats a label plus any keyword attributes sorted alphabetically by key.",
+      specs: [
+        "Define <code>format_meta(name, **attrs)</code>.",
+        "If no keyword attributes are given, return <code>name</code>.",
+        "Otherwise return <code>\"&lt;name&gt; (k1=v1, k2=v2)\"</code> with keys sorted alphabetically."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "format_meta('Sirius', mag=-1.46, dist=8.6)", output: "'Sirius (dist=8.6, mag=-1.46)'" }
+      ],
+      tests: [
+        {
+          label: "Formats sorted keyword pairs",
+          testCode: "_result = format_meta('Sirius', mag=-1.46, dist=8.6)",
+          expectedReturn: "Sirius (dist=8.6, mag=-1.46)"
+        },
+        {
+          label: "No extra keyword args",
+          testCode: "_result = format_meta('Vega')",
+          expectedReturn: "Vega"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "Build parts with <code>[f\"{k}={attrs[k]}\" for k in sorted(attrs)]</code> and join with <code>\", \"</code>."
+      ],
+      solution: {
+        code: "def format_meta(name, **attrs):\n    if not attrs:\n        return name\n    pairs = \", \".join(f\"{k}={attrs[k]}\" for k in sorted(attrs))\n    return f\"{name} ({pairs})\"",
+        explain: [
+          "<code>**attrs</code> captures arbitrary keyword arguments into a dictionary."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "s2-1.6",
+    chapterId: "s2-ch1",
+    number: "1.6",
+    title: "Docstrings, Type Hints & Hidden State Bugs",
+    body: [
+      {
+        type: "p",
+        html: "<strong>Why do readable interfaces matter as programs grow?</strong> Once a file passes 50 lines, you cannot keep every function's internals in your head. Two lightweight habits make functions self-documenting: a <strong>docstring</strong> (triple-quoted summary right under <code>def</code>) and <strong>type hints</strong> (<code>def speed(d: float, t: float) -&gt; float:</code>). Python does not enforce type hints at runtime, yet editors and readers use them immediately:"
       },
       {
         type: "code",
@@ -504,11 +638,11 @@ export const S2_CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Gotcha 1: Mutable default arguments.</strong> Python evaluates a function's default value <em>once</em>, when <code>def</code> runs—never again on later calls. If a default is a list or dict (<code>items=[]</code>), every call that omits it mutates the exact same object!"
+        html: "<strong>Gotcha 1: Mutable default arguments.</strong> Python evaluates default parameter values <em>once</em>, when <code>def</code> runs—not on every call. If you write <code>def add(x, items=[]):</code>, every call that omits <code>items</code> mutates the exact same list object!"
       },
       {
         type: "p",
-        html: "Always use <code>None</code> as the default and create a fresh list inside the function: <code>if items is None: items = []</code>."
+        html: "Always default mutable parameters to <code>None</code> and build a fresh list inside the function body: <code>if items is None: items = []</code>."
       },
       {
         type: "predict",
@@ -526,11 +660,11 @@ export const S2_CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Gotcha 2: Shallow vs. deep copy.</strong> Calling <code>grid.copy()</code> creates a new outer list, but its inner lists are still the <em>same</em> objects shared with the original. Changing an inner cell mutates both."
+        html: "<strong>Gotcha 2: Shallow vs. deep copy.</strong> In Stage 1 you learned <code>nums.copy()</code> avoids aliasing on a flat list. On a <em>nested</em> list (a list of lists) or nested dict, <code>.copy()</code> only copies the outer container—both outer lists still point to the exact same inner lists!"
       },
       {
         type: "p",
-        html: "When data contains nested lists or dicts that you want to edit independently, use <code>copy.deepcopy(data)</code> from Python's <code>copy</code> module:"
+        html: "When nested data must be edited independently, use <code>copy.deepcopy(data)</code> to duplicate every level:"
       },
       {
         type: "code",
@@ -570,7 +704,7 @@ export const S2_CH1_LESSONS = [
       astConstraints: [],
       hints: [
         "In <code>record_reading</code>, change <code>log=[]</code> to <code>log=None</code>, then add <code>if log is None: log = []</code>.",
-        "In <code>patch_grid</code>, <code>import copy</code> and use <code>copy.deepcopy(grid)</code> (or build copied rows with a comprehension <code>[r.copy() for r in grid]</code>)."
+        "In <code>patch_grid</code>, <code>import copy</code> and use <code>copy.deepcopy(grid)</code>."
       ],
       solution: {
         code: "import copy\n\n\ndef record_reading(value, log=None):\n    if log is None:\n        log = []\n    log.append(value)\n    return log\n\n\ndef patch_grid(grid, row, col, value):\n    out = copy.deepcopy(grid)\n    out[row][col] = value\n    return out",
@@ -613,7 +747,7 @@ export const S2_CH1_LESSONS = [
       astConstraints: [],
       hints: [
         "Start with <code>out = copy.deepcopy(config)</code>.",
-        "Use <code>out.setdefault(section, {})[key] = value</code> or an <code>if section not in out:</code> check."
+        "Use <code>if section not in out: out[section] = {}</code> before assigning <code>out[section][key] = value</code>."
       ],
       solution: {
         code: "import copy\n\n\ndef with_setting(config, section, key, value):\n    out = copy.deepcopy(config)\n    if section not in out:\n        out[section] = {}\n    out[section][key] = value\n    return out",
@@ -625,9 +759,9 @@ export const S2_CH1_LESSONS = [
   },
 
   {
-    id: "s2-1.6",
+    id: "s2-1.7",
     chapterId: "s2-ch1",
-    number: "1.6",
+    number: "1.7",
     title: "Chapter 1 Review",
     body: [],
     task: {
@@ -662,7 +796,7 @@ export const S2_CH1_LESSONS = [
       astConstraints: [],
       hints: [
         "Pair items with <code>zip(names, efficiencies)</code> and filter with <code>0 &lt; eff &lt; 100</code>.",
-        "To sort descending by efficiency and ascending by name, use <code>key=lambda p: (-p[1], p[0])</code>.",
+        "Sort descending by efficiency and ascending by name with <code>key=lambda p: (-p[1], p[0])</code>.",
         "Use <code>enumerate(..., start=1)</code> to format the ranked strings."
       ],
       solution: {

@@ -1,4 +1,4 @@
-/* Stage 2 · Chapter 2: Files & Data Formats (s2-2.1 to s2-2.5) */
+/* Stage 2 · Chapter 2: Files & Data Formats (s2-2.1 to s2-2.6) */
 
 export const S2_CH2_LESSONS = [
   {
@@ -6,25 +6,25 @@ export const S2_CH2_LESSONS = [
     chapterId: "s2-ch2",
     number: "2.1",
     title: "Reading Text & CSV Files",
-    pin: "<code>with open(\"data.csv\") as f:</code> · <code>f.readline()</code> · <code>for line in f:</code> · <code>line.strip().split(\",\")</code>",
+    pin: "<code>with open(\"data.csv\", encoding=\"utf-8\") as f:</code> · <code>f.readline()</code> · <code>for line in f:</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why read files?</strong> Real data—such as a star catalog or lab measurements—lives in files on disk so programs can process new datasets without editing code. <code>with open(\"planets.txt\") as f:</code> opens a file and assigns it to <code>f</code>; when the indented block finishes, Python closes the file automatically."
+        html: "<strong>Why read files?</strong> Real data—such as a star catalog or lab measurements—lives in files on disk so programs can process new datasets without editing code. <code>with open(\"planets.txt\", encoding=\"utf-8\") as f:</code> opens a file and binds it to <code>f</code>; when the indented block finishes, Python closes the file automatically."
       },
       {
         type: "p",
-        html: "<code>for line in f:</code> reads one line at a time as a <code>str</code>. Each line still ends with a newline character, which <code>.strip()</code> removes:"
+        html: "<code>for line in f:</code> reads one line at a time as a <code>str</code>. Each line still ends with a newline character <code>\\n</code>, which <code>.strip()</code> removes:"
       },
       {
         type: "code",
-        code: "with open(\"planets.txt\") as f:\n    for line in f:\n        name = line.strip()\n        print(name, len(name))",
+        code: "with open(\"planets.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        name = line.strip()\n        print(name, len(name))",
         files: { "planets.txt": "Mercury\nVenus\nEarth\n" }
       },
       { type: "break" },
       {
         type: "p",
-        html: "A <strong>CSV file</strong> (comma-separated values) stores a table as plain text: each line is one row, commas separate columns, and the first line usually holds the column headers."
+        html: "A <strong>CSV file</strong> (comma-separated values) stores a table as plain text: each line is one row, commas separate columns, and the first line usually holds column names."
       },
       {
         type: "p",
@@ -32,7 +32,7 @@ export const S2_CH2_LESSONS = [
       },
       {
         type: "code",
-        code: "with open(\"stars.csv\") as f:\n    header = f.readline()\n    for line in f:\n        parts = line.strip().split(\",\")\n        name = parts[0]\n        distance = float(parts[1])\n        print(f\"{name} is {distance} light-years away\")",
+        code: "with open(\"stars.csv\", encoding=\"utf-8\") as f:\n    header = f.readline()\n    for line in f:\n        parts = line.strip().split(\",\")\n        name = parts[0]\n        distance = float(parts[1])\n        print(f\"{name} is {distance} light-years away\")",
         files: { "stars.csv": "name,distance_ly\nSirius,8.6\nVega,25.0\nAltair,16.7\n" }
       },
       { type: "break" },
@@ -84,7 +84,7 @@ export const S2_CH2_LESSONS = [
         "Inside the loop, <code>float(line.strip().split(\",\")[1])</code> is the temperature. Keep a running total and a count."
       ],
       solution: {
-        code: "total = 0\ncount = 0\nwith open(\"readings.csv\") as f:\n    f.readline()\n    for line in f:\n        temp = float(line.strip().split(\",\")[1])\n        total += temp\n        count += 1\nprint(f\"Readings: {count}\")\nprint(f\"Average: {total / count:.2f} C\")",
+        code: "total = 0\ncount = 0\nwith open(\"readings.csv\", encoding=\"utf-8\") as f:\n    f.readline()\n    for line in f:\n        temp = float(line.strip().split(\",\")[1])\n        total += temp\n        count += 1\nprint(f\"Readings: {count}\")\nprint(f\"Average: {total / count:.2f} C\")",
         explain: [
           "The header is consumed once before the loop so only data rows are parsed."
         ]
@@ -125,7 +125,7 @@ export const S2_CH2_LESSONS = [
         "Replace it whenever a row's magnitude is smaller than the best one."
       ],
       solution: {
-        code: "best_name = None\nbest_mag = None\nwith open(\"stars.csv\") as f:\n    f.readline()\n    for line in f:\n        parts = line.strip().split(\",\")\n        mag = float(parts[1])\n        if best_mag is None or mag < best_mag:\n            best_name = parts[0]\n            best_mag = mag\nprint(f\"Brightest: {best_name} ({best_mag})\")",
+        code: "best_name = None\nbest_mag = None\nwith open(\"stars.csv\", encoding=\"utf-8\") as f:\n    f.readline()\n    for line in f:\n        parts = line.strip().split(\",\")\n        mag = float(parts[1])\n        if best_mag is None or mag < best_mag:\n            best_name = parts[0]\n            best_mag = mag\nprint(f\"Brightest: {best_name} ({best_mag})\")",
         explain: [
           "Comparing with <code>&lt;</code> finds the smallest magnitude, which is the brightest star."
         ]
@@ -139,11 +139,11 @@ export const S2_CH2_LESSONS = [
     chapterId: "s2-ch2",
     number: "2.2",
     title: "Writing Files & pathlib",
-    pin: "<code>with open(name, \"w\") as f: f.write(...)</code> · <code>from pathlib import Path</code> · <code>Path(p).read_text()</code>",
+    pin: "<code>with open(name, \"w\") as f: f.write(...)</code> · <code>\"a\"</code> append · <code>Path(p).read_text()</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why write files?</strong> Printed output vanishes when a program exits. Saving cleaned data or analysis reports to disk lets later scripts or plots reuse the results. Pass a mode string to <code>open()</code>: <code>\"w\"</code> creates or overwrites a file, while <code>\"a\"</code> appends to the end."
+        html: "<strong>Why write files?</strong> Printed output vanishes when a program exits. Saving cleaned data or reports to disk lets later scripts or plots reuse your results. Pass a mode string to <code>open()</code>: <code>\"w\"</code> creates or overwrites a file, while <code>\"a\"</code> appends to the end."
       },
       {
         type: "p",
@@ -151,16 +151,16 @@ export const S2_CH2_LESSONS = [
       },
       {
         type: "code",
-        code: "with open(\"report.txt\", \"w\") as f:\n    f.write(\"Trial 1: OK\\n\")\n    f.write(\"Trial 2: OK\\n\")\n\nwith open(\"report.txt\") as f:\n    print(f.read().strip())"
+        code: "with open(\"report.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Trial 1: OK\\n\")\n    f.write(\"Trial 2: OK\\n\")\n\nwith open(\"report.txt\", encoding=\"utf-8\") as f:\n    print(f.read().strip())"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why <code>pathlib</code>?</strong> Building file paths with string gluing (<code>folder + \"/\" + name</code>) breaks across operating systems and gets messy fast. Python's standard <code>Path</code> object handles folders, extensions, existence checks, and quick full-file reads or writes cleanly."
+        html: "<strong>Why <code>pathlib</code>?</strong> Gluing paths as strings (<code>folder + \"/\" + name</code>) breaks across operating systems and gets messy fast. Python's <code>Path</code> object joins directories with <code>/</code>, inspects extensions (<code>.suffix</code>, <code>.stem</code>), checks <code>.exists()</code>, and offers one-line <code>.read_text()</code> / <code>.write_text()</code> helpers:"
       },
       {
         type: "code",
-        code: "from pathlib import Path\n\np = Path(\"notes.txt\")\np.write_text(\"Line A\\nLine B\\n\", encoding=\"utf-8\")\nprint(\"Exists:\", p.exists(), \"Suffix:\", p.suffix)\nprint(p.read_text(encoding=\"utf-8\").splitlines())"
+        code: "from pathlib import Path\n\np = Path(\"data\") / \"notes.txt\"\nprint(\"Parts:\", p.parent, p.stem, p.suffix)\n\nlocal = Path(\"notes.txt\")\nlocal.write_text(\"Line A\\nLine B\\n\", encoding=\"utf-8\")\nprint(\"Exists:\", local.exists(), local.read_text(encoding=\"utf-8\").splitlines())"
       },
       { type: "break" },
       {
@@ -208,10 +208,10 @@ export const S2_CH2_LESSONS = [
       astConstraints: [],
       hints: [
         "Use <code>line.strip()</code> and skip the line if it is empty before calling <code>float(...)</code>.",
-        "Collect the kept formatted strings and write them with <code>with open(\"clean.txt\", \"w\") as out:</code> or <code>Path(\"clean.txt\").write_text(...)</code>."
+        "Collect the kept formatted strings and write them with <code>with open(\"clean.txt\", \"w\") as out:</code>."
       ],
       solution: {
-        code: "kept = []\nwith open(\"raw.txt\") as f:\n    for line in f:\n        text = line.strip()\n        if not text:\n            continue\n        val = float(text)\n        if val >= 0:\n            kept.append(f\"{val:.1f}\")\n\nwith open(\"clean.txt\", \"w\") as out:\n    for item in kept:\n        out.write(item + \"\\n\")\n\nprint(f\"Saved {len(kept)} values\")",
+        code: "kept = []\nwith open(\"raw.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        text = line.strip()\n        if not text:\n            continue\n        val = float(text)\n        if val >= 0:\n            kept.append(f\"{val:.1f}\")\n\nwith open(\"clean.txt\", \"w\", encoding=\"utf-8\") as out:\n    for item in kept:\n        out.write(item + \"\\n\")\n\nprint(f\"Saved {len(kept)} values\")",
         explain: [
           "Skipping empty lines prevents <code>ValueError</code> from <code>float(\"\")</code>, and writing each kept value with <code>\\n</code> creates one line per reading."
         ]
@@ -266,63 +266,201 @@ export const S2_CH2_LESSONS = [
     id: "s2-2.3",
     chapterId: "s2-ch2",
     number: "2.3",
-    title: "Structured Data: csv & json",
-    pin: "<code>csv.DictReader(f)</code> · <code>json.load(f)</code> · <code>json.dump(obj, f, indent=2)</code>",
+    title: "CSV Files with the csv Module",
+    pin: "<code>csv.DictReader(f)</code> · <code>csv.writer(f)</code> · <code>open(..., newline=\"\")</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why not just use <code>.split(\",\")</code>?</strong> Real CSV files can contain commas inside quoted fields like <code>\"Kepler-186, f\",582</code>. Splitting blindly on commas breaks the columns. Python's built-in <code>csv</code> module handles quotes properly, and <code>csv.DictReader(f)</code> turns every row into a dictionary keyed by its header name:"
+        html: "<strong>Why does <code>.split(\",\")</code> fail on real CSV files?</strong> A single field can contain a comma inside quotes, such as <code>\"Kepler-186, f\",1.17</code>. Splitting blindly on commas cuts that name in half and shifts every column after it."
+      },
+      {
+        type: "p",
+        html: "Python's built-in <code>csv</code> module understands quotes and escaping automatically. <code>csv.DictReader(f)</code> reads the first row as headers and yields each data row as a dictionary keyed by column name:"
       },
       {
         type: "code",
-        code: "import csv\n\nwith open(\"exoplanets.csv\") as f:\n    for row in csv.DictReader(f):\n        print(row[\"name\"], \"->\", float(row[\"radius_earth\"]))",
+        code: "import csv\n\nwith open(\"exoplanets.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.DictReader(f):\n        print(row[\"name\"], \"->\", float(row[\"radius_earth\"]))",
         files: { "exoplanets.csv": "name,radius_earth\n\"Kepler-186, f\",1.17\nTRAPPIST-1e,0.92\n" }
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why JSON?</strong> CSV only fits flat tables. When data is nested—like a spacecraft mission with a list of instruments and a dictionary of settings—<strong>JSON</strong> (JavaScript Object Notation) maps directly onto Python dicts, lists, strings, numbers, booleans, and <code>None</code>."
-      },
-      {
-        type: "p",
-        html: "Use <code>json.load(f)</code> / <code>json.dump(obj, f)</code> for files, and <code>json.loads(text)</code> / <code>json.dumps(obj)</code> for strings:"
+        html: "<strong>Writing clean CSV files:</strong> When writing tables back to disk, pass <code>newline=\"\"</code> to <code>open()</code> (so the <code>csv</code> module manages line endings cleanly across macOS and Windows) and use <code>csv.writer(f)</code>. If a field contains a comma, <code>writer.writerow(...)</code> quotes it for you:"
       },
       {
         type: "code",
-        code: "import json\n\nmission = {\"name\": \"Voyager 1\", \"launched\": 1977, \"active\": True, \"targets\": [\"Jupiter\", \"Saturn\"]}\ntext = json.dumps(mission, indent=2)\nprint(text)\nrestored = json.loads(text)\nprint(restored[\"targets\"][0])"
+        code: "import csv\n\nwith open(\"out.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    w = csv.writer(f)\n    w.writerow([\"mission\", \"agencies\"])\n    w.writerow([\"JWST\", \"NASA, ESA, CSA\"])\n\nwith open(\"out.csv\", encoding=\"utf-8\") as f:\n    print(f.read().strip())"
       },
       { type: "break" },
       {
         type: "p",
-        html: "Remember what type every value inside a <code>csv.DictReader</code> row has:"
+        html: "Even with <code>csv.DictReader</code>, remember what type every cell value starts as:"
       },
       {
         type: "predict",
         question: "What does this print?",
-        code: "import json\ndata = json.loads('{\"count\": 3, \"ok\": true}')\nprint(type(data[\"count\"]).__name__, data[\"ok\"])",
-        options: ["int True", "str True", "int true", "Error"],
+        code: "import csv, io\nraw = \"item,qty\\nbolts,12\\n\"\nrow = next(csv.DictReader(io.StringIO(raw)))\nprint(type(row[\"qty\"]).__name__, row[\"qty\"] == 12)",
+        options: ["str False", "int True", "str True", "Error"],
         correctIndex: 0,
-        explanation: "Unlike CSV (where every cell is a string), JSON preserves types: <code>3</code> becomes Python <code>int</code> and JSON <code>true</code> becomes Python <code>True</code>."
+        explanation: "CSV stores plain text with no type tags, so <code>csv.DictReader</code> always returns strings. Convert with <code>int(row[\"qty\"])</code> or <code>float(...)</code> before comparing numerically."
       }
     ],
     task: {
-      title: "Convert CSV Catalog to JSON Summary",
-      prompt: "Read <code>missions.csv</code> using <code>csv.DictReader</code>, keep only active missions (<code>status == \"active\"</code>), and save a JSON summary file <code>summary.json</code>.",
+      title: "Filter & Export Active Missions CSV",
+      prompt: "Read <code>missions.csv</code> using <code>csv.DictReader</code>, keep only rows where <code>status == \"active\"</code>, and write a cleaned CSV <code>active.csv</code> containing columns <code>name,year</code>.",
       specs: [
-        "Read <code>missions.csv</code> with <code>csv.DictReader</code> (columns: <code>name,agency,year,status</code>).",
-        "Build a dictionary with two keys: <code>\"active_count\"</code> (an <code>int</code>) and <code>\"missions\"</code> (a list of active mission names in file order).",
-        "Write that dictionary to <code>summary.json</code> using <code>json.dump(..., indent=2)</code>.",
+        "Read <code>missions.csv</code> with <code>csv.DictReader</code> (headers: <code>name,agency,year,status</code>).",
+        "Write <code>active.csv</code> using <code>csv.writer</code> with header <code>name,year</code> followed by each active mission in original order.",
+        "Print <code>Exported &lt;count&gt; missions</code>."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: null, output: "Exported 2 missions\n(active.csv has header name,year plus Voyager 1 and JWST)" }
+      ],
+      tests: [
+        {
+          label: "Handles quoted commas in agency column and writes active.csv",
+          files: {
+            "missions.csv": "name,agency,year,status\nVoyager 1,\"NASA, JPL\",1977,active\nCassini,NASA/ESA,1997,ended\nJWST,\"NASA, ESA, CSA\",2021,active\n"
+          },
+          expected: "Exported 2 missions",
+          expectedFiles: { "active.csv": "name,year\nVoyager 1,1977\nJWST,2021\n" }
+        },
+        {
+          label: "No active missions writes header only",
+          files: { "missions.csv": "name,agency,year,status\nApollo 11,NASA,1969,ended\n" },
+          expected: "Exported 0 missions",
+          expectedFiles: { "active.csv": "name,year\n" }
+        }
+      ],
+      astConstraints: [
+        { kind: "require_call", name: "DictReader", message: "Use csv.DictReader to read missions.csv." },
+        { kind: "require_call", name: "writer", message: "Use csv.writer to write active.csv." }
+      ],
+      hints: [
+        "Collect matching <code>[row[\"name\"], row[\"year\"]]</code> pairs while iterating over <code>csv.DictReader(f)</code>.",
+        "Write the header first: <code>w.writerow([\"name\", \"year\"])</code>, then each kept row."
+      ],
+      solution: {
+        code: "import csv\n\nkept = []\nwith open(\"missions.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.DictReader(f):\n        if row[\"status\"] == \"active\":\n            kept.append([row[\"name\"], row[\"year\"]])\n\nwith open(\"active.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as out:\n    w = csv.writer(out)\n    w.writerow([\"name\", \"year\"])\n    for item in kept:\n        w.writerow(item)\n\nprint(f\"Exported {len(kept)} missions\")",
+        explain: [
+          "<code>csv.DictReader</code> parses quoted fields like <code>\"NASA, JPL\"</code> safely into one column, and <code>csv.writer</code> formats clean rows."
+        ]
+      },
+      sampleFiles: {
+        "missions.csv": "name,agency,year,status\nVoyager 1,\"NASA, JPL\",1977,active\nCassini,NASA/ESA,1997,ended\nJWST,\"NASA, ESA, CSA\",2021,active\n"
+      }
+    },
+    variant: {
+      title: "Sum Column by Category",
+      prompt: "Write <code>category_totals(filename)</code> that reads a CSV with columns <code>category,amount</code> using <code>csv.DictReader</code> and returns <code>{category: total_float}</code> rounded to 2 decimals.",
+      specs: [
+        "Define <code>category_totals(filename)</code> using <code>csv.DictReader</code>.",
+        "Sum <code>float(row[\"amount\"])</code> per <code>row[\"category\"]</code> and round each total to 2 decimal places."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "category_totals('expenses.csv')", output: "{'optics': 57.5, 'lab': 12.0}" }
+      ],
+      tests: [
+        {
+          label: "Groups and sums amounts cleanly",
+          files: { "expenses.csv": "category,amount\noptics,35.0\nlab,12.0\noptics,22.5\n" },
+          call: "category_totals",
+          args: ["expenses.csv"],
+          expectedReturn: { optics: 57.5, lab: 12.0 }
+        }
+      ],
+      astConstraints: [
+        { kind: "require_call", name: "DictReader", message: "Use csv.DictReader." }
+      ],
+      hints: [
+        "Accumulate with <code>totals[cat] = totals.get(cat, 0.0) + float(row[\"amount\"])</code>, then round each value."
+      ],
+      solution: {
+        code: "import csv\n\n\ndef category_totals(filename):\n    totals = {}\n    with open(filename, encoding=\"utf-8\", newline=\"\") as f:\n        for row in csv.DictReader(f):\n            cat = row[\"category\"]\n            totals[cat] = totals.get(cat, 0.0) + float(row[\"amount\"])\n    return {k: round(v, 2) for k, v in totals.items()}",
+        explain: [
+          "Combining <code>csv.DictReader</code> with dictionary accumulation handles arbitrary grouping keys cleanly."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "s2-2.4",
+    chapterId: "s2-ch2",
+    number: "2.4",
+    title: "Nested Data with JSON",
+    pin: "<code>json.load(f)</code> / <code>json.dump(obj, f, indent=2)</code> · <code>json.loads(s)</code> / <code>json.dumps(obj)</code>",
+    body: [
+      {
+        type: "p",
+        html: "<strong>Why JSON when we already have CSV?</strong> CSV only handles flat rows and columns. Real configuration files, saved app state, and web API responses are <em>nested</em>—for example, a spacecraft containing a list of instruments and a dictionary of settings. <strong>JSON</strong> (JavaScript Object Notation) is the universal text format for nested data."
+      },
+      {
+        type: "table",
+        headers: ["Python", "JSON", "Note"],
+        rows: [
+          ["dict", "{ \"key\": value }", "Keys must be double-quoted strings"],
+          ["list / tuple", "[1, 2, 3]", "Both become JSON arrays"],
+          ["True / False / None", "true / false / null", "Lowercase in JSON"],
+          ["int / float / str", "42 / 3.14 / \"hi\"", "Numeric types are preserved"]
+        ]
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Python's <code>json</code> module has two pairs of functions: <strong><code>load</code> / <code>dump</code></strong> read and write <em>files</em>, while <strong><code>loads</code> / <code>dumps</code></strong> (the <code>s</code> stands for string) convert between Python objects and JSON <em>strings</em>. Passing <code>indent=2</code> formats output for humans:"
+      },
+      {
+        type: "code",
+        code: "import json\n\nmission = {\"name\": \"Voyager 1\", \"launched\": 1977, \"active\": True, \"targets\": [\"Jupiter\", \"Saturn\"]}\ntext = json.dumps(mission, indent=2)\nprint(text)\nrestored = json.loads(text)\nprint(restored[\"targets\"][0], type(restored[\"launched\"]).__name__)"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Saving and loading a JSON file combines <code>with open(...)</code> with <code>json.dump</code> and <code>json.load</code>:"
+      },
+      {
+        type: "code",
+        code: "import json\n\nconfig = {\"theme\": \"obsidian\", \"retries\": 3}\nwith open(\"settings.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(config, f, indent=2)\n\nwith open(\"settings.json\", encoding=\"utf-8\") as f:\n    loaded = json.load(f)\nprint(loaded[\"theme\"], loaded[\"retries\"] + 1)"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Compare JSON parsing with CSV parsing:"
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "import json\ndata = json.loads('{\"count\": 3, \"ok\": true, \"note\": null}')\nprint(type(data[\"count\"]).__name__, data[\"ok\"], data[\"note\"])",
+        options: ["int True None", "str True None", "int true null", "Error"],
+        correctIndex: 0,
+        explanation: "JSON preserves types: <code>3</code> becomes Python <code>int</code>, <code>true</code> becomes <code>True</code>, and <code>null</code> becomes <code>None</code>."
+      }
+    ],
+    task: {
+      title: "Build a JSON Summary from CSV",
+      prompt: "Read <code>missions.csv</code> (with <code>csv.DictReader</code>) and write a nested JSON report to <code>summary.json</code> containing active mission count and names.",
+      specs: [
+        "Read <code>missions.csv</code> (columns: <code>name,agency,year,status</code>).",
+        "Build a dictionary with <code>\"active_count\"</code> (an <code>int</code>) and <code>\"missions\"</code> (list of active mission names in file order).",
+        "Save that dictionary to <code>summary.json</code> with <code>json.dump(..., indent=2)</code>.",
         "Print <code>Active: &lt;active_count&gt;</code>."
       ],
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Active: 2\n(summary.json has active_count=2 and missions=['Voyager 1', 'JWST'])" }
+        { input: null, output: "Active: 2\n(summary.json contains {\"active_count\": 2, \"missions\": [\"Voyager 1\", \"JWST\"]})" }
       ],
       tests: [
         {
-          label: "Handles quoted agency names and writes valid JSON",
+          label: "Writes accurate summary.json",
           files: {
             "missions.csv": "name,agency,year,status\nVoyager 1,\"NASA, JPL\",1977,active\nCassini,NASA/ESA,1997,ended\nJWST,\"NASA, ESA, CSA\",2021,active\n"
           },
@@ -332,28 +470,22 @@ export const S2_CH2_LESSONS = [
           }
         },
         {
-          label: "No active missions",
-          files: {
-            "missions.csv": "name,agency,year,status\nApollo 11,NASA,1969,ended\n"
-          },
+          label: "Zero active missions",
+          files: { "missions.csv": "name,agency,year,status\nApollo 11,NASA,1969,ended\n" },
           expected: "Active: 0",
-          expectedFiles: {
-            "summary.json": "{\"active_count\": 0, \"missions\": []}"
-          }
+          expectedFiles: { "summary.json": "{\"active_count\": 0, \"missions\": []}" }
         }
       ],
       astConstraints: [
-        { kind: "require_call", name: "DictReader", message: "Use csv.DictReader to parse the CSV safely." },
         { kind: "require_call", name: "dump", message: "Use json.dump() to write summary.json." }
       ],
       hints: [
-        "Inside <code>for row in csv.DictReader(f):</code>, check <code>if row[\"status\"] == \"active\":</code> and append <code>row[\"name\"]</code>.",
-        "Open <code>summary.json</code> in <code>\"w\"</code> mode and call <code>json.dump(summary, out, indent=2)</code>."
+        "Build <code>summary = {\"active_count\": len(active), \"missions\": active}</code>, then pass it to <code>json.dump(summary, out, indent=2)</code>."
       ],
       solution: {
-        code: "import csv\nimport json\n\nactive = []\nwith open(\"missions.csv\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        if row[\"status\"] == \"active\":\n            active.append(row[\"name\"])\n\nsummary = {\"active_count\": len(active), \"missions\": active}\nwith open(\"summary.json\", \"w\", encoding=\"utf-8\") as out:\n    json.dump(summary, out, indent=2)\n\nprint(f\"Active: {len(active)}\")",
+        code: "import csv\nimport json\n\nactive = []\nwith open(\"missions.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.DictReader(f):\n        if row[\"status\"] == \"active\":\n            active.append(row[\"name\"])\n\nsummary = {\"active_count\": len(active), \"missions\": active}\nwith open(\"summary.json\", \"w\", encoding=\"utf-8\") as out:\n    json.dump(summary, out, indent=2)\n\nprint(f\"Active: {len(active)}\")",
         explain: [
-          "<code>csv.DictReader</code> parses quoted commas like <code>\"NASA, JPL\"</code> into a single column automatically."
+          "Converting tabular CSV rows into a structured JSON summary is a common real-world data pipeline step."
         ]
       },
       sampleFiles: {
@@ -362,10 +494,10 @@ export const S2_CH2_LESSONS = [
     },
     variant: {
       title: "Average Nested JSON Scores",
-      prompt: "Write <code>team_averages(json_text)</code> that parses a JSON string representing a list of teams (each with <code>\"name\"</code> and a list of numeric <code>\"scores\"</code>) and returns <code>{name: rounded_average}</code> (rounded to 2 decimals).",
+      prompt: "Write <code>team_averages(json_text)</code> that parses a JSON string representing a list of teams (each with <code>\"name\"</code> and numeric list <code>\"scores\"</code>) and returns <code>{name: rounded_average}</code>.",
       specs: [
         "Define <code>team_averages(json_text)</code> using <code>json.loads</code>.",
-        "Return a dictionary mapping each team's <code>\"name\"</code> to <code>round(sum(scores) / len(scores), 2)</code>."
+        "Return <code>{name: round(sum(scores) / len(scores), 2)}</code> for each team."
       ],
       starterCode: "",
       usesInput: false,
@@ -391,7 +523,7 @@ export const S2_CH2_LESSONS = [
         { kind: "require_call", name: "loads", message: "Parse the JSON string with json.loads()." }
       ],
       hints: [
-        "Parse first with <code>teams = json.loads(json_text)</code>, then use a dict comprehension."
+        "Parse first with <code>teams = json.loads(json_text)</code>, then build the result with a dict comprehension."
       ],
       solution: {
         code: "import json\n\n\ndef team_averages(json_text):\n    teams = json.loads(json_text)\n    return {t[\"name\"]: round(sum(t[\"scores\"]) / len(t[\"scores\"]), 2) for t in teams}",
@@ -403,28 +535,43 @@ export const S2_CH2_LESSONS = [
   },
 
   {
-    id: "s2-2.4",
+    id: "s2-2.5",
     chapterId: "s2-ch2",
-    number: "2.4",
-    title: "Pattern Matching with re",
+    number: "2.5",
+    title: "Intro to Regular Expressions (re)",
     pin: "<code>re.findall(r\"\\d+\", text)</code> · <code>m = re.search(r\"...\", text)</code> · <code>m.group(1)</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why regular expressions?</strong> Not all text arrives in neat CSV columns. Instrument logs, web pages, and emails mix words, punctuation, and numbers like <code>\"[12:04] Sensor A7: temp=23.4C\"</code>. Plain <code>.split()</code> becomes fragile fast."
+        html: "<strong>Why regular expressions?</strong> Instrument logs, emails, and scraped text rarely come in clean CSV columns—you might see <code>\"[12:04] Sensor A7: temp=23.4C, status=OK\"</code>. Splitting by spaces or colons breaks the moment punctuation shifts. Python's <code>re</code> module matches <strong>text patterns</strong> directly."
       },
       {
         type: "p",
-        html: "Python's <code>re</code> module matches <strong>patterns</strong>. Always write patterns as <strong>raw strings</strong> (<code>r\"...\"</code>) so backslashes reach <code>re</code> untouched. Common building blocks: <code>\\d</code> (digit), <code>\\w</code> (letter/digit/underscore), <code>+</code> (one or more), <code>\\.</code> (literal dot)."
+        html: "Always prefix regex strings with <code>r\"...\"</code> (a <strong>raw string</strong>) so backslashes like <code>\\d</code> pass straight to <code>re</code> instead of being treated as Python escapes:"
       },
       {
-        type: "code",
-        code: "import re\n\nlog = \"[12:04] Sensor A7: temp=23.4C, humidity=48%\"\nprint(re.findall(r\"\\d+\\.?\\d*\", log))\nprint(re.findall(r\"[A-Z]\\d+\", log))"
+        type: "table",
+        headers: ["Token", "Matches", "Example"],
+        rows: [
+          ["\\d  /  \\w  /  \\s", "Digit / word char / whitespace", "r\"\\d+\" matches 42"],
+          ["+  /  *  /  ?", "1+ times / 0+ times / optional (0 or 1)", "r\"-?\\d+\" matches -7 or 7"],
+          ["{n}", "Exact repeat count", "r\"\\d{4}\" matches 2028"],
+          ["\\.  /  (...)", "Literal dot / capture group", "r\"id=(\\d+)\" captures digits"]
+        ]
       },
       { type: "break" },
       {
         type: "p",
-        html: "Use <code>re.search(pattern, text)</code> to find the first match, and wrap the parts you want to extract in parentheses <code>(...)</code>—called <strong>capture groups</strong>. Always check <code>if m:</code> because <code>re.search</code> returns <code>None</code> when nothing matches:"
+        html: "<strong><code>re.findall(pattern, text)</code></strong> returns a list of every match in the string. Try running these two patterns on a realistic sensor log:"
+      },
+      {
+        type: "code",
+        code: "import re\n\nlog = \"[12:04] Sensor A7: temp=23.4C, humidity=48%\"\nprint(\"Numbers:\", re.findall(r\"\\d+\\.?\\d*\", log))\nprint(\"Sensor IDs:\", re.findall(r\"[A-Z]\\d+\", log))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong><code>re.search(pattern, text)</code></strong> finds the <em>first</em> match and returns a match object (or <code>None</code> if nothing matched—always check <code>if m:</code>!). Wrap parts you want to pull out in parentheses <code>(...)</code> and read them with <code>m.group(1)</code>, <code>m.group(2)</code>:"
       },
       {
         type: "code",
@@ -433,7 +580,7 @@ export const S2_CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Notice how <code>re.findall</code> behaves when a pattern contains one capture group:"
+        html: "Notice what <code>re.findall</code> returns when a pattern contains one capture group <code>(...)</code>:"
       },
       {
         type: "predict",
@@ -446,12 +593,12 @@ export const S2_CH2_LESSONS = [
           "['4', '2', '7', '1', '0', '5']"
         ],
         correctIndex: 0,
-        explanation: "When a pattern has one capture group <code>(\\d+)</code>, <code>re.findall</code> returns a list of the captured strings—still strings, not ints."
+        explanation: "When a pattern has one capture group <code>(\\d+)</code>, <code>re.findall</code> returns only the captured substrings—still strings, not ints."
       }
     ],
     task: {
-      title: "Extract Measurements from Log Lines",
-      prompt: "Write <code>extract_temps(log_text)</code> that finds every temperature reading written as <code>temp=&lt;number&gt;C</code> (including negative numbers and optional decimals) and returns them as a list of <code>float</code>s.",
+      title: "Extract Temperatures from Log Text",
+      prompt: "Write <code>extract_temps(log_text)</code> that finds every temperature reading written as <code>temp=&lt;number&gt;C</code> (supporting negative numbers and decimals) and returns them as a list of <code>float</code>s.",
       specs: [
         "Define <code>extract_temps(log_text)</code> using <code>re.findall</code>.",
         "Match patterns like <code>temp=24.5C</code>, <code>temp=-3C</code>, or <code>temp=0.0C</code>.",
@@ -481,13 +628,13 @@ export const S2_CH2_LESSONS = [
         { kind: "require_call", name: "findall", message: "Use re.findall() to extract the temperatures." }
       ],
       hints: [
-        "An optional minus sign is <code>-?</code>, digits are <code>\\d+</code>, and an optional decimal part is <code>(?:\\.\\d+)?</code>.",
-        "Pattern: <code>r\"temp=(-?\\d+(?:\\.\\d+)?)C\"</code>, then convert each match with <code>float()</code>."
+        "An optional minus sign is <code>-?</code>, digits are <code>\\d+</code>, and an optional dot + digits can be matched with <code>\\.?\\d*</code>.",
+        "Pattern: <code>r\"temp=(-?\\d+\\.?\\d*)C\"</code> captures the full number, then convert each match with <code>float(x)</code>."
       ],
       solution: {
-        code: "import re\n\n\ndef extract_temps(log_text):\n    matches = re.findall(r\"temp=(-?\\d+(?:\\.\\d+)?)C\", log_text)\n    return [float(x) for x in matches]",
+        code: "import re\n\n\ndef extract_temps(log_text):\n    matches = re.findall(r\"temp=(-?\\d+\\.?\\d*)C\", log_text)\n    return [float(x) for x in matches]",
         explain: [
-          "<code>(?:\\.\\d+)?</code> is a non-capturing group for the optional decimal part so the outer parentheses capture the entire number."
+          "<code>-?\\d+\\.?\\d*</code> matches optional minus, one or more digits, optional decimal point, and trailing digits—keeping the pattern readable."
         ]
       }
     },
@@ -536,9 +683,9 @@ export const S2_CH2_LESSONS = [
   },
 
   {
-    id: "s2-2.5",
+    id: "s2-2.6",
     chapterId: "s2-ch2",
-    number: "2.5",
+    number: "2.6",
     title: "Star Catalog Analyzer",
     isMiniProgram: true,
     pin: "<code>import math, csv</code> · <code>M = m - 5 * math.log10(d / 10)</code> · <code>sorted(..., key=...)</code>",
@@ -606,15 +753,15 @@ export const S2_CH2_LESSONS = [
         { kind: "require_call", name: "sorted", message: "Rank the stars with sorted()." }
       ],
       hints: [
-        "Start with <code>import math</code> and <code>import csv</code> (or split lines after <code>f.readline()</code>), appending <code>(name, absolute_magnitude(m, d))</code> to a list.",
+        "Use <code>csv.DictReader</code> (or <code>f.readline()</code> + <code>split(\",\")</code>) and append <code>(name, absolute_magnitude(m, d))</code> to a list.",
         "<code>sorted(stars, key=lambda star: star[1])</code> puts the smallest <code>M</code> first; <code>enumerate(..., start=1)</code> gives the ranks.",
-        "Count bright stars with <code>len([s for s in stars if s[1] &lt; 4.83])</code>."
+        "Count bright stars with <code>sum(1 for _, M in stars if M &lt; 4.83)</code>."
       ],
       solution: {
-        code: "import csv\nimport math\n\n\ndef absolute_magnitude(m, d):\n    return m - 5 * math.log10(d / 10)\n\n\nstars = []\nwith open(\"catalog.csv\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        name = row[\"name\"]\n        m = float(row[\"apparent_mag\"])\n        d = float(row[\"distance_pc\"])\n        stars.append((name, absolute_magnitude(m, d)))\n\nranked = sorted(stars, key=lambda star: star[1])\nfor rank, (name, M) in enumerate(ranked, start=1):\n    print(f\"{rank}. {name}: {M:.2f}\")\n\nbrighter = len([star for star in stars if star[1] < 4.83])\nprint(f\"Brighter than the Sun: {brighter}\")",
+        code: "import csv\nimport math\n\n\ndef absolute_magnitude(m, d):\n    return m - 5 * math.log10(d / 10)\n\n\nstars = []\nwith open(\"catalog.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.DictReader(f):\n        name = row[\"name\"]\n        m = float(row[\"apparent_mag\"])\n        d = float(row[\"distance_pc\"])\n        stars.append((name, absolute_magnitude(m, d)))\n\nranked = sorted(stars, key=lambda star: star[1])\nfor rank, (name, M) in enumerate(ranked, start=1):\n    print(f\"{rank}. {name}: {M:.2f}\")\n\nbrighter = sum(1 for _, M in stars if M < 4.83)\nprint(f\"Brighter than the Sun: {brighter}\")",
         explain: [
-          "<code>csv.DictReader</code> accesses columns by name, making the parsing resilient to column order.",
-          "Rigel looks dimmer than Sirius from Earth, yet it sits roughly 100 times farther away, so its absolute magnitude reveals far greater luminosity."
+          "<code>csv.DictReader</code> accesses columns by name, making parsing resilient to column order.",
+          "Rigel looks dimmer than Sirius from Earth, yet sits roughly 100 times farther away, so its absolute magnitude reveals far greater luminosity."
         ]
       },
       sampleFiles: {
