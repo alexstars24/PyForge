@@ -203,7 +203,7 @@ export const S3_GAMES_LESSONS = [
     ],
     task: {
       title: "Build a Double-Buffered Game of Life Stepper",
-      prompt: "Advance a 2D grid of <code>0</code>s and <code>1</code>s by one generation, supporting both bounded walls and toroidal wrapping.",
+      prompt: "Advance a 2D grid of <code>0</code>s and <code>1</code>s by one generation, supporting both bounded walls and wrap-around (toroidal) edges.",
       specs: [
         "Define <code>step_life(grid, wrap=False)</code> taking a non-empty rectangular 2D list of <code>0</code>s and <code>1</code>s.",
         "Compute every cell's next state simultaneously from the input grid without mutating <code>grid</code>.",
@@ -418,7 +418,17 @@ export const S3_GAMES_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "After your browser tests pass, drop <code>ShooterWorld</code> into a small local <code>pygame</code> script to fly it with your keyboard:"
+        html: "After your browser tests pass, attach a small local <code>pygame</code> shell to fly <code>ShooterWorld</code> with your keyboard. Every <code>pygame</code> loop uses the same four building blocks:"
+      },
+      {
+        type: "table",
+        headers: ["pygame call", "Role in the 60 FPS loop"],
+        rows: [
+          ["pygame.init() / display.set_mode((W, H))", "Open the window and create the drawing surface"],
+          ["for ev in pygame.event.get(): ...", "Handle window close (pygame.QUIT) and key presses (KEYDOWN)"],
+          ["dt = clock.tick(60) / 1000.0", "Cap at 60 FPS and return elapsed seconds since last frame"],
+          ["pygame.draw.rect(...) & display.flip()", "Draw player/bullets/enemies and push the new frame to screen"]
+        ]
       },
       {
         type: "lab",
@@ -432,7 +442,7 @@ export const S3_GAMES_LESSONS = [
             expect: "Shows shooter_engine.py in your games folder"
           },
           {
-            text: "Create <code>shooter_app.py</code> importing <code>ShooterWorld</code>, calling <code>dt = clock.tick(60) / 1000.0</code>, mapping Left/Right keys to <code>move_player(±280, dt)</code>, Space to <code>fire_bullet()</code>, spawning an enemy every 1.2 s, and drawing <code>player</code>, <code>bullets</code>, and <code>enemies</code> with <code>pygame.draw.rect</code>.",
+            text: "Create <code>shooter_app.py</code> importing <code>ShooterWorld</code>, using the four calls above: map held <code>pygame.K_LEFT</code> / <code>pygame.K_RIGHT</code> keys to <code>move_player(±280, dt)</code>, <code>K_SPACE</code> to <code>fire_bullet()</code>, spawn an enemy every 1.2 s, call <code>world.step(dt)</code>, and draw each entity with <code>pygame.draw.rect</code>.",
             cmd: "~/.venvs/games/bin/python3 ~/pyforge-games/shooter_app.py",
             expect: "Opens a playable 2D space shooter window with smooth 60 FPS movement, firing, scoring, and game-over state"
           }

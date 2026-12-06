@@ -13,7 +13,7 @@ export const S2_CH6_LESSONS = [
       title: "Compare Arbitrarily Nested Dictionaries",
       prompt: "Write <code>changed_keys(old_cfg, new_cfg)</code> returning a sorted list of dot-separated paths whose values differ between two arbitrarily nested configuration dictionaries.",
       specs: [
-        "<code>old_cfg</code> and <code>new_cfg</code> are dictionaries whose values may be primitives or further nested dictionaries.",
+        "<code>old_cfg</code> and <code>new_cfg</code> are dictionaries whose values may be plain values (numbers, strings, booleans, <code>None</code>) or further nested dictionaries.",
         "Report every leaf path that was added, removed, or changed in value (such as <code>\"plot.dpi\"</code> or <code>\"ui.theme\"</code>).",
         "If one side holds a dictionary and the other holds a non-dictionary at the same key, report that key path itself.",
         "Return a sorted list of unique path strings (<code>[]</code> when both dictionaries are equal)."

@@ -277,7 +277,7 @@ export const S2_CH4_LESSONS = [
           {
             text: "Check which <code>python3</code> executable your shell finds first, and verify its version.",
             cmd: "which python3 && python3 --version",
-            expect: "A path like /opt/homebrew/bin/python3 followed by Python 3.x.y"
+            expect: "A path like /Library/Frameworks/Python.framework/.../python3 or /opt/homebrew/bin/python3 followed by Python 3.x.y"
           },
           {
             text: "Print your shell's <code>$PATH</code> search list (colon-separated folders searched left to right).",
@@ -589,7 +589,7 @@ export const S2_CH4_LESSONS = [
         intro: "If <code>pytest</code> is installed in an active virtual environment (or installable with <code>pip install pytest</code>), try running it on a real <code>test_*.py</code> file.",
         steps: [
           {
-            text: "Create a temporary test file containing one passing test and one failing test.",
+            text: "Create a temporary test file containing two test functions (later try changing <code>== 3</code> to <code>== 4</code> to watch pytest's failure diff).",
             cmd: "printf 'def test_add():\\n    assert 2 + 2 == 4\\n\\ndef test_edge():\\n    assert 10 // 3 == 3\\n' > /tmp/test_demo_pf.py",
             expect: "Creates /tmp/test_demo_pf.py"
           },

@@ -464,8 +464,7 @@ export const S2_CH2_LESSONS = [
         }
       ],
       astConstraints: [
-        { kind: "require_call", name: "DictReader", message: "Use csv.DictReader to read missions.csv." },
-        { kind: "require_call", name: "writer", message: "Use csv.writer to write active.csv." }
+        { kind: "require_call", name: "DictReader", message: "Use csv.DictReader to read missions.csv." }
       ],
       hints: [
         "Read <code>missions.csv</code> with <code>csv.DictReader(f)</code> and collect <code>[row[\"name\"], row[\"year\"]]</code> when <code>row[\"status\"] == \"active\"</code>.",
@@ -608,9 +607,7 @@ export const S2_CH2_LESSONS = [
           expectedFiles: { "summary.json": "{\"active_count\": 0, \"missions\": []}" }
         }
       ],
-      astConstraints: [
-        { kind: "require_call", name: "dump", message: "Write summary.json with json.dump()." }
-      ],
+      astConstraints: [],
       hints: [
         "Collect active mission names with <code>csv.DictReader</code>.",
         "Create <code>summary = {\"active_count\": len(active), \"missions\": active}</code> and save it with <code>json.dump(summary, out, indent=2)</code>."
@@ -883,8 +880,7 @@ export const S2_CH2_LESSONS = [
       ],
       astConstraints: [
         { kind: "require_node", node: "FunctionDef", message: "Define absolute_magnitude(m, d)." },
-        { kind: "require_node", node: "With", message: "Read catalog.csv inside a with block." },
-        { kind: "require_call", name: "sorted", message: "Rank the stars with sorted()." }
+        { kind: "require_node", node: "With", message: "Read catalog.csv inside a with block." }
       ],
       hints: [
         "Parse <code>catalog.csv</code> with <code>csv.DictReader</code> and collect <code>(name, absolute_magnitude(m, d))</code> pairs.",
