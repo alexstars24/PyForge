@@ -175,6 +175,20 @@ export const REFERENCE_SECTIONS = [
     ],
   },
   {
+    id: "stage2-tools",
+    shortTitle: "Tools/Git",
+    title: "Modules, venv & Git (Stage 2)",
+    items: [
+      { code: "if __name__ == \"__main__\":", desc: "Run demo/CLI code only when executed directly, not on import" },
+      { code: "python3 -m venv .venv\nsource .venv/bin/activate", desc: "Create and activate an isolated local Python environment" },
+      { code: "pip install pkg   pip freeze > requirements.txt", desc: "Install packages and record exact versions" },
+      { code: "pytest", desc: "Run all test_*() functions in test_*.py files" },
+      { code: "git status   git diff   git add <file>", desc: "Inspect working tree and stage changes for the next snapshot" },
+      { code: "git commit -m \"msg\"   git push", desc: "Save snapshot to history and upload to GitHub" },
+      { code: "git switch -c feat   git merge feat", desc: "Create/switch branch pointer and merge back into main" },
+    ],
+  },
+  {
     id: "stage3-science",
     shortTitle: "Science",
     title: "NumPy, Matplotlib, SciPy & Astropy (Track 1)",

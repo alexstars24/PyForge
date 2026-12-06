@@ -8,8 +8,8 @@ A minimalist browser-based Python learning site: static ES modules with no build
 
 - **Stage 1 · Python Basics**: short single-page lessons, runnable snippets, predict-the-output checks, a Practice task and an extra problem per lesson, a mini-program at the end of each chapter, and a mixed-practice chapter.
 - **Workbench**: Run with interactive `input()`, Check against tests with plain-English diagnostics, Step through code line by line, a Playground, and a Reference syntax sheet.
-- **Stage 2 · Intermediate Python**: complete in-browser Chapters 1–3 (comprehensions/idioms/gotchas, files/`pathlib`/`csv`/`json`/`re` + Star Catalog Analyzer, `@dataclass`/OOP/`raise`/`assert`/binary search + Observation Log Engine); local Chapters 4–5 (modules/`venv`, Git) planned.
-- **Stage 3 · Projects**: **Track 1 (Math, Physics & Astrophysics)** is live in the browser (`NumPy`, `Matplotlib` error-bar plots, `SciPy` integration/curve fitting/ODE orbits, `Astropy` units, Gaia H-R diagram & exoplanet transit capstone, recommended after Stage 2 Ch 3); Tracks 2–4 planned. See [PLAN.md](./PLAN.md).
+- **Stage 2 · Intermediate Python**: all 5 chapters complete (comprehensions/generators/gotchas, files/`pathlib`/`csv`/`json`/`re`, decorators/`@dataclass`/OOP/testing/efficiency, multi-file modules/Terminal/`venv`/`pytest`, and Git & GitHub from first principles).
+- **Stage 3 · Projects**: **Track 1 (Math, Physics & Astrophysics)** is live in the browser (`NumPy`, `Matplotlib` error-bar plots, `SciPy` integration/curve fitting/ODE orbits, `Astropy` units, Gaia H-R diagram & exoplanet transit capstone); Tracks 2–4 planned. See [PLAN.md](./PLAN.md).
 
 ## Running locally
 

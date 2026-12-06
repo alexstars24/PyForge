@@ -1905,7 +1905,7 @@ class PyForgeApp {
         <div class="chapter-grid">${stage2Cards}</div>
 
         <div class="roadmap-branch-note">
-          Follow Stage 1 → Stage 2 Chapters 1–3 right here in the browser, then jump straight into Track 1 (Math, Physics &amp; Astrophysics) or Track 3 (Data Analysis) in the browser with zero setup. Stage 2 Chapters 4–5 introduce local files, venv, and Git for Track 2 (Games) and Track 4 (Web Scraping &amp; Automation).
+          <strong>Recommended path:</strong> Follow Stage 1 → Stage 2 → Stage 3 in order. If you want to start Track 1 (Math, Physics &amp; Astrophysics) early, you can jump in right after Stage 2 Chapter 3. Nothing is locked.
         </div>
 
         <div class="roadmap-group-title">Stage 3 · Projects</div>
