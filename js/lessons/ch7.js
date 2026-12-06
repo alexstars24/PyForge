@@ -290,6 +290,19 @@ export const CH7_LESSONS = [
       {
         type: "code",
         code: "class Battery:\n    def __init__(self, name, charge):\n        self.name = name\n        self.charge = charge\n\n    def transfer_to(self, other, amount):\n        moved = min(self.charge, amount)\n        self.charge -= moved\n        other.charge += moved\n\n    def __str__(self):\n        return f\"{self.name}: {self.charge}%\"\n\na = Battery(\"Main\", 80)\nb = Battery(\"Backup\", 20)\na.transfer_to(b, 30)\nprint(a, \"|\", b)"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Watch out for a common mistake: <code>__str__</code> must <strong>return</strong> a string, not call <code>print()</code>. Check what happens when two objects interact:"
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "class Box:\n    def __init__(self, n):\n        self.n = n\n    def give(self, other, k):\n        self.n -= k\n        other.n += k\n    def __str__(self):\n        return f\"Box({self.n})\"\n\nx = Box(10)\ny = Box(4)\nx.give(y, 3)\nprint(x, y)",
+        options: ["Box(7) Box(7)", "Box(10) Box(7)", "Box(7) Box(4)", "Error"],
+        correctIndex: 0,
+        explanation: "<code>x.give(y, 3)</code> subtracts 3 from <code>x.n</code> (10 → 7) and adds 3 to <code>y.n</code> (4 → 7), then <code>print</code> calls <code>__str__</code> on each."
       }
     ],
     task: {

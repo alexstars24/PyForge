@@ -73,7 +73,7 @@ export const ROADMAP = {
       number: 1,
       title: "Writing Python Concisely",
       mode: "In-browser",
-      summary: "List, dict, and set comprehensions, enumerate and zip, sorting with key and lambda, docstrings/type hints, mutable defaults, and deep copies.",
+      summary: "List, dict, and set comprehensions, enumerate and zip, sorting with key and lambda, generators, any/all, *args/**kwargs, docstrings, mutable defaults, and deep copies.",
       available: true,
     },
     {

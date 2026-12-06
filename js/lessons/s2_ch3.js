@@ -10,7 +10,7 @@ export const S2_CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do plain Stage 1 classes feel clumsy in larger programs?</strong> Create two <code>Star(\"Vega\", 25.0)</code> objects from a basic class and compare them with <code>==</code>: Python returns <code>False</code>, because by default <code>==</code> checks whether they are the exact same object in memory, and printing a list of them shows unreadable addresses like <code>&lt;Star object at 0x...&gt;</code>."
+        html: "<strong>Why do basic Stage 1 classes feel clumsy in larger programs?</strong> Create two <code>PlainStar(\"Vega\", 25.0)</code> objects and compare them with <code>==</code>: Python returns <code>False</code>, because by default <code>==</code> checks whether two variables point to the exact same object in memory, not whether their fields match. Printing a list of them also shows cryptic addresses like <code>&lt;PlainStar object at 0x...&gt;</code>:"
       },
       {
         type: "code",
@@ -19,20 +19,25 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Python lets classes customize built-in operations via <strong>dunder methods</strong> (double underscore): <code>__repr__</code> controls the developer-friendly display inside lists and debuggers, and <code>__eq__</code> defines value equality."
-      },
-      {
-        type: "p",
-        html: "For classes whose main job is holding structured fields, Python's <code>@dataclass</code> decorator generates <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code> for you automatically:"
+        html: "Python lets classes customize built-in operations through <strong>dunder methods</strong> (double underscores): <code>__repr__(self)</code> controls how an object displays inside lists, tracebacks, and debuggers (distinct from <code>__str__</code>, which is for end users), while <code>__eq__(self, other)</code> defines what <code>==</code> compares:"
       },
       {
         type: "code",
-        code: "from dataclasses import dataclass\n\n@dataclass\nclass Star:\n    name: str\n    dist_ly: float\n\n    def is_nearby(self):\n        return self.dist_ly < 20.0\n\na = Star(\"Sirius\", 8.6)\nb = Star(\"Sirius\", 8.6)\nprint(a == b)\nprint([a])\nprint(a.is_nearby())"
+        code: "class Star:\n    def __init__(self, name, dist_ly):\n        self.name = name\n        self.dist_ly = dist_ly\n\n    def __repr__(self):\n        return f\"Star({self.name!r}, {self.dist_ly})\"\n\n    def __eq__(self, other):\n        return isinstance(other, Star) and (self.name, self.dist_ly) == (other.name, other.dist_ly)\n\nprint(Star(\"Vega\", 25.0) == Star(\"Vega\", 25.0))\nprint([Star(\"Vega\", 25.0)])"
       },
       { type: "break" },
       {
         type: "p",
-        html: "Check how <code>@dataclass</code> handles equality and default field values:"
+        html: "Writing <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code> by hand for every data record gets repetitive. Putting <strong><code>@dataclass</code></strong> on the line above a class—a <strong>decorator</strong>, which wraps and transforms the class right after it is defined—reads your field type hints and generates all three methods automatically:"
+      },
+      {
+        type: "code",
+        code: "from dataclasses import dataclass\n\n@dataclass\nclass Star:\n    name: str\n    dist_ly: float\n\n    def is_nearby(self):\n        return self.dist_ly < 20.0\n\na = Star(\"Sirius\", 8.6)\nb = Star(\"Sirius\", 8.6)\nprint(a == b, \"|\", [a], \"|\", a.is_nearby())"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Check how <code>@dataclass</code> combines default field values and value-based equality:"
       },
       {
         type: "predict",
@@ -40,12 +45,12 @@ export const S2_CH3_LESSONS = [
         code: "from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: float\n    y: float = 0.0\n\nprint(Point(3) == Point(3, 0.0))",
         options: ["True", "False", "Point(x=3, y=0.0)", "Error"],
         correctIndex: 0,
-        explanation: "<code>Point(3)</code> uses the default <code>y=0.0</code>, and the generated <code>__eq__</code> compares fields by value (<code>3 == 3</code> and <code>0.0 == 0.0</code>), returning <code>True</code>."
+        explanation: "<code>Point(3)</code> fills in the default <code>y=0.0</code>, and the generated <code>__eq__</code> compares fields by value (<code>3 == 3</code> and <code>0.0 == 0.0</code>), returning <code>True</code>."
       }
     ],
     task: {
       title: "Particle Dataclass",
-      prompt: "Define a <code>@dataclass</code> named <code>Particle</code> with fields <code>name: str</code>, <code>mass: float</code>, and <code>speed: float = 0.0</code>, plus a method <code>momentum()</code> returning <code>mass * speed</code>.",
+      prompt: "Define a <code>@dataclass</code> named <code>Particle</code> with fields <code>name: str</code>, <code>mass: float</code>, and <code>speed: float = 0.0</code>, plus <code>momentum()</code> and <code>kinetic_energy()</code> methods.",
       specs: [
         "Import <code>dataclass</code> from <code>dataclasses</code> and decorate <code>class Particle:</code>.",
         "Fields in order: <code>name: str</code>, <code>mass: float</code>, <code>speed: float = 0.0</code>.",
@@ -85,13 +90,13 @@ export const S2_CH3_LESSONS = [
       solution: {
         code: "from dataclasses import dataclass\n\n\n@dataclass\nclass Particle:\n    name: str\n    mass: float\n    speed: float = 0.0\n\n    def momentum(self):\n        return self.mass * self.speed\n\n    def kinetic_energy(self):\n        return 0.5 * self.mass * self.speed ** 2",
         explain: [
-          "<code>@dataclass</code> eliminates repetitive <code>self.x = x</code> boilerplate while giving clean <code>repr</code> and value-based <code>==</code>."
+          "<code>@dataclass</code> removes repetitive <code>self.x = x</code> boilerplate while giving readable <code>repr</code> and value-based <code>==</code>."
         ]
       }
     },
     variant: {
       title: "Custom __add__ on Vector2D",
-      prompt: "Build a <code>@dataclass</code> <code>Vector2D(x: float, y: float)</code> that supports the <code>+</code> operator via <code>__add__(self, other)</code> and scalar multiplication via <code>scale(self, factor)</code>.",
+      prompt: "Build a <code>@dataclass</code> <code>Vector2D(x: float, y: float)</code> that supports <code>+</code> via <code>__add__(self, other)</code> and scalar scaling via <code>scale(self, factor)</code>.",
       specs: [
         "Use <code>@dataclass</code> with fields <code>x: float</code> and <code>y: float</code>.",
         "Implement <code>__add__(self, other)</code> returning a new <code>Vector2D(self.x + other.x, self.y + other.y)</code>.",
@@ -135,24 +140,42 @@ export const S2_CH3_LESSONS = [
     chapterId: "s2-ch3",
     number: "3.2",
     title: "Inheritance & Composition",
-    pin: "<code>class Child(Parent):</code> · <code>super().__init__(...)</code>",
+    pin: "<code>class Child(Parent):</code> · <code>super().__init__(...)</code> · <code>isinstance(obj, Parent)</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why inheritance?</strong> Suppose a weather station has several kinds of sensors—temperature, pressure, CO2—that all share an ID, a reading log, and an average method, while each converts or formats its own unit. Copying those shared methods into three classes duplicates bugs."
+        html: "<strong>Why inheritance?</strong> Suppose a lab station has temperature, pressure, and CO2 sensors. All three share an ID, a list of readings, and a summary method, while each adds specialized behavior. Copy-pasting the shared code into three classes means every bug fix must be repeated three times."
       },
       {
         type: "p",
-        html: "A <strong>subclass</strong> writes <code>class TempSensor(Sensor):</code> to inherit every method of <code>Sensor</code>. Calling <code>super().__init__(...)</code> runs the parent's initializer before adding child-specific fields:"
+        html: "Writing <code>class TempSensor(Sensor):</code> creates a <strong>subclass</strong> that inherits every method of <code>Sensor</code>. Inside <code>__init__</code>, call <code>super().__init__(...)</code> to run the parent setup before adding child-specific attributes:"
       },
       {
         type: "code",
-        code: "class Sensor:\n    def __init__(self, sid):\n        self.sid = sid\n        self.values = []\n\n    def record(self, val):\n        self.values.append(val)\n\n    def summary(self):\n        return f\"{self.sid}: {len(self.values)} readings\"\n\nclass TempSensor(Sensor):\n    def __init__(self, sid, unit=\"C\"):\n        super().__init__(sid)\n        self.unit = unit\n\n    def latest(self):\n        return f\"{self.values[-1]} {self.unit}\"\n\nt = TempSensor(\"T1\")\nt.record(22.5)\nprint(t.summary(), \"|\", t.latest())"
+        code: "class Sensor:\n    def __init__(self, sid):\n        self.sid = sid\n        self.values = []\n\n    def record(self, val):\n        self.values.append(val)\n\n    def summary(self):\n        return f\"{self.sid}: {len(self.values)} readings\"\n\nclass TempSensor(Sensor):\n    def __init__(self, sid, unit=\"C\"):\n        super().__init__(sid)\n        self.unit = unit\n\n    def latest(self):\n        return f\"{self.values[-1]} {self.unit}\"\n\nt = TempSensor(\"T1\")\nt.record(22.5)\nprint(t.summary(), \"|\", t.latest(), \"|\", isinstance(t, Sensor))"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>When should you prefer composition instead?</strong> Use inheritance only when the child genuinely <em>is a</em> specialized version of the parent (<code>TempSensor</code> is a <code>Sensor</code>). When one object <em>contains</em> others—like a <code>Station</code> holding a list of <code>Sensor</code> objects—store them as attributes (<strong>composition</strong>) rather than inheriting."
+        html: "<strong>Overriding methods:</strong> A subclass can define a method with the same name as its parent to customize behavior, and still call <code>super().method()</code> when it wants to extend—rather than completely replace—the parent's result:"
+      },
+      {
+        type: "code",
+        code: "class Sensor:\n    def __init__(self, sid): self.sid = sid\n    def label(self): return f\"Sensor {self.sid}\"\n\nclass CalibratedSensor(Sensor):\n    def __init__(self, sid, offset):\n        super().__init__(sid)\n        self.offset = offset\n    def label(self):\n        return f\"{super().label()} (offset {self.offset:+})\"\n\nprint(CalibratedSensor(\"P2\", -0.3).label())"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>When to choose composition instead:</strong> Use inheritance only when the child truly <em>is a</em> specialized version of the parent (<code>TempSensor</code> is a <code>Sensor</code>). When one object <em>contains</em> others—like a <code>Station</code> holding a list of <code>Sensor</code> objects—store them as attributes (<strong>composition</strong>). Deep inheritance chains get tangled quickly; composition stays modular:"
+      },
+      {
+        type: "code",
+        code: "class Station:\n    def __init__(self, name):\n        self.name = name\n        self.sensors = []   # composition: Station HAS sensors\n\n    def add(self, sensor):\n        self.sensors.append(sensor)\n\n    def count(self):\n        return len(self.sensors)\n\nst = Station(\"Roof\")\nst.add(\"T1\")\nst.add(\"CO2\")\nprint(st.name, \"has\", st.count(), \"sensors\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Check which version of an overridden method runs when a parent method calls <code>self.tag()</code>:"
       },
       {
         type: "predict",
@@ -160,7 +183,7 @@ export const S2_CH3_LESSONS = [
         code: "class Base:\n    def tag(self):\n        return \"base\"\n    def show(self):\n        return \"[\" + self.tag() + \"]\"\n\nclass Sub(Base):\n    def tag(self):\n        return \"sub\"\n\nprint(Sub().show())",
         options: ["[sub]", "[base]", "sub", "Error"],
         correctIndex: 0,
-        explanation: "<code>Sub</code> inherits <code>show()</code> from <code>Base</code>, and inside <code>show()</code>, <code>self</code> is a <code>Sub</code> instance, so <code>self.tag()</code> calls <code>Sub.tag()</code>."
+        explanation: "<code>Sub</code> inherits <code>show()</code> from <code>Base</code>. Inside <code>show()</code>, <code>self</code> is a <code>Sub</code> instance, so Python looks up <code>self.tag()</code> on <code>Sub</code> first and gets <code>\"sub\"</code>."
       }
     ],
     task: {
@@ -195,12 +218,12 @@ export const S2_CH3_LESSONS = [
       ],
       hints: [
         "In <code>Planet.__init__</code>, call <code>super().__init__(name, mass_kg)</code> first.",
-        "In <code>Planet.describe</code>, you can call <code>super().describe()</code> to reuse the parent's formatted string."
+        "In <code>Planet.describe</code>, call <code>super().describe()</code> to reuse the parent's formatted string."
       ],
       solution: {
         code: "class Body:\n    def __init__(self, name, mass_kg):\n        self.name = name\n        self.mass_kg = mass_kg\n\n    def describe(self):\n        return f\"{self.name} ({self.mass_kg:.2e} kg)\"\n\n\nclass Planet(Body):\n    def __init__(self, name, mass_kg, orbit_au):\n        super().__init__(name, mass_kg)\n        self.orbit_au = orbit_au\n\n    def period_years(self):\n        return self.orbit_au ** 1.5\n\n    def describe(self):\n        return f\"{super().describe()} at {self.orbit_au} AU\"",
         explain: [
-          "<code>Planet</code> reuses <code>Body</code>'s fields and description via <code>super()</code> without duplicating formatting code."
+          "<code>Planet</code> reuses <code>Body</code>'s fields and formatting via <code>super()</code> without duplicating code."
         ]
       }
     },
@@ -237,7 +260,7 @@ export const S2_CH3_LESSONS = [
       solution: {
         code: "class Sensor:\n    def __init__(self, sid, value):\n        self.sid = sid\n        self.value = value\n\n\nclass Station:\n    def __init__(self, name):\n        self.name = name\n        self.sensors = []\n\n    def add(self, sensor):\n        self.sensors.append(sensor)\n\n    def average(self):\n        if not self.sensors:\n            return 0.0\n        return sum(s.value for s in self.sensors) / len(self.sensors)",
         explain: [
-          "A station <em>has</em> sensors rather than <em>being</em> a sensor, so storing them in an attribute keeps both classes simple."
+          "A station holds sensors rather than being a sensor, so composition keeps both classes focused and easy to test."
         ]
       }
     }
@@ -252,11 +275,11 @@ export const S2_CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why raise your own errors?</strong> A silent wrong answer is far worse than an immediate crash. If a physics function receives a negative mass or a distance of zero and quietly returns nonsense, the bug can hide across dozens of calculations."
+        html: "<strong>Why raise your own errors?</strong> A silent wrong answer is far more dangerous than an immediate crash. If a physics function receives a negative mass or zero radius and quietly computes nonsense, the error spreads through downstream calculations until nobody knows where it began."
       },
       {
         type: "p",
-        html: "Use <code>raise ValueError(\"...\")</code> to stop immediately at the boundary where bad input enters:"
+        html: "Use <code>raise ValueError(\"...\")</code> at the start of a function to reject invalid values immediately with a clear explanation:"
       },
       {
         type: "code",
@@ -265,16 +288,30 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why write small test functions with <code>assert</code>?</strong> Manually re-typing test cases after every edit misses regressions. An <code>assert condition</code> does nothing when true and raises <code>AssertionError</code> when false. Grouping checks into a <code>test_*()</code> function is the exact pattern used by <code>pytest</code> in local projects:"
+        html: "<strong>Choosing the right built-in exception</strong> helps callers handle failures accurately:"
       },
       {
-        type: "code",
-        code: "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"lo must be <= hi\")\n    return max(lo, min(x, hi))\n\ndef test_clamp():\n    assert clamp(5, 0, 10) == 5\n    assert clamp(-3, 0, 10) == 0\n    assert clamp(15, 0, 10) == 10\n\ntest_clamp()\nprint(\"All tests passed\")"
+        type: "table",
+        headers: ["Exception", "When to raise it"],
+        rows: [
+          ["ValueError", "Right type, invalid value (e.g. negative mass, empty list)"],
+          ["TypeError", "Wrong type passed (e.g. string where number expected)"],
+          ["KeyError / IndexError", "Missing lookup key or out-of-bounds position"]
+        ]
       },
       { type: "break" },
       {
         type: "p",
-        html: "Check which exception fires when a function validates its arguments explicitly:"
+        html: "<strong>Why write automated test functions?</strong> Re-running manual print statements after every edit misses regressions. An <code>assert condition</code> stays silent when true and raises <code>AssertionError</code> when false. Good tests check three cases: typical inputs, edge cases (0, empty, boundaries), and invalid inputs. Local tools like <code>pytest</code> discover and run every <code>test_*()</code> function automatically:"
+      },
+      {
+        type: "code",
+        code: "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"lo must be <= hi\")\n    return max(lo, min(x, hi))\n\ndef test_clamp():\n    assert clamp(5, 0, 10) == 5      # typical\n    assert clamp(0, 0, 10) == 0      # boundary\n    assert clamp(-3, 0, 10) == 0     # below range\n    assert clamp(15, 0, 10) == 10    # above range\n\ntest_clamp()\nprint(\"All 4 assertions passed\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Check which exception fires when explicit input validation runs before arithmetic:"
       },
       {
         type: "predict",
@@ -282,7 +319,7 @@ export const S2_CH3_LESSONS = [
         code: "def inv(x):\n    if x == 0:\n        raise ValueError(\"zero\")\n    return 1 / x\n\ntry:\n    inv(0)\nexcept ZeroDivisionError:\n    print(\"ZDE\")\nexcept ValueError:\n    print(\"VE\")",
         options: ["VE", "ZDE", "None", "Error"],
         correctIndex: 0,
-        explanation: "The <code>if x == 0: raise ValueError(...)</code> runs before <code>1 / x</code> is ever reached, so the <code>except ValueError</code> block catches it."
+        explanation: "The guard <code>if x == 0: raise ValueError(...)</code> executes before <code>1 / x</code> is reached, so <code>except ValueError</code> catches it."
       }
     ],
     task: {
@@ -381,7 +418,7 @@ export const S2_CH3_LESSONS = [
       solution: {
         code: "def weighted_mean(values, weights):\n    if not values or len(values) != len(weights):\n        raise ValueError(\"values and weights must be non-empty and equal length\")\n    if any(w < 0 for w in weights):\n        raise ValueError(\"weights cannot be negative\")\n    total_w = sum(weights)\n    if total_w == 0:\n        raise ValueError(\"total weight must be positive\")\n    return sum(v * w for v, w in zip(values, weights)) / total_w",
         explain: [
-          "Explicit checks turn subtle data errors into clear, predictable exceptions."
+          "Explicit guards turn subtle data bugs into clear, testable exceptions."
         ]
       }
     }
@@ -396,7 +433,23 @@ export const S2_CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do two correct solutions run at wildly different speeds?</strong> Checking <code>x in my_list</code> scans elements one by one—up to <em>n</em> steps (<strong>O(n)</strong>). Doing that inside a loop over <em>n</em> items takes <em>n²</em> steps: for 50,000 rows, that is 2.5 billion checks! Converting the lookup table to a <code>set</code> or <code>dict</code> makes each membership test <strong>O(1)</strong> (constant time via hashing)."
+        html: "<strong>Why do two correct programs run at wildly different speeds?</strong> Big-O notation describes how work grows as input size <em>n</em> scales up. Small differences barely matter at <em>n</em> = 20, yet at <em>n</em> = 100,000 they separate instant code from code that freezes:"
+      },
+      {
+        type: "table",
+        headers: ["Growth", "Steps for n = 100,000", "Common Python operation"],
+        rows: [
+          ["O(1)", "~1", "d[key], x in my_set, list[i]"],
+          ["O(log n)", "~17", "Binary search on a sorted list"],
+          ["O(n)", "100,000", "x in my_list, single for loop"],
+          ["O(n log n)", "~1.7 million", "sorted(items)"],
+          ["O(n^2)", "10 billion", "Nested loops or list lookup inside a loop"]
+        ]
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Checking <code>x in my_list</code> scans from index 0 until it finds a match—<strong>O(n)</strong>. Converting to a <code>set</code> lets Python hash <code>x</code> and jump straight to its slot—<strong>O(1)</strong>. Run this live timing comparison:"
       },
       {
         type: "code",
@@ -405,11 +458,7 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>What if you need to search a sorted list by value or range?</strong> <strong>Binary search</strong> checks the middle element <code>mid = (lo + hi) // 2</code>. If the target is smaller, discard the right half (<code>hi = mid - 1</code>); if larger, discard the left half (<code>lo = mid + 1</code>)."
-      },
-      {
-        type: "p",
-        html: "Halving the search range each step runs in <strong>O(log n)</strong> time: searching 1,000,000 sorted items takes at most 20 comparisons."
+        html: "<strong>Searching a sorted list in O(log n):</strong> Sets cannot answer range questions like \"find the first timestamp &gt;= 200\". On a <em>sorted</em> list, <strong>binary search</strong> checks the midpoint <code>mid = (lo + hi) // 2</code> and discards half the remaining elements every iteration. (Python's standard <code>bisect</code> module implements the same idea for production code.)"
       },
       {
         type: "code",
@@ -422,11 +471,11 @@ export const S2_CH3_LESSONS = [
       },
       {
         type: "predict",
-        question: "In the worst case, about how many comparisons does binary search need on a sorted list of 1,024 items?",
+        question: "How many halving steps does it take for n = 1024 to reach 0?",
         code: "n = 1024\nsteps = 0\nwhile n > 0:\n    n //= 2\n    steps += 1\nprint(steps)",
         options: ["11", "512", "1024", "100"],
         correctIndex: 0,
-        explanation: "Since 2<sup>10</sup> = 1024, halving reaches 0 in just 11 steps—far fewer than scanning all 1,024 elements."
+        explanation: "Because 2<sup>10</sup> = 1024, repeated halving hits 0 in just 11 steps—far fewer than scanning 1,024 elements linearly."
       }
     ],
     task: {
@@ -472,7 +521,7 @@ export const S2_CH3_LESSONS = [
       solution: {
         code: "def lower_bound(sorted_nums, target):\n    lo, hi = 0, len(sorted_nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if sorted_nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo",
         explain: [
-          "Keeping <code>hi = mid</code> when <code>sorted_nums[mid] &gt;= target</code> narrows down to the very first valid index, matching Python's <code>bisect.bisect_left</code>."
+          "Keeping <code>hi = mid</code> when <code>sorted_nums[mid] &gt;= target</code> narrows down to the very first valid index, matching <code>bisect.bisect_left</code>."
         ]
       }
     },
@@ -524,15 +573,15 @@ export const S2_CH3_LESSONS = [
     number: "3.5",
     title: "Observation Log Engine",
     isMiniProgram: true,
-    pin: "<code>@dataclass</code> · <code>raise ValueError</code> · <code>dict</code> index · binary search / <code>bisect</code>",
+    pin: "<code>@dataclass</code> · <code>raise ValueError</code> · <code>dict</code> index · <code>bisect.bisect_left</code> / <code>bisect_right</code>",
     body: [
       {
         type: "p",
-        html: "In real scientific and engineering tools, clean design combines three habits: structured records (<code>@dataclass</code>), strict input validation (<code>raise ValueError</code>), and fast lookups (dictionary indexing plus binary search on sorted timestamps)."
+        html: "<strong>Putting Chapter 3 together:</strong> A clean scientific data engine combines three ideas: structured records (<code>@dataclass</code>), strict input validation (<code>raise ValueError</code>), and two fast indexes—a dictionary mapping target names to records (O(1)) and a sorted timestamp list for time-window slicing (O(log n))."
       },
       {
         type: "code",
-        code: "from dataclasses import dataclass\n\n@dataclass\nclass Obs:\n    time_s: int\n    target: str\n    flux: float\n\nlog = [Obs(10, \"Vega\", 1.02), Obs(25, \"Sirius\", 1.45)]\nprint(log[0])"
+        code: "import bisect\n\ntimes = [10, 20, 30, 45, 60]\nleft = bisect.bisect_left(times, 20)    # first index >= 20\nright = bisect.bisect_right(times, 45)  # first index > 45\nprint(times[left:right])"
       }
     ],
     task: {
@@ -542,13 +591,13 @@ export const S2_CH3_LESSONS = [
         "Define <code>@dataclass class Observation</code> with fields <code>time_s: int</code>, <code>target: str</code>, <code>flux: float</code>.",
         "Define <code>class ObsLog</code> with <code>add(obs)</code>: raise <code>ValueError</code> if <code>obs.flux &lt; 0</code> or if <code>obs.time_s</code> is strictly less than the previous added observation's <code>time_s</code> (timestamps must stay non-decreasing).",
         "<code>by_target(target)</code> returns a list of observations for <code>target</code> (empty list if none) using an internal dictionary index.",
-        "<code>in_window(t_start, t_end)</code> returns all observations with <code>t_start &lt;= obs.time_s &lt;= t_end</code> using binary search (or <code>bisect</code>) to jump to the start of the window."
+        "<code>in_window(t_start, t_end)</code> returns all observations with <code>t_start &lt;= obs.time_s &lt;= t_end</code> using binary search (or <code>bisect</code>)."
       ],
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "log.in_window(20, 50)", output: "[Observation(time_s=25, ...), Observation(time_s=40, ...)]" }
+        { input: "log.in_window(20, 45)", output: "[Observation(20, ...), Observation(30, ...), Observation(45, ...)]" }
       ],
       tests: [
         {
@@ -574,7 +623,7 @@ export const S2_CH3_LESSONS = [
       hints: [
         "Keep three attributes in <code>ObsLog.__init__</code>: <code>self.records = []</code>, <code>self.times = []</code>, and <code>self.index = {}</code>.",
         "In <code>by_target</code>, return <code>list(self.index.get(target, []))</code>.",
-        "In <code>in_window</code>, use <code>bisect.bisect_left(self.times, t_start)</code> and <code>bisect.bisect_right(self.times, t_end)</code> (or your own binary search) to slice <code>self.records[i:j]</code>."
+        "In <code>in_window</code>, use <code>bisect.bisect_left(self.times, t_start)</code> and <code>bisect.bisect_right(self.times, t_end)</code> to slice <code>self.records[left:right]</code>."
       ],
       solution: {
         code: "import bisect\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Observation:\n    time_s: int\n    target: str\n    flux: float\n\n\nclass ObsLog:\n    def __init__(self):\n        self.records = []\n        self.times = []\n        self.index = {}\n\n    def add(self, obs):\n        if obs.flux < 0:\n            raise ValueError(\"Flux cannot be negative\")\n        if self.times and obs.time_s < self.times[-1]:\n            raise ValueError(\"Timestamps must be non-decreasing\")\n        self.records.append(obs)\n        self.times.append(obs.time_s)\n        self.index.setdefault(obs.target, []).append(obs)\n\n    def by_target(self, target):\n        return list(self.index.get(target, []))\n\n    def in_window(self, t_start, t_end):\n        left = bisect.bisect_left(self.times, t_start)\n        right = bisect.bisect_right(self.times, t_end)\n        return self.records[left:right]",

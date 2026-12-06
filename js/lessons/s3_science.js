@@ -1,51 +1,64 @@
-/* Stage 3 · Track 1: Math, Physics & Astrophysics (s3-1.1 to s3-1.8) */
+/* Stage 3 · Track 1: Math, Physics & Astrophysics (s3-1.1 to s3-1.9) */
 
 export const S3_SCIENCE_LESSONS = [
   {
     id: "s3-1.1",
     chapterId: "track-science",
     number: "1.1",
-    title: "NumPy Arrays & Vectorization",
-    pin: "<code>import numpy as np</code> · <code>np.array([...])</code> · <code>np.linspace(a, b, n)</code> · <code>arr[arr &gt; 0]</code>",
+    title: "NumPy Arrays, Vectorization & Masks",
+    pin: "<code>import numpy as np</code> · <code>np.linspace(a, b, n)</code> · <code>arr[(arr &gt; a) &amp; (arr &lt; b)]</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why NumPy instead of Python lists?</strong> In Python, <code>[1, 2, 3] * 2</code> repeats the list instead of doubling each number, so doing physics math on 10,000 data points requires slow Python loops. A <strong>NumPy array</strong> (<code>ndarray</code>) stores numbers tightly in memory and applies math to every element at once (<strong>vectorization</strong>)."
+        html: "<strong>Why NumPy instead of Python lists?</strong> In Python, <code>[1, 2, 3] * 2</code> repeats the list rather than doubling each number, so computing physics formulas across 10,000 points requires slow Python loops. A <strong>NumPy array</strong> (<code>ndarray</code>) stores numbers tightly in memory and applies math to every element at once (<strong>vectorization</strong>)."
       },
       {
         type: "code",
-        code: "import numpy as np\n\nt = np.linspace(0, 4, 5)   # 5 evenly spaced points from 0 to 4\ng = 9.81\ny = 0.5 * g * t ** 2       # free-fall distance at every time t\nprint(\"t:\", t)\nprint(\"y:\", np.round(y, 2))"
+        code: "import numpy as np\n\nt = np.linspace(0, 4, 5)   # 5 evenly spaced values from 0 to 4\ng = 9.81\ny = 0.5 * g * t ** 2       # free-fall distance at every time t\nprint(\"t:\", t, \"shape:\", t.shape, \"dtype:\", t.dtype)\nprint(\"y:\", np.round(y, 2))"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Boolean masking</strong> lets you filter an array without loops. Comparing an array (<code>temps &gt; 20</code>) returns a boolean array of <code>True</code>/<code>False</code> values; indexing with that mask keeps only the <code>True</code> entries. Built-in summaries like <code>arr.mean()</code>, <code>arr.std()</code>, and <code>np.argmax(arr)</code> work across the whole array:"
+        html: "<strong>Creating arrays and broadcasting:</strong> Use <code>np.array([...])</code> to convert a list, <code>np.linspace(start, stop, count)</code> for an exact point count (inclusive of both ends), and <code>np.arange(start, stop, step)</code> for a fixed step. When you combine an array with a single number (<code>y * 2 + 1</code>), NumPy automatically <strong>broadcasts</strong> that scalar across every element:"
       },
       {
         type: "code",
-        code: "import numpy as np\n\nspeeds = np.array([12.0, 18.5, 9.2, 24.0, 15.3])\nfast = speeds[speeds >= 15.0]\nprint(\"Fast:\", fast)\nprint(\"Mean:\", round(float(fast.mean()), 2), \"Max index:\", int(np.argmax(speeds)))"
+        code: "import numpy as np\n\na = np.array([1.0, 2.0, 3.0])\nb = np.array([10.0, 20.0, 30.0])\nprint(\"a * b + 1:\", a * b + 1)\nprint(\"mean:\", a.mean(), \"std:\", round(float(a.std()), 3), \"argmax:\", int(np.argmax(b)))"
       },
       { type: "break" },
       {
         type: "p",
-        html: "Check how element-wise operations behave when two NumPy arrays are combined:"
+        html: "<strong>Boolean masking &amp; the <code>&amp;</code> trap:</strong> Comparing an array (<code>speeds &gt;= 15</code>) returns a boolean array of <code>True</code>/<code>False</code> values; indexing with that mask keeps only the <code>True</code> entries."
+      },
+      {
+        type: "p",
+        html: "To combine two array conditions, Python's <code>and</code> / <code>or</code> fail with a <code>ValueError</code> because an array has many truth values. Always use element-wise <strong><code>&amp;</code></strong> (and), <strong><code>|</code></strong> (or), and <strong><code>~</code></strong> (not) with parentheses around each comparison:"
+      },
+      {
+        type: "code",
+        code: "import numpy as np\n\nspeeds = np.array([12.0, 18.5, 9.2, 24.0, 15.3])\nmid = speeds[(speeds >= 15.0) & (speeds <= 20.0)]\nprint(\"Between 15 and 20:\", mid)\nprint(\"Count >= 15:\", int(np.sum(speeds >= 15.0)))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Check how element-wise masking and <code>np.sum</code> count matching items (since <code>True == 1</code> and <code>False == 0</code>):"
       },
       {
         type: "predict",
         question: "What does this print?",
-        code: "import numpy as np\na = np.array([1, 2, 3])\nb = np.array([10, 20, 30])\nprint(a * b + 1)",
-        options: ["[11 21 31]", "[11 41 91]", "[10 40 90]", "Error"],
-        correctIndex: 1,
-        explanation: "<code>a * b</code> multiplies element by element (<code>[10, 40, 90]</code>), and <code>+ 1</code> broadcasts across every element to give <code>[11 41 91]</code>."
+        code: "import numpy as np\nx = np.array([-2, 0, 3, 5, 8])\nprint(x[(x > 0) & (x < 6)])",
+        options: ["[3 5]", "[0 3 5]", "[3 5 8]", "Error"],
+        correctIndex: 0,
+        explanation: "<code>(x &gt; 0) &amp; (x &lt; 6)</code> is <code>True</code> only for 3 and 5, so indexing with that mask returns <code>[3 5]</code>."
       }
     ],
     task: {
       title: "Escape Velocities of Planets",
-      prompt: "Compute the surface escape velocity <code>v_esc = sqrt(2 * G * M / R)</code> for multiple worlds at once using NumPy vectorization, then filter to worlds exceeding a threshold.",
+      prompt: "Compute the surface escape velocity <code>v_esc = sqrt(2 * G * M / R)</code> for multiple worlds at once using NumPy vectorization, then count worlds exceeding a threshold.",
       specs: [
         "Define <code>escape_velocities(masses_kg, radii_m)</code> using <code>G = 6.6743e-11</code>.",
         "Convert inputs with <code>np.asarray(..., dtype=float)</code> and return a NumPy array of escape velocities in <strong>km/s</strong> (divide m/s by 1000).",
-        "Define <code>high_escape_count(masses_kg, radii_m, min_kms)</code> returning the <code>int</code> count of worlds with escape velocity strictly above <code>min_kms</code> using boolean masking (no Python loops)."
+        "Define <code>high_escape_count(masses_kg, radii_m, min_kms)</code> returning the <code>int</code> count of worlds with escape velocity strictly above <code>min_kms</code> using boolean masking."
       ],
       starterCode: "",
       usesInput: false,
@@ -72,7 +85,7 @@ export const S3_SCIENCE_LESSONS = [
         { kind: "require_call", name: "sqrt", message: "Use np.sqrt() for vectorized square roots." }
       ],
       hints: [
-        "<code>np.sqrt(2 * G * m / r) / 1000</code> computes all escape velocities in one vectorized line.",
+        "<code>np.sqrt(2 * G * m / r) / 1000</code> computes all escape velocities in one vectorized expression.",
         "In <code>high_escape_count</code>, <code>int(np.sum(v &gt; min_kms))</code> counts how many entries are <code>True</code>."
       ],
       solution: {
@@ -114,7 +127,7 @@ export const S3_SCIENCE_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Use <code>np.abs(arr - mu) &lt;= 2 * sigma</code> to create the boolean mask."
+        "Use <code>np.abs(arr - mu) &lt;= 2 * sigma</code> to build the boolean mask."
       ],
       solution: {
         code: "import numpy as np\n\n\ndef clean_mean(values):\n    arr = np.asarray(values, dtype=float)\n    mu = arr.mean()\n    sigma = arr.std()\n    kept = arr[np.abs(arr - mu) <= 2.0 * sigma]\n    return float(kept.mean())",
@@ -129,25 +142,34 @@ export const S3_SCIENCE_LESSONS = [
     id: "s3-1.2",
     chapterId: "track-science",
     number: "1.2",
-    title: "2D Arrays & Linear Algebra",
-    pin: "<code>A @ v</code> (matrix multiply) · <code>np.linalg.solve(A, b)</code> · <code>M.mean(axis=0)</code>",
+    title: "2D Arrays, Slicing & Linear Algebra",
+    pin: "<code>M[row, col]</code> · <code>M[:, 0]</code> · <code>A @ v</code> · <code>np.linalg.solve(A, b)</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why 2D arrays and matrix operations?</strong> Physics and geometry rely on vectors, coordinate rotations, and systems of linear equations. In NumPy, a 2D array has <code>shape = (rows, cols)</code>. Use <code>axis=0</code> to collapse down each column and <code>axis=1</code> to collapse across each row:"
+        html: "<strong>Indexing and slicing 2D arrays:</strong> A 2D NumPy array has <code>shape = (rows, cols)</code>. Instead of <code>M[r][c]</code>, NumPy lets you write <code>M[r, c]</code> and slice both dimensions at once: <code>M[0, :]</code> is row 0, <code>M[:, 1]</code> is column 1, and <code>M[0, -1]</code> is the last element of row 0. You will use this exact syntax later to read ODE solver trajectories:"
       },
       {
         type: "code",
-        code: "import numpy as np\n\n# 3 trials (rows) x 2 sensors (columns)\ndata = np.array([[20.0, 21.0], [22.0, 23.0], [24.0, 25.0]])\nprint(\"Shape:\", data.shape)\nprint(\"Per sensor (axis=0):\", data.mean(axis=0))\nprint(\"Per trial  (axis=1):\", data.mean(axis=1))"
+        code: "import numpy as np\n\nM = np.array([[10, 20, 30], [40, 50, 60]])\nprint(\"Shape:\", M.shape)\nprint(\"Row 0, last col:\", M[0, -1])\nprint(\"All rows, col 1:\", M[:, 1])"
       },
       { type: "break" },
       {
         type: "p",
-        html: "In NumPy, <code>*</code> multiplies element by element, while <code>@</code> performs true matrix/vector multiplication (dot product). To solve a linear system <strong>Ax = b</strong>—like Kirchhoff's circuit equations or static force balance—call <code>np.linalg.solve(A, b)</code> rather than inverting <code>A</code> by hand:"
+        html: "<strong>Collapsing along an axis:</strong> In a 2D table of trials (rows) by sensors (columns), <code>axis=0</code> collapses <em>down</em> each column (one value per sensor), while <code>axis=1</code> collapses <em>across</em> each row (one value per trial):"
       },
       {
         type: "code",
-        code: "import numpy as np\n\n# Solve: 2x + y = 5  and  x - y = 1\nA = np.array([[2.0, 1.0], [1.0, -1.0]])\nb = np.array([5.0, 1.0])\nx = np.linalg.solve(A, b)\nprint(\"x =\", x, \"Check A@x =\", A @ x)"
+        code: "import numpy as np\n\ndata = np.array([[20.0, 21.0], [22.0, 23.0], [24.0, 25.0]])\nprint(\"Per sensor (axis=0):\", data.mean(axis=0))\nprint(\"Per trial  (axis=1):\", data.mean(axis=1))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Matrix multiplication (<code>@</code>) &amp; linear systems:</strong> In NumPy, <code>*</code> multiplies element by element, while <code>@</code> computes true matrix/vector products (dot product). To solve a linear system <strong>Ax = b</strong>—like Kirchhoff circuit loops or static force balance—call <code>np.linalg.solve(A, b)</code>:"
+      },
+      {
+        type: "code",
+        code: "import numpy as np\n\n# Solve: 2x + y = 5  and  x - y = 1\nA = np.array([[2.0, 1.0], [1.0, -1.0]])\nb = np.array([5.0, 1.0])\nx = np.linalg.solve(A, b)\nprint(\"x =\", x, \"Check A @ x =\", A @ x)"
       },
       { type: "break" },
       {
@@ -165,7 +187,7 @@ export const S3_SCIENCE_LESSONS = [
     ],
     task: {
       title: "2D Rotation & Linear Force Balance",
-      prompt: "Implement two linear-algebra helpers: rotating a set of 2D vectors by an angle, and solving a 2-cable static tension equilibrium.",
+      prompt: "Implement two linear-algebra helpers: rotating a 2D vector by an angle, and solving a 2-cable static tension equilibrium.",
       specs: [
         "Define <code>rotate_2d(point, angle_deg)</code> that rotates a 2-element vector <code>[x, y]</code> counterclockwise by <code>angle_deg</code> using the 2x2 rotation matrix <code>[[cos θ, -sin θ], [sin θ, cos θ]]</code> and <code>@</code>, returning the rotated NumPy array.",
         "Define <code>solve_tensions(weight_n, theta1_deg, theta2_deg)</code> that solves for cable tensions <code>(T1, T2)</code> holding a hanging mass in static equilibrium: <code>-T1 cos(θ1) + T2 cos(θ2) = 0</code> and <code>T1 sin(θ1) + T2 sin(θ2) = weight_n</code>, returning <code>(float(T1), float(T2))</code>."
@@ -216,12 +238,12 @@ export const S3_SCIENCE_LESSONS = [
       solution: {
         code: "import numpy as np\n\n\ndef rotate_2d(point, angle_deg):\n    rad = np.deg2rad(angle_deg)\n    R = np.array([\n        [np.cos(rad), -np.sin(rad)],\n        [np.sin(rad),  np.cos(rad)],\n    ])\n    return R @ np.asarray(point, dtype=float)\n\n\ndef solve_tensions(weight_n, theta1_deg, theta2_deg):\n    t1 = np.deg2rad(theta1_deg)\n    t2 = np.deg2rad(theta2_deg)\n    A = np.array([\n        [-np.cos(t1), np.cos(t2)],\n        [ np.sin(t1), np.sin(t2)],\n    ])\n    b = np.array([0.0, float(weight_n)])\n    sol = np.linalg.solve(A, b)\n    return (float(sol[0]), float(sol[1]))",
         explain: [
-          "<code>np.linalg.solve(A, b)</code> solves exact linear systems directly without algebraic substitution errors."
+          "<code>np.linalg.solve(A, b)</code> solves exact linear systems directly without manual algebraic substitution."
         ]
       }
     },
     variant: {
-      title: "Unit Vector & Angle Between Vectors",
+      title: "Angle Between Two Vectors",
       prompt: "Write <code>angle_between_deg(u, v)</code> returning the angle in degrees between two non-zero vectors using <code>u @ v = |u| |v| cos θ</code>.",
       specs: [
         "Define <code>angle_between_deg(u, v)</code> using <code>np.linalg.norm</code> and <code>@</code>.",
@@ -264,7 +286,7 @@ export const S3_SCIENCE_LESSONS = [
       solution: {
         code: "import numpy as np\n\n\ndef angle_between_deg(u, v):\n    u = np.asarray(u, dtype=float)\n    v = np.asarray(v, dtype=float)\n    cos_t = np.clip((u @ v) / (np.linalg.norm(u) * np.linalg.norm(v)), -1.0, 1.0)\n    return float(np.rad2deg(np.arccos(cos_t)))",
         explain: [
-          "Clamping to <code>[-1, 1]</code> guards against values like <code>1.0000000000000002</code> that would otherwise make <code>arccos</code> return <code>nan</code>."
+          "Clamping to <code>[-1, 1]</code> guards against values like <code>1.0000000000000002</code> that would make <code>arccos</code> return <code>nan</code>."
         ]
       }
     }
@@ -279,25 +301,53 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why plot data instead of printing numbers?</strong> Trends, curvature, outliers, and model mismatches jump out visually in seconds. In Matplotlib, always start with <code>fig, ax = plt.subplots()</code>: <code>fig</code> is the whole image, and <code>ax</code> is the coordinate axes where you draw curves, set labels with units, and turn on a grid."
+        html: "<strong>Why plot instead of printing tables?</strong> Curvature, outliers, and model mismatches jump out visually in seconds. In Matplotlib, start with <code>fig, ax = plt.subplots()</code>. It returns a tuple of two objects: <strong><code>fig</code></strong> (the overall figure canvas, sized by <code>figsize=(width, height)</code> in inches) and <strong><code>ax</code></strong> (the coordinate axes where you draw curves and set labels)."
       },
       {
         type: "code",
-        code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nt = np.linspace(0, 10, 100)\ny = np.exp(-0.3 * t) * np.cos(2 * t)\n\nfig, ax = plt.subplots(figsize=(5.5, 3.2))\nax.plot(t, y, label=\"Damped oscillation\")\nax.set_xlabel(\"Time (s)\")\nax.set_ylabel(\"Displacement (m)\")\nax.set_title(\"Damped Harmonic Oscillator\")\nax.grid(True, alpha=0.3)\nax.legend()"
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nt = np.linspace(0, 10, 100)\ny = np.exp(-0.3 * t) * np.cos(2 * t)\n\nfig, ax = plt.subplots(figsize=(5.5, 3.0))\nax.plot(t, y, label=\"Damped oscillation\")\nax.set_xlabel(\"Time (s)\")\nax.set_ylabel(\"Displacement (m)\")\nax.set_title(\"Damped Harmonic Oscillator\")\nax.grid(True, alpha=0.3)\nax.legend()"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Real lab measurements always have uncertainty.</strong> Instead of connecting noisy lab points with jagged lines, plot measurements with <code>ax.errorbar(x, y, yerr=dy, fmt=\"o\", capsize=3)</code> and overlay a smooth theoretical curve with <code>ax.plot(...)</code>. Click <strong>Run</strong> below to see the chart render inline:"
+        html: "<strong>Experimental data vs. theoretical models:</strong> Real lab readings always carry uncertainty. Never connect noisy lab measurements with jagged straight lines. Instead, draw measurements as discrete points with error bars using <code>ax.errorbar(x, y, yerr=dy, fmt=\"o\", capsize=3)</code>, and draw the theoretical model as a smooth <code>ax.plot(...)</code> curve:"
       },
       {
         type: "code",
-        code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nt_lab = np.array([0, 2, 4, 6, 8])\nT_lab = np.array([82.0, 65.5, 53.0, 44.2, 37.8])\nT_err = np.full_like(T_lab, 1.5)\n\nt_smooth = np.linspace(0, 8, 100)\nT_model = 22.0 + 60.0 * np.exp(-0.165 * t_smooth)\n\nfig, ax = plt.subplots(figsize=(5.5, 3.2))\nax.errorbar(t_lab, T_lab, yerr=T_err, fmt=\"o\", capsize=3, label=\"Lab data\")\nax.plot(t_smooth, T_model, label=\"Newton's cooling model\")\nax.set_xlabel(\"Time (min)\")\nax.set_ylabel(\"Temperature (C)\")\nax.set_title(\"Cooling Curve with Error Bars\")\nax.grid(True, alpha=0.3)\nax.legend()"
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nt_lab = np.array([0, 2, 4, 6, 8])\nT_lab = np.array([82.0, 65.5, 53.0, 44.2, 37.8])\nt_smooth = np.linspace(0, 8, 100)\nT_model = 22.0 + 60.0 * np.exp(-0.165 * t_smooth)\n\nfig, ax = plt.subplots(figsize=(5.5, 3.0))\nax.errorbar(t_lab, T_lab, yerr=1.5, fmt=\"o\", capsize=3, label=\"Lab data\")\nax.plot(t_smooth, T_model, \"--\", label=\"Cooling model\")\nax.set_xlabel(\"Time (min)\"); ax.set_ylabel(\"Temperature (C)\")\nax.grid(True, alpha=0.3); ax.legend()"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Multi-panel figures:</strong> Passing <code>plt.subplots(2, 1, sharex=True)</code> creates two stacked panels sharing the same x-axis—useful for comparing position above velocity, or a fitted curve above its residuals. Notice why using <code>ax1</code> and <code>ax2</code> explicitly is cleaner than global <code>plt.plot()</code>:"
+      },
+      {
+        type: "code",
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(0, 2 * np.pi, 80)\nfig, (ax1, ax2) = plt.subplots(2, 1, sharex=True, figsize=(5.2, 3.6))\nax1.plot(x, np.sin(x)); ax1.set_ylabel(\"sin(x)\"); ax1.grid(True, alpha=0.3)\nax2.plot(x, np.cos(x)); ax2.set_ylabel(\"cos(x)\"); ax2.set_xlabel(\"x (rad)\"); ax2.grid(True, alpha=0.3)"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Check how <code>ax.legend()</code> knows what text to show for each plotted series:"
+      },
+      {
+        type: "predict",
+        question: "What causes a curve to appear inside ax.legend()?",
+        code: "ax.plot(x, y, label=\"Model\")\nax.legend()",
+        options: [
+          "Passing label=\"...\" to plot/errorbar/scatter",
+          "Calling ax.set_title(\"...\")",
+          "Calling ax.set_ylabel(\"...\")",
+          "Passing figsize=(...)"
+        ],
+        correctIndex: 0,
+        verify: false,
+        explanation: "<code>ax.legend()</code> collects the <code>label=</code> strings attached to each plotted curve, scatter, or errorbar series."
       }
     ],
     task: {
       title: "Cooling Curve with Error Bars",
-      prompt: "Plot experimental cooling data with vertical error bars alongside a smooth theoretical curve, complete with axis labels, title, and legend. Click <strong>Run</strong> to inspect your chart in the <strong>Plot</strong> tab!",
+      prompt: "Plot experimental cooling data with vertical error bars alongside a smooth theoretical curve, complete with axis labels, title, and legend. Click <strong>Run</strong> to inspect your chart in the <strong>Plot</strong> tab (click the plot to zoom).",
       specs: [
         "Plot lab points <code>t = [0, 1, 2, 3, 4, 5]</code>, <code>T = [90.0, 74.5, 62.0, 52.8, 45.1, 39.6]</code> with error bars <code>yerr = 1.2</code> using <code>ax.errorbar(..., fmt=\"o\", label=\"Measured\")</code>.",
         "Overlay a smooth curve (at least 50 points from 0 to 5) for <code>T_model = 22.0 + 68.0 * np.exp(-0.27 * t_smooth)</code> with <code>ax.plot(..., label=\"Model\")</code>.",
@@ -326,7 +376,7 @@ export const S3_SCIENCE_LESSONS = [
       solution: {
         code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nt = np.array([0, 1, 2, 3, 4, 5], dtype=float)\nT = np.array([90.0, 74.5, 62.0, 52.8, 45.1, 39.6])\n\nt_smooth = np.linspace(0, 5, 100)\nT_model = 22.0 + 68.0 * np.exp(-0.27 * t_smooth)\n\nfig, ax = plt.subplots(figsize=(6, 3.6))\nax.errorbar(t, T, yerr=1.2, fmt=\"o\", capsize=3, label=\"Measured\")\nax.plot(t_smooth, T_model, label=\"Model\")\nax.set_xlabel(\"Time (min)\")\nax.set_ylabel(\"Temperature (C)\")\nax.set_title(\"Newton's Law of Cooling\")\nax.grid(True, alpha=0.3)\nax.legend()",
         explain: [
-          "Plotting error bars with discrete markers and the model as a continuous line clearly distinguishes raw measurements from theory."
+          "Plotting error bars with discrete markers and the model as a continuous line distinguishes raw measurements from theory."
         ]
       }
     },
@@ -358,7 +408,7 @@ export const S3_SCIENCE_LESSONS = [
       solution: {
         code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nt = np.linspace(0, 4, 100)\ny = 20.0 * t - 0.5 * 9.81 * t ** 2\nv = 20.0 - 9.81 * t\n\nfig, (ax1, ax2) = plt.subplots(2, 1, sharex=True, figsize=(6, 4.5))\nax1.plot(t, y)\nax1.set_ylabel(\"Height y (m)\")\nax1.set_title(\"Vertical Launch Kinematics\")\nax1.grid(True, alpha=0.3)\n\nax2.plot(t, v)\nax2.set_xlabel(\"Time (s)\")\nax2.set_ylabel(\"Velocity v (m/s)\")\nax2.grid(True, alpha=0.3)",
         explain: [
-          "Stacked shared-axis subplots let you read off immediately that <code>y(t)</code> peaks right where <code>v(t)</code> crosses zero."
+          "Stacked shared-axis subplots show immediately that <code>y(t)</code> peaks right where <code>v(t)</code> crosses zero."
         ]
       }
     }
@@ -368,106 +418,133 @@ export const S3_SCIENCE_LESSONS = [
     id: "s3-1.4",
     chapterId: "track-science",
     number: "1.4",
-    title: "Numerical Integration & Curve Fitting",
-    pin: "<code>scipy.integrate.quad(f, a, b)</code> · <code>trapezoid(y, x)</code> · <code>curve_fit(model, x, y, p0=[...])</code>",
+    title: "Numerical Integration with SciPy",
+    pin: "<code>scipy.integrate.trapezoid(y, x)</code> · <code>val, err = scipy.integrate.quad(f, a, b)</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why numerical calculus?</strong> Many real physics integrals—like a Gaussian bell curve or raw sensor readings—have no neat closed-form antiderivative. <code>scipy.integrate.quad(f, a, b)</code> integrates a Python function accurately (returning <code>(value, error_est)</code>), while <code>scipy.integrate.trapezoid(y, x)</code> integrates sampled data arrays:"
+        html: "<strong>Why integrate numerically?</strong> In calculus class, every integral has a neat antiderivative. In physics and astronomy, two everyday situations break that: (1) you only have <strong>sampled sensor readings</strong> (no formula at all), or (2) the formula has no elementary antiderivative, like the Gaussian bell curve <code>e^(-x^2)</code>."
+      },
+      {
+        type: "p",
+        html: "For discrete data arrays, <code>scipy.integrate.trapezoid(y, x)</code> sums the area of trapezoids between consecutive points. Watch the argument order: <strong><code>y</code> comes first, <code>x</code> comes second</strong>:"
       },
       {
         type: "code",
-        code: "import numpy as np\nfrom scipy.integrate import quad, trapezoid\n\narea, err = quad(lambda x: np.exp(-x ** 2), -1, 1)\nx = np.linspace(0, np.pi, 200)\napprox_sin = trapezoid(np.sin(x), x)\nprint(f\"Gaussian integral: {area:.6f} (err ~ {err:.1e})\")\nprint(f\"Trapezoid sin(0..pi): {approx_sin:.6f}\")"
+        code: "import numpy as np\nfrom scipy.integrate import trapezoid\n\n# Distance traveled under constant acceleration v(t) = 5t from t=0 to 4 s\nt = np.array([0.0, 1.0, 2.0, 3.0, 4.0])\nv = 5.0 * t\ndist = trapezoid(v, t)\nprint(f\"Distance = {dist:.2f} m (exact triangle = 40.00 m)\")"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Fitting nonlinear models to noisy data:</strong> Linear regression only fits straight lines. <code>scipy.optimize.curve_fit(model, x, y, p0=...)</code> finds the best-fit parameters <code>popt</code> (and covariance matrix <code>pcov</code>, whose diagonal square roots give 1-sigma uncertainties) for any function <code>model(x, a, b, ...)</code>:"
+        html: "When you have a Python function <code>f(x)</code>, <code>scipy.integrate.quad(f, a, b)</code> adaptively places extra sample points wherever the curve bends sharply. It returns a 2-tuple <strong><code>(value, error_estimate)</code></strong>:"
       },
       {
         type: "code",
-        code: "import numpy as np\nfrom scipy.optimize import curve_fit\n\ndef decay(t, A, k):\n    return A * np.exp(-k * t)\n\nt = np.array([0.0, 1.0, 2.0, 3.0, 4.0, 5.0])\ny = np.array([10.1, 6.0, 3.7, 2.2, 1.35, 0.82])\npopt, pcov = curve_fit(decay, t, y, p0=[10.0, 0.5])\nperr = np.sqrt(np.diag(pcov))\nprint(f\"A = {popt[0]:.2f} +/- {perr[0]:.2f}, k = {popt[1]:.3f} +/- {perr[1]:.3f}\")"
+        code: "import numpy as np\nfrom scipy.integrate import quad\n\ndef gaussian(x):\n    return np.exp(-x ** 2)\n\narea, err = quad(gaussian, -1, 1)\nprint(f\"Integral = {area:.8f} +/- {err:.1e}\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "For short one-line formulas, you can either pass a regular <code>def</code> function or a compact unnamed function written with <code>lambda x: ...</code> (for example, <code>quad(lambda x: x ** 2, 0, 3)</code>). You can even integrate out to infinity using <code>np.inf</code>:"
+      },
+      {
+        type: "code",
+        code: "import numpy as np\nfrom scipy.integrate import quad\n\nval, _ = quad(lambda x: np.exp(-x), 0, np.inf)\nprint(f\"Integral of exp(-x) on [0, inf) = {val:.6f}\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Check what happens if you forget that <code>quad()</code> returns a tuple of two numbers:"
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "from scipy.integrate import quad\nres = quad(lambda x: 2 * x, 0, 3)\nprint(round(res[0], 1), len(res))",
+        options: ["9.0 2", "9.0 1", "6.0 2", "Error"],
+        correctIndex: 0,
+        explanation: "The integral of 2x from 0 to 3 is 3² = 9.0, and <code>quad</code> returns <code>(value, error_estimate)</code>—a tuple of length 2."
       }
     ],
     task: {
-      title: "Fit Newton's Cooling Constant & Integrate Heat Loss",
-      prompt: "Fit an exponential cooling model <code>T(t) = T_env + dT * exp(-k * t)</code> to lab measurements using <code>curve_fit</code>, and compute the numerical work done by a variable force using <code>quad</code>.",
+      title: "Work Done by a Variable Force & Sampled Distance",
+      prompt: "Implement two physics integrators: <code>work_done(force_fn, x_start, x_end)</code> using <code>quad</code>, and <code>distance_traveled(times, speeds)</code> using <code>trapezoid</code>.",
       specs: [
-        "Define <code>fit_cooling(t_data, T_data, T_env)</code> that fits <code>T_env + dT * np.exp(-k * t)</code> with <code>curve_fit</code> and returns <code>(float(dT), float(k))</code>.",
-        "Define <code>work_done(force_fn, x_start, x_end)</code> that uses <code>scipy.integrate.quad</code> to return the work integral <code>∫ force_fn(x) dx</code> as a Python <code>float</code>."
+        "Define <code>work_done(force_fn, x_start, x_end)</code> returning <code>∫ force_fn(x) dx</code> as a Python <code>float</code> via <code>scipy.integrate.quad</code>.",
+        "Define <code>distance_traveled(times, speeds)</code> returning the numerical integral of <code>speeds</code> with respect to <code>times</code> as a Python <code>float</code> via <code>scipy.integrate.trapezoid</code>."
       ],
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "work_done(lambda x: 3 * x ** 2, 0, 2)", output: "8.0" }
+        { input: "work_done(lambda x: 3 * x**2, 0, 2)  |  distance_traveled([0, 2, 4], [0, 10, 20])", output: "8.0  |  40.0" }
       ],
       tests: [
         {
-          label: "Fits cooling parameters accurately",
-          testCode: "import numpy as np\nt = np.linspace(0, 10, 11)\nT = 22.0 + 60.0 * np.exp(-0.25 * t)\ndT, k = fit_cooling(t, T, 22.0)\n_result = (round(dT, 2), round(k, 3))",
-          expectedReturnPy: "(60.0, 0.25)"
-        },
-        {
-          label: "Integrates variable force with quad",
+          label: "Integrates polynomial force accurately",
           testCode: "_result = work_done(lambda x: 3.0 * x ** 2 + 2.0, 0.0, 2.0)",
           expectedReturn: 12.0,
+          floatTol: 1e-5
+        },
+        {
+          label: "Integrates non-elementary Gaussian",
+          testCode: "import numpy as np\n_result = work_done(lambda x: np.exp(-x ** 2), -1.0, 1.0)",
+          expectedReturn: 1.493648,
+          floatTol: 1e-4
+        },
+        {
+          label: "Trapezoid rule handles uniform and non-uniform times",
+          testCode: "_result = (distance_traveled([0, 2, 4], [0, 10, 20]), distance_traveled([0, 1, 5], [10, 10, 10]))",
+          expectedReturnPy: "(40.0, 50.0)",
           floatTol: 1e-5
         }
       ],
       astConstraints: [
-        { kind: "require_call", name: "curve_fit", message: "Use scipy.optimize.curve_fit()." },
-        { kind: "require_call", name: "quad", message: "Use scipy.integrate.quad()." }
+        { kind: "require_call", name: "quad", message: "Use scipy.integrate.quad()." },
+        { kind: "require_call", name: "trapezoid", message: "Use scipy.integrate.trapezoid()." }
       ],
       hints: [
-        "Inside <code>fit_cooling</code>, define a nested <code>def model(t, dT, k): return T_env + dT * np.exp(-k * t)</code> and pass an initial guess like <code>p0=[T_data[0] - T_env, 0.1]</code>.",
-        "<code>quad(force_fn, x_start, x_end)[0]</code> returns the integral value."
+        "Unpack <code>val, _ = quad(force_fn, x_start, x_end)</code> and return <code>float(val)</code>.",
+        "In <code>trapezoid(speeds, times)</code>, remember <code>y</code> (speeds) goes first and <code>x</code> (times) goes second."
       ],
       solution: {
-        code: "import numpy as np\nfrom scipy.integrate import quad\nfrom scipy.optimize import curve_fit\n\n\ndef fit_cooling(t_data, T_data, T_env):\n    def model(t, dT, k):\n        return T_env + dT * np.exp(-k * t)\n    t_arr = np.asarray(t_data, dtype=float)\n    T_arr = np.asarray(T_data, dtype=float)\n    popt, _ = curve_fit(model, t_arr, T_arr, p0=[float(T_arr[0] - T_env), 0.1])\n    return (float(popt[0]), float(popt[1]))\n\n\ndef work_done(force_fn, x_start, x_end):\n    val, _ = quad(force_fn, x_start, x_end)\n    return float(val)",
+        code: "from scipy.integrate import quad, trapezoid\n\n\ndef work_done(force_fn, x_start, x_end):\n    val, _ = quad(force_fn, x_start, x_end)\n    return float(val)\n\n\ndef distance_traveled(times, speeds):\n    return float(trapezoid(speeds, times))",
         explain: [
-          "Supplying a reasonable initial guess <code>p0</code> helps nonlinear least squares converge reliably every time."
+          "<code>quad</code> handles continuous functions to machine precision, while <code>trapezoid</code> handles discrete experimental arrays."
         ]
       }
     },
     variant: {
-      title: "Distance from Sampled Velocity",
-      prompt: "Write <code>distance_traveled(times, speeds)</code> using <code>scipy.integrate.trapezoid</code> to compute total distance from discrete speedometer samples.",
+      title: "Impulse from a Force Pulse",
+      prompt: "A rocket thruster fires a smooth force pulse <code>F(t) = F_peak * exp(-((t - t0) / width) ** 2)</code>. Write <code>rocket_impulse(f_peak, t0, width, t_end)</code> integrating <code>F(t)</code> from <code>0</code> to <code>t_end</code> using <code>quad</code>.",
       specs: [
-        "Define <code>distance_traveled(times, speeds)</code> returning a Python <code>float</code>."
+        "Define <code>rocket_impulse(f_peak, t0, width, t_end)</code> using <code>scipy.integrate.quad</code>.",
+        "Return the impulse (in N·s) as a Python <code>float</code>."
       ],
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "distance_traveled([0, 2, 4], [0, 10, 20])", output: "40.0" }
+        { input: "rocket_impulse(100.0, 5.0, 1.0, 10.0)", output: "~177.25 N·s" }
       ],
       tests: [
         {
-          label: "Constant acceleration triangle",
-          call: "distance_traveled",
-          args: [[0, 2, 4], [0, 10, 20]],
-          expectedReturn: 40.0,
-          floatTol: 1e-5
-        },
-        {
-          label: "Non-uniform time spacing",
-          call: "distance_traveled",
-          args: [[0, 1, 5], [10, 10, 10]],
-          expectedReturn: 50.0,
-          floatTol: 1e-5
+          label: "Gaussian thrust pulse matches sqrt(pi) * F_peak * width",
+          call: "rocket_impulse",
+          args: [100.0, 5.0, 1.0, 10.0],
+          expectedReturn: 177.245,
+          floatTol: 0.1
         }
       ],
       astConstraints: [
-        { kind: "require_call", name: "trapezoid", message: "Use scipy.integrate.trapezoid()." }
+        { kind: "require_call", name: "quad", message: "Use quad() to integrate the force pulse." }
       ],
       hints: [
-        "Notice the argument order: <code>trapezoid(y, x)</code> takes values first and coordinates second."
+        "Define <code>def force(t): return f_peak * np.exp(-((t - t0) / width) ** 2)</code> inside <code>rocket_impulse</code> and integrate from <code>0</code> to <code>t_end</code>."
       ],
       solution: {
-        code: "from scipy.integrate import trapezoid\n\n\ndef distance_traveled(times, speeds):\n    return float(trapezoid(speeds, times))",
+        code: "import numpy as np\nfrom scipy.integrate import quad\n\n\ndef rocket_impulse(f_peak, t0, width, t_end):\n    def force(t):\n        return f_peak * np.exp(-((t - t0) / width) ** 2)\n    val, _ = quad(force, 0.0, t_end)\n    return float(val)",
         explain: [
-          "<code>trapezoid(y, x)</code> handles both uniform and non-uniform sample intervals automatically."
+          "Impulse is the time integral of force; <code>quad</code> integrates Gaussian pulses directly without analytic error functions."
         ]
       }
     }
@@ -477,29 +554,195 @@ export const S3_SCIENCE_LESSONS = [
     id: "s3-1.5",
     chapterId: "track-science",
     number: "1.5",
-    title: "ODEs: Projectile with Air Drag",
-    pin: "<code>solve_ivp(deriv, (t0, tf), y0, events=hit_ground, max_step=0.05)</code>",
+    title: "Curve Fitting & Uncertainties",
+    pin: "<code>popt, pcov = curve_fit(model, x, y, p0=[...])</code> · <code>perr = np.sqrt(np.diag(pcov))</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why numerical ODE solvers?</strong> With quadratic air drag <code>F_d = -c * |v| * v</code>, Newton's second law couples horizontal and vertical speeds in a way you cannot solve on paper. Any 2nd-order equation splits into a 1st-order state vector: <code>state = [x, y, vx, vy]</code>, whose derivative is <code>[vx, vy, ax, ay]</code>."
+        html: "<strong>Why nonlinear curve fitting?</strong> Real lab curves—cooling water, radioactive decay, pendulum period vs. length—are rarely straight lines. <code>scipy.optimize.curve_fit(model, x, y, p0=[...])</code> searches for the model parameters that minimize the sum of squared residuals <code>∑(y_data - model(x))²</code>."
       },
       {
         type: "p",
-        html: "Pass that derivative function and initial state to <code>scipy.integrate.solve_ivp</code>. An optional <code>event</code> function with <code>event.terminal = True</code> stops integration the instant the projectile hits the ground (<code>y == 0</code>):"
+        html: "Your model function must take the independent variable <code>x</code> as its <em>first</em> parameter, followed by every unknown parameter you want SciPy to fit:"
       },
       {
         type: "code",
-        code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\ndef simulate(v0, angle_deg, drag_k):\n    g = 9.81\n    rad = np.deg2rad(angle_deg)\n    y0 = [0.0, 0.0, v0 * np.cos(rad), v0 * np.sin(rad)]\n\n    def deriv(t, s):\n        x, y, vx, vy = s\n        speed = np.hypot(vx, vy)\n        return [vx, vy, -drag_k * speed * vx, -g - drag_k * speed * vy]\n\n    def hit_ground(t, s): return s[1]\n    hit_ground.terminal = True\n    hit_ground.direction = -1\n    return solve_ivp(deriv, (0, 20), y0, events=hit_ground, max_step=0.05)\n\nvac = simulate(35, 45, 0.0)\nair = simulate(35, 45, 0.015)\nprint(f\"Vacuum range: {vac.y[0, -1]:.1f} m | With drag: {air.y[0, -1]:.1f} m\")\n\nfig, ax = plt.subplots(figsize=(5.5, 3.0))\nax.plot(vac.y[0], vac.y[1], \"--\", label=\"Vacuum\")\nax.plot(air.y[0], air.y[1], label=\"Quadratic drag\")\nax.set_xlabel(\"x (m)\"); ax.set_ylabel(\"y (m)\"); ax.legend(); ax.grid(True, alpha=0.3)"
+        code: "import numpy as np\nfrom scipy.optimize import curve_fit\n\ndef decay(t, A, k):\n    return A * np.exp(-k * t)\n\nt = np.array([0.0, 1.0, 2.0, 3.0, 4.0, 5.0])\ny = np.array([10.1, 6.0, 3.7, 2.2, 1.35, 0.82])\npopt, pcov = curve_fit(decay, t, y, p0=[10.0, 0.5])\nprint(\"Best-fit [A, k]:\", np.round(popt, 3))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Why pass an initial guess <code>p0</code>?</strong> Unlike a straight line, nonlinear fitting steps downhill from a starting point. Without <code>p0</code>, SciPy starts every parameter at <code>1.0</code>, which can overflow or fail to converge when a true constant is <code>0.002</code> or <code>5000</code>."
+      },
+      {
+        type: "p",
+        html: "The second return value, <strong><code>pcov</code></strong>, is the covariance matrix. Taking the square root of its diagonal—<code>perr = np.sqrt(np.diag(pcov))</code>—gives the 1-sigma uncertainty on each fitted parameter:"
+      },
+      {
+        type: "code",
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.optimize import curve_fit\n\ndef cooling(t, dT, k):\n    return 22.0 + dT * np.exp(-k * t)\n\nt = np.array([0.0, 2.0, 4.0, 6.0, 8.0, 10.0])\nT = np.array([82.4, 65.1, 52.8, 44.0, 37.9, 33.4])\npopt, pcov = curve_fit(cooling, t, T, p0=[60.0, 0.15])\nperr = np.sqrt(np.diag(pcov))\nprint(f\"dT = {popt[0]:.2f} +/- {perr[0]:.2f} C | k = {popt[1]:.4f} +/- {perr[1]:.4f} /min\")\n\nt_s = np.linspace(0, 10, 100)\nfig, ax = plt.subplots(figsize=(5.5, 3.0))\nax.errorbar(t, T, yerr=1.0, fmt=\"o\", capsize=3, label=\"Measured\")\nax.plot(t_s, cooling(t_s, *popt), label=\"Best fit\")\nax.set_xlabel(\"Time (min)\"); ax.set_ylabel(\"Temp (C)\"); ax.grid(True, alpha=0.3); ax.legend()"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Notice <code>cooling(t_s, *popt)</code> above: the <code>*</code> unpacks the fitted parameter array into separate arguments for <code>cooling(t_s, dT, k)</code>. Check what <code>popt</code> contains:"
+      },
+      {
+        type: "predict",
+        question: "If model is def f(x, a, b, c): ..., what is len(popt)?",
+        code: "popt, pcov = curve_fit(f, x_data, y_data, p0=[1, 2, 3])",
+        options: ["3", "4", "2", "len(x_data)"],
+        correctIndex: 0,
+        verify: false,
+        explanation: "<code>x</code> is the independent variable; the 3 remaining parameters (<code>a, b, c</code>) are what <code>curve_fit</code> fits, so <code>popt</code> has length 3 and <code>pcov</code> has shape <code>(3, 3)</code>."
+      }
+    ],
+    task: {
+      title: "Fit Newton's Law of Cooling",
+      prompt: "Write <code>fit_cooling(t_data, T_data, T_env)</code> that fits <code>T(t) = T_env + dT * exp(-k * t)</code> using <code>curve_fit</code> and returns <code>(dT, k, dT_err, k_err)</code> as Python <code>float</code>s.",
+      specs: [
+        "Define <code>fit_cooling(t_data, T_data, T_env)</code>.",
+        "Fit <code>model(t, dT, k) = T_env + dT * np.exp(-k * t)</code> with <code>curve_fit</code> and initial guess <code>p0=[T_data[0] - T_env, 0.1]</code>.",
+        "Compute 1-sigma uncertainties with <code>perr = np.sqrt(np.diag(pcov))</code>.",
+        "Return <code>(float(popt[0]), float(popt[1]), float(perr[0]), float(perr[1]))</code>."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "Exact data with dT=60, k=0.25", output: "(60.0, 0.25, ~0.0, ~0.0)" }
+      ],
+      tests: [
+        {
+          label: "Recovers exact cooling parameters with tiny uncertainty",
+          testCode: "import numpy as np\nt = np.linspace(0, 10, 11)\nT = 22.0 + 60.0 * np.exp(-0.25 * t)\ndT, k, edT, ek = fit_cooling(t, T, 22.0)\n_result = (round(dT, 2), round(k, 3), edT < 1e-6, ek < 1e-6)",
+          expectedReturnPy: "(60.0, 0.25, True, True)"
+        },
+        {
+          label: "Fits noisy lab data and reports positive uncertainties",
+          testCode: "import numpy as np\nt = np.array([0.0, 2.0, 4.0, 6.0, 8.0, 10.0])\nT = np.array([82.4, 65.1, 52.8, 44.0, 37.9, 33.4])\ndT, k, edT, ek = fit_cooling(t, T, 22.0)\n_result = bool(59.0 < dT < 61.5 and 0.15 < k < 0.18 and edT > 0 and ek > 0)",
+          expectedReturn: true
+        }
+      ],
+      astConstraints: [
+        { kind: "require_call", name: "curve_fit", message: "Use scipy.optimize.curve_fit()." }
+      ],
+      hints: [
+        "Define <code>def model(t, dT, k): return T_env + dT * np.exp(-k * t)</code> inside <code>fit_cooling</code>.",
+        "Use <code>perr = np.sqrt(np.diag(pcov))</code> for the parameter uncertainties."
+      ],
+      solution: {
+        code: "import numpy as np\nfrom scipy.optimize import curve_fit\n\n\ndef fit_cooling(t_data, T_data, T_env):\n    def model(t, dT, k):\n        return T_env + dT * np.exp(-k * t)\n    t_arr = np.asarray(t_data, dtype=float)\n    T_arr = np.asarray(T_data, dtype=float)\n    popt, pcov = curve_fit(model, t_arr, T_arr, p0=[float(T_arr[0] - T_env), 0.1])\n    perr = np.sqrt(np.diag(pcov))\n    return (float(popt[0]), float(popt[1]), float(perr[0]), float(perr[1]))",
+        explain: [
+          "Returning both the best-fit parameters and their 1-sigma uncertainties matches standard experimental physics reporting."
+        ]
+      }
+    },
+    variant: {
+      title: "Power-Law Fit (Kepler's Third Law)",
+      prompt: "Write <code>fit_power_law(x_data, y_data)</code> fitting <code>y = c * x ** p</code> and returning <code>(float(c), float(p))</code>.",
+      specs: [
+        "Define <code>fit_power_law(x_data, y_data)</code> using <code>curve_fit</code> with <code>p0=[1.0, 1.0]</code>.",
+        "Return <code>(float(c), float(p))</code>."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "Planetary periods vs semi-major axes", output: "(~1.0, ~1.5)" }
+      ],
+      tests: [
+        {
+          label: "Recovers Kepler's exponent p = 1.5",
+          call: "fit_power_law",
+          args: [[0.387, 0.723, 1.0, 1.524, 5.203], [0.241, 0.615, 1.0, 1.881, 11.862]],
+          expectedReturnPy: "(1.0, 1.5)",
+          floatTol: 0.01
+        }
+      ],
+      astConstraints: [
+        { kind: "require_call", name: "curve_fit", message: "Use curve_fit()." }
+      ],
+      hints: [
+        "Define <code>def model(x, c, p): return c * np.power(x, p)</code>."
+      ],
+      solution: {
+        code: "import numpy as np\nfrom scipy.optimize import curve_fit\n\n\ndef fit_power_law(x_data, y_data):\n    def model(x, c, p):\n        return c * np.power(x, p)\n    popt, _ = curve_fit(model, np.asarray(x_data, dtype=float), np.asarray(y_data, dtype=float), p0=[1.0, 1.0])\n    return (float(popt[0]), float(popt[1]))",
+        explain: [
+          "Fitting planetary orbits directly from data recovers Kepler's power law T ∝ a<sup>1.5</sup>."
+        ]
+      }
+    }
+  },
+
+  {
+    id: "s3-1.6",
+    chapterId: "track-science",
+    number: "1.6",
+    title: "ODEs: Projectile with Air Drag",
+    pin: "<code>state = [x, y, vx, vy]</code> · <code>solve_ivp(deriv, (t0, tf), y0, events=hit, max_step=0.05)</code>",
+    body: [
+      {
+        type: "p",
+        html: "<strong>Why numerical ODE solvers?</strong> In vacuum, horizontal and vertical motion separate cleanly. With quadratic air drag (<code>a_drag = -k * |v| * v</code>), the drag on <code>vx</code> depends on total speed <code>sqrt(vx² + vy²)</code>, coupling both axes so no elementary formula exists. A numerical solver advances the system forward in tiny adaptive time steps."
+      },
+      {
+        type: "p",
+        html: "<strong>Step 1 — Start with a 1st-order ODE:</strong> <code>scipy.integrate.solve_ivp(deriv, (t0, tf), y0)</code> solves <code>dy/dt = deriv(t, y)</code>. Notice <code>y0</code> is always a list/array, and <code>sol.y</code> is a 2D array with one row per state variable:"
+      },
+      {
+        type: "code",
+        code: "import numpy as np\nfrom scipy.integrate import solve_ivp\n\n# Solve dy/dt = -0.5 * y starting from y(0) = 10\nsol = solve_ivp(lambda t, y: [-0.5 * y[0]], (0, 4), [10.0], max_step=0.1)\nprint(\"sol.y shape:\", sol.y.shape)\nprint(f\"y(4) numerical = {sol.y[0, -1]:.4f} | exact = {10 * np.exp(-2):.4f}\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Step 2 — The State-Vector Trick for Newton's 2nd Law:</strong> Acceleration is a <em>second</em> derivative (<code>d²x/dt² = ax</code>), while <code>solve_ivp</code> expects <em>first</em> derivatives. Bundle position and velocity together into a 4-element state vector <code>s = [x, y, vx, vy]</code>. Its time derivative is simply <code>[vx, vy, ax, ay]</code>!"
+      },
+      {
+        type: "p",
+        html: "Inside <code>sol.y</code> (shape <code>(4, N)</code>), row 0 is all <code>x</code> values, row 1 is all <code>y</code> values, row 2 is <code>vx</code>, and row 3 is <code>vy</code>. So <code>sol.y[0, -1]</code> is the final horizontal position."
+      },
+      {
+        type: "code",
+        code: "import numpy as np\nfrom scipy.integrate import solve_ivp\n\n# Vacuum throw: x0=0, y0=0, vx0=20, vy0=20\ndef vac_deriv(t, s):\n    x, y, vx, vy = s\n    return [vx, vy, 0.0, -9.81]\n\nsol = solve_ivp(vac_deriv, (0, 2.0), [0.0, 0.0, 20.0, 20.0], max_step=0.05)\nprint(f\"At t=2s: x={sol.y[0, -1]:.2f} m, y={sol.y[1, -1]:.2f} m\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Step 3 — Stopping automatically at ground impact:</strong> You do not know flight time ahead of time when drag is present. Give <code>solve_ivp</code> an <strong>event function</strong> <code>hit_ground(t, s)</code> that returns <code>s[1]</code> (height <code>y</code>). Set <code>hit_ground.terminal = True</code> (stop on zero-crossing) and <code>hit_ground.direction = -1</code> (trigger only while falling downward, not at launch!):"
+      },
+      {
+        type: "code",
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\ndef sim(v0, angle_deg, drag_k):\n    rad = np.deg2rad(angle_deg)\n    y0 = [0.0, 0.0, v0 * np.cos(rad), v0 * np.sin(rad)]\n    def deriv(t, s):\n        x, y, vx, vy = s\n        spd = np.hypot(vx, vy)\n        return [vx, vy, -drag_k * spd * vx, -9.81 - drag_k * spd * vy]\n    def hit(t, s): return s[1]\n    hit.terminal = True\n    hit.direction = -1\n    return solve_ivp(deriv, (0, 20), y0, events=hit, max_step=0.05)\n\nvac = sim(35, 45, 0.0)\nair = sim(35, 45, 0.015)\nprint(f\"Vacuum: {vac.y_events[0][0][0]:.1f} m | Drag: {air.y_events[0][0][0]:.1f} m\")\nfig, ax = plt.subplots(figsize=(5.5, 2.8))\nax.plot(vac.y[0], vac.y[1], \"--\", label=\"Vacuum\")\nax.plot(air.y[0], air.y[1], label=\"Quadratic drag\")\nax.set_xlabel(\"x (m)\"); ax.set_ylabel(\"y (m)\"); ax.legend(); ax.grid(True, alpha=0.3)"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Make sure the role of <code>hit_ground.direction = -1</code> is crystal clear:"
+      },
+      {
+        type: "predict",
+        question: "Why do we set hit_ground.direction = -1 when launching from y = 0?",
+        code: "def hit_ground(t, s):\n    return s[1]\nhit_ground.terminal = True\nhit_ground.direction = -1",
+        options: [
+          "So it triggers only when y crosses 0 going downward (landing), not upward at launch",
+          "Because gravity points downward at -9.81",
+          "So time runs backward",
+          "To reverse the x-axis"
+        ],
+        correctIndex: 0,
+        verify: false,
+        explanation: "At launch <code>y</code> rises through 0 (positive direction); on landing <code>y</code> falls through 0 (negative direction <code>-1</code>)."
       }
     ],
     task: {
       title: "Projectile Range with Quadratic Drag",
-      prompt: "Write <code>projectile_range(v0, angle_deg, drag_k)</code> using <code>scipy.integrate.solve_ivp</code> to simulate a projectile launched from <code>(0, 0)</code> with quadratic drag <code>a_drag = -drag_k * |v| * v</code> and gravity <code>g = 9.81</code>, stopping when it lands back at <code>y = 0</code>.",
+      prompt: "Write <code>projectile_range(v0, angle_deg, drag_k)</code> using <code>scipy.integrate.solve_ivp</code> to simulate a projectile launched from <code>(0, 0)</code> with quadratic drag <code>a_drag = -drag_k * |v| * v</code> and <code>g = 9.81</code>, stopping on landing.",
       specs: [
         "Define <code>projectile_range(v0, angle_deg, drag_k)</code> returning the horizontal landing distance <code>x</code> (in meters) as a Python <code>float</code>.",
-        "Use state <code>[x, y, vx, vy]</code> and a terminal downward zero-crossing event (<code>hit_ground.terminal = True</code>, <code>hit_ground.direction = -1</code>).",
-        "Use a sufficiently long time span like <code>(0, 100)</code> and <code>max_step=0.05</code> so the trajectory is accurate."
+        "Use state <code>[x, y, vx, vy]</code> and a terminal downward event (<code>terminal = True</code>, <code>direction = -1</code>).",
+        "Use a wide enough time span like <code>(0, 100)</code> and <code>max_step=0.05</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -532,37 +775,95 @@ export const S3_SCIENCE_LESSONS = [
         { kind: "require_call", name: "solve_ivp", message: "Use scipy.integrate.solve_ivp()." }
       ],
       hints: [
-        "Setting <code>hit_ground.direction = -1</code> prevents the event from triggering at launch (<code>t = 0</code>, where <code>y</code> is going upward).",
-        "Read the exact landing x-coordinate from <code>sol.y_events[0][0][0]</code> (or <code>sol.y[0, -1]</code>)."
+        "Set <code>hit_ground.direction = -1</code> so the event only fires on landing.",
+        "Read the exact root-found landing distance from <code>sol.y_events[0][0][0]</code>."
       ],
       solution: {
         code: "import numpy as np\nfrom scipy.integrate import solve_ivp\n\n\ndef projectile_range(v0, angle_deg, drag_k):\n    g = 9.81\n    rad = np.deg2rad(angle_deg)\n    y0 = [0.0, 0.0, v0 * np.cos(rad), v0 * np.sin(rad)]\n\n    def deriv(t, s):\n        x, y, vx, vy = s\n        speed = np.hypot(vx, vy)\n        return [vx, vy, -drag_k * speed * vx, -g - drag_k * speed * vy]\n\n    def hit_ground(t, s):\n        return s[1]\n    hit_ground.terminal = True\n    hit_ground.direction = -1\n\n    sol = solve_ivp(deriv, (0.0, 100.0), y0, events=hit_ground, max_step=0.05)\n    return float(sol.y_events[0][0][0])",
         explain: [
-          "<code>sol.y_events[0][0][0]</code> gives the root-found exact landing x-coordinate where <code>y</code> crosses zero downward."
+          "<code>sol.y_events[0][0][0]</code> gives the exact interpolated landing x-coordinate where height crosses zero downward."
         ]
       }
     },
-    variant: null
+    variant: {
+      title: "Optimal Launch Angle Under Drag",
+      prompt: "In vacuum, 45° maximizes projectile range; with air drag, the optimal angle drops below 45°. Write <code>best_angle(v0, drag_k)</code> that tests integer angles from <code>20</code> to <code>50</code> degrees (inclusive) and returns the angle giving maximum range.",
+      specs: [
+        "Define <code>best_angle(v0, drag_k)</code> returning an <code>int</code> angle in <code>20..50</code>.",
+        "Reuse your ODE projectile range simulation for each angle."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "best_angle(35.0, 0.02)", output: "~36-38 deg (significantly below 45°)" }
+      ],
+      tests: [
+        {
+          label: "Vacuum optimal angle is 45 degrees",
+          call: "best_angle",
+          args: [30.0, 0.0],
+          expectedReturn: 45
+        },
+        {
+          label: "Strong drag shifts optimal angle clearly below 45 degrees",
+          testCode: "ang = best_angle(35.0, 0.02)\n_result = bool(32 <= ang <= 40)",
+          expectedReturn: true
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "Compute the range for each <code>deg in range(20, 51)</code> and pick <code>max(range(20, 51), key=...)</code>."
+      ],
+      solution: {
+        code: "import numpy as np\nfrom scipy.integrate import solve_ivp\n\n\ndef projectile_range(v0, angle_deg, drag_k):\n    rad = np.deg2rad(angle_deg)\n    y0 = [0.0, 0.0, v0 * np.cos(rad), v0 * np.sin(rad)]\n    def deriv(t, s):\n        x, y, vx, vy = s\n        spd = np.hypot(vx, vy)\n        return [vx, vy, -drag_k * spd * vx, -9.81 - drag_k * spd * vy]\n    def hit(t, s): return s[1]\n    hit.terminal = True\n    hit.direction = -1\n    sol = solve_ivp(deriv, (0.0, 100.0), y0, events=hit, max_step=0.1)\n    return float(sol.y_events[0][0][0])\n\n\ndef best_angle(v0, drag_k):\n    return max(range(20, 51), key=lambda deg: projectile_range(v0, deg, drag_k))",
+        explain: [
+          "Launching slightly lower reduces flight time so air drag has less time to bleed horizontal speed."
+        ]
+      }
+    }
   },
 
   {
-    id: "s3-1.6",
+    id: "s3-1.7",
     chapterId: "track-science",
-    number: "1.6",
+    number: "1.7",
     title: "Gravitational Orbits (2-Body ODE)",
-    pin: "<code>ax, ay = -mu * x / r**3, -mu * y / r**3</code> · <code>E = 0.5*v**2 - mu/r</code> · <code>rtol=1e-9</code>",
+    pin: "<code>mu = 4 * np.pi ** 2</code> · <code>ax = -mu * x / r**3</code> · <code>rtol=1e-9, atol=1e-9</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Simulating planetary motion in astronomical units:</strong> When distance is in AU and time is in years, the Sun's gravitational parameter is simply <code>mu = 4 * pi**2</code> (because a circular orbit at <code>r = 1 AU</code> has speed <code>2*pi AU/yr</code> and period <code>1 yr</code>). Newton's gravity gives <code>a = -mu * r_vec / r**3</code>."
-      },
-      {
-        type: "p",
-        html: "A crucial check for any physics simulation is <strong>energy conservation</strong>: specific orbital energy <code>E = 0.5 * v**2 - mu / r</code> must stay constant along the whole orbit. Setting tight solver tolerances (<code>rtol=1e-9, atol=1e-9</code>) keeps drift tiny:"
+        html: "<strong>Step 1 — Choose natural astronomical units:</strong> In SI units, <code>G ≈ 6.67×10⁻¹¹</code> and <code>M_sun ≈ 1.99×10³⁰</code> span 41 orders of magnitude. Measure distance in <strong>AU</strong> and time in <strong>years</strong> instead: Earth orbits at <code>r = 1 AU</code> with speed <code>v = 2π AU/yr</code>, so centripetal acceleration <code>v²/r = GM/r²</code> gives <strong><code>μ = GM = 4π²</code></strong> directly!"
       },
       {
         type: "code",
-        code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\nmu = 4 * np.pi ** 2\n# Start at perihelion r = 0.6 AU with faster-than-circular speed -> elliptical orbit\ny0 = [0.6, 0.0, 0.0, 9.2]\n\ndef deriv(t, s):\n    x, y, vx, vy = s\n    r3 = (x ** 2 + y ** 2) ** 1.5\n    return [vx, vy, -mu * x / r3, -mu * y / r3]\n\nsol = solve_ivp(deriv, (0, 2.5), y0, max_step=0.01, rtol=1e-9, atol=1e-9)\nx, y, vx, vy = sol.y\nE = 0.5 * (vx ** 2 + vy ** 2) - mu / np.hypot(x, y)\nprint(f\"Max energy drift: {np.max(np.abs(E - E[0])):.2e}\")\n\nfig, ax = plt.subplots(figsize=(4.2, 4.2))\nax.plot(x, y, label=\"Orbit\")\nax.scatter([0], [0], color=\"orange\", s=90, label=\"Sun\")\nax.set_aspect(\"equal\"); ax.set_xlabel(\"x (AU)\"); ax.set_ylabel(\"y (AU)\")\nax.grid(True, alpha=0.3); ax.legend()"
+        code: "import numpy as np\n\nmu = 4 * np.pi ** 2\nv_circ = np.sqrt(mu / 1.0)\nv_esc = np.sqrt(2 * mu / 1.0)\nprint(f\"mu = {mu:.4f} AU^3/yr^2 | v_circ(1 AU) = {v_circ:.3f} | v_esc = {v_esc:.3f} AU/yr\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Step 2 — Vector gravity without trigonometry:</strong> Gravity pulls toward the Sun at <code>(0, 0)</code> with magnitude <code>μ / r²</code> along the unit vector <code>-r_vec / r</code>. Multiplying them gives <code>a_vec = -μ * r_vec / r³</code>, so <code>ax = -mu * x / r³</code> and <code>ay = -mu * y / r³</code>—clean Cartesian components with zero <code>sin</code>/<code>cos</code> calls."
+      },
+      {
+        type: "p",
+        html: "<strong>Step 3 — Validate with physics:</strong> Specific orbital energy <code>E = 0.5 * v² - μ / r</code> must stay constant. Default solver tolerances (<code>rtol=1e-3</code>) let energy drift so orbits slowly spiral; tightening to <code>rtol=1e-9, atol=1e-9</code> keeps drift tiny:"
+      },
+      {
+        type: "code",
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\nmu = 4 * np.pi ** 2\ny0 = [0.6, 0.0, 0.0, 9.2]   # start at perihelion -> elliptical orbit\n\ndef deriv(t, s):\n    x, y, vx, vy = s\n    r3 = (x ** 2 + y ** 2) ** 1.5\n    return [vx, vy, -mu * x / r3, -mu * y / r3]\n\nsol = solve_ivp(deriv, (0, 2.5), y0, max_step=0.01, rtol=1e-9, atol=1e-9)\nx, y, vx, vy = sol.y\nE = 0.5 * (vx ** 2 + vy ** 2) - mu / np.hypot(x, y)\nprint(f\"Max energy drift: {np.max(np.abs(E - E[0])):.2e}\")\n\nfig, ax = plt.subplots(figsize=(4.0, 4.0))\nax.plot(x, y, label=\"Orbit\")\nax.scatter([0], [0], color=\"orange\", s=90, label=\"Sun\")\nax.set_aspect(\"equal\"); ax.set_xlabel(\"x (AU)\"); ax.set_ylabel(\"y (AU)\")\nax.grid(True, alpha=0.3); ax.legend()"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Notice <code>ax.set_aspect(\"equal\")</code> above—without it, a circular orbit gets stretched into an oval! Check how initial speed sets orbit shape:"
+      },
+      {
+        type: "predict",
+        question: "A probe starts at (1 AU, 0) moving perpendicular to the Sun with speed v0 = 2*pi AU/yr. What is its specific energy E = 0.5*v0^2 - mu/r0?",
+        code: "import numpy as np\nmu = 4 * np.pi ** 2\nE = 0.5 * (2 * np.pi) ** 2 - mu / 1.0\nprint(round(E / (np.pi ** 2), 1))",
+        options: ["-2.0", "0.0", "2.0", "-4.0"],
+        correctIndex: 0,
+        explanation: "<code>0.5 * 4π² - 4π² = -2π²</code>. Negative total energy means a bound orbit; <code>E &gt;= 0</code> means the object escapes the Sun."
       }
     ],
     task: {
@@ -588,7 +889,7 @@ export const S3_SCIENCE_LESSONS = [
         },
         {
           label: "Elliptical orbit matches vis-viva aphelion",
-          testCode: "import numpy as np\n# Start at r0 = 1.0 AU with v0 = 7.2 AU/yr -> a = -mu / (2E), aphelion = 2a - r0\nmu = 4 * np.pi ** 2\nE0 = 0.5 * 7.2 ** 2 - mu / 1.0\nexpected_aphelion = 2 * (-mu / (2 * E0)) - 1.0\nr_min, r_max, drift = simulate_orbit(1.0, 7.2, 2.5)\n_result = bool(abs(r_min - 1.0) < 1e-2 and abs(r_max - expected_aphelion) < 0.03 and drift < 1e-5)",
+          testCode: "import numpy as np\nmu = 4 * np.pi ** 2\nE0 = 0.5 * 7.2 ** 2 - mu / 1.0\nexpected_aphelion = 2 * (-mu / (2 * E0)) - 1.0\nr_min, r_max, drift = simulate_orbit(1.0, 7.2, 2.5)\n_result = bool(abs(r_min - 1.0) < 1e-2 and abs(r_max - expected_aphelion) < 0.03 and drift < 1e-5)",
           expectedReturn: true
         }
       ],
@@ -602,23 +903,55 @@ export const S3_SCIENCE_LESSONS = [
       solution: {
         code: "import numpy as np\nfrom scipy.integrate import solve_ivp\n\n\ndef simulate_orbit(r0, v0, t_end):\n    mu = 4.0 * np.pi ** 2\n    y0 = [float(r0), 0.0, 0.0, float(v0)]\n\n    def deriv(t, s):\n        x, y, vx, vy = s\n        r3 = (x ** 2 + y ** 2) ** 1.5\n        return [vx, vy, -mu * x / r3, -mu * y / r3]\n\n    sol = solve_ivp(deriv, (0.0, float(t_end)), y0, max_step=0.01, rtol=1e-9, atol=1e-9)\n    x, y, vx, vy = sol.y\n    r = np.hypot(x, y)\n    E = 0.5 * (vx ** 2 + vy ** 2) - mu / r\n    drift = np.max(np.abs(E - E[0]))\n    return (float(r.min()), float(r.max()), float(drift))",
         explain: [
-          "Verifying conserved quantities like energy catches bugs in equations of motion and solver step sizes immediately."
+          "Verifying conserved quantities like energy catches bugs in equations of motion and step sizes immediately."
         ]
       }
     },
-    variant: null
+    variant: {
+      title: "Verify Kepler's Second Law (Angular Momentum)",
+      prompt: "Kepler's equal-areas law is conservation of specific angular momentum <code>L = x * vy - y * vx</code>. Write <code>angular_momentum_drift(r0, v0, t_end)</code> returning <code>max(|L - L[0]|)</code> along the orbit.",
+      specs: [
+        "Integrate the same 2-body orbit with <code>rtol=1e-9, atol=1e-9</code>.",
+        "Compute <code>L = x * vy - y * vx</code> at every time step and return <code>float(np.max(np.abs(L - L[0])))</code>."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "angular_momentum_drift(0.6, 9.2, 2.0)", output: "< 1e-6" }
+      ],
+      tests: [
+        {
+          label: "Angular momentum stays conserved along elliptical orbit",
+          testCode: "drift = angular_momentum_drift(0.6, 9.2, 2.0)\n_result = bool(drift < 1e-5)",
+          expectedReturn: true
+        }
+      ],
+      astConstraints: [
+        { kind: "require_call", name: "solve_ivp", message: "Use solve_ivp()." }
+      ],
+      hints: [
+        "<code>L = x * vy - y * vx</code> is the z-component of <code>r × v</code>."
+      ],
+      solution: {
+        code: "import numpy as np\nfrom scipy.integrate import solve_ivp\n\n\ndef angular_momentum_drift(r0, v0, t_end):\n    mu = 4.0 * np.pi ** 2\n    def deriv(t, s):\n        x, y, vx, vy = s\n        r3 = (x ** 2 + y ** 2) ** 1.5\n        return [vx, vy, -mu * x / r3, -mu * y / r3]\n    sol = solve_ivp(deriv, (0.0, float(t_end)), [float(r0), 0.0, 0.0, float(v0)], max_step=0.01, rtol=1e-9, atol=1e-9)\n    x, y, vx, vy = sol.y\n    L = x * vy - y * vx\n    return float(np.max(np.abs(L - L[0])))",
+        explain: [
+          "Because gravity is a central force, torque is zero and <code>x * vy - y * vx</code> remains constant everywhere along the ellipse."
+        ]
+      }
+    }
   },
 
   {
-    id: "s3-1.7",
+    id: "s3-1.8",
     chapterId: "track-science",
-    number: "1.7",
+    number: "1.8",
     title: "Units & Constants with Astropy",
     pin: "<code>import astropy.units as u</code> · <code>import astropy.constants as const</code> · <code>q.to(u.km)</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why attach units directly to numbers?</strong> Unit mix-ups (meters vs. kilometers, AU vs. parsecs) cause infamous real-world failures, including the 1999 Mars Climate Orbiter loss. <code>astropy.units</code> pairs every value with its physical unit, converts automatically with <code>.to(...)</code>, and raises <code>UnitConversionError</code> if you ever try to add incompatible quantities like meters and seconds."
+        html: "<strong>Why attach units directly to numbers?</strong> Unit mix-ups (meters vs. kilometers, AU vs. parsecs) cause real-world mission failures, including the 1999 Mars Climate Orbiter loss. <code>astropy.units</code> pairs every number with its physical unit into a <strong>Quantity</strong>, converts cleanly with <code>.to(...)</code>, and lets you read the plain number via <code>.value</code>:"
       },
       {
         type: "code",
@@ -627,16 +960,16 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<code>astropy.constants</code> provides standard astrophysical constants (<code>const.G</code>, <code>const.c</code>, <code>const.M_sun</code>, <code>const.R_sun</code>, <code>const.sigma_sb</code>) already carrying exact units. Use <code>.to(target_unit)</code> or <code>.si</code> to simplify compound units cleanly:"
+        html: "<strong>Built-in astrophysical constants &amp; unit cancellation:</strong> <code>astropy.constants</code> provides exact constants (<code>const.G</code>, <code>const.c</code>, <code>const.M_sun</code>, <code>const.R_sun</code>, <code>const.M_earth</code>, <code>const.R_earth</code>, <code>const.sigma_sb</code>) already carrying units. Use <code>.si</code> or <code>.decompose()</code> to simplify messy compound units automatically:"
       },
       {
         type: "code",
-        code: "import astropy.units as u\nimport astropy.constants as const\n\n# Schwarzschild radius of a 1 solar-mass black hole: r_s = 2 G M / c^2\nr_s = (2 * const.G * const.M_sun / const.c ** 2).to(u.km)\nprint(f\"Solar Schwarzschild radius: {r_s.value:.2f} {r_s.unit}\")"
+        code: "import astropy.units as u\nimport astropy.constants as const\n\nr_s = (2 * const.G * const.M_sun / const.c ** 2).to(u.km)\ng_earth = (const.G * const.M_earth / const.R_earth ** 2).si\nprint(f\"Solar Schwarzschild radius: {r_s.value:.2f} {r_s.unit}\")\nprint(f\"Earth surface gravity: {g_earth.value:.2f} {g_earth.unit}\")"
       },
       { type: "break" },
       {
         type: "p",
-        html: "Check what happens when you add two compatible Astropy quantities with different units:"
+        html: "<strong>Automatic dimensional safety:</strong> If you ever accidentally add a distance to a time, Astropy catches the physical impossibility immediately with <code>UnitConversionError</code>—before it can corrupt a result:"
       },
       {
         type: "predict",
@@ -644,7 +977,7 @@ export const S3_SCIENCE_LESSONS = [
         code: "import astropy.units as u\ntotal = (1.5 * u.km + 500 * u.m).to(u.km)\nprint(total.value)",
         options: ["2.0", "501.5", "2000.0", "Error"],
         correctIndex: 0,
-        explanation: "Astropy automatically converts <code>500 m</code> to <code>0.5 km</code> before adding, giving <code>2.0 km</code>."
+        explanation: "Astropy converts <code>500 m</code> to <code>0.5 km</code> automatically before adding, giving <code>2.0 km</code>."
       }
     ],
     task: {
@@ -695,37 +1028,101 @@ export const S3_SCIENCE_LESSONS = [
         ]
       }
     },
-    variant: null
+    variant: {
+      title: "Circular Orbital Speed Around the Sun",
+      prompt: "Write <code>orbital_speed_kms(distance_au)</code> using <code>const.G</code>, <code>const.M_sun</code>, and <code>u.AU</code> to compute circular orbital speed <code>sqrt(G * M_sun / r)</code> in <code>u.km / u.s</code> as a Python <code>float</code>.",
+      specs: [
+        "Define <code>orbital_speed_kms(distance_au)</code> using Astropy units and constants.",
+        "Convert the result with <code>.to(u.km / u.s).value</code> and return as <code>float</code>."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "orbital_speed_kms(1.0)", output: "~29.78 km/s (Earth's orbital speed)" }
+      ],
+      tests: [
+        {
+          label: "Earth at 1 AU moves at ~29.78 km/s",
+          call: "orbital_speed_kms",
+          args: [1.0],
+          expectedReturn: 29.785,
+          floatTol: 0.05
+        },
+        {
+          label: "Jupiter at 5.2 AU moves at ~13.06 km/s",
+          call: "orbital_speed_kms",
+          args: [5.2],
+          expectedReturn: 13.06,
+          floatTol: 0.05
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "<code>np.sqrt(const.G * const.M_sun / (distance_au * u.AU)).to(u.km / u.s).value</code>."
+      ],
+      solution: {
+        code: "import numpy as np\nimport astropy.units as u\nimport astropy.constants as const\n\n\ndef orbital_speed_kms(distance_au):\n    r = distance_au * u.AU\n    v = np.sqrt(const.G * const.M_sun / r)\n    return float(v.to(u.km / u.s).value)",
+        explain: [
+          "<code>np.sqrt</code> preserves Astropy units, turning <code>m²/s²</code> cleanly into <code>m/s</code> before converting to <code>km/s</code>."
+        ]
+      }
+    }
   },
 
   {
-    id: "s3-1.8",
+    id: "s3-1.9",
     chapterId: "track-science",
-    number: "1.8",
+    number: "1.9",
     title: "Capstone: H-R Diagram & Exoplanet Transit",
     isMiniProgram: true,
     pin: "<code>d_pc = 1000 / parallax_mas</code> · <code>M = m - 5*np.log10(d_pc/10)</code> · <code>ax.invert_yaxis()</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Putting scientific Python together on real astrophysics data:</strong> The Gaia space telescope measures stellar <strong>parallax</strong> in milliarcseconds (<code>mas</code>), giving distance <code>d_pc = 1000 / parallax_mas</code>, apparent magnitude <code>g_mag</code>, and color index <code>bp_rp</code> (smaller = hotter/bluer, larger = cooler/redder)."
-      },
-      {
-        type: "p",
-        html: "Plotting absolute magnitude <code>M_G</code> against color <code>bp_rp</code> with an <strong>inverted y-axis</strong> (<code>ax.invert_yaxis()</code>, so brighter stars sit at the top) reveals the Hertzsprung-Russell diagram: Main Sequence, Red Giants, and White Dwarfs."
+        html: "<strong>Step 1 — From parallax to true luminosity:</strong> The Gaia space telescope measures stellar <strong>parallax</strong> in milliarcseconds (<code>mas</code>), giving distance <code>d_pc = 1000 / parallax_mas</code>. Combining distance with apparent magnitude <code>g_mag</code> yields <strong>absolute magnitude</strong> <code>M_G = g_mag - 5 * log10(d_pc / 10)</code>—the magnitude the star would have at 10 parsecs:"
       },
       {
         type: "code",
-        code: "import numpy as np\n\n# Distance and absolute magnitude for Sirius (parallax = 379.2 mas, G = -1.09)\nd_pc = 1000.0 / 379.2\nM_G = -1.09 - 5.0 * np.log10(d_pc / 10.0)\nprint(f\"Distance: {d_pc:.2f} pc | Absolute M_G: {M_G:.2f}\")"
+        code: "import numpy as np\n\n# Sirius: parallax = 379.21 mas, apparent G = -1.09\nd_pc = 1000.0 / 379.21\nM_G = -1.09 - 5.0 * np.log10(d_pc / 10.0)\nprint(f\"Distance: {d_pc:.2f} pc | Absolute M_G: {M_G:.2f}\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Step 2 — Reading a CSV catalog:</strong> If you jumped straight here from Stage 1, reading a CSV file takes just 4 lines using Python's built-in <code>csv.DictReader</code>. Each row becomes a dictionary keyed by its header name (remember to convert numeric columns with <code>float(...)</code>):"
+      },
+      {
+        type: "code",
+        code: "import csv\n\nwith open(\"mini_gaia.csv\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        print(row[\"name\"], float(row[\"parallax_mas\"]))",
+        files: { "mini_gaia.csv": "name,parallax_mas\nSirius A,379.21\nVega,130.23\n" }
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Step 3 — Reading the Hertzsprung-Russell diagram:</strong> Gaia's color index <code>bp_rp</code> increases from hot blue stars (near 0) to cool red stars (above 2). Because smaller magnitude means <em>brighter</em>, astronomers call <strong><code>ax.invert_yaxis()</code></strong> so luminous Red Giants sit at top-right and dim, hot White Dwarfs sit at bottom-left:"
+      },
+      {
+        type: "predict",
+        question: "In an H-R diagram (x = bp_rp, inverted y = M_G), where does a cool, very luminous Red Giant appear?",
+        code: "# Red = large bp_rp (> 1.0)\n# Luminous = small or negative M_G (< 2.0)",
+        options: [
+          "Top right",
+          "Bottom left",
+          "Top left",
+          "Bottom right"
+        ],
+        correctIndex: 0,
+        verify: false,
+        explanation: "Large <code>bp_rp</code> places it on the right, and small/negative <code>M_G</code> on an inverted y-axis places it near the top."
       }
     ],
     task: {
       title: "Gaia-Style H-R Diagram",
-      prompt: "Read the preloaded catalog <code>gaia_sample.csv</code>, compute distance and absolute magnitude for every star, classify White Dwarfs vs. Giants, and plot an inverted-y-axis H-R diagram in the <strong>Plot</strong> tab.",
+      prompt: "Read the preloaded catalog <code>gaia_sample.csv</code>, compute distance and absolute magnitude for every valid star, classify Giants vs. White Dwarfs, and plot an inverted-y-axis H-R diagram in the <strong>Plot</strong> tab.",
       specs: [
         "Read <code>gaia_sample.csv</code> (columns: <code>name,parallax_mas,g_mag,bp_rp</code>) and skip any row with <code>parallax_mas &lt;= 0</code>.",
         "Compute <code>d_pc = 1000.0 / parallax_mas</code> and <code>M_G = g_mag - 5.0 * np.log10(d_pc / 10.0)</code> as NumPy arrays.",
-        "Define <code>summary_counts(bp_rp, M_G)</code> returning <code>(n_giants, n_white_dwarfs)</code> as Python <code>int</code>s where Giants satisfy <code>bp_rp &gt; 1.0</code> and <code>M_G &lt; 2.0</code>, and White Dwarfs satisfy <code>bp_rp &lt; 0.6</code> and <code>M_G &gt; 10.0</code>.",
+        "Define <code>summary_counts(bp_rp, M_G)</code> returning <code>(n_giants, n_white_dwarfs)</code> as Python <code>int</code>s where Giants satisfy <code>(bp_rp &gt; 1.0) &amp; (M_G &lt; 2.0)</code>, and White Dwarfs satisfy <code>(bp_rp &lt; 0.6) &amp; (M_G &gt; 10.0)</code>.",
         "Plot <code>ax.scatter(bp_rp, M_G, c=bp_rp, cmap=\"coolwarm\")</code>, call <code>ax.invert_yaxis()</code>, label both axes and title, and print <code>Giants: &lt;g&gt;, White dwarfs: &lt;wd&gt;</code>."
       ],
       starterCode: "",
@@ -763,7 +1160,7 @@ export const S3_SCIENCE_LESSONS = [
     },
     variant: {
       title: "Exoplanet Transit Depth & Radius",
-      prompt: "When a planet crosses in front of its star, the measured brightness dips by <code>depth = (R_p / R_star) ** 2</code>. Read <code>transit.csv</code> (<code>time_hr,flux</code>), measure the transit depth, compute the planet radius in Earth radii for a Sun-sized star (<code>R_star = 109.1 R_earth</code>), and plot the light curve.",
+      prompt: "When a planet crosses in front of its star, the measured brightness dips by <code>depth = (R_p / R_star) ** 2</code>. Write <code>measure_planet_radius(time_hr, flux, r_star_rearth=109.1)</code> to deduce the planet radius from photometry (you can also load and plot the preloaded <code>transit.csv</code> in Run!).",
       specs: [
         "Define <code>measure_planet_radius(time_hr, flux, r_star_rearth=109.1)</code>.",
         "Estimate out-of-transit baseline flux as the median of points with <code>|time_hr| &gt; 2.0</code>, and in-transit flux as the median of points with <code>|time_hr| &lt; 1.0</code>.",
@@ -773,7 +1170,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "1% flux dip around a 1 R_sun star", output: "~10.91 Earth radii (a hot Jupiter!)" }
+        { input: "1% flux dip around a 1 R_sun star", output: "~10.91 Earth radii (a hot Jupiter)" }
       ],
       tests: [
         {
@@ -798,6 +1195,9 @@ export const S3_SCIENCE_LESSONS = [
         explain: [
           "Using medians rather than means makes baseline and transit-floor estimates robust against single-frame photometry noise."
         ]
+      },
+      sampleFiles: {
+        "transit.csv": "time_hr,flux\n-3.0,1.0002\n-2.5,0.9998\n-2.2,1.0001\n-1.5,0.9950\n-0.8,0.9901\n-0.4,0.9899\n0.0,0.9900\n0.4,0.9902\n0.8,0.9898\n1.5,0.9952\n2.2,0.9999\n2.5,1.0003\n3.0,0.9997\n"
       }
     }
   }
