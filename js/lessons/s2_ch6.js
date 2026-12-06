@@ -74,7 +74,7 @@ export const S2_CH6_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "top_error_sensors('run.log', limit=2)", output: "[('S2', 3), ('S1', 2)]" }
+        { kind: "contract", input: "top_error_sensors(filename, limit=2)", output: "[(<sensor_id: str>, <error_count: int>), ...]" }
       ],
       tests: [
         {
@@ -183,7 +183,7 @@ export const S2_CH6_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "build_gradebook('grades.csv', 'report.json')", output: "{'Ada': {'count': 2, 'average': 92.5}}" }
+        { kind: "contract", input: "build_gradebook(csv_path, json_path)", output: "{<student: str>: {'count': <int>, 'average': <float>}, ...}\n(also written to json_path)" }
       ],
       tests: [
         {

@@ -497,8 +497,9 @@ export const S3_AUTOMATION_LESSONS = [
       defaultSampleInputs: [],
       examples: [
         {
-          input: "run_pipeline(pages)",
-          output: "{'saved': 3, 'skipped_items': 1, 'failed_urls': ['https://shop.test/p2'], 'avg_price': 48.33}"
+          kind: "contract",
+          input: 'run_pipeline(pages, out_csv="catalog.csv", out_md="report.md")',
+          output: '{"saved": int, "skipped_items": int, "failed_urls": [str, ...], "avg_price": float}\n(also writes out_csv and out_md)'
         }
       ],
       tests: [

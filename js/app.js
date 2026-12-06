@@ -1210,17 +1210,31 @@ class PyForgeApp {
         : "";
       const examplesHtml = (task.examples || [])
         .map((ex) => {
+          if (ex.kind === "format") {
+            return `<div class="io-card single">
+              <div><div class="io-col-label">${escapeHtml(u.outputFormatLabel)}</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
+            </div>`;
+          }
+          if (ex.kind === "contract") {
+            return `<div class="io-card">
+              <div><div class="io-col-label">${escapeHtml(u.callLabel)}</div><pre class="io-val">${escapeHtml(ex.input)}</pre></div>
+              <div><div class="io-col-label">${escapeHtml(u.returnFormatLabel)}</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
+            </div>`;
+          }
           if (ex.input === null || ex.input === undefined) {
             return `<div class="io-card single">
-              <div><div class="io-col-label">${escapeHtml(u.expectedOutputLabel)}</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
+              <div><div class="io-col-label">${escapeHtml(u.outputFormatLabel)}</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
             </div>`;
           }
           return `<div class="io-card">
-            <div><div class="io-col-label">${escapeHtml(u.inputLabel)}</div><pre class="io-val">${escapeHtml(ex.input)}</pre></div>
-            <div><div class="io-col-label">${escapeHtml(u.expectedOutputLabel)}</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
+            <div><div class="io-col-label">${escapeHtml(u.sampleInputLabel)}</div><pre class="io-val">${escapeHtml(ex.input)}</pre></div>
+            <div><div class="io-col-label">${escapeHtml(u.sampleOutputLabel)}</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
           </div>`;
         })
         .join("");
+      const ioBlockHtml = (sampleFilesHtml || examplesHtml)
+        ? `<div class="io-examples">${sampleFilesHtml}${examplesHtml}</div>`
+        : "";
 
       const hintsHtml = this.buildHintsHtml(lesson, task);
       const widgetHtml = task.widget === "cards24" ? this.buildCards24WidgetHtml() : "";
@@ -1252,7 +1266,7 @@ class PyForgeApp {
         ${pinHtml}
         <div class="prose"><p>${task.prompt}</p></div>
         <ul class="task-specs">${specsHtml}</ul>
-        <div class="io-examples">${sampleFilesHtml}${examplesHtml}</div>
+        ${ioBlockHtml}
         ${widgetHtml}
         ${hintsHtml}
         ${openExpHtml}

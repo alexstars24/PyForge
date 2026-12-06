@@ -96,7 +96,8 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "Earth: M=5.972e24 kg, R=6.371e6 m", output: "~11.186 km/s" }
+        { kind: "contract", input: "escape_velocities(masses_kg, radii_m)", output: "1D np.ndarray of floats (km/s)" },
+        { kind: "contract", input: "high_escape_count(masses_kg, radii_m, min_kms)", output: "int" }
       ],
       tests: [
         {
@@ -137,7 +138,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "clean_mean([10.0, 10.2, 9.8, 10.1, 9.9, 50.0])", output: "10.0" }
+        { kind: "contract", input: "clean_mean(values)", output: "float (mean of values within 2 std of overall mean)" }
       ],
       tests: [
         {
@@ -239,8 +240,8 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "rotate_2d([1, 0], 90)", output: "[0.0, 1.0]" },
-        { input: "solve_tensions(100.0, 30.0, 30.0)", output: "(100.0, 100.0)" }
+        { kind: "contract", input: "rotate_2d([x, y], angle_deg)", output: "1D np.ndarray [x', y'] (counterclockwise, degrees)" },
+        { kind: "contract", input: "solve_tensions(weight_n, theta1_deg, theta2_deg)", output: "(T1: float, T2: float)" }
       ],
       tests: [
         {
@@ -297,7 +298,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "angle_between_deg([1, 0, 0], [0, 1, 0])", output: "90.0" }
+        { kind: "contract", input: "angle_between_deg(u, v)", output: "float (degrees in [0.0, 180.0])" }
       ],
       tests: [
         {
@@ -405,7 +406,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Renders a labeled error-bar + model curve figure in the Plot tab." }
+        { kind: "format", output: "Renders a labeled error-bar + model curve figure in the Plot tab." }
       ],
       tests: [
         {
@@ -439,7 +440,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Renders a 2-panel position and velocity figure sharing the time axis." }
+        { kind: "format", output: "Renders a 2-panel position and velocity figure sharing the time axis." }
       ],
       tests: [
         {
@@ -524,7 +525,8 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "work_done(lambda x: 3 * x**2, 0, 2)  |  distance_traveled([0, 2, 4], [0, 10, 20])", output: "8.0  |  40.0" }
+        { kind: "contract", input: "work_done(force_fn, x_start, x_end)", output: "float" },
+        { kind: "contract", input: "distance_traveled(times, speeds)", output: "float" }
       ],
       tests: [
         {
@@ -571,7 +573,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "rocket_impulse(100.0, 5.0, 1.0, 10.0)", output: "~177.25 N·s" }
+        { kind: "contract", input: "rocket_impulse(F_peak, t_center, width, t_end)", output: "float (impulse in N·s)" }
       ],
       tests: [
         {
@@ -656,7 +658,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "Exact data with dT=60, k=0.25", output: "(60.0, 0.25, ~0.0, ~0.0)" }
+        { kind: "contract", input: "fit_cooling(t_data, T_data, T_env)", output: "(dT: float, k: float, dT_err: float, k_err: float)" }
       ],
       tests: [
         {
@@ -694,11 +696,11 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "Planetary periods vs semi-major axes", output: "(~1.0, ~1.5)" }
+        { kind: "contract", input: "fit_power_law(x, y)", output: "(c: float, p: float)" }
       ],
       tests: [
         {
-          label: "Recovers Kepler's exponent p = 1.5",
+          label: "Recovers Kepler's power-law parameters",
           call: "fit_power_law",
           args: [[0.387, 0.723, 1.0, 1.524, 5.203], [0.241, 0.615, 1.0, 1.881, 11.862]],
           expectedReturnPy: "(1.0, 1.5)",
@@ -798,7 +800,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "projectile_range(30.0, 45.0, 0.0)", output: "~91.74 m" }
+        { kind: "contract", input: "projectile_range(v0, angle_deg, drag_k)", output: "float (horizontal landing distance in meters)" }
       ],
       tests: [
         {
@@ -845,7 +847,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "best_angle(35.0, 0.02)", output: "~36-38 deg" }
+        { kind: "contract", input: "best_angle(v0, drag_k)", output: "int (optimal integer launch angle in 20..50 deg)" }
       ],
       tests: [
         {
@@ -940,7 +942,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "simulate_orbit(1.0, 2 * np.pi, 1.0)", output: "(1.0, 1.0, ~1e-10)" }
+        { kind: "contract", input: "simulate_orbit(r0, v0, t_end)", output: "(r_min: float, r_max: float, energy_drift: float)" }
       ],
       tests: [
         {
@@ -978,7 +980,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "angular_momentum_drift(0.6, 9.2, 2.0)", output: "< 1e-6" }
+        { kind: "contract", input: "angular_momentum_drift(r0, v0, t_end)", output: "float (max |L_i - L_0| along trajectory)" }
       ],
       tests: [
         {
@@ -1056,7 +1058,8 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "schwarzschild_km(1.0)  |  stellar_luminosity_lsun(1.0, 5772)", output: "~2.95 km  |  ~1.0 L_sun" }
+        { kind: "contract", input: "schwarzschild_km(mass_solar)", output: "float (km)" },
+        { kind: "contract", input: "stellar_luminosity_lsun(radius_rsun, temp_k)", output: "float (L_sun)" }
       ],
       tests: [
         {
@@ -1103,18 +1106,18 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "orbital_speed_kms(1.0)", output: "~29.78 km/s" }
+        { kind: "contract", input: "orbital_speed_kms(r_au)", output: "float (km/s)" }
       ],
       tests: [
         {
-          label: "Earth at 1 AU moves at ~29.78 km/s",
+          label: "Earth circular orbital speed at 1 AU",
           call: "orbital_speed_kms",
           args: [1.0],
           expectedReturn: 29.785,
           floatTol: 0.05
         },
         {
-          label: "Jupiter at 5.2 AU moves at ~13.06 km/s",
+          label: "Jupiter circular orbital speed at 5.2 AU",
           call: "orbital_speed_kms",
           args: [5.2],
           expectedReturn: 13.06,
@@ -1192,7 +1195,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Giants: 4, White dwarfs: 2\n(plus an inverted-y H-R diagram in the Plot tab)" }
+        { kind: "format", output: "Giants: <n_giants>, White dwarfs: <n_white_dwarfs>\n(plus an inverted-y H-R diagram in the Plot tab)" }
       ],
       tests: [
         {
@@ -1234,7 +1237,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "1% flux dip around a 1 R_sun star", output: "~10.91 Earth radii" }
+        { kind: "contract", input: "measure_planet_radius(time_hr, flux, r_star_rearth=109.1)", output: "float (planet radius in Earth radii)" }
       ],
       tests: [
         {
@@ -1321,7 +1324,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Returns fitted dT (~62 C), k (~0.145 /min), uncertainties, RMS, and renders a 2-panel fit + residual plot." }
+        { kind: "format", output: 'analyze_cooling(t, T, err, T_env=21.5) -> {"dT": float, "k": float, "dT_err": float, "k_err": float, "rms": float}\n(plus a 2-panel fit + residual plot in the Plot tab)' }
       ],
       tests: [
         {
@@ -1415,7 +1418,7 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "find_peaks_fft(y, 4000.0, 0.1)", output: "[(440.0, ~1.0), (880.0, ~0.5), (1320.0, ~0.25)]" }
+        { kind: "contract", input: "find_peaks_fft(y, fs, min_amp=0.1)", output: "[(freq_hz: float, amp: float), ...] (sorted by descending amp)\n(plus a 2-panel waveform + spectrum plot in the Plot tab)" }
       ],
       tests: [
         {
@@ -1503,11 +1506,11 @@ export const S3_SCIENCE_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "gamow_peak_and_area(15.0, 493.0)", output: "(~5.91 keV, ~1.40e-6)" }
+        { kind: "contract", input: "gamow_peak_and_area(T_MK, E_G_keV)", output: "(E0_keV: float, total_area: float)\n(plus a 2-temperature normalized Gamow window plot in the Plot tab)" }
       ],
       tests: [
         {
-          label: "Computes solar p-p Gamow peak (~5.91 keV), rate area, and draws 2-temperature comparison plot",
+          label: "Computes solar p-p Gamow peak, rate area, and draws 2-temperature comparison plot",
           testCode: "import matplotlib.pyplot as plt\ne15, a15 = gamow_peak_and_area(15.0, 493.0)\ne25, a25 = gamow_peak_and_area(25.0, 493.0)\nfnums = plt.get_fignums()\nax = plt.figure(fnums[-1]).axes[0] if fnums else None\nok_phys = (5.8 < e15 < 6.0 and 8.0 < e25 < 8.5 and a25 > 10 * a15 and a15 > 0)\nok_plot = bool(ax and len(ax.lines) >= 2 and ax.get_legend() is not None and ax.get_xlabel().strip())\n_result = bool(ok_phys and ok_plot)\nif not ok_phys: _fail_reason = f'Check E0 and integral: T=15 -> ({e15}, {a15}), T=25 -> ({e25}, {a25})'\nelif not ok_plot: _fail_reason = 'Plot both T=15 MK and T=25 MK normalized Gamow windows with labels and legend.'",
           expectedReturn: true
         }
