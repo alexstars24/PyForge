@@ -1,4 +1,4 @@
-/* Lesson Registry — Stage 1 (Ch 1–8), Stage 2 (Ch 1–3 in-browser), Stage 3 Track 1 (Science) */
+/* Lesson Registry — Stage 1 (Ch 1–8), Stage 2 (Ch 1–5), Stage 3 Track 1 (Science) */
 
 import { CH1_LESSONS } from "./ch1.js";
 import { CH2_LESSONS } from "./ch2.js";
@@ -11,6 +11,8 @@ import { CH8_LESSONS } from "./ch8.js";
 import { S2_CH1_LESSONS } from "./s2_ch1.js";
 import { S2_CH2_LESSONS } from "./s2_ch2.js";
 import { S2_CH3_LESSONS } from "./s2_ch3.js";
+import { S2_CH4_LESSONS } from "./s2_ch4.js";
+import { S2_CH5_LESSONS } from "./s2_ch5.js";
 import { S3_SCIENCE_LESSONS } from "./s3_science.js";
 
 export const LESSONS = [
@@ -25,6 +27,8 @@ export const LESSONS = [
   ...S2_CH1_LESSONS,
   ...S2_CH2_LESSONS,
   ...S2_CH3_LESSONS,
+  ...S2_CH4_LESSONS,
+  ...S2_CH5_LESSONS,
   ...S3_SCIENCE_LESSONS,
 ];
 

@@ -7,6 +7,7 @@ let pyodide = null;
 const HARNESS_CODE = `
 import ast
 import copy
+import importlib
 import io
 import json
 import numbers
@@ -191,7 +192,8 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
         return val
 
     old_cwd = os.getcwd()
-    tmpdir = tempfile.mkdtemp(prefix="pf_")
+    old_sys_path = list(sys.path)
+    tmpdir = os.path.realpath(tempfile.mkdtemp(prefix="pf_"))
     stdout_buf = io.StringIO()
     stderr_buf = io.StringIO()
     old_out, old_err = sys.stdout, sys.stderr
@@ -231,6 +233,7 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
             random.randint = _fake_randint
 
         os.chdir(tmpdir)
+        sys.path.insert(0, tmpdir)
         if files:
             for fname, content in files.items():
                 parent = os.path.dirname(fname)
@@ -238,6 +241,7 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
                     os.makedirs(parent, exist_ok=True)
                 with open(fname, "w", encoding="utf-8") as fh:
                     fh.write(content)
+        importlib.invalidate_caches()
 
         sys.stdout, sys.stderr = stdout_buf, stderr_buf
         compiled = compile(code, "<main.py>", "exec")
@@ -255,6 +259,16 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
         random.choice = orig_choice
         random.randint = orig_randint
         sys.stdout, sys.stderr = old_out, old_err
+        sys.path[:] = old_sys_path
+        for mod_name in list(sys.modules.keys()):
+            mod = sys.modules.get(mod_name)
+            mfile = getattr(mod, "__file__", None)
+            if mfile and os.path.realpath(mfile).startswith(tmpdir):
+                sys.modules.pop(mod_name, None)
+            elif mod is not None and hasattr(mod, "__path__"):
+                mpaths = list(getattr(mod, "__path__", []))
+                if any(os.path.realpath(p).startswith(tmpdir) for p in mpaths):
+                    sys.modules.pop(mod_name, None)
         os.chdir(old_cwd)
         shutil.rmtree(tmpdir, ignore_errors=True)
 
@@ -655,6 +669,7 @@ def pyforge_check(code, spec_json):
 
             def _after_script(ns, tmpdir):
                 local_ns = dict(ns)
+                local_ns["_user_code"] = code
                 exec(test_code, local_ns, local_ns)
                 return {
                     "result": local_ns.get("_result"),

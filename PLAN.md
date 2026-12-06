@@ -46,16 +46,14 @@ This document is the source of truth for PyForge's curriculum, pedagogy, UI prin
 
 ## 4. Stage & Track Architecture
 
-- **Stage 1 · Python Basics**: pure core syntax practised in short programs (all in-browser).
-- **Stage 2 · Intermediate Python**: cleaner Python idioms, practical OOP, data formats, debugging/efficiency, and engineering habits (in-browser first, moving to local tools for modules, `venv`, and Git).
-- **Stage 3 · Projects**: applying Python across four tracks — browser-first whenever Pyodide handles the libraries cleanly, and local in `my-projects/` only where local tooling (`pygame`, web requests, local filesystem) is genuinely needed.
+Three clean, non-overlapping stages:
+- **Stage 1 · Python Basics**: pure core syntax practised in short programs (in-browser).
+- **Stage 2 · Intermediate Python**: cleaner idioms, files/data formats, practical OOP, debugging/efficiency, modules/`venv`, and Git/GitHub (Ch 1–3 in-browser; Ch 4–5 interactive in-browser + guided local labs).
+- **Stage 3 · Projects**: four independent application tracks chosen by interest (browser-first where Pyodide supports the stack cleanly; local in `my-projects/` where desktop/network tools are needed).
 
-**Progression (clean order, browser-first)**:
-- **Stage 1 → Stage 2 Ch 1–3 (all in-browser)**: build core syntax first, then intermediate Python idioms, files/CSV/JSON, OOP, and error handling so there are zero syntax jumps later.
-- **After Stage 2 Ch 3**: unlocks **Stage 3 Track 1** (Math, Physics & Astrophysics) and **Track 3** (Data Analysis) right here in the browser (using Pyodide auto-package loading and the `Plot` tab) without needing local setup first.
-- **After Stage 2 Ch 4–5** (Modules, Terminal, `venv` & Git): unlocks **Stage 3 Track 2** (Games) and **Track 4** (Web Scraping & Automation) locally in `my-projects/`.
+**Recommended path** (without locking anything in the UI): follow `Stage 1 → Stage 2 → Stage 3` in order. Learners eager to start browser-based Track 1 (Math, Physics & Astrophysics) or Track 3 (Data Analysis) can also jump in right after Stage 2 Ch 3.
 
-**Local projects** (Stage 2 Ch 4–5 labs, Track 2, Track 4, and optional larger Track 1/3 projects): the learner writes real `.py` files in VS Code and runs them from the terminal. The site guides each step (what to build, why, hints) and supplies a test file per step that the learner runs locally in place of `Check`. The learner's project code lives in `my-projects/` inside this folder, which is git-ignored so it is never published.
+**Local work** (Stage 2 Ch 4–5 labs and Stage 3 Track 2 & Track 4): the learner writes real `.py` files in VS Code and runs them from Terminal inside the git-ignored `my-projects/` folder so personal practice files are never published.
 
 ### Stage 1 · Python Basics (all in-browser)
 
@@ -85,29 +83,29 @@ Chapters 1–7 each have 3–4 short, focused lessons, **1 chapter-end Mini-Prog
 8. **Ch 8 · Mixed Practice** *(Stage 1 Capstone)*
    - 5 unlabeled, blank-canvas synthesis problems (`Run-Length Compressor`, `Balanced Brackets`, `Anagram Groups`, `Score Table Cleaner`, `Inventory Ledger`) with no chapter/topic hints and no starter code, testing independent choice of control flow, functions, collections, error handling, and classes.
 
-### Stage 2 · Intermediate Python (5 Chapters)
+### Stage 2 · Intermediate Python (5 Chapters — Complete)
 
-Keep Stage 2 concise and practical (no bloated standalone CS algorithms course). Ch 1–3 run in the browser (with 1 VS Code debugger lab in Ch 3); Ch 4–5 combine site guides with local labs:
+Keep Stage 2 concise, practical, and grounded in first principles:
 
-1. **Ch 1 · Writing Python Concisely** *(in-browser · built)*: list, dict, and set comprehensions, `enumerate` & `zip`, `sorted`/`max`/`min` with `key=` and `lambda`, docstrings/type hints, mutable default arguments, shallow vs. deep copy, Chapter 1 Review.
-2. **Ch 2 · Files & Data Formats** *(in-browser · built)*: reading text/CSV files, writing files & `pathlib`, `csv.DictReader` & `JSON`, introductory `re`, Mini-Program **Star Catalog Analyzer**.
-3. **Ch 3 · OOP, Debugging & Efficiency** *(in-browser · built; local VS Code debugger optional in Ch 4)*: practical OOP (`__repr__`, `__eq__`, `@dataclass`, inheritance vs. composition), `raise`, `assert` & unit tests, Big-O lookup intuition (`set`/`dict` vs. `list`, binary search), Mini-Program **Observation Log Engine**.
-4. **Ch 4 · Modules, Terminal & `venv`** *(site guide + local lab · planned)*: running `python3` in macOS Terminal, VS Code breakpoints, splitting code across `.py` modules, `if __name__ == "__main__":`, `python3 -m venv .venv`, `pip`, `requirements.txt`, `PATH`.
-5. **Ch 5 · Git & GitHub** *(site guide + local lab · planned)*: working directory -> staging (`git add`) -> snapshots (`git commit`) -> `.gitignore` (excluding `.venv`) -> branching & merging -> GitHub `remote`/`push`/`pull`; learner independently creates and pushes a real repo without AI.
+1. **Ch 1 · Writing Python Concisely** *(in-browser · built)*: list, dict, and set comprehensions, `enumerate` & `zip`, first-class functions + `sorted(key=...)` & `lambda`, lazy generators + `any`/`all` + `*args`/`**kwargs`, docstrings/type hints + mutable default arguments & deep copies, Chapter 1 Review.
+2. **Ch 2 · Files & Data Formats** *(in-browser · built)*: OS file cursors & reading text/CSV, writing files & `pathlib`, `csv.DictReader` & `csv.writer`, JSON serialization, introductory `re`, Mini-Program **Star Catalog Analyzer**.
+3. **Ch 3 · OOP, Debugging & Efficiency** *(in-browser · built)*: dunder methods (`__repr__`, `__eq__`), decorators & `@dataclass`, MRO inheritance vs. composition, `raise`/`assert` & unit tests, Big-O scaling & binary search, Mini-Program **Observation Log Engine**.
+4. **Ch 4 · Modules, Terminal & `venv`** *(in-browser + local lab · built)*: multi-file `import` & `sys.path`, `if __name__ == "__main__":` & packages, Terminal `$PATH`, `venv`, `pip` & `requirements.txt`, VS Code breakpoint debugger & `pytest`.
+5. **Ch 5 · Git & GitHub** *(in-browser + local lab · built)*: three areas & immutable snapshots, branches as pointers, merging & `.gitignore`, remotes, merge-base DAG & solo GitHub workflow.
 
-### Stage 3 · Projects (4 Pure-Python Multi-Step Tracks)
+### Stage 3 · Projects (4 Independent Tracks)
 
-Each project evolves continuously across multiple steps:
+Choose any track by interest after Stages 1–2 (Track 1 & Track 3 run in the browser; Track 2 & Track 4 run locally in `my-projects/`):
 
-1. **Track 1 · Math, Physics & Astrophysics** *(unlocks after Stage 1 · in-browser · built)*
+1. **Track 1 · Math, Physics & Astrophysics** *(in-browser · built)*
    - Math level: high-school math/physics + single-variable calculus + intro linear algebra (no complex numbers or PDEs).
-   - Progression: `NumPy` arrays, vectorization & linear algebra -> `Matplotlib` scientific plotting & error bars (live inline & `Plot` tab with click-to-zoom) -> `SciPy` numerical integration, curve fitting & ODEs (drag projectile, gravitational orbits) -> `Astropy` units & constants -> Gaia-style H-R diagram & exoplanet transit light curve capstone.
-2. **Track 2 · Games** *(unlocks after Stage 2 Ch 4 · local)*
-   - Progression: **2048** -> **Conway's Game of Life** -> **2D Space Shooter**. Each starts with the game logic as testable functions in a terminal version, then adds a `pygame` window.
-3. **Track 3 · Data Analysis & Visualization** *(unlocks after Stage 1 · in-browser)*
-   - Progression: `pandas` cleaning, filtering, grouping & joining -> `Matplotlib` multi-chart analysis on real-format non-physics datasets.
-4. **Track 4 · Web Scraping & Automation** *(unlocks after Stage 2 Ch 4 · local in a `venv`)*
-   - Progression: HTTP & public JSON APIs (e.g., NASA / ISS) -> `requests` + `BeautifulSoup` parsing (with compliance/rate-limit boundaries) -> local automation scripts (batch file organizing, summary reports, CLI utilities).
+   - Progression: `NumPy` memory model, broadcasting, masking & linear algebra -> `Matplotlib` Figure/Axes hierarchy & error-bar plots -> `SciPy` numerical integration (`trapezoid`/`quad`), nonlinear curve fitting & `pcov` uncertainties, drag projectile ODE & 2-body gravitational orbits -> `Astropy` units & constants -> Gaia-style H-R diagram & exoplanet transit capstone.
+2. **Track 2 · Games** *(local · planned)*
+   - Progression: **2048** -> **Conway's Game of Life** -> **2D Space Shooter** (terminal logic first, then `pygame`).
+3. **Track 3 · Data Analysis & Visualization** *(in-browser · planned)*
+   - Progression: `pandas` cleaning, filtering, grouping & joining -> `Matplotlib` multi-chart analysis on non-physics datasets.
+4. **Track 4 · Web Scraping & Automation** *(local in a `venv` · planned)*
+   - Progression: HTTP & public JSON APIs -> `requests` + `BeautifulSoup` parsing (with compliance/rate-limit boundaries) -> local automation scripts.
 
 ## 5. Working Principles
 
@@ -117,5 +115,5 @@ Each project evolves continuously across multiple steps:
 
 ## 6. Execution Order
 
-1. **Step 1 (Complete)**: all of **Stage 1 · Python Basics** (Ch 1–8), all in-browser **Stage 2 · Intermediate Python** chapters (Ch 1–3), all of **Stage 3 · Track 1** (Math, Physics & Astrophysics, in-browser with `NumPy`/`Matplotlib`/`SciPy`/`Astropy`), full workbench (collapsible sidebar, inline & workbench plot rendering with lightbox zoom, timeouts, Pyodide auto-package loading, `Reference` formula sheet across all 3 stages), `tools/verify.py`, and GitHub Pages deployment. Run `python3 tools/verify.py` for current lesson and test counts.
-2. **Step 2 (Next)**: Build **Stage 2 · Ch 4–5** (local Modules/Terminal/`venv` & Git/GitHub guides), then **Stage 3 · Track 3** (Data Analysis in-browser), **Track 2** (Games locally), and **Track 4** (Web Scraping & Automation locally).
+1. **Step 1 (Complete)**: all of **Stage 1 · Python Basics** (Ch 1–8), all of **Stage 2 · Intermediate Python** (Ch 1–5), and **Stage 3 · Track 1** (Math, Physics & Astrophysics, in-browser), plus the full workbench, 3-stage `Reference` sheet, `tools/verify.py`, and GitHub Pages deployment. Run `python3 tools/verify.py` for current lesson and test counts.
+2. **Step 2 (Next)**: Build the remaining Stage 3 tracks as needed — **Track 3** (Data Analysis in-browser), **Track 2** (Games locally), and **Track 4** (Web Scraping & Automation locally).
