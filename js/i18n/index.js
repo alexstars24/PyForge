@@ -1,8 +1,8 @@
 /* PyForge — Bilingual i18n Engine (English default, lazy-loaded Simplified Chinese overlay) */
 
 export const UI_EN = {
-  langButton: "中文",
-  langButtonTitle: "Switch to Simplified Chinese (简体中文)",
+  langButton: "Language",
+  langButtonTitle: "Choose language",
   pageTitle: "PyForge — Learn Python",
   reference: "Reference",
   referenceTitle: "Python syntax formula sheet",
