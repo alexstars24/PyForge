@@ -41,7 +41,7 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do dictionaries exist when we already have lists?</strong> A list looks up items by numbered position (<code>0, 1, 2</code>). If you want to find a planet's mass by its <em>name</em> — or count how often each word appears — scanning a list from start to finish is awkward and slow."
+        html: "A list looks up items by numbered position (<code>0, 1, 2</code>). When you want to find a planet's mass by its <em>name</em> — or count how often each word appears — scanning a list from start to finish is awkward and slow."
       },
       { type: "break" },
       {
@@ -227,7 +227,7 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do tuples exist if lists already hold ordered items?</strong> Use a list for a collection that grows or changes; use a <strong>tuple</strong> like <code>point = (3, 4)</code> for a fixed bundle of values (such as coordinates or multiple return values from a function). Because tuples are <strong>immutable</strong>, they cannot be changed by accident and can be used as dictionary keys."
+        html: "Use a list for a collection that grows or changes, and use a <strong>tuple</strong> such as <code>point = (3, 4)</code> for a fixed bundle of values (coordinates, or multiple return values from a function). Because tuples are <strong>immutable</strong>, they cannot be modified by accident and can serve as dictionary keys."
       },
       {
         type: "p",
@@ -309,7 +309,7 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do sets exist when we already have lists?</strong> Two common jobs are slow or clunky with a list: removing duplicates and asking \"have I seen <code>x</code> before?\" (which has to scan a list item by item). A <strong>set</strong> stores only unique hashable items in a hash table, so duplicates vanish automatically and <code>x in my_set</code> is instant."
+        html: "Two common jobs are slow or clunky with a list: removing duplicates and checking whether an item has appeared before (which has to scan a list item by item). A <strong>set</strong> stores only unique hashable items in a hash table, so duplicates vanish automatically and <code>x in my_set</code> is instant."
       },
       {
         type: "p",
@@ -341,7 +341,7 @@ export const CH6_LESSONS = [
       prompt: "Write <code>compare_lists(list_a, list_b)</code> returning <code>(common_sorted, only_in_a_sorted)</code>.",
       specs: [
         "Define <code>def compare_lists(list_a, list_b):</code>.",
-        "Convert both inputs to sets and return <code>(sorted(a &amp; b), sorted(a - b))</code>."
+        "Return <code>(common, only_in_a)</code> where both elements are sorted lists of unique values."
       ],
       examples: [
         { input: "compare_lists([1, 2, 2, 3], [2, 3, 4])", output: "([2, 3], [1])" }
@@ -369,7 +369,7 @@ export const CH6_LESSONS = [
       title: "Pangram Checker",
       prompt: "Write <code>is_pangram(text)</code> returning <code>True</code> if <code>text</code> contains all 26 letters <code>a</code>–<code>z</code>.",
       specs: [
-        "Test whether <code>set(\"abcdefghijklmnopqrstuvwxyz\") &lt;= set(text.lower())</code>."
+        "Define <code>def is_pangram(text):</code> ignoring uppercase/lowercase differences, spaces, digits, and punctuation."
       ],
       examples: [
         { input: "is_pangram('The quick brown fox jumps over the lazy dog!')", output: "True" }
@@ -417,7 +417,18 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Every 4-card expression on <code>(a, b, c, d)</code> fits one of only <strong>5 parenthesization shapes</strong>: <code>((a o1 b) o2 c) o3 d</code>, <code>(a o1 (b o2 c)) o3 d</code>, <code>(a o1 b) o2 (c o3 d)</code>, <code>a o1 ((b o2 c) o3 d)</code>, and <code>a o1 (b o2 (c o3 d))</code>."
+        html: "Every 4-card expression on <code>(a, b, c, d)</code> fits one of only <strong>5 parenthesization shapes</strong>:"
+      },
+      {
+        type: "table",
+        headers: ["Shape", "Parenthesization"],
+        rows: [
+          ["1", "((a o1 b) o2 c) o3 d"],
+          ["2", "(a o1 (b o2 c)) o3 d"],
+          ["3", "(a o1 b) o2 (c o3 d)"],
+          ["4", "a o1 ((b o2 c) o3 d)"],
+          ["5", "a o1 (b o2 (c o3 d))"]
+        ]
       },
       { type: "break" },
       {

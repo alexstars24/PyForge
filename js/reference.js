@@ -201,7 +201,23 @@ export const REFERENCE_SECTIONS = [
       { code: "quad(f, a, b)   trapezoid(y, x)", desc: "Numerical integration (function / sampled arrays)" },
       { code: "popt, pcov = curve_fit(model, x, y, p0=[...])\nperr = np.sqrt(np.diag(pcov))", desc: "Nonlinear least-squares fit + 1-sigma uncertainties" },
       { code: "solve_ivp(deriv, (t0, tf), y0, rtol=1e-9)", desc: "Numerical ODE integrator (events= for stopping)" },
+      { code: "freqs = np.fft.rfftfreq(n, d=1/fs)\nmag = np.abs(np.fft.rfft(sig))", desc: "Real FFT frequency axis and spectrum magnitude" },
       { code: "import astropy.units as u\nimport astropy.constants as const\n(1 * u.AU / const.c).to(u.min)", desc: "Unit-checked astrophysics math and conversions" },
+    ],
+  },
+  {
+    id: "stage3-data",
+    shortTitle: "Data/Web",
+    title: "pandas, Games & Web Automation (Tracks 2–4)",
+    items: [
+      { code: "import pandas as pd\ndf = pd.read_csv(\"data.csv\")", desc: "Load CSV into a 2D DataFrame (df.shape, df.dtypes)" },
+      { code: "df.loc[(df[\"a\"] > 0) & df[\"b\"].notna(), [\"a\", \"b\"]]", desc: "Filter rows with boolean mask and select columns by label" },
+      { code: "df.dropna(subset=[\"x\"])  /  df[\"x\"].fillna(val)", desc: "Drop or fill missing (NaN) values" },
+      { code: "df.groupby(\"k\").agg(n=(\"x\", \"count\"), avg=(\"x\", \"mean\"))", desc: "Split-apply-combine named aggregations" },
+      { code: "pd.merge(a, b, on=\"id\", how=\"left\")", desc: "Join tables on a key column (inner or left)" },
+      { code: "df.pivot_table(index=\"r\", columns=\"c\", values=\"v\", aggfunc=\"sum\", fill_value=0)", desc: "Reshape long rows into a 2D summary grid" },
+      { code: "from urllib.parse import urlencode, urljoin", desc: "Percent-encode query params and resolve relative URLs" },
+      { code: "from html.parser import HTMLParser", desc: "Stdlib DOM/tag parser (BeautifulSoup locally for CSS selectors)" },
     ],
   },
 ];

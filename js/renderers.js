@@ -1,0 +1,159 @@
+/* PyForge — Block Renderers (Prose, Code, Table, Predict, Local Lab, Open Exploration & KaTeX) */
+
+export function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function formatInlineBackticks(text) {
+  return escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+export function renderSingleBlock(lesson, block, idx, ctx) {
+  const { snippetOutputs, predictAnswers, labsDone } = ctx;
+
+  if (block.type === "p") {
+    return `<p>${block.html}</p>`;
+  }
+
+  if (block.type === "code") {
+    const savedOut = snippetOutputs[`${lesson.id}:${idx}`];
+    const hasText = Boolean(savedOut && savedOut.text);
+    const outClass = hasText
+      ? `code-block-out${savedOut.state === "error" ? " error" : savedOut.state === "pending" ? " pending" : ""}`
+      : "code-block-out hidden";
+    const outText = hasText ? escapeHtml(savedOut.text) : "";
+    const plotsHtml =
+      savedOut && savedOut.images && savedOut.images.length
+        ? `<div id="code-plots-${idx}" class="code-block-plots">${savedOut.images
+            .map((src) => `<img class="code-block-plot-img" src="${src}" alt="Example plot">`)
+            .join("")}</div>`
+        : `<div id="code-plots-${idx}" class="code-block-plots hidden"></div>`;
+    return `
+      <div class="code-block">
+        <pre class="code-block-pre">${escapeHtml(block.code)}</pre>
+        <div class="code-block-actions">
+          <button class="code-try-btn" data-try-block="${idx}" title="Open this example in Playground">Try</button>
+          <button class="code-run-btn" data-run-block="${idx}">Run</button>
+        </div>
+        <pre id="code-out-${idx}" class="${outClass}">${outText}</pre>
+        ${plotsHtml}
+      </div>`;
+  }
+
+  if (block.type === "table") {
+    const ths = block.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+    const trs = block.rows
+      .map(
+        (row) =>
+          `<tr>${row
+            .map((cell, ci) => `<td class="${ci === row.length - 1 ? "desc" : ""}">${escapeHtml(cell)}</td>`)
+            .join("")}</tr>`
+      )
+      .join("");
+    return `<table class="clean-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+  }
+
+  if (block.type === "predict") {
+    const key = `${lesson.id}:${idx}`;
+    const chosen = predictAnswers[key];
+    const answered = chosen !== undefined;
+    const codeHtml = block.code ? `<pre class="predict-code">${escapeHtml(block.code)}</pre>` : "";
+    const optsHtml = block.options
+      .map((opt, oi) => {
+        let cls = "predict-opt";
+        if (answered) {
+          if (oi === block.correctIndex) cls += " correct";
+          else if (oi === chosen) cls += " wrong";
+        }
+        return `<button class="${cls}" data-predict-idx="${idx}" data-opt-idx="${oi}" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+      })
+      .join("");
+    const feedbackHtml = answered ? `<p class="predict-feedback">${block.explanation}</p>` : "";
+    return `
+      <div class="predict-block">
+        <div class="predict-question">${formatInlineBackticks(block.question)}</div>
+        ${codeHtml}
+        <div class="predict-options">${optsHtml}</div>
+        ${feedbackHtml}
+      </div>`;
+  }
+
+  if (block.type === "lab") {
+    const labId = block.id || `lab-${idx}`;
+    const isDone = Boolean(labsDone && labsDone[labId]);
+    const introHtml = block.intro ? `<p class="lab-intro">${block.intro}</p>` : "";
+    const stepsHtml = (block.steps || [])
+      .map((step, sidx) => {
+        const cmdHtml = step.cmd
+          ? `<div class="lab-cmd-row">
+              <pre class="lab-cmd-pre">${escapeHtml(step.cmd)}</pre>
+              <button type="button" class="lab-copy-btn" data-lab-copy="${escapeHtml(step.cmd)}">Copy</button>
+            </div>`
+          : "";
+        const expectHtml = step.expect
+          ? `<div class="lab-expect"><span class="lab-expect-label">Expected:</span> <code>${escapeHtml(step.expect)}</code></div>`
+          : "";
+        return `
+          <div class="lab-step">
+            <div class="lab-step-num">${sidx + 1}</div>
+            <div class="lab-step-body">
+              <div class="lab-step-text">${step.text}</div>
+              ${cmdHtml}
+              ${expectHtml}
+            </div>
+          </div>`;
+      })
+      .join("");
+
+    return `
+      <div class="lab-block ${isDone ? "done" : ""}">
+        <div class="lab-head">
+          <span class="lab-tag">Local Terminal Lab</span>
+          <span class="lab-title">${escapeHtml(block.title || "Hands-on Practice")}</span>
+        </div>
+        ${introHtml}
+        <div class="lab-steps">${stepsHtml}</div>
+        <label class="lab-complete-row">
+          <input type="checkbox" class="lab-checkbox" data-lab-check="${escapeHtml(labId)}" ${isDone ? "checked" : ""}>
+          <span>${isDone ? "Completed locally (counted toward progress)" : "Mark this local lab completed"}</span>
+        </label>
+      </div>`;
+  }
+
+  return "";
+}
+
+export function renderOpenExploration(openExp) {
+  if (!openExp || !openExp.prompts || !openExp.prompts.length) return "";
+  const itemsHtml = openExp.prompts.map((p) => `<li>${p}</li>`).join("");
+  return `
+    <div class="open-exp-card">
+      <div class="open-exp-head">
+        <span class="open-exp-tag">Open Exploration</span>
+        <span class="open-exp-title">${escapeHtml(openExp.title || "Go Further (No Single Right Answer)")}</span>
+      </div>
+      ${openExp.intro ? `<p class="open-exp-intro">${openExp.intro}</p>` : ""}
+      <ul class="open-exp-list">${itemsHtml}</ul>
+    </div>`;
+}
+
+export function renderMathIn(element) {
+  if (!element || typeof window.renderMathInElement !== "function") return;
+  try {
+    window.renderMathInElement(element, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "\\[", right: "\\]", display: true },
+        { left: "\\(", right: "\\)", display: false },
+      ],
+      throwOnError: false,
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
+    });
+  } catch {
+    // Graceful no-op if KaTeX fails
+  }
+}

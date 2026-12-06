@@ -30,7 +30,7 @@ Source of truth for PyForge's curriculum, pedagogy, UI principles, and execution
 
 ## 4. Three-Stage Curriculum Architecture
 
-Three clean, non-overlapping stages (nothing locked in the UI; recommended order `Stage 1 → Stage 2 → Stage 3`, with browser-based Track 1 optionally accessible after Stage 2 Ch 3):
+Three clean, non-overlapping stages (nothing locked in the UI; recommended order `Stage 1 → Stage 2 → Stage 3`, with in-browser Stage 3 Track 1 and Track 2 optionally accessible right after Stage 2 Ch 3):
 
 ### Stage 1 · Python Basics *(all in-browser · complete)*
 Chapters 1–7 each contain focused syntax lessons, 1 chapter-end Mini-Program, and 1 unlabeled Chapter Review; Chapter 8 closes with 5 blank-canvas Mixed Practice problems:
@@ -43,26 +43,27 @@ Chapters 1–7 each contain focused syntax lessons, 1 chapter-end Mini-Program, 
 7. **Ch 7 · Errors & Basic Classes** (tracebacks, `try`/`except`, `class`/`__init__`/`self`, `__str__`, Battle Simulator)
 8. **Ch 8 · Mixed Practice** (5 unlabeled blank-canvas synthesis problems)
 
-### Stage 2 · Intermediate Python *(5 chapters + Mixed Practice · refactoring to 1 concept per lesson)*
+### Stage 2 · Intermediate Python *(6 chapters · complete)*
 1. **Ch 1 · Writing Python Concisely** *(in-browser)*: list comprehensions, `enumerate` & `zip`, first-class functions & `sorted`/`lambda`, dict & set comprehensions, generators & `any`/`all`, `*args`/`**kwargs`, `collections` (`Counter`, `defaultdict`), recursion (revisiting 24-Point), docstrings/type hints & hidden state bugs, Chapter 1 Review.
-2. **Ch 2 · Files & Data Formats** *(in-browser)*: reading text/CSV, writing files & `pathlib`, `csv` module, JSON serialization, introductory `re`, Star Catalog Analyzer, Chapter 2 Review.
+2. **Ch 2 · Files & Data Formats** *(in-browser)*: reading text/CSV, writing & appending files, `pathlib`, `csv` module, JSON serialization, introductory `re`, Star Catalog Analyzer, Chapter 2 Review.
 3. **Ch 3 · OOP, Debugging & Efficiency** *(in-browser)*: `__repr__`/`__eq__` & decorators/`@dataclass`, inheritance vs. composition, `raise` & defensive validation, `assert` & unit tests, Big-O & binary search, Observation Log Engine, Chapter 3 Review.
-4. **Ch 4 · Modules, Terminal & `venv`** *(in-browser + interactive local labs)*: multi-file `import`/`sys.path`, `__name__ == "__main__"` & packages, Terminal & `$PATH`, `venv`/`pip`/`requirements.txt`, VS Code debugger, `pytest`, Chapter 4 Review.
+4. **Ch 4 · Modules, Terminal, `venv` & Testing** *(in-browser + interactive local labs)*: multi-file `import`/`sys.path`, `__name__ == "__main__"` & packages, Terminal & `$PATH`, `venv`/`pip`/`requirements.txt`, VS Code debugger, `pytest`, Chapter 4 Review.
 5. **Ch 5 · Git & GitHub** *(in-browser + interactive local labs)*: three areas & snapshots, branches & merging, `.gitignore`, remotes & solo GitHub workflow, Chapter 5 Review.
-6. **Ch 6 · Stage 2 Mixed Practice** *(in-browser)*: blank-canvas multi-concept synthesis problems.
+6. **Ch 6 · Stage 2 Mixed Practice** *(in-browser)*: 5 blank-canvas multi-concept synthesis problems.
 
-### Stage 3 · Projects *(4 independent tracks)*
-1. **Track 1 · Math, Physics & Astrophysics** *(in-browser · tools built, multi-step projects next)*
-   - **Part A · Scientific Computing Tools**: `NumPy` arrays/masks/linear algebra, `Matplotlib` Figure/Axes & error bars, `SciPy` integration, curve fitting & uncertainties, projectile drag ODE, 2-body gravitational orbits, `Astropy` units/constants, Gaia H-R diagram & transit photometry.
-   - **Part B · Multi-Step Open Projects** *(planned)*: 2–3 growing multi-step projects whose final step is open-ended with no single standard answer (cooling curve fit, audio signal FFT spectrum analysis, stellar fusion Gamow window simulation), using synthetic or small bundled sample data (never personal raw research data).
-2. **Track 3 · Data Analysis & Visualization** *(in-browser · planned next after Track 1 projects)*: `pandas` cleaning, filtering, grouping, joining, and multi-chart `Matplotlib` analysis on non-physics datasets.
-3. **Track 2 · Games** *(local in `my-projects/` · planned)*: 2048 → Conway's Game of Life → 2D Space Shooter (terminal logic first, then `pygame`).
-4. **Track 4 · Web Scraping & Automation** *(local in `my-projects/` · planned)*: HTTP & public JSON APIs → `requests` + `BeautifulSoup` (with rate-limit/compliance boundaries) → local automation scripts.
+### Stage 3 · Projects *(4 independent tracks · complete)*
+1. **Track 1 · Math, Physics & Astrophysics** *(in-browser)*
+   - **Part A · Scientific Computing Tools**: how Pyodide runs C-backed libraries locally via WebAssembly (and when to use a local `venv`), `NumPy` arrays/masks/linear algebra, `Matplotlib` Figure/Axes & error bars, `SciPy` integration, curve fitting & uncertainties, projectile drag ODE, 2-body gravitational orbits, `Astropy` units/constants, Gaia H-R diagram & transit photometry.
+   - **Part B · Multi-Step Open Projects**: three multi-step projects with `Open Exploration` cards and no single right answer—Thermal Cooling Curve Pipeline, Acoustic FFT Spectrum Analyzer, and Stellar Fusion Gamow Window—using synthetic/bundled data.
+2. **Track 2 · Data Analysis & Visualization** *(in-browser)*: `pandas` `Series`/`DataFrame` & CSV loading, filtering/`.loc`/`.iloc`/missing data, derived columns/sorting/stats, `groupby` aggregations, `merge` & `pivot_table`, and the Urban Transit & Weather Investigation capstone (`Open Exploration`).
+3. **Track 3 · Games** *(browser-tested engines + local terminal/`pygame` labs)*: 2048 grid engine, Conway's Game of Life (double-buffered grids), game loop/delta-time (`dt`)/AABB collisions, and the 2D Space Shooter Engine project (`Open Exploration`).
+4. **Track 4 · Web Scraping & Automation** *(browser-tested engines + local `requests`/`BeautifulSoup`/CLI labs)*: HTTP status codes & JSON APIs, HTML DOM trees & ethical scraping (`robots.txt`, rate limits), dry-run batch file organization & Markdown reports, and the Fetch-Clean-Report Pipeline project (`Open Exploration`).
 
-## 5. Execution Roadmap
+## 5. Completed Overhaul Summary
 
-1. **Phase 1 (Current)**: Unify docs, compress `CHANGELOG.md`, upgrade `tools/verify.py` (skip missing optional scientific packages, formula-aware word counting, long-sentence diagnostics), and add `tools/export_book.py` for continuous Markdown review.
-2. **Phase 2 (Batch-by-batch, 1 chapter at a time)**: Refactor Stage 2 into 1-concept-per-lesson with lead-in transitions, non-spoiling specs, Recursion + `collections`, Ch 2–5 reviews, Stage 2 Mixed Practice, legacy lesson-ID migration, and tone cleanup; export each chapter for review before moving to the next.
-3. **Phase 3**: Add interactive `lab` blocks (copyable commands, expected output, completion checkbox) and upgrade Stage 2 Ch 4–5 labs (splitting `js/app.js` cleanly by feature along the way).
-4. **Phase 4**: Integrate pinned KaTeX (verified in Paper & Obsidian), de-densify Stage 3 Track 1 Part A, and add Part B (2–3 true multi-step open-ended scientific projects with synthetic/bundled sample data).
-5. **Phase 5**: Build Stage 3 Track 3 (`pandas` Data Analysis in-browser), then Track 2 (Games) and Track 4 (Web Scraping & Automation).
+All five planned overhaul phases are complete:
+1. **Phase 1**: Unified docs, compact changelog, upgraded `tools/verify.py` (optional-package skip, formula-aware word budget, `--strict-style` sentence-length check), and added `tools/export_book.py`.
+2. **Phase 2**: Refactored Stage 2 Ch 1–5 to 1 concept per lesson with lead-in transitions, non-spoiling specs, `collections`, Recursion, Ch 2–5 Reviews, Stage 2 Ch 6 Mixed Practice, and versioned `localStorage` lesson-ID migrations (`STATE_VERSION = 3`).
+3. **Phase 3**: Extracted `js/renderers.js` and added interactive local `lab` blocks (per-step copy buttons, expected outputs, progress-tracked checkboxes) across Stage 2 Ch 4–5 and Stage 3 Tracks 3–4.
+4. **Phase 4**: Integrated pinned KaTeX `0.16.11` (verified in Paper & Obsidian), de-densified Stage 3 Track 1 Part A (including a Pyodide/WebAssembly vs. local `venv` introduction), and built Part B (3 multi-step open scientific projects).
+5. **Phase 5**: Built Stage 3 Track 2 (`pandas` Data Analysis, verified live in Pyodide), Track 3 (Games), Track 4 (Web Scraping & Automation), and completed a full-site Stage 1–3 style, KaTeX, and visual polish pass.

@@ -1,6 +1,7 @@
-/* Stage 2 · Chapter 4: Modules, Terminal & venv (s2-4.1 to s2-4.4) */
+/* Stage 2 · Chapter 4: Modules, Terminal, venv & Testing (s2-4.1 to s2-4.7) */
 
 export const S2_CH4_LESSONS = [
+  /* ------------------------------------------------------------------ 4.1 */
   {
     id: "s2-4.1",
     chapterId: "s2-ch4",
@@ -10,11 +11,15 @@ export const S2_CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why split a program across multiple <code>.py</code> files?</strong> Putting 500 lines of physics equations, file parsing, and plotting into one file makes it hard to read and impossible to reuse in your next project. In Python, <em>every</em> <code>.py</code> file is already a <strong>module</strong>—any other file in the same project can load its functions and constants with <code>import</code>."
+        html: "Putting 500 lines of physics equations, file parsing, and plotting into one file makes code hard to read and hard to reuse. In Python, every <code>.py</code> file is already a <strong>module</strong> whose functions and constants any other file can load with <code>import</code>."
       },
       {
         type: "p",
-        html: "When Python executes <code>import units</code>, it does three steps: (1) searches the folders in <code>sys.path</code> (your script's folder, then Python's built-in <strong>standard library</strong> like <code>math</code>/<code>csv</code>, then separately installed <strong>third-party packages</strong> like <code>numpy</code>), (2) runs <code>units.py</code> top-to-bottom <em>once</em> and caches it in <code>sys.modules</code>, and (3) binds <code>units</code> in your file:"
+        html: "When Python executes <code>import units</code>, it searches the folders listed in <code>sys.path</code>: your script's folder, then Python's built-in <strong>standard library</strong> (such as <code>math</code> and <code>csv</code>), then installed <strong>third-party packages</strong> (such as <code>numpy</code>)."
+      },
+      {
+        type: "p",
+        html: "Once found, Python executes <code>units.py</code> top to bottom once, caches the resulting module object in <code>sys.modules</code>, and binds the name <code>units</code> in your file:"
       },
       {
         type: "code",
@@ -26,21 +31,25 @@ export const S2_CH4_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Three import forms — and when to use each:</strong>"
+        html: "Three import forms cover almost every case:"
       },
       {
         type: "table",
-        headers: ["Syntax", "How you call it", "Best used when"],
+        headers: ["Syntax", "How you call it", "When to prefer it"],
         rows: [
-          ["import units", "units.au_to_km(1)", "Default choice: always clear which module owns a name"],
-          ["from units import au_to_km", "au_to_km(1)", "You call one or two specific helpers frequently"],
-          ["import numpy as np", "np.linspace(0, 1, 5)", "Long package name with a standard community alias"]
+          ["import units", "units.au_to_km(1)", "Default: always clear which module owns each name"],
+          ["from units import au_to_km", "au_to_km(1)", "You call one or two specific helpers often"],
+          ["import numpy as np", "np.linspace(0, 1, 5)", "Long library name with a standard short alias"]
         ]
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Two common multi-file bugs:</strong> First, never name your own file the same as a standard library module (like <code>random.py</code> or <code>math.py</code>)—because Python searches your project folder <em>first</em> in <code>sys.path</code>, your file will shadow the real standard library! Second, avoid <code>from mod import *</code> because it dumps unknown names into your file and hides where bugs come from."
+        html: "Watch two multi-file pitfalls. Never name your own file after a standard module (like <code>random.py</code> or <code>math.py</code>)—because your script's folder comes first in <code>sys.path</code>, your file shadows the real standard library."
+      },
+      {
+        type: "p",
+        html: "Also avoid <code>from mod import *</code>, which dumps every name into your file and hides where bugs came from:"
       },
       {
         type: "code",
@@ -52,7 +61,7 @@ export const S2_CH4_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Check how <code>sys.modules</code> caching behaves if two files both write <code>import config</code>:"
+        html: "Trace how <code>sys.modules</code> caching behaves when a module is imported twice:"
       },
       {
         type: "predict",
@@ -62,16 +71,16 @@ export const S2_CH4_LESSONS = [
         options: ["loaded\n1", "loaded\nloaded\n1", "1", "Error"],
         correctIndex: 0,
         verify: false,
-        explanation: "Python executes <code>counter.py</code> only on the first <code>import</code> and caches it in <code>sys.modules</code>; the second <code>import counter</code> reuses the cached module immediately."
+        explanation: "Python runs <code>counter.py</code> only on the first <code>import</code> and caches it in <code>sys.modules</code>; the second import reuses the cached module."
       }
     ],
     task: {
       title: "Use a Local Physics Module",
-      prompt: "A companion module <code>astro_math.py</code> sits alongside your code. Import it and use its functions to build a planetary report.",
+      prompt: "A companion module <code>astro_math.py</code> sits alongside your script. Import its helpers to build a formatted planet summary.",
       specs: [
-        "Inspect the preloaded <code>astro_math.py</code> below (it provides <code>escape_speed_kms(mass_kg, radius_m)</code> and <code>orbital_period_yr(a_au)</code>).",
-        "Import <code>astro_math</code> in your script.",
-        "Define <code>planet_summary(name, mass_kg, radius_m, a_au)</code> returning <code>f\"{name}: v_esc={v:.2f} km/s, T={T:.2f} yr\"</code> by calling the functions from <code>astro_math</code>."
+        "Inspect the preloaded <code>astro_math.py</code> below to see its exported functions and signatures.",
+        "Define <code>planet_summary(name, mass_kg, radius_m, a_au)</code> returning <code>\"&lt;name&gt;: v_esc=&lt;v&gt; km/s, T=&lt;T&gt; yr\"</code> with both numbers formatted to 2 decimal places.",
+        "Compute both numbers by calling the functions in <code>astro_math</code> rather than retyping formulas."
       ],
       starterCode: "",
       usesInput: false,
@@ -101,13 +110,12 @@ export const S2_CH4_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Start with <code>import astro_math</code> (or <code>from astro_math import escape_speed_kms, orbital_period_yr</code>).",
-        "Format both floats to 2 decimal places with <code>:.2f</code>."
+        "Start with <code>import astro_math</code>, then call <code>astro_math.escape_speed_kms(mass_kg, radius_m)</code> and <code>astro_math.orbital_period_yr(a_au)</code>."
       ],
       solution: {
         code: "import astro_math\n\n\ndef planet_summary(name, mass_kg, radius_m, a_au):\n    v = astro_math.escape_speed_kms(mass_kg, radius_m)\n    t = astro_math.orbital_period_yr(a_au)\n    return f\"{name}: v_esc={v:.2f} km/s, T={t:.2f} yr\"",
         explain: [
-          "Keeping physics formulas in <code>astro_math.py</code> lets any script reuse them without duplicating equations."
+          "Separating physics formulas into <code>astro_math.py</code> lets multiple scripts share one tested implementation."
         ]
       },
       sampleFiles: {
@@ -117,6 +125,7 @@ export const S2_CH4_LESSONS = [
     variant: null
   },
 
+  /* ------------------------------------------------------------------ 4.2 */
   {
     id: "s2-4.2",
     chapterId: "s2-ch4",
@@ -126,27 +135,27 @@ export const S2_CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>The mystery line every Python programmer sees:</strong> Why do real Python files end with <code>if __name__ == \"__main__\":</code>? Remember from 4.1 that importing a file executes all its top-level code. If <code>converter.py</code> has <code>print(c_to_k(25))</code> sitting at the bottom, importing <code>converter</code> from another script unexpectedly prints <code>298.15</code>!"
+        html: "Because <code>import</code> executes top-level code in a module, leaving test <code>print()</code> lines at the bottom of <code>converter.py</code> prints unexpected text every time another file imports it."
       },
       {
         type: "p",
-        html: "Python solves this by setting a built-in variable <strong><code>__name__</code></strong> on every file automatically: when you run a file directly (<code>python3 converter.py</code>), Python sets <code>__name__ = \"__main__\"</code>. When another file imports it, Python sets <code>__name__ = \"converter\"</code> (the module's filename):"
+        html: "Python automatically sets a variable named <code>__name__</code> in every file. When you run a file directly, <code>__name__</code> is <code>\"__main__\"</code>; when another file imports it, <code>__name__</code> is the module's filename:"
       },
       {
         type: "code",
         code: "import helper_demo\n\nprint(\"Inside main script, __name__ is:\", __name__)\nprint(\"Inside imported module, __name__ is:\", helper_demo.WHO_AM_I)\nprint(\"Calling imported helper:\", helper_demo.double(21))",
         files: {
-          "helper_demo.py": "WHO_AM_I = __name__\n\ndef double(x):\n    return x * 2\n\nif __name__ == \"__main__\":\n    print(\"This demo line ONLY runs when executed directly!\")\n"
+          "helper_demo.py": "WHO_AM_I = __name__\n\ndef double(x):\n    return x * 2\n\nif __name__ == \"__main__\":\n    print(\"This demo line runs only when executed directly\")\n"
         }
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why this pattern is so clean:</strong> Putting demo code or command-line (Terminal) entry points inside <code>if __name__ == \"__main__\":</code> lets a single <code>.py</code> file act as <em>both</em> a runnable script and a quiet, reusable library that tests (like <code>pytest</code>) can import without triggering side effects."
+        html: "Putting script entry points inside <code>if __name__ == \"__main__\":</code> lets one file serve both as a runnable command-line script and as a quiet library that tests can import safely."
       },
       {
         type: "p",
-        html: "<strong>Organizing larger projects into packages:</strong> A <strong>package</strong> is simply a directory of <code>.py</code> modules (optionally containing an <code>__init__.py</code> file). You import from it using dots that mirror the folder tree:"
+        html: "Once a project has several modules, group related files inside a folder called a <strong>package</strong> (usually with an <code>__init__.py</code> file). Dots in an import mirror that folder structure:"
       },
       {
         type: "code",
@@ -159,7 +168,7 @@ export const S2_CH4_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Trace what executes when <code>app.py</code> runs <code>import toolkit</code>:"
+        html: "Trace what prints when another file executes <code>import toolkit</code>:"
       },
       {
         type: "predict",
@@ -168,22 +177,22 @@ export const S2_CH4_LESSONS = [
         options: ["A", "A\nB", "B", "(nothing)"],
         correctIndex: 0,
         verify: false,
-        explanation: "<code>print(\"A\")</code> is unguarded top-level code, so it runs on import. Inside <code>toolkit.py</code>, <code>__name__</code> is <code>\"toolkit\"</code> (not <code>\"__main__\"</code>), so <code>print(\"B\")</code> is skipped."
+        explanation: "<code>print(\"A\")</code> is unguarded top-level code, so it runs on import. Inside <code>toolkit.py</code>, <code>__name__</code> is <code>\"toolkit\"</code>, so <code>print(\"B\")</code> is skipped."
       }
     ],
     task: {
-      title: "Dual-Purpose Module (Importable + Runnable)",
-      prompt: "Write a clean module that defines <code>celsius_to_kelvin(c)</code> and only prints its demo output when executed directly—NOT when imported by another file!",
+      title: "Dual-Purpose Module",
+      prompt: "Write a file that exposes <code>celsius_to_kelvin(c)</code> quietly when imported and prints a demo line only when run directly.",
       specs: [
         "Define <code>celsius_to_kelvin(c)</code> returning <code>c + 273.15</code>.",
-        "Inside <code>if __name__ == \"__main__\":</code>, print <code>25 C = 298.15 K</code> (using your function).",
-        "Check verifies BOTH: running your script prints <code>25 C = 298.15 K</code>, AND importing your code as a module prints <em>nothing</em> while exposing <code>celsius_to_kelvin</code>."
+        "When run directly, print <code>25 C = 298.15 K</code>.",
+        "When imported as a module by another script, print nothing while still exposing <code>celsius_to_kelvin</code>."
       ],
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "Run directly  |  import as module", output: "Prints '25 C = 298.15 K'  |  Prints nothing" }
+        { input: "Run directly  |  Import as module", output: "25 C = 298.15 K  |  (no stdout)" }
       ],
       tests: [
         {
@@ -192,88 +201,222 @@ export const S2_CH4_LESSONS = [
         },
         {
           label: "Importing as a module produces zero stdout and exposes function",
-          testCode: "import io, sys, importlib\nwith open('_student_check_mod.py', 'w', encoding='utf-8') as f:\n    f.write(_user_code)\nimportlib.invalidate_caches()\nbuf = io.StringIO()\nold_out = sys.stdout\nsys.stdout = buf\ntry:\n    mod = importlib.import_module('_student_check_mod')\nfinally:\n    sys.stdout = old_out\n_result = (buf.getvalue().strip(), round(mod.celsius_to_kelvin(0), 2))\nif buf.getvalue().strip():\n    _fail_reason = 'Importing your file printed output! Put print() inside if __name__ == \"__main__\":.'",
+          testCode: "import io, sys, importlib\nwith open('_student_check_mod.py', 'w', encoding='utf-8') as f:\n    f.write(_user_code)\nimportlib.invalidate_caches()\nbuf = io.StringIO()\nold_out = sys.stdout\nsys.stdout = buf\ntry:\n    mod = importlib.import_module('_student_check_mod')\nfinally:\n    sys.stdout = old_out\n_result = (buf.getvalue().strip(), round(mod.celsius_to_kelvin(0), 2))\nif buf.getvalue().strip():\n    _fail_reason = 'Importing your file printed output. Guard print() with if __name__ == \"__main__\":.'",
           expectedReturnPy: "('', 273.15)"
         }
       ],
       astConstraints: [],
       hints: [
-        "Put <code>if __name__ == \"__main__\":</code> at the bottom of your file and indent the <code>print(...)</code> call inside it."
+        "Place the <code>print(...)</code> inside <code>if __name__ == \"__main__\":</code> at the bottom of the file."
       ],
       solution: {
         code: "def celsius_to_kelvin(c):\n    return c + 273.15\n\n\nif __name__ == \"__main__\":\n    k = celsius_to_kelvin(25)\n    print(f\"25 C = {k:.2f} K\")",
         explain: [
-          "Guarding script output with <code>if __name__ == \"__main__\":</code> keeps your module quiet and clean whenever tests or other files import it."
+          "The <code>__name__ == \"__main__\"</code> guard keeps imports free of side effects."
         ]
       }
     },
     variant: null
   },
 
+  /* ------------------------------------------------------------------ 4.3 */
   {
     id: "s2-4.3",
     chapterId: "s2-ch4",
     number: "4.3",
-    title: "Terminal, PATH, venv & pip",
-    pin: "<code>python3 -m venv .venv</code> · <code>source .venv/bin/activate</code> · <code>pip install ...</code>",
+    title: "Terminal & $PATH",
+    pin: "<code>pwd</code> · <code>ls</code> · <code>cd folder</code> · <code>which python3</code> · <code>echo $PATH</code>",
     body: [
       {
         type: "p",
-        html: "<strong>What Terminal, shell, and <code>$PATH</code> are:</strong> Instead of clicking icons in Finder, the <strong>Terminal</strong> lets you control your computer by typing text commands; the program running those commands is the <strong>shell</strong> (<code>zsh</code> on macOS)."
+        html: "Running Python scripts on your own computer happens in the <strong>Terminal</strong>—a text interface where you type commands instead of clicking icons in Finder. The program that reads and runs those commands is called the <strong>shell</strong> (<code>zsh</code> on macOS)."
       },
       {
         type: "p",
-        html: "When you type <code>python3 script.py</code>, the shell checks an <strong>environment variable</strong> (a named shell setting) called <strong><code>PATH</code></strong>—a colon-separated list of folders—from left to right, and runs the first matching program file (<strong>executable</strong>) it finds. Everyday commands: <code>pwd</code> (current folder), <code>ls</code> (list files), <code>cd folder</code> (move into folder), <code>which python3</code> (show which executable <code>PATH</code> found)."
+        html: "Four commands handle daily navigation, and one command reveals which program file (<strong>executable</strong>) the shell will run:"
       },
       {
         type: "table",
-        headers: ["Command", "What it actually does"],
+        headers: ["Command", "What it does"],
         rows: [
-          ["python3 -m venv .venv", "Creates a self-contained folder .venv/ with its own python3 and site-packages/"],
-          ["source .venv/bin/activate", "Prepends .venv/bin to the FRONT of $PATH so python3 and pip use .venv"],
-          ["pip install numpy pytest", "Downloads packages from PyPI (Python's public package index) into the active environment"],
-          ["pip freeze > requirements.txt", "Writes exact installed versions into requirements.txt (> redirects output to a file)"]
+          ["pwd", "Print the full path of your current working folder"],
+          ["ls", "List files and subfolders in the current folder"],
+          ["cd folder  /  cd ..", "Move into a subfolder / move up one folder"],
+          ["which python3", "Show the exact executable path the shell runs for python3"]
         ]
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why virtual environments (<code>venv</code>) are essential:</strong> Without a <code>venv</code>, <code>pip install</code> puts every library into one global folder. Soon Project A needs <code>numpy 1.26</code> while Project B needs <code>numpy 2.0</code>, and installing one breaks the other."
+        html: "When you type <code>python3 script.py</code>, how does the shell know where <code>python3</code> lives? It reads an <strong>environment variable</strong> (a named shell setting) called <strong><code>PATH</code></strong>—a colon-separated list of folders."
       },
       {
         type: "p",
-        html: "A virtual environment is an ordinary directory (<code>.venv/</code>) containing a lightweight link (shortcut) to your Python interpreter plus its own private <code>site-packages/</code> folder for libraries. Activating it puts <code>.venv/bin</code> first in <code>$PATH</code>:"
+        html: "The shell searches those folders strictly from left to right and runs the first matching executable it finds. Watch the exact lookup rule in Python:"
       },
       {
         type: "code",
-        code: "# Simulating how zsh resolves `python3` using $PATH (left-to-right priority)\npath_dirs = [\".venv/bin\", \"/opt/homebrew/bin\", \"/usr/bin\"]\ninstalled = {\n    \".venv/bin\": {\"python3\", \"pip\"},\n    \"/opt/homebrew/bin\": {\"python3\", \"git\", \"node\"},\n    \"/usr/bin\": {\"python3\", \"ls\"},\n}\nfor cmd in [\"python3\", \"git\"]:\n    # next(..., None) returns the first match or None if nothing matches\n    found = next((f\"{d}/{cmd}\" for d in path_dirs if cmd in installed[d]), None)\n    print(cmd, \"->\", found)"
+        code: "# How zsh resolves a command using $PATH (left-to-right priority)\npath_dirs = [\"/opt/homebrew/bin\", \"/usr/bin\"]\ninstalled = {\n    \"/opt/homebrew/bin\": {\"python3\", \"git\"},\n    \"/usr/bin\": {\"python3\", \"ls\"},\n}\nfor cmd in [\"python3\", \"ls\", \"unknown\"]:\n    found = next((f\"{d}/{cmd}\" for d in path_dirs if cmd in installed[d]), None)\n    print(cmd, \"->\", found)"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Your local macOS Lab (in Terminal inside <code>my-projects/</code>; <code>&amp;&amp;</code> runs the next command only if the first succeeds, and <code>&gt;</code> saves output to a file):</strong><br>1. <code>mkdir -p my-projects/demo &amp;&amp; cd my-projects/demo</code><br>2. <code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate</code><br>3. <code>which python3</code> (confirm it points inside <code>.venv/bin/python3</code>)<br>4. <code>pip install pytest &amp;&amp; pip freeze &gt; requirements.txt</code><br>5. Type <code>deactivate</code> when finished."
+        html: "Try these four read-only commands in your own Terminal to see your real working directory and <code>$PATH</code>:"
       },
       {
-        type: "predict",
-        question: "Why does running `source .venv/bin/activate` make `python3` use your virtual environment?",
-        code: "# Before: PATH=/opt/homebrew/bin:/usr/bin\n# After:  PATH=/project/.venv/bin:/opt/homebrew/bin:/usr/bin",
-        options: [
-          "It puts .venv/bin first in $PATH so the shell finds .venv's python3 before the system one",
-          "It uninstalls the system Python temporarily",
-          "It copies your entire macOS disk into .venv",
-          "It uploads your packages to the cloud"
-        ],
-        correctIndex: 0,
-        verify: false,
-        explanation: "The shell searches <code>$PATH</code> from left to right. Putting <code>.venv/bin</code> first redirects <code>python3</code> and <code>pip</code> cleanly to the isolated folder."
+        type: "lab",
+        id: "lab-terminal-path",
+        title: "Inspect Your Shell & $PATH",
+        intro: "Open macOS Terminal and run each command below, comparing your output to the expected pattern.",
+        steps: [
+          {
+            text: "Print your current working folder.",
+            cmd: "pwd",
+            expect: "/Users/<your-username> (or whichever folder Terminal opened in)"
+          },
+          {
+            text: "Check which <code>python3</code> executable your shell finds first, and verify its version.",
+            cmd: "which python3 && python3 --version",
+            expect: "A path like /opt/homebrew/bin/python3 followed by Python 3.x.y"
+          },
+          {
+            text: "Print your shell's <code>$PATH</code> search list (colon-separated folders searched left to right).",
+            cmd: "echo $PATH",
+            expect: "Folders separated by colons, e.g. /opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+          }
+        ]
       }
     ],
     task: {
-      title: "Build a PATH Resolver & requirements.txt Parser",
-      prompt: "Solidify both mental models by implementing two compact utilities: a shell <code>$PATH</code> command resolver and a <code>requirements.txt</code> parser.",
+      title: "Build a $PATH Command Resolver",
+      prompt: "Implement the shell's left-to-right <code>$PATH</code> lookup algorithm in Python.",
       specs: [
-        "Define <code>resolve_cmd(cmd, path_dirs, dir_contents)</code> where <code>path_dirs</code> is a list of directory strings in priority order and <code>dir_contents</code> maps each directory to a set/list of executable names. Return <code>f\"{d}/{cmd}\"</code> for the first directory containing <code>cmd</code>, or <code>None</code> if not found.",
-        "Define <code>parse_requirements(text)</code> that reads lines of a <code>requirements.txt</code> string, skips blank lines and comment lines starting with <code>#</code>, splits <code>pkg==ver</code> lines, and returns <code>{pkg_lower: ver}</code>."
+        "Define <code>resolve_cmd(cmd, path_dirs, dir_contents)</code>.",
+        "<code>path_dirs</code> is a list of directory strings in search order; <code>dir_contents</code> maps directory strings to collections of executable names.",
+        "Return <code>\"&lt;dir&gt;/&lt;cmd&gt;\"</code> for the first directory in <code>path_dirs</code> containing <code>cmd</code>, or <code>None</code> if no directory contains it (handle directories missing from <code>dir_contents</code> without crashing)."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "resolve_cmd('python3', ['/opt/bin', '/usr/bin'], {'/opt/bin': ['python3'], '/usr/bin': ['python3']})", output: "'/opt/bin/python3'" }
+      ],
+      tests: [
+        {
+          label: "Picks earliest directory first",
+          call: "resolve_cmd",
+          args: ["python3", [".venv/bin", "/usr/bin"], { ".venv/bin": ["python3"], "/usr/bin": ["python3", "ls"] }],
+          expectedReturn: ".venv/bin/python3"
+        },
+        {
+          label: "Skips directories missing from dir_contents",
+          call: "resolve_cmd",
+          args: ["ls", ["/empty/dir", "/usr/bin"], { "/usr/bin": ["ls"] }],
+          expectedReturn: "/usr/bin/ls"
+        },
+        {
+          label: "Returns None for unknown command",
+          call: "resolve_cmd",
+          args: ["nonexistent", [".venv/bin", "/usr/bin"], { ".venv/bin": ["python3"], "/usr/bin": ["ls"] }],
+          expectedReturn: null
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "Loop through <code>d in path_dirs</code> and check <code>if cmd in dir_contents.get(d, ()):</code>."
+      ],
+      solution: {
+        code: "def resolve_cmd(cmd, path_dirs, dir_contents):\n    for d in path_dirs:\n        if cmd in dir_contents.get(d, ()):\n            return f\"{d}/{cmd}\"\n    return None",
+        explain: [
+          "Left-to-right scanning explains why placing a virtual environment first in <code>$PATH</code> overrides the system Python."
+        ]
+      }
+    },
+    variant: null
+  },
+
+  /* ------------------------------------------------------------------ 4.4 */
+  {
+    id: "s2-4.4",
+    chapterId: "s2-ch4",
+    number: "4.4",
+    title: "Virtual Environments (venv) & pip",
+    pin: "<code>python3 -m venv &lt;dir&gt;</code> · <code>source &lt;dir&gt;/bin/activate</code> · <code>pip install</code>",
+    body: [
+      {
+        type: "p",
+        html: "If you install every third-party library into one global Python folder, projects eventually collide: Project A needs version 1 of a library while Project B needs version 2."
+      },
+      {
+        type: "p",
+        html: "A <strong>virtual environment</strong> (<code>venv</code>) solves this cleanly. It is an ordinary folder containing a lightweight link to your Python interpreter plus its own private <code>site-packages/</code> directory for libraries. Activating it prepends its <code>bin/</code> folder to the front of <code>$PATH</code>:"
+      },
+      {
+        type: "table",
+        headers: ["Command", "What it does"],
+        rows: [
+          ["python3 -m venv myenv", "Create an isolated environment folder named myenv/"],
+          ["source myenv/bin/activate", "Put myenv/bin first in $PATH so python3 and pip use myenv"],
+          ["pip install pytest", "Download a package from PyPI (Python's package index) into the active venv"],
+          ["pip freeze > requirements.txt", "Save exact installed versions into a text file (> redirects output)"],
+          ["deactivate", "Restore your shell's original $PATH"]
+        ]
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Check why activating a virtual environment changes which <code>python3</code> runs:"
+      },
+      {
+        type: "predict",
+        question: "Why does `source myenv/bin/activate` make `python3` use the virtual environment?",
+        code: "# Before: PATH=/opt/homebrew/bin:/usr/bin\n# After:  PATH=/path/to/myenv/bin:/opt/homebrew/bin:/usr/bin",
+        options: [
+          "It prepends myenv/bin to $PATH so the shell finds myenv's python3 first",
+          "It deletes the system Python temporarily",
+          "It copies your entire disk into myenv",
+          "It requires an internet connection on every run"
+        ],
+        correctIndex: 0,
+        verify: false,
+        explanation: "Because the shell searches <code>$PATH</code> left to right, putting <code>myenv/bin</code> first redirects both <code>python3</code> and <code>pip</code> into that isolated folder."
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Walk through creating, activating, inspecting, and cleaning up a tiny practice environment in your Terminal (<code>&amp;&amp;</code> runs the next command only if the previous one succeeds):"
+      },
+      {
+        type: "lab",
+        id: "lab-venv-pip",
+        title: "Create & Inspect a Temporary venv",
+        intro: "Creating a per-project <code>.venv</code> folder is standard practice, and you can delete the demo folder below right afterward. For long-lived environments shared across projects, store them in one central folder outside any project (such as <code>~/.venvs/&lt;name&gt;</code>) and choose the environment per project in VS Code via <strong>Python: Select Interpreter</strong>.",
+        steps: [
+          {
+            text: "Create a small throwaway environment in <code>/tmp/pyforge-demo-venv</code>.",
+            cmd: "python3 -m venv /tmp/pyforge-demo-venv",
+            expect: "(silent success; creates /tmp/pyforge-demo-venv/)"
+          },
+          {
+            text: "Activate it and check <code>which python3</code> to verify <code>$PATH</code> changed.",
+            cmd: "source /tmp/pyforge-demo-venv/bin/activate && which python3",
+            expect: "/tmp/pyforge-demo-venv/bin/python3 (and your shell prompt shows (pyforge-demo-venv))"
+          },
+          {
+            text: "List installed packages inside the fresh environment, then deactivate and delete the temporary folder.",
+            cmd: "pip list && deactivate && rm -rf /tmp/pyforge-demo-venv",
+            expect: "Shows only pip (fresh isolated environment), then returns to your normal prompt"
+          }
+        ]
+      }
+    ],
+    task: {
+      title: "Parse & Compare requirements.txt",
+      prompt: "Write a parser and version-diff checker for standard <code>requirements.txt</code> files produced by <code>pip freeze</code>.",
+      specs: [
+        "Define <code>parse_requirements(text)</code> reading lines from a <code>requirements.txt</code> string, ignoring blank lines and comment lines starting with <code>#</code>.",
+        "Parse <code>package==version</code> lines and return <code>{package_lower: version}</code> with outer spaces stripped.",
+        "Define <code>version_mismatches(required_text, installed_text)</code> returning a sorted list of lowercased package names from <code>required_text</code> that are missing from <code>installed_text</code> or have a different version."
       ],
       starterCode: "",
       usesInput: false,
@@ -283,64 +426,152 @@ export const S2_CH4_LESSONS = [
       ],
       tests: [
         {
-          label: "PATH lookup picks earliest directory first",
-          call: "resolve_cmd",
-          args: ["python3", [".venv/bin", "/usr/bin"], { ".venv/bin": ["python3"], "/usr/bin": ["python3", "ls"] }],
-          expectedReturn: ".venv/bin/python3"
-        },
-        {
-          label: "PATH lookup returns None for unknown command",
-          call: "resolve_cmd",
-          args: ["nonexistent", [".venv/bin", "/usr/bin"], { ".venv/bin": ["python3"], "/usr/bin": ["ls"] }],
-          expectedReturn: null
-        },
-        {
-          label: "Parses requirements.txt ignoring blanks and comments",
+          label: "Parses requirements ignoring comments and blank lines",
           call: "parse_requirements",
-          args: ["# scientific stack\n\nNumPy==2.0.2\nscipy==1.14.1  \n# test runner\npytest==8.3.2\n"],
+          args: ["# scientific stack\n\nNumPy==2.0.2\nscipy==1.14.1  \n# tests\npytest==8.3.2\n"],
           expectedReturn: { numpy: "2.0.2", scipy: "1.14.1", pytest: "8.3.2" }
+        },
+        {
+          label: "Finds missing and mismatched packages",
+          call: "version_mismatches",
+          args: ["numpy==2.0.2\nscipy==1.14.1\npytest==8.3.0\n", "numpy==2.0.2\nscipy==1.13.0\n"],
+          expectedReturn: ["pytest", "scipy"]
+        },
+        {
+          label: "Returns empty list when environment matches",
+          call: "version_mismatches",
+          args: ["numpy==2.0.2\n", "NumPy==2.0.2\nextra==1.0\n"],
+          expectedReturn: []
         }
       ],
       astConstraints: [],
       hints: [
-        "In <code>resolve_cmd</code>, loop through <code>d in path_dirs</code> and check <code>if cmd in dir_contents.get(d, ()):</code>.",
-        "In <code>parse_requirements</code>, strip each line, skip if empty or starting with <code>\"#\"</code>, split on <code>\"==\"</code>, and lowercase the package name."
+        "Split each non-comment line on <code>\"==\"</code> with <code>line.split(\"==\", 1)</code>.",
+        "In <code>version_mismatches</code>, parse both strings and keep every <code>pkg</code> in <code>req</code> where <code>inst.get(pkg) != ver</code>."
       ],
       solution: {
-        code: "def resolve_cmd(cmd, path_dirs, dir_contents):\n    for d in path_dirs:\n        if cmd in dir_contents.get(d, ()):\n            return f\"{d}/{cmd}\"\n    return None\n\n\ndef parse_requirements(text):\n    deps = {}\n    for raw in text.splitlines():\n        line = raw.strip()\n        if not line or line.startswith(\"#\"):\n            continue\n        if \"==\" in line:\n            pkg, ver = line.split(\"==\", 1)\n            deps[pkg.strip().lower()] = ver.strip()\n    return deps",
+        code: "def parse_requirements(text):\n    deps = {}\n    for raw in text.splitlines():\n        line = raw.strip()\n        if not line or line.startswith(\"#\"):\n            continue\n        if \"==\" in line:\n            pkg, ver = line.split(\"==\", 1)\n            deps[pkg.strip().lower()] = ver.strip()\n    return deps\n\n\ndef version_mismatches(required_text, installed_text):\n    req = parse_requirements(required_text)\n    inst = parse_requirements(installed_text)\n    return sorted(pkg for pkg, ver in req.items() if inst.get(pkg) != ver)",
         explain: [
-          "Once you write the 4-line loop for <code>$PATH</code> lookup yourself, command-not-found and wrong-Python issues in Terminal become immediately transparent."
+          "Comparing pinned versions in <code>requirements.txt</code> against an environment catches version drift before code breaks."
         ]
       }
     },
     variant: null
   },
 
+  /* ------------------------------------------------------------------ 4.5 */
   {
-    id: "s2-4.4",
+    id: "s2-4.5",
     chapterId: "s2-ch4",
-    number: "4.4",
-    title: "VS Code Debugger & pytest Suites",
-    pin: "<code>pytest</code> discovers <code>test_*.py</code> · <code>assert actual == expected</code> · breakpoints pause live frames",
+    number: "4.5",
+    title: "VS Code Breakpoint Debugger",
+    pin: "Breakpoint pauses live execution · <code>Step Over (F10)</code> · <code>Step Into (F11)</code> · inspect Call Stack",
     body: [
       {
         type: "p",
-        html: "<strong>Why a breakpoint debugger beats scattered <code>print()</code> statements:</strong> Printing variables forces you to edit your code, re-run, guess which variable mattered, and clean up prints afterward. A <strong>breakpoint debugger</strong> (in VS Code, click in the left margin next to a line number to place a red dot, then choose <em>Debug Python File</em>) pauses Python <em>in place</em> so you can inspect every local variable and the full call stack live—just like PyForge's <strong>Step</strong> button."
+        html: "Adding temporary <code>print()</code> lines forces you to edit your code, re-run, guess which variable mattered, and clean up prints afterward. When a bug hides inside a loop or nested function calls, guessing gets slow."
+      },
+      {
+        type: "p",
+        html: "A <strong>breakpoint debugger</strong> pauses Python right on the line you choose—just like PyForge's <strong>Step</strong> button—so you can inspect every local variable and the live <strong>call stack</strong> (the chain of active function calls) without modifying code:"
       },
       {
         type: "table",
         headers: ["Debugger control", "What it does"],
         rows: [
           ["Continue (F5)", "Run normally until the next breakpoint"],
-          ["Step Over (F10)", "Run the current line as one step (do not dive inside helper calls)"],
-          ["Step Into (F11)", "Jump inside the function being called on this line"],
-          ["Call Stack", "Shows the chain of active function calls that reached this line"]
+          ["Step Over (F10)", "Run the current line as one step without entering helper calls"],
+          ["Step Into (F11)", "Jump inside the function being called on the current line"],
+          ["Step Out (Shift+F11)", "Finish the current function and return to its caller"]
         ]
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>How <code>pytest</code> works under the hood:</strong> In a real project, you keep tests in separate <code>test_*.py</code> files (for example <code>test_physics.py</code>) containing functions named <code>test_*()</code>. When you run <code>pytest</code> in your terminal, it automatically imports every <code>test_*.py</code> file, calls every <code>test_*()</code> function one by one inside a <code>try/except</code>, catches any <code>AssertionError</code> or crash, and prints a clean pass/fail summary!"
+        html: "Check which stepping button keeps you focused at the right level of detail:"
+      },
+      {
+        type: "predict",
+        question: "Paused on `y = compute(x)`, you trust `compute()` is bug-free and want to move straight to `z = format_out(y)`. Which button do you press?",
+        code: "x = load_data()\ny = compute(x)   # <-- paused here\nz = format_out(y)",
+        options: ["Step Over", "Step Into", "Step Out", "Restart"],
+        correctIndex: 0,
+        verify: false,
+        explanation: "<strong>Step Over</strong> runs <code>compute(x)</code> to completion and pauses on <code>z = format_out(y)</code>; <strong>Step Into</strong> would jump inside <code>compute</code>'s first line."
+      },
+      { type: "break" },
+      {
+        type: "lab",
+        id: "lab-vscode-debugger",
+        title: "Pause & Inspect a Loop in VS Code",
+        intro: "Practice setting a real breakpoint in VS Code on any small script in your local workspace.",
+        steps: [
+          {
+            text: "Create a scratch file <code>debug_demo.py</code> with a short loop, then open it in VS Code.",
+            cmd: "printf 'total = 0\\nfor x in [2, 4, 6]:\\n    total += x\\nprint(total)\\n' > /tmp/debug_demo.py && code /tmp/debug_demo.py",
+            expect: "Opens /tmp/debug_demo.py in VS Code"
+          },
+          {
+            text: "Click in the left margin next to line 3 (<code>total += x</code>) to place a red breakpoint dot, then click the play menu at top right and choose <strong>Python Debugger: Debug Python File</strong>.",
+            expect: "Execution pauses on line 3; the left Variables panel displays x = 2 and total = 0"
+          },
+          {
+            text: "Press <strong>Continue (F5)</strong> twice to watch <code>x</code> and <code>total</code> update each pass, then remove the scratch file when done.",
+            cmd: "rm -f /tmp/debug_demo.py",
+            expect: "total updates 0 -> 2 -> 6 -> 12 without adding a single print()"
+          }
+        ]
+      }
+    ],
+    task: {
+      title: "Trace & Fix Two Subtle Loop Bugs",
+      prompt: "The starter code in the editor aims to compute a moving average over consecutive windows of length <code>k</code>, but contains two subtle bugs. Click <strong>Step</strong> (just like a debugger) to watch the variables line by line, then fix both bugs.",
+      specs: [
+        "<code>moving_average(values, k)</code> returns a list of averages of every contiguous window of length <code>k</code>, each rounded to 2 decimal places.",
+        "Raise <code>ValueError</code> if <code>k &lt;= 0</code> or <code>k &gt; len(values)</code>.",
+        "The result for a list of length <code>n</code> must have length <code>n - k + 1</code>."
+      ],
+      starterCode: "def moving_average(values, k):\n    if k <= 0 or k > len(values):\n        raise ValueError(\"invalid window size\")\n    out = []\n    for i in range(len(values) - k):\n        window = values[i : i + k]\n        out.append(round(sum(window) / len(values), 2))\n    return out\n",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "moving_average([10, 20, 30, 40], 2)", output: "[15.0, 25.0, 35.0]" }
+      ],
+      tests: [
+        { label: "Window size 2 includes final window", call: "moving_average", args: [[10, 20, 30, 40], 2], expectedReturn: [15.0, 25.0, 35.0] },
+        { label: "Window size equals list length", call: "moving_average", args: [[2, 4, 6], 3], expectedReturn: [4.0] },
+        { label: "Invalid k raises ValueError", call: "moving_average", args: [[1, 2], 3], expectedException: "ValueError" }
+      ],
+      astConstraints: [],
+      hints: [
+        "Bug 1 (off-by-one): <code>range(len(values) - k)</code> stops one window too early; use <code>len(values) - k + 1</code>.",
+        "Bug 2 (wrong denominator): divide <code>sum(window)</code> by <code>k</code>, not by <code>len(values)</code>."
+      ],
+      solution: {
+        code: "def moving_average(values, k):\n    if k <= 0 or k > len(values):\n        raise ValueError(\"invalid window size\")\n    out = []\n    for i in range(len(values) - k + 1):\n        window = values[i : i + k]\n        out.append(round(sum(window) / k, 2))\n    return out",
+        explain: [
+          "Stepping through one call exposes both the missing final window and the wrong divisor immediately."
+        ]
+      }
+    },
+    variant: null
+  },
+
+  /* ------------------------------------------------------------------ 4.6 */
+  {
+    id: "s2-4.6",
+    chapterId: "s2-ch4",
+    number: "4.6",
+    title: "Testing Suites with pytest",
+    pin: "<code>pytest</code> discovers <code>test_*.py</code> · <code>def test_*(): assert ...</code> · <code>pytest.raises(ValueError)</code>",
+    body: [
+      {
+        type: "p",
+        html: "In Chapter 3 you wrote <code>test_*()</code> functions using <code>assert</code> and called them manually. Once a project grows to ten modules, calling every test function by hand—and stopping on the very first failure—gets tedious."
+      },
+      {
+        type: "p",
+        html: "<code>pytest</code> is Python's standard test runner. When you run <code>pytest</code> in Terminal, it automatically finds every <code>test_*.py</code> file, calls every <code>test_*()</code> function inside a <code>try/except</code>, catches failures without aborting remaining tests, and prints a full summary:"
       },
       {
         type: "code",
@@ -349,26 +580,39 @@ export const S2_CH4_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Notice how testing an expected exception works in <code>pytest</code>: you verify that bad input actually triggers <code>ValueError</code> (in local <code>pytest</code> you write <code>with pytest.raises(ValueError): ...</code>). Check this tracing question:"
+        html: "In local <code>pytest</code> files, testing an expected exception is one clean block: <code>with pytest.raises(ValueError): gravity_force(-1, 1, 1)</code>. Notice that test runners distinguish two failure kinds: a failed expectation (<code>AssertionError</code>) versus an unexpected crash (such as <code>ZeroDivisionError</code>)."
       },
       {
-        type: "predict",
-        question: "In a VS Code debugger, you are paused on `y = compute(x)` and you trust `compute()` is bug-free. Which step button moves to the next line without entering `compute()`?",
-        code: "x = load_data()\ny = compute(x)   # <-- paused here\nz = format_out(y)",
-        options: ["Step Over", "Step Into", "Step Out", "Restart"],
-        correctIndex: 0,
-        verify: false,
-        explanation: "<strong>Step Over</strong> executes <code>compute(x)</code> completely and pauses on <code>z = format_out(y)</code>; <strong>Step Into</strong> would dive inside <code>compute</code>'s first line."
+        type: "lab",
+        id: "lab-pytest-run",
+        title: "Run pytest on a Real Test File",
+        intro: "If <code>pytest</code> is installed in an active virtual environment (or installable with <code>pip install pytest</code>), try running it on a real <code>test_*.py</code> file.",
+        steps: [
+          {
+            text: "Create a temporary test file containing one passing test and one failing test.",
+            cmd: "printf 'def test_add():\\n    assert 2 + 2 == 4\\n\\ndef test_edge():\\n    assert 10 // 3 == 3\\n' > /tmp/test_demo_pf.py",
+            expect: "Creates /tmp/test_demo_pf.py"
+          },
+          {
+            text: "Run <code>pytest</code> on that file (or <code>python3 -m pytest</code> inside your venv).",
+            cmd: "pytest /tmp/test_demo_pf.py",
+            expect: "2 passed in 0.01s"
+          },
+          {
+            text: "Clean up the temporary test file.",
+            cmd: "rm -f /tmp/test_demo_pf.py",
+            expect: "(file removed)"
+          }
+        ]
       }
     ],
     task: {
       title: "Build a Mini pytest Runner",
-      prompt: "Write <code>run_suite(test_funcs)</code> that runs a list of zero-argument test functions and categorizes each as passed, failed (<code>AssertionError</code>), or errored (any other exception).",
+      prompt: "Write <code>run_suite(test_funcs)</code> that executes a list of zero-argument test functions and categorizes every outcome.",
       specs: [
-        "Define <code>run_suite(test_funcs)</code> accepting a list of callables.",
-        "Call each function inside <code>try / except</code>.",
-        "Return a dictionary <code>{\"passed\": [...], \"failed\": [...], \"errors\": [...]}</code> containing the <code>fn.__name__</code> strings in execution order.",
-        "An <code>AssertionError</code> goes into <code>\"failed\"</code>; any other <code>Exception</code> goes into <code>\"errors\"</code>; returning without raising goes into <code>\"passed\"</code>."
+        "Call each function in <code>test_funcs</code> in order without letting one failure stop later tests.",
+        "Return a dictionary <code>{\"passed\": [...], \"failed\": [...], \"errors\": [...]}</code> storing each function's <code>__name__</code> string in execution order.",
+        "Place functions raising <code>AssertionError</code> in <code>\"failed\"</code>, functions raising any other <code>Exception</code> in <code>\"errors\"</code>, and functions returning normally in <code>\"passed\"</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -393,13 +637,72 @@ export const S2_CH4_LESSONS = [
         { kind: "require_node", node: "Try", message: "Catch exceptions with try/except." }
       ],
       hints: [
-        "Put <code>except AssertionError:</code> BEFORE <code>except Exception:</code> (because <code>AssertionError</code> is a subclass of <code>Exception</code>!)."
+        "Catch <code>except AssertionError:</code> before <code>except Exception:</code> because <code>AssertionError</code> is a subclass of <code>Exception</code>."
       ],
       solution: {
         code: "def run_suite(test_funcs):\n    report = {\"passed\": [], \"failed\": [], \"errors\": []}\n    for fn in test_funcs:\n        try:\n            fn()\n            report[\"passed\"].append(fn.__name__)\n        except AssertionError:\n            report[\"failed\"].append(fn.__name__)\n        except Exception:\n            report[\"errors\"].append(fn.__name__)\n    return report",
         explain: [
-          "Catching <code>AssertionError</code> before general <code>Exception</code> distinguishes a failed test expectation from an unexpected runtime crash—the exact split real test runners report."
+          "Separating <code>AssertionError</code> from other exceptions mirrors how <code>pytest</code> separates test failures from runtime crashes."
         ]
+      }
+    },
+    variant: null
+  },
+
+  /* ------------------------------------------------------------------ 4.7 */
+  {
+    id: "s2-4.7",
+    chapterId: "s2-ch4",
+    number: "4.7",
+    title: "Chapter 4 Review",
+    body: [],
+    task: {
+      title: "Import, Validate & Guard a Metrics Script",
+      prompt: "Import helper functions from the preloaded package <code>metrics/calc.py</code>, expose a summary function quietly on import, and print a demo report only when run directly.",
+      specs: [
+        "Inspect the preloaded <code>metrics/calc.py</code> (contains <code>mean(xs)</code> and <code>spread(xs)</code>).",
+        "Define <code>report_line(label, values)</code> raising <code>ValueError</code> on empty <code>values</code> and otherwise returning <code>\"&lt;label&gt;: mean=&lt;m&gt;, spread=&lt;s&gt;\"</code> with both values formatted to 2 decimal places.",
+        "When executed directly (not when imported), print <code>report_line(\"Lab\", [10, 14, 16])</code>."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "report_line('Lab', [10, 14, 16])", output: "'Lab: mean=13.33, spread=6.00'" }
+      ],
+      tests: [
+        {
+          label: "Running directly prints expected report line",
+          files: {
+            "metrics/__init__.py": "",
+            "metrics/calc.py": "def mean(xs):\n    return sum(xs) / len(xs)\n\ndef spread(xs):\n    return max(xs) - min(xs)\n"
+          },
+          expected: "Lab: mean=13.33, spread=6.00"
+        },
+        {
+          label: "Importing prints nothing and rejects empty values",
+          files: {
+            "metrics/__init__.py": "",
+            "metrics/calc.py": "def mean(xs):\n    return sum(xs) / len(xs)\n\ndef spread(xs):\n    return max(xs) - min(xs)\n"
+          },
+          testCode: "import io, sys, importlib\nwith open('_s2_ch4_rev_mod.py', 'w', encoding='utf-8') as f:\n    f.write(_user_code)\nimportlib.invalidate_caches()\nbuf = io.StringIO()\nold = sys.stdout\nsys.stdout = buf\ntry:\n    mod = importlib.import_module('_s2_ch4_rev_mod')\nfinally:\n    sys.stdout = old\nraised = False\ntry:\n    mod.report_line('X', [])\nexcept ValueError:\n    raised = True\n_result = (buf.getvalue().strip(), mod.report_line('A', [2, 6]), raised)",
+          expectedReturnPy: "('', 'A: mean=4.00, spread=4.00', True)"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "Import with <code>from metrics.calc import mean, spread</code>.",
+        "Guard the demo <code>print(...)</code> inside <code>if __name__ == \"__main__\":</code>."
+      ],
+      solution: {
+        code: "from metrics.calc import mean, spread\n\n\ndef report_line(label, values):\n    if not values:\n        raise ValueError(\"values cannot be empty\")\n    return f\"{label}: mean={mean(values):.2f}, spread={spread(values):.2f}\"\n\n\nif __name__ == \"__main__\":\n    print(report_line(\"Lab\", [10, 14, 16]))",
+        explain: [
+          "Combining package imports, input validation, and the <code>__main__</code> guard produces clean, testable multi-file scripts."
+        ]
+      },
+      sampleFiles: {
+        "metrics/__init__.py": "",
+        "metrics/calc.py": "def mean(xs):\n    return sum(xs) / len(xs)\n\ndef spread(xs):\n    return max(xs) - min(xs)\n"
       }
     },
     variant: null

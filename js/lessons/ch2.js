@@ -10,7 +10,7 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do programs need conditionals?</strong> In Chapter 1, every line in your file ran every single time. Real programs have to react to data — warning you only when a battery is low, or rejecting an invalid password."
+        html: "In Chapter 1, every line in your file ran every single time. Real programs have to react to data — warning you only when a battery is low, or rejecting an invalid password."
       },
       {
         type: "p",
@@ -120,7 +120,7 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do we need <code>elif</code> instead of several separate <code>if</code> statements?</strong> Suppose a score of <code>95</code> should earn only an <code>A</code>. If you wrote separate <code>if score &gt;= 90:</code> and <code>if score &gt;= 80:</code> statements, <em>both</em> would be True and Python would print both <code>A</code> and <code>B</code>."
+        html: "Suppose a score of <code>95</code> should earn only an <code>A</code>. If you wrote separate <code>if score &gt;= 90:</code> and <code>if score &gt;= 80:</code> statements, <em>both</em> conditions would be True and Python would print both <code>A</code> and <code>B</code>."
       },
       {
         type: "p",
@@ -314,7 +314,7 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do we clean text before comparing?</strong> To Python, <code>\"YES\"</code>, <code>\"yes \"</code>, and <code>\"yes\"</code> are three completely different strings. Real users add accidental spaces or capital letters all the time."
+        html: "To Python, <code>\"YES\"</code>, <code>\"yes \"</code>, and <code>\"yes\"</code> are three different strings. Real users add accidental spaces or capital letters all the time, so programs clean text before comparing."
       },
       {
         type: "p",
@@ -327,12 +327,16 @@ export const CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>What is truthiness?</strong> You do not always need <code>==</code> inside an <code>if</code>. Python treats empty or zero values — <code>False</code>, <code>0</code>, <code>0.0</code>, empty text <code>\"\"</code>, <code>None</code> (\"no value\", covered in Ch 3), and empty collections (<code>[]</code>, <code>{}</code>, covered in Ch 5–6) — as <code>False</code> (<strong>falsy</strong>), and every non-empty string (even <code>\"no\"</code> or <code>\"0\"</code>) as <code>True</code> (<strong>truthy</strong>). That is why <code>if not cmd:</code> tests cleanly for an empty string."
+        html: "You do not always need <code>==</code> inside an <code>if</code> because Python evaluates every value for <strong>truthiness</strong>. Empty or zero values act as <code>False</code> (<strong>falsy</strong>): <code>False</code>, <code>0</code>, <code>0.0</code>, <code>\"\"</code>, <code>None</code> (\"no value\", Ch 3), and empty collections (<code>[]</code>, <code>{}</code>, Ch 5–6)."
+      },
+      {
+        type: "p",
+        html: "Every non-empty string — even <code>\"no\"</code> or <code>\"0\"</code> — acts as <code>True</code> (<strong>truthy</strong>). That is why <code>if not cmd:</code> tests cleanly for an empty string."
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Watch out for a classic beginner trap:</strong> writing <code>if cmd == \"start\" or \"s\":</code> does <em>not</em> mean \"cmd is start or s\". Python groups it as <code>(cmd == \"start\") or \"s\"</code>, and because <code>\"s\"</code> is non-empty (truthy), the condition is <strong>always True</strong>! Always write <code>cmd in (\"start\", \"s\")</code> instead."
+        html: "Watch out for a common trap: writing <code>if cmd == \"start\" or \"s\":</code> does <em>not</em> check whether <code>cmd</code> equals either word. Python groups it as <code>(cmd == \"start\") or \"s\"</code>, and because <code>\"s\"</code> is truthy, the condition is always True. Write <code>cmd in (\"start\", \"s\")</code> instead."
       },
       {
         type: "predict",

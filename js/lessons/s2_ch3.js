@@ -1,6 +1,7 @@
-/* Stage 2 · Chapter 3: OOP, Debugging & Efficiency (s2-3.1 to s2-3.5) */
+/* Stage 2 · Chapter 3: OOP, Debugging & Efficiency (s2-3.1 to s2-3.7) */
 
 export const S2_CH3_LESSONS = [
+  /* ------------------------------------------------------------------ 3.1 */
   {
     id: "s2-3.1",
     chapterId: "s2-ch3",
@@ -10,7 +11,11 @@ export const S2_CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why plain Stage 1 classes fall short in larger programs:</strong> Every Python class starts with two built-in defaults: <code>==</code> compares <strong>memory identity</strong> (whether two variables point to the same object, like <code>is</code>) rather than field values, and printing a list of instances displays unreadable addresses like <code>&lt;PlainStar object at 0x...&gt;</code>:"
+        html: "In Stage 1 you built basic classes with <code>__init__</code> and <code>__str__</code>. As soon as you compare two instances or print a list of objects, two defaults get in the way."
+      },
+      {
+        type: "p",
+        html: "By default, <code>a == b</code> checks whether two names point to the exact same object in memory, not whether their fields match. Printing a list of objects also displays memory addresses like <code>&lt;PlainStar object at 0x...&gt;</code>:"
       },
       {
         type: "code",
@@ -19,7 +24,11 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Customizing Python's protocols with dunder methods:</strong> Python delegates operators and built-ins to double-underscore methods. <code>__repr__(self)</code> defines the unambiguous display used in lists and debuggers (<code>{self.name!r}</code> wraps strings in quotes via <code>repr()</code>). <code>__eq__(self, other)</code> defines <code>a == b</code>, using built-in <code>isinstance(other, Star)</code> to verify <code>other</code> is a <code>Star</code>:"
+        html: "Python delegates built-in behaviors to double-underscore methods on your class. Defining <code>__repr__(self)</code> controls how an object displays inside lists and debuggers (<code>{self.name!r}</code> formats a string with quotes via <code>repr()</code>)."
+      },
+      {
+        type: "p",
+        html: "Defining <code>__eq__(self, other)</code> controls what <code>a == b</code> returns. Use built-in <code>isinstance(other, Star)</code> to check that <code>other</code> is a <code>Star</code> before reading its fields:"
       },
       {
         type: "code",
@@ -28,7 +37,11 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>How decorators (<code>@name</code>) work from first principles:</strong> Because functions and classes are ordinary objects, you can pass a class into a function and return the updated class. Writing <code>@wrap</code> directly above <code>class C:</code> or <code>def f():</code> is shorthand that makes Python run <strong><code>C = wrap(C)</code></strong> right after creating <code>C</code>:"
+        html: "Writing <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code> by hand for every data class is repetitive. To see how Python automates it, you first need one small feature called a <strong>decorator</strong>."
+      },
+      {
+        type: "p",
+        html: "Because classes and functions are ordinary objects, you can pass a class into a helper function and get back a modified class. Writing <code>@wrap</code> directly above <code>class C:</code> makes Python run <code>C = wrap(C)</code> right after creating <code>C</code>:"
       },
       {
         type: "code",
@@ -37,7 +50,7 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Now <code>@dataclass</code> is completely transparent:</strong> <code>dataclass</code> is a built-in function that takes your class, reads its field type annotations (<code>Star.__annotations__</code>), and automatically attaches generated <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code> methods onto the class before returning it:"
+        html: "<code>@dataclass</code> from the standard <code>dataclasses</code> module is a decorator function. It reads your class's field type annotations (<code>Star.__annotations__</code>) and automatically attaches <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code>:"
       },
       {
         type: "code",
@@ -46,7 +59,7 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Check how <code>@dataclass</code> combines default field values and value-based equality:"
+        html: "Check how <code>@dataclass</code> combines default field values with value-based equality:"
       },
       {
         type: "predict",
@@ -54,23 +67,24 @@ export const S2_CH3_LESSONS = [
         code: "from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: float\n    y: float = 0.0\n\nprint(Point(3) == Point(3, 0.0))",
         options: ["True", "False", "Point(x=3, y=0.0)", "Error"],
         correctIndex: 0,
-        explanation: "<code>Point(3)</code> fills in the default <code>y=0.0</code>, and the generated <code>__eq__</code> compares fields by value (<code>3 == 3</code> and <code>0.0 == 0.0</code>), returning <code>True</code>."
+        explanation: "<code>Point(3)</code> fills in the default <code>y=0.0</code>, and the generated <code>__eq__</code> compares fields by value, returning <code>True</code>."
       }
     ],
     task: {
       title: "Particle Dataclass",
-      prompt: "Define a <code>@dataclass</code> named <code>Particle</code> with fields <code>name: str</code>, <code>mass: float</code>, and <code>speed: float = 0.0</code>, plus <code>momentum()</code> and <code>kinetic_energy()</code> methods.",
+      prompt: "Create a <code>Particle</code> dataclass that stores physical properties and computes momentum and kinetic energy.",
       specs: [
-        "Import <code>dataclass</code> from <code>dataclasses</code> and decorate <code>class Particle:</code>.",
-        "Fields in order: <code>name: str</code>, <code>mass: float</code>, <code>speed: float = 0.0</code>.",
-        "Add method <code>momentum(self)</code> returning <code>self.mass * self.speed</code>.",
-        "Add method <code>kinetic_energy(self)</code> returning <code>0.5 * self.mass * self.speed ** 2</code>."
+        "Define a <code>@dataclass</code> named <code>Particle</code> with fields <code>name: str</code>, <code>mass: float</code>, and <code>speed: float = 0.0</code>.",
+        "Add <code>momentum(self)</code> returning mass times speed.",
+        "Add <code>kinetic_energy(self)</code> returning half mass times speed squared.",
+        "Two particles with equal fields must compare equal with <code>==</code> and produce the standard dataclass <code>repr()</code>."
       ],
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "Particle('p', 2.0, 3.0).momentum()", output: "6.0" }
+        { input: "Particle('p', 2.0, 3.0).momentum()", output: "6.0" },
+        { input: "Particle('p', 2.0, 3.0).kinetic_energy()", output: "9.0" }
       ],
       tests: [
         {
@@ -90,26 +104,26 @@ export const S2_CH3_LESSONS = [
         }
       ],
       astConstraints: [
-        { kind: "require_node", node: "ClassDef", message: "Define the Particle class." }
+        { kind: "require_node", node: "ClassDef", message: "Define Particle as a class." }
       ],
       hints: [
-        "Place <code>@dataclass</code> on the line immediately above <code>class Particle:</code>.",
-        "Declare fields with type annotations (<code>name: str</code>) so <code>@dataclass</code> includes them in <code>__init__</code>."
+        "Import <code>dataclass</code> from <code>dataclasses</code> and place <code>@dataclass</code> directly above <code>class Particle:</code>.",
+        "Declare annotated fields (<code>name: str</code>, <code>mass: float</code>, <code>speed: float = 0.0</code>) at the top of the class body, followed by regular methods."
       ],
       solution: {
         code: "from dataclasses import dataclass\n\n\n@dataclass\nclass Particle:\n    name: str\n    mass: float\n    speed: float = 0.0\n\n    def momentum(self):\n        return self.mass * self.speed\n\n    def kinetic_energy(self):\n        return 0.5 * self.mass * self.speed ** 2",
         explain: [
-          "<code>@dataclass</code> removes repetitive <code>self.x = x</code> boilerplate while giving readable <code>repr</code> and value-based <code>==</code>."
+          "<code>@dataclass</code> generates <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code> from the field annotations."
         ]
       }
     },
     variant: {
-      title: "Custom __add__ on Vector2D",
-      prompt: "Build a <code>@dataclass</code> <code>Vector2D(x: float, y: float)</code> that supports <code>+</code> via <code>__add__(self, other)</code> and scalar scaling via <code>scale(self, factor)</code>.",
+      title: "Custom + Operator on Vector2D",
+      prompt: "Build a <code>Vector2D</code> dataclass supporting vector addition with <code>+</code> and scalar scaling.",
       specs: [
-        "Use <code>@dataclass</code> with fields <code>x: float</code> and <code>y: float</code>.",
-        "Implement <code>__add__(self, other)</code> returning a new <code>Vector2D(self.x + other.x, self.y + other.y)</code>.",
-        "Implement <code>scale(self, factor)</code> returning a new <code>Vector2D(self.x * factor, self.y * factor)</code>."
+        "Define <code>@dataclass class Vector2D</code> with fields <code>x: float</code> and <code>y: float</code>.",
+        "Support <code>v1 + v2</code> returning a new <code>Vector2D</code> with summed components, leaving both originals unchanged.",
+        "Add <code>scale(self, factor)</code> returning a new <code>Vector2D</code> multiplied by <code>factor</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -133,17 +147,18 @@ export const S2_CH3_LESSONS = [
         { kind: "require_node", node: "ClassDef", message: "Define Vector2D as a class." }
       ],
       hints: [
-        "Python translates <code>a + b</code> into <code>a.__add__(b)</code>."
+        "Python evaluates <code>a + b</code> by calling <code>a.__add__(b)</code>."
       ],
       solution: {
         code: "from dataclasses import dataclass\n\n\n@dataclass\nclass Vector2D:\n    x: float\n    y: float\n\n    def __add__(self, other):\n        return Vector2D(self.x + other.x, self.y + other.y)\n\n    def scale(self, factor):\n        return Vector2D(self.x * factor, self.y * factor)",
         explain: [
-          "Implementing <code>__add__</code> lets your custom type work with Python's standard <code>+</code> syntax."
+          "Defining <code>__add__</code> lets <code>Vector2D</code> work with Python's standard <code>+</code> operator."
         ]
       }
     }
   },
 
+  /* ------------------------------------------------------------------ 3.2 */
   {
     id: "s2-3.2",
     chapterId: "s2-ch3",
@@ -153,11 +168,11 @@ export const S2_CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>How Python actually executes inheritance (attribute lookup chain):</strong> When you call <code>obj.summary()</code>, Python searches in a fixed chain—called the <strong>Method Resolution Order (MRO)</strong>: first the instance's own attributes, then its class, then its parent class, all the way up to <code>object</code>, stopping at the first match."
+        html: "Suppose you have a general <code>Sensor</code> class that records readings, and now you need a specialized <code>TempSensor</code> with a temperature unit. Copying every method into a second class means fixing bugs in two places later."
       },
       {
         type: "p",
-        html: "Writing <code>class TempSensor(Sensor):</code> links <code>TempSensor</code> to <code>Sensor</code> in that lookup chain, so every method on <code>Sensor</code> works automatically without copy-pasting. Call <code>super().__init__(...)</code> to run the parent's initializer before adding child fields:"
+        html: "Writing <code>class TempSensor(Sensor):</code> links the child class to the parent class. When you call a method on an object, Python walks a fixed lookup chain called the <strong>Method Resolution Order (MRO)</strong>: the instance, its class, its parent class, up to <code>object</code>. Calling <code>super().__init__(...)</code> runs the parent initializer:"
       },
       {
         type: "code",
@@ -166,7 +181,11 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Method overriding &amp; <code>super()</code>:</strong> Because Python checks the child class <em>before</em> the parent in the MRO, defining a method with the same name on the child replaces (<strong>overrides</strong>) the parent's version. Inside the child, <code>super().label()</code> explicitly skips the child and invokes the parent's version so you can extend it cleanly:"
+        html: "Because Python checks the child class before the parent in the MRO, defining a method with the same name on the child <strong>overrides</strong> the parent's version."
+      },
+      {
+        type: "p",
+        html: "Inside an overridden method, <code>super().label()</code> invokes the parent's version directly so the child can extend the result rather than reimplementing it:"
       },
       {
         type: "code",
@@ -175,20 +194,20 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>The design rule — inheritance vs. composition:</strong> Inheritance couples child and parent tightly: changing the parent can break every subclass. Use inheritance only for genuine <strong>is-a</strong> specialization (<code>TempSensor</code> is a <code>Sensor</code>, so any function expecting a <code>Sensor</code> works on a <code>TempSensor</code>)."
+        html: "Inheritance ties child and parent tightly together: editing the parent can break subclasses. Use inheritance only for genuine <strong>is-a</strong> specialization, where a child can stand in anywhere the parent is expected."
       },
       {
         type: "p",
-        html: "When one object <strong>has</strong> other objects—like a <code>Station</code> containing several <code>Sensor</code>s—store them in an attribute instead (<strong>composition</strong>). Composition keeps parts independent and easy to swap:"
+        html: "When one object <strong>contains</strong> other objects—such as a <code>Station</code> holding several <code>Sensor</code>s—store them in an attribute instead. This pattern is called <strong>composition</strong>, and it keeps each class small and independent:"
       },
       {
         type: "code",
-        code: "class Station:\n    def __init__(self, name):\n        self.name = name\n        self.sensors = []   # composition: Station HAS sensors\n\n    def add(self, sensor):\n        self.sensors.append(sensor)\n\n    def count(self):\n        return len(self.sensors)\n\nst = Station(\"Roof\")\nst.add(\"T1\")\nst.add(\"CO2\")\nprint(st.name, \"has\", st.count(), \"sensors\")"
+        code: "class Station:\n    def __init__(self, name):\n        self.name = name\n        self.sensors = []   # composition: Station holds sensors\n\n    def add(self, sensor):\n        self.sensors.append(sensor)\n\n    def count(self):\n        return len(self.sensors)\n\nst = Station(\"Roof\")\nst.add(\"T1\")\nst.add(\"CO2\")\nprint(st.name, \"has\", st.count(), \"sensors\")"
       },
       { type: "break" },
       {
         type: "p",
-        html: "Apply the MRO lookup rule: when <code>Sub().show()</code> runs <code>Base.show</code>, what class does <code>self</code> belong to?"
+        html: "Apply the MRO lookup rule below: when <code>Sub().show()</code> executes <code>Base.show</code>, which class does <code>self</code> belong to?"
       },
       {
         type: "predict",
@@ -196,23 +215,23 @@ export const S2_CH3_LESSONS = [
         code: "class Base:\n    def tag(self):\n        return \"base\"\n    def show(self):\n        return \"[\" + self.tag() + \"]\"\n\nclass Sub(Base):\n    def tag(self):\n        return \"sub\"\n\nprint(Sub().show())",
         options: ["[sub]", "[base]", "sub", "Error"],
         correctIndex: 0,
-        explanation: "<code>Sub</code> inherits <code>show()</code> from <code>Base</code>, yet <code>self</code> is still a <code>Sub</code> instance. Python starts the MRO lookup for <code>self.tag()</code> on <code>Sub</code> first and finds <code>\"sub\"</code>."
+        explanation: "<code>Sub</code> inherits <code>show()</code> from <code>Base</code>, yet <code>self</code> is a <code>Sub</code> instance. Looking up <code>self.tag()</code> starts on <code>Sub</code> and returns <code>\"sub\"</code>."
       }
     ],
     task: {
       title: "Celestial Bodies & Orbiting Planets",
-      prompt: "Build a base class <code>Body(name, mass_kg)</code> and a subclass <code>Planet(name, mass_kg, orbit_au)</code> that inherits from <code>Body</code> and adds Kepler's orbital period.",
+      prompt: "Build a base class <code>Body</code> and a specialized subclass <code>Planet</code> that inherits from <code>Body</code>.",
       specs: [
-        "<code>Body.__init__(self, name, mass_kg)</code> stores <code>self.name</code> and <code>self.mass_kg</code>.",
-        "<code>Body.describe(self)</code> returns <code>f\"{self.name} ({self.mass_kg:.2e} kg)\"</code> (<code>:.2e</code> formats scientific notation with 2 decimals, like <code>5.97e+24</code>).",
-        "<code>Planet(Body)</code> accepts <code>(name, mass_kg, orbit_au)</code>, calls <code>super().__init__(name, mass_kg)</code>, and stores <code>self.orbit_au</code>.",
-        "<code>Planet.period_years(self)</code> returns <code>self.orbit_au ** 1.5</code>, and <code>Planet.describe(self)</code> overrides the parent to return <code>f\"{super().describe()} at {self.orbit_au} AU\"</code>."
+        "<code>Body(name, mass_kg)</code> stores <code>name</code> and <code>mass_kg</code>, and its <code>describe()</code> returns <code>\"&lt;name&gt; (&lt;mass&gt; kg)\"</code> with mass formatted in scientific notation to 2 decimals (such as <code>5.97e+24</code>).",
+        "<code>Planet(name, mass_kg, orbit_au)</code> inherits from <code>Body</code> and stores <code>orbit_au</code>.",
+        "<code>Planet.period_years()</code> returns Kepler's orbital period <code>orbit_au ** 1.5</code>.",
+        "<code>Planet.describe()</code> extends <code>Body.describe()</code> to return <code>\"&lt;body description&gt; at &lt;orbit_au&gt; AU\"</code>."
       ],
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "Planet('Earth', 5.97e24, 1.0).describe()", output: "Earth (5.97e+24 kg) at 1.0 AU" }
+        { input: "Planet('Earth', 5.97e24, 1.0).describe()", output: "'Earth (5.97e+24 kg) at 1.0 AU'" }
       ],
       tests: [
         {
@@ -227,26 +246,25 @@ export const S2_CH3_LESSONS = [
         }
       ],
       astConstraints: [
-        { kind: "require_call", name: "super", message: "Use super() to reuse the parent class." }
+        { kind: "require_call", name: "super", message: "Use super() to delegate to the parent class." }
       ],
       hints: [
-        "In <code>Planet.__init__</code>, call <code>super().__init__(name, mass_kg)</code> first.",
-        "In <code>Planet.describe</code>, call <code>super().describe()</code> to reuse the parent's formatted string."
+        "Format scientific notation with 2 decimals using <code>{self.mass_kg:.2e}</code>.",
+        "Call <code>super().__init__(name, mass_kg)</code> in <code>Planet.__init__</code> and <code>super().describe()</code> in <code>Planet.describe</code>."
       ],
       solution: {
         code: "class Body:\n    def __init__(self, name, mass_kg):\n        self.name = name\n        self.mass_kg = mass_kg\n\n    def describe(self):\n        return f\"{self.name} ({self.mass_kg:.2e} kg)\"\n\n\nclass Planet(Body):\n    def __init__(self, name, mass_kg, orbit_au):\n        super().__init__(name, mass_kg)\n        self.orbit_au = orbit_au\n\n    def period_years(self):\n        return self.orbit_au ** 1.5\n\n    def describe(self):\n        return f\"{super().describe()} at {self.orbit_au} AU\"",
         explain: [
-          "<code>Planet</code> reuses <code>Body</code>'s fields and formatting via <code>super()</code> without duplicating code."
+          "<code>Planet</code> delegates shared storage and base formatting to <code>Body</code> via <code>super()</code>."
         ]
       }
     },
     variant: {
       title: "Composition: Sensor Station",
-      prompt: "Create a <code>Station(name)</code> class that holds a list of <code>Sensor(sid, value)</code> objects (composition), with methods <code>add(sensor)</code> and <code>average()</code>.",
+      prompt: "Model a <code>Station</code> that holds multiple <code>Sensor</code> instances using composition.",
       specs: [
-        "<code>Sensor(sid, value)</code> stores <code>self.sid</code> and <code>self.value</code>.",
-        "<code>Station(name)</code> starts with an empty <code>self.sensors = []</code> list.",
-        "<code>add(self, sensor)</code> appends a <code>Sensor</code>, and <code>average(self)</code> returns the mean of all sensor values (or <code>0.0</code> if empty)."
+        "Define <code>Sensor(sid, value)</code> storing <code>sid</code> and <code>value</code>.",
+        "Define <code>Station(name)</code> starting with no sensors, with <code>add(sensor)</code> to attach a <code>Sensor</code> and <code>average()</code> returning the mean of all sensor values (or <code>0.0</code> when empty)."
       ],
       starterCode: "",
       usesInput: false,
@@ -268,31 +286,32 @@ export const S2_CH3_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Keep <code>self.sensors = []</code> in <code>Station.__init__</code> and compute <code>sum(s.value for s in self.sensors) / len(self.sensors)</code> when non-empty."
+        "Store <code>self.sensors = []</code> inside <code>Station.__init__</code> and guard empty lists before dividing by <code>len(self.sensors)</code>."
       ],
       solution: {
         code: "class Sensor:\n    def __init__(self, sid, value):\n        self.sid = sid\n        self.value = value\n\n\nclass Station:\n    def __init__(self, name):\n        self.name = name\n        self.sensors = []\n\n    def add(self, sensor):\n        self.sensors.append(sensor)\n\n    def average(self):\n        if not self.sensors:\n            return 0.0\n        return sum(s.value for s in self.sensors) / len(self.sensors)",
         explain: [
-          "A station holds sensors rather than being a sensor, so composition keeps both classes focused and easy to test."
+          "Composition keeps <code>Sensor</code> and <code>Station</code> loosely coupled and easy to test."
         ]
       }
     }
   },
 
+  /* ------------------------------------------------------------------ 3.3 */
   {
     id: "s2-3.3",
     chapterId: "s2-ch3",
     number: "3.3",
-    title: "Defensive Code: raise, assert & Tests",
-    pin: "<code>raise ValueError(\"message\")</code> · <code>assert condition, \"message\"</code>",
+    title: "Defensive Validation with raise",
+    pin: "<code>raise ValueError(\"message\")</code> · <code>except ValueError as e:</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Why raise your own errors?</strong> A silent wrong answer is far more dangerous than an immediate crash. If a physics function receives a negative mass or zero radius and quietly computes nonsense, the error spreads through downstream calculations until nobody knows where it began."
+        html: "A silent wrong answer is harder to catch than an immediate crash. If a physics function receives a negative mass or a temperature below absolute zero and keeps calculating, the corrupted number spreads through every later step."
       },
       {
         type: "p",
-        html: "Use <code>raise ValueError(\"...\")</code> at the start of a function to reject invalid values immediately. Callers can capture that error object with <code>except ValueError as e:</code> to read your message:"
+        html: "Instead of returning a vague sentinel like <code>-1</code>, validate inputs at the top of the function and stop bad calls with <code>raise ValueError(\"...\")</code>. Callers can capture that error object with <code>except ValueError as e:</code> to read the message:"
       },
       {
         type: "code",
@@ -301,30 +320,21 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Choosing the right built-in exception</strong> helps callers handle failures accurately:"
+        html: "Choosing the right built-in exception type tells callers exactly what went wrong so they can catch the right failure:"
       },
       {
         type: "table",
         headers: ["Exception", "When to raise it"],
         rows: [
-          ["ValueError", "Right type, invalid value (e.g. negative mass, empty list)"],
-          ["TypeError", "Wrong type passed (e.g. string where number expected)"],
+          ["ValueError", "Right type, invalid value (negative mass, empty list)"],
+          ["TypeError", "Wrong type passed (string where number expected)"],
           ["KeyError / IndexError", "Missing lookup key or out-of-bounds position"]
         ]
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why write automated test functions?</strong> Manual print checks miss old features breaking after later edits. An <code>assert condition</code> stays silent when true and raises <code>AssertionError</code> when false. Good tests check typical inputs, edge cases (0, empty, boundaries), and invalid inputs; tools like <code>pytest</code> discover and run every <code>test_*()</code> function automatically:"
-      },
-      {
-        type: "code",
-        code: "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"lo must be <= hi\")\n    return max(lo, min(x, hi))\n\ndef test_clamp():\n    assert clamp(5, 0, 10) == 5      # typical\n    assert clamp(0, 0, 10) == 0      # boundary\n    assert clamp(-3, 0, 10) == 0     # below range\n    assert clamp(15, 0, 10) == 10    # above range\n\ntest_clamp()\nprint(\"All 4 assertions passed\")"
-      },
-      { type: "break" },
-      {
-        type: "p",
-        html: "Check which exception fires when explicit input validation runs before arithmetic:"
+        html: "Check which exception runs when explicit validation guards an arithmetic operation:"
       },
       {
         type: "predict",
@@ -332,22 +342,22 @@ export const S2_CH3_LESSONS = [
         code: "def inv(x):\n    if x == 0:\n        raise ValueError(\"zero\")\n    return 1 / x\n\ntry:\n    inv(0)\nexcept ZeroDivisionError:\n    print(\"ZDE\")\nexcept ValueError:\n    print(\"VE\")",
         options: ["VE", "ZDE", "None", "Error"],
         correctIndex: 0,
-        explanation: "The guard <code>if x == 0: raise ValueError(...)</code> executes before <code>1 / x</code> is reached, so <code>except ValueError</code> catches it."
+        explanation: "The guard <code>if x == 0: raise ValueError(...)</code> runs before <code>1 / x</code> is reached, so <code>except ValueError</code> handles it."
       }
     ],
     task: {
       title: "Safe Gravitational Force",
-      prompt: "Write <code>gravity_force(m1, m2, r)</code> that computes Newton's gravitational force <code>G * m1 * m2 / r ** 2</code> (using <code>G = 6.674e-11</code>) and validates all inputs strictly with <code>ValueError</code>.",
+      prompt: "Write <code>gravity_force(m1, m2, r)</code> computing Newton's gravitational force while rejecting non-physical inputs.",
       specs: [
-        "Use <code>G = 6.674e-11</code>.",
-        "Raise <code>ValueError</code> if <code>m1 &lt;= 0</code>, <code>m2 &lt;= 0</code>, or <code>r &lt;= 0</code>.",
-        "Otherwise return <code>G * m1 * m2 / (r ** 2)</code>."
+        "Use gravitational constant <code>G = 6.674e-11</code> and formula <code>G * m1 * m2 / r ** 2</code>.",
+        "Reject any non-positive mass or distance (<code>m1 &lt;= 0</code>, <code>m2 &lt;= 0</code>, or <code>r &lt;= 0</code>) by raising <code>ValueError</code>.",
+        "Return the gravitational force as a <code>float</code> for valid inputs."
       ],
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "gravity_force(5.972e24, 1.0, 6.371e6)", output: "~9.819 (N)" }
+        { input: "gravity_force(5.972e24, 1.0, 6.371e6)", output: "~9.82 (N)" }
       ],
       tests: [
         {
@@ -374,21 +384,21 @@ export const S2_CH3_LESSONS = [
         { kind: "require_node", node: "Raise", message: "Use raise ValueError(...) for invalid inputs." }
       ],
       hints: [
-        "Check <code>if m1 &lt;= 0 or m2 &lt;= 0 or r &lt;= 0: raise ValueError(\"...\")</code> at the top of the function."
+        "Put a single guard at the top: <code>if m1 &lt;= 0 or m2 &lt;= 0 or r &lt;= 0: raise ValueError(...)</code>."
       ],
       solution: {
         code: "G = 6.674e-11\n\n\ndef gravity_force(m1, m2, r):\n    if m1 <= 0 or m2 <= 0 or r <= 0:\n        raise ValueError(\"Masses and distance must be positive\")\n    return G * m1 * m2 / (r ** 2)",
         explain: [
-          "Validating all three arguments up front guarantees callers never get a negative force or an unhandled <code>ZeroDivisionError</code>."
+          "Validating all inputs up front turns zero distance and negative masses into one clear <code>ValueError</code>."
         ]
       }
     },
     variant: {
       title: "Weighted Mean Validator",
-      prompt: "Write <code>weighted_mean(values, weights)</code> that raises <code>ValueError</code> if the lists are empty, differ in length, contain any negative weight, or have total weight equal to 0.",
+      prompt: "Write <code>weighted_mean(values, weights)</code> computing a weighted average while validating all preconditions strictly.",
       specs: [
-        "Raise <code>ValueError</code> on empty inputs, unequal lengths, negative weights, or zero total weight.",
-        "Return <code>sum(v * w for v, w in zip(values, weights)) / sum(weights)</code>."
+        "Raise <code>ValueError</code> if either sequence is empty, their lengths differ, any weight is negative, or the total weight is <code>0</code>.",
+        "Otherwise return the weighted mean <code>sum(v * w) / sum(w)</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -426,27 +436,133 @@ export const S2_CH3_LESSONS = [
         { kind: "require_node", node: "Raise", message: "Raise ValueError for invalid inputs." }
       ],
       hints: [
-        "Test each guard condition in order before dividing by <code>total_weight</code>."
+        "Check length/emptiness, negative weights (<code>any(w &lt; 0 for w in weights)</code>), and <code>sum(weights) == 0</code> before dividing."
       ],
       solution: {
         code: "def weighted_mean(values, weights):\n    if not values or len(values) != len(weights):\n        raise ValueError(\"values and weights must be non-empty and equal length\")\n    if any(w < 0 for w in weights):\n        raise ValueError(\"weights cannot be negative\")\n    total_w = sum(weights)\n    if total_w == 0:\n        raise ValueError(\"total weight must be positive\")\n    return sum(v * w for v, w in zip(values, weights)) / total_w",
         explain: [
-          "Explicit guards turn subtle data bugs into clear, testable exceptions."
+          "Explicit checks catch bad experimental inputs before they produce misleading numbers."
         ]
       }
     }
   },
 
+  /* ------------------------------------------------------------------ 3.4 */
   {
     id: "s2-3.4",
     chapterId: "s2-ch3",
     number: "3.4",
-    title: "Efficiency & Binary Search",
+    title: "Automated Tests with assert",
+    pin: "<code>assert actual == expected, \"context\"</code> · test typical, boundary, and error cases",
+    body: [
+      {
+        type: "p",
+        html: "Checking a function by eyeballing a few <code>print()</code> outputs breaks down as soon as you edit code a week later. An edit that fixes one case can quietly break an older case."
+      },
+      {
+        type: "p",
+        html: "Python's <code>assert condition, \"message\"</code> checks a condition automatically: when true, it stays silent; when false, it stops immediately with <code>AssertionError</code>. Packing assertions into <code>test_*()</code> functions lets you re-verify your code in one run:"
+      },
+      {
+        type: "code",
+        code: "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"lo must be <= hi\")\n    return max(lo, min(x, hi))\n\ndef test_clamp():\n    assert clamp(5, 0, 10) == 5, \"interior value\"\n    assert clamp(0, 0, 10) == 0, \"lower boundary\"\n    assert clamp(-3, 0, 10) == 0, \"below range\"\n    assert clamp(15, 0, 10) == 10, \"above range\"\n\ntest_clamp()\nprint(\"All 4 assertions passed\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Strong tests cover three categories: typical inputs, <strong>boundary cases</strong> (0, empty lists, exact thresholds), and <strong>error cases</strong> where invalid input must raise an exception."
+      },
+      {
+        type: "p",
+        html: "Notice how to test that a function actually raises <code>ValueError</code> using plain <code>assert</code> and <code>try/except</code> (and remember to compare floats with a tolerance like <code>abs(a - b) &lt; 1e-6</code> rather than <code>==</code>):"
+      },
+      {
+        type: "code",
+        code: "def assert_raises(exc_type, fn, *args):\n    try:\n        fn(*args)\n    except exc_type:\n        return\n    raise AssertionError(f\"Expected {exc_type.__name__} to be raised\")\n\nassert_raises(ValueError, int, \"abc\")\nassert abs((0.1 + 0.2) - 0.3) < 1e-9\nprint(\"Error and float tolerance checks passed\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Check what happens when an assertion inside a test function fails:"
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "def check():\n    assert 2 + 2 == 5, \"wrong sum\"\n    print(\"after\")\n\ntry:\n    check()\nexcept AssertionError as e:\n    print(\"caught:\", e)",
+        options: ["caught: wrong sum", "after", "caught: AssertionError", "Nothing"],
+        correctIndex: 0,
+        explanation: "The failing <code>assert</code> raises <code>AssertionError(\"wrong sum\")</code> immediately, skipping <code>print(\"after\")</code>."
+      }
+    ],
+    task: {
+      title: "Write a Bug-Catching Test Suite",
+      prompt: "Write a test function <code>test_normalize(fn)</code> that verifies any candidate implementation of <code>normalize(nums)</code>—a function meant to scale a non-empty list of numbers into <code>[0.0, 1.0]</code> via <code>(x - lo) / (hi - lo)</code> (raising <code>ValueError</code> on empty input or when all numbers are equal).",
+      specs: [
+        "Define <code>test_normalize(fn)</code> accepting a candidate function <code>fn</code>.",
+        "Your tests must pass (return silently without raising) on a correct implementation of <code>normalize</code>.",
+        "Your tests must raise <code>AssertionError</code> when given a buggy implementation that: (1) fails on normal scaling like <code>[10, 20, 30]</code>, (2) fails on negative numbers like <code>[-10, 0, 10]</code>, (3) forgets to raise <code>ValueError</code> on an empty list, or (4) forgets to raise <code>ValueError</code> when all values are identical (e.g. <code>[5, 5]</code>)."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "test_normalize(good_normalize)  |  test_normalize(buggy_normalize)", output: "returns None  |  raises AssertionError" }
+      ],
+      tests: [
+        {
+          label: "Passes on a correct normalize implementation",
+          testCode: "def good(xs):\n    if not xs: raise ValueError('empty')\n    lo, hi = min(xs), max(xs)\n    if hi == lo: raise ValueError('constant')\n    return [(x - lo) / (hi - lo) for x in xs]\ntest_normalize(good)\n_result = True",
+          expectedReturn: true
+        },
+        {
+          label: "Catches wrong scaling math",
+          testCode: "def bad_math(xs):\n    if not xs or min(xs) == max(xs): raise ValueError()\n    return [x / max(xs) for x in xs]\ntry:\n    test_normalize(bad_math)\n    _result = False\n    _fail_reason = 'Did not catch a buggy implementation that divides by max(xs) instead of (x - lo)/(hi - lo).'\nexcept AssertionError:\n    _result = True",
+          expectedReturn: true
+        },
+        {
+          label: "Catches missing ValueError on empty input",
+          testCode: "def bad_empty(xs):\n    if not xs: return []\n    lo, hi = min(xs), max(xs)\n    if hi == lo: raise ValueError()\n    return [(x - lo) / (hi - lo) for x in xs]\ntry:\n    test_normalize(bad_empty)\n    _result = False\n    _fail_reason = 'Did not catch an implementation that returns [] instead of raising ValueError on empty input.'\nexcept AssertionError:\n    _result = True",
+          expectedReturn: true
+        },
+        {
+          label: "Catches missing ValueError on constant list",
+          testCode: "def bad_const(xs):\n    if not xs: raise ValueError()\n    lo, hi = min(xs), max(xs)\n    if hi == lo: return [0.0 for _ in xs]\n    return [(x - lo) / (hi - lo) for x in xs]\ntry:\n    test_normalize(bad_const)\n    _result = False\n    _fail_reason = 'Did not catch an implementation that returns zeros instead of raising ValueError on constant input.'\nexcept AssertionError:\n    _result = True",
+          expectedReturn: true
+        }
+      ],
+      astConstraints: [
+        { kind: "require_node", node: "Assert", message: "Use assert statements in test_normalize." }
+      ],
+      hints: [
+        "Compare scaled lists element-by-element with a float tolerance: <code>assert all(abs(a - b) &lt; 1e-6 for a, b in zip(got, want))</code>.",
+        "Test <code>[10, 20, 30]</code> -> <code>[0.0, 0.5, 1.0]</code> and <code>[-10, 0, 10]</code> -> <code>[0.0, 0.5, 1.0]</code>.",
+        "Verify both <code>fn([])</code> and <code>fn([5, 5])</code> raise <code>ValueError</code> using a small <code>try / except ValueError:</code> check with <code>assert raised</code>."
+      ],
+      solution: {
+        code: "def test_normalize(fn):\n    res = fn([10, 20, 30])\n    assert len(res) == 3\n    assert all(abs(a - b) < 1e-6 for a, b in zip(res, [0.0, 0.5, 1.0]))\n\n    neg = fn([-10, 0, 10])\n    assert all(abs(a - b) < 1e-6 for a, b in zip(neg, [0.0, 0.5, 1.0]))\n\n    for bad in ([], [5, 5]):\n        raised = False\n        try:\n            fn(bad)\n        except ValueError:\n            raised = True\n        assert raised, f\"Expected ValueError for {bad!r}\"",
+        explain: [
+          "Testing another function's edge cases and error paths builds the exact habit used in real <code>pytest</code> test suites."
+        ]
+      }
+    },
+    variant: null
+  },
+
+  /* ------------------------------------------------------------------ 3.5 */
+  {
+    id: "s2-3.5",
+    chapterId: "s2-ch3",
+    number: "3.5",
+    title: "Efficiency (Big-O) & Binary Search",
     pin: "<code>x in set_items</code> → O(1) · <code>lo, hi = 0, len(a) - 1</code> · <code>mid = (lo + hi) // 2</code>",
     body: [
       {
         type: "p",
-        html: "<strong>What Big-O notation actually measures:</strong> Execution time in milliseconds depends on your laptop's CPU. <strong>Big-O notation</strong> ignores hardware constants and measures how the <em>number of operations scales</em> as input size <em>n</em> grows large. Double <em>n</em>: an O(n) algorithm takes 2x as long, an O(n²) algorithm takes 4x as long, and an O(log n) algorithm takes just 1 extra step:"
+        html: "Timing a script in milliseconds depends on your laptop's processor. <strong>Big-O notation</strong> ignores hardware speed and describes how the number of steps grows as input size <em>n</em> grows."
+      },
+      {
+        type: "p",
+        html: "Double <em>n</em>: an O(n) scan takes 2x as many steps, an O(n²) nested loop takes 4x as many, and an O(log n) search takes just 1 extra step:"
       },
       {
         type: "table",
@@ -462,7 +578,7 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why <code>set</code> / <code>dict</code> lookup is O(1) while <code>list</code> lookup is O(n):</strong> A <code>list</code> stores elements in order with no index of values, so <code>x in my_list</code> must compare against index 0, 1, 2, … until it finds <code>x</code>. A <code>set</code> or <code>dict</code> passes <code>x</code> through a <strong>hash function</strong> to compute its memory bucket directly—jumping straight to the answer in ~1 step regardless of size:"
+        html: "A <code>list</code> stores items by position with no index of values, so <code>x in my_list</code> scans from index 0 onward—O(n). A <code>set</code> or <code>dict</code> computes a <strong>hash</strong> of <code>x</code> to jump straight to its memory slot in roughly 1 step—O(1):"
       },
       {
         type: "code",
@@ -471,11 +587,11 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>How binary search achieves O(log n) on sorted data:</strong> Hash tables cannot answer order or range questions like \"find the first timestamp &gt;= 200\". On a <em>sorted</em> list, keep two boundary indices <code>lo</code> and <code>hi</code> bracketing every possible location of <code>target</code>. Inspect the midpoint <code>mid = (lo + hi) // 2</code>: because the list is sorted, one comparison rules out half the entire remaining interval immediately."
+        html: "Hash tables handle exact lookups, yet they cannot answer order questions such as \"find the first timestamp &gt;= 200\". On a <em>sorted</em> list, <strong>binary search</strong> brackets the answer between indices <code>lo</code> and <code>hi</code> and tests the midpoint <code>mid = (lo + hi) // 2</code>."
       },
       {
         type: "p",
-        html: "Repeating until the interval empties takes at most <strong>log₂(n)</strong> checks (how many times you can divide <em>n</em> by 2 before reaching 1)—so 20 comparisons cover over a million sorted items. Python's built-in <code>bisect</code> module provides ready-made fast binary search."
+        html: "One comparison eliminates half of the remaining items. Halving takes at most <strong>log₂(n)</strong> checks (how many times you can divide <em>n</em> by 2), so 20 checks cover over a million items. Python's <code>bisect</code> module provides built-in binary search:"
       },
       {
         type: "code",
@@ -484,7 +600,7 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Verify how fast halving shrinks a 1,024-item range:"
+        html: "Verify how quickly halving shrinks a 1,024-item range:"
       },
       {
         type: "predict",
@@ -492,22 +608,24 @@ export const S2_CH3_LESSONS = [
         code: "n = 1024\nsteps = 0\nwhile n > 0:\n    n //= 2\n    steps += 1\nprint(steps)",
         options: ["11", "512", "1024", "100"],
         correctIndex: 0,
-        explanation: "Because 2<sup>10</sup> = 1024, repeated halving reaches 0 in just 11 steps—compared to scanning up to 1,024 items linearly."
+        explanation: "Because 2<sup>10</sup> = 1024, repeated halving reaches 0 in 11 steps rather than scanning 1,024 items."
       }
     ],
     task: {
       title: "First Index >= Target (Lower Bound)",
-      prompt: "Write <code>lower_bound(sorted_nums, target)</code> using binary search to return the smallest index <code>i</code> such that <code>sorted_nums[i] &gt;= target</code>, or <code>len(sorted_nums)</code> if every item is smaller than <code>target</code>.",
+      prompt: "Write <code>lower_bound(sorted_nums, target)</code> using binary search to find where <code>target</code> first appears (or would be inserted) in a sorted list.",
       specs: [
-        "Define <code>lower_bound(sorted_nums, target)</code> using a binary search loop (<code>while lo &lt; hi:</code>).",
-        "Handle duplicates properly: return the <em>first</em> index where the value is at least <code>target</code>.",
-        "Return <code>len(sorted_nums)</code> if <code>target</code> is larger than all elements (or if the list is empty)."
+        "Return the smallest index <code>i</code> such that <code>sorted_nums[i] &gt;= target</code>.",
+        "When <code>target</code> appears multiple times, return the index of its <em>first</em> occurrence.",
+        "Return <code>len(sorted_nums)</code> if every element is smaller than <code>target</code> or if the list is empty.",
+        "Must run in O(log n) time using binary search."
       ],
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "lower_bound([10, 20, 20, 35, 50], 20)", output: "1" }
+        { input: "lower_bound([10, 20, 20, 35, 50], 20)", output: "1" },
+        { input: "lower_bound([10, 20, 35, 50], 25)", output: "2" }
       ],
       tests: [
         {
@@ -523,7 +641,7 @@ export const S2_CH3_LESSONS = [
           expectedReturn: 2
         },
         {
-          label: "Target smaller than all or larger than all",
+          label: "Target smaller than all, larger than all, or empty list",
           testCode: "_result = (lower_bound([10, 20], 5), lower_bound([10, 20], 99), lower_bound([], 5))",
           expectedReturnPy: "(0, 2, 0)"
         }
@@ -532,23 +650,22 @@ export const S2_CH3_LESSONS = [
         { kind: "require_node", node: "While", message: "Implement the binary search with a while loop." }
       ],
       hints: [
-        "Set <code>lo, hi = 0, len(sorted_nums)</code> and loop <code>while lo &lt; hi:</code>.",
-        "If <code>sorted_nums[mid] &lt; target</code>, move <code>lo = mid + 1</code>; otherwise keep <code>mid</code> in range with <code>hi = mid</code>."
+        "Maintain a half-open search range <code>lo, hi = 0, len(sorted_nums)</code> and loop <code>while lo &lt; hi:</code>.",
+        "If <code>sorted_nums[mid] &lt; target</code>, discard the left half with <code>lo = mid + 1</code>; otherwise keep <code>mid</code> with <code>hi = mid</code>."
       ],
       solution: {
         code: "def lower_bound(sorted_nums, target):\n    lo, hi = 0, len(sorted_nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if sorted_nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo",
         explain: [
-          "Keeping <code>hi = mid</code> when <code>sorted_nums[mid] &gt;= target</code> narrows down to the very first valid index, matching <code>bisect.bisect_left</code>."
+          "Keeping <code>hi = mid</code> when <code>sorted_nums[mid] &gt;= target</code> converges to the leftmost valid index, matching <code>bisect.bisect_left</code>."
         ]
       }
     },
     variant: {
       title: "Fast Common Catalog IDs",
-      prompt: "Write <code>common_ids(list_a, list_b)</code> that returns a sorted list of unique IDs appearing in both lists, using a <code>set</code> so it stays fast on large inputs.",
+      prompt: "Write <code>common_ids(list_a, list_b)</code> returning a sorted list of unique IDs present in both lists while staying fast on tens of thousands of items.",
       specs: [
-        "Define <code>common_ids(list_a, list_b)</code>.",
-        "Use sets (not nested loops) to find the overlap.",
-        "Return the overlapping IDs as a sorted list."
+        "Return a sorted list of unique elements appearing in both <code>list_a</code> and <code>list_b</code>.",
+        "Avoid O(n²) nested scanning so 20,000-element lists finish almost instantly."
       ],
       starterCode: "",
       usesInput: false,
@@ -570,31 +687,36 @@ export const S2_CH3_LESSONS = [
         }
       ],
       astConstraints: [
-        { kind: "require_call", name: "set", message: "Convert to set for fast O(n) intersection." }
+        { kind: "require_call", name: "set", message: "Use sets for O(n) overlap lookup." }
       ],
       hints: [
-        "<code>sorted(set(list_a) &amp; set(list_b))</code> computes the intersection in O(n) time."
+        "<code>sorted(set(list_a) &amp; set(list_b))</code> computes the intersection in linear time."
       ],
       solution: {
         code: "def common_ids(list_a, list_b):\n    return sorted(set(list_a) & set(list_b))",
         explain: [
-          "Set intersection runs in linear time instead of scanning <code>list_b</code> for every element of <code>list_a</code>."
+          "Hash-based set intersection avoids scanning <code>list_b</code> repeatedly."
         ]
       }
     }
   },
 
+  /* ------------------------------------------------------------------ 3.6 */
   {
-    id: "s2-3.5",
+    id: "s2-3.6",
     chapterId: "s2-ch3",
-    number: "3.5",
+    number: "3.6",
     title: "Observation Log Engine",
     isMiniProgram: true,
     pin: "<code>@dataclass</code> · <code>raise ValueError</code> · <code>dict</code> index · <code>bisect.bisect_left</code> / <code>bisect_right</code>",
     body: [
       {
         type: "p",
-        html: "<strong>Putting Chapter 3 together:</strong> A clean scientific data engine combines three ideas: structured records (<code>@dataclass</code>), strict input validation (<code>raise ValueError</code>), and two fast indexes—a dictionary mapping target names to records (O(1)) and a sorted timestamp list for time-window slicing (O(log n))."
+        html: "Combine this chapter's ideas into one small scientific data engine: structured <code>@dataclass</code> records, strict input validation with <code>raise ValueError</code>, and fast lookups by target name and by time window."
+      },
+      {
+        type: "p",
+        html: "Python's standard <code>bisect</code> module gives you both endpoints of an inclusive range on a sorted list in O(log n) time: <code>bisect_left</code> finds the first index <code>&gt;= start</code>, and <code>bisect_right</code> finds the first index <code>&gt; end</code>:"
       },
       {
         type: "code",
@@ -603,12 +725,12 @@ export const S2_CH3_LESSONS = [
     ],
     task: {
       title: "Observation Log Engine",
-      prompt: "Build an <code>Observation</code> dataclass and an <code>ObsLog</code> class that validates entries, indexes observations by target name for O(1) lookup, and queries time windows using binary search.",
+      prompt: "Build an <code>Observation</code> dataclass and an <code>ObsLog</code> store supporting validated insertion, fast target lookup, and inclusive time-window queries.",
       specs: [
         "Define <code>@dataclass class Observation</code> with fields <code>time_s: int</code>, <code>target: str</code>, <code>flux: float</code>.",
-        "Define <code>class ObsLog</code> with <code>add(obs)</code>: raise <code>ValueError</code> if <code>obs.flux &lt; 0</code> or if <code>obs.time_s</code> is strictly less than the previous added observation's <code>time_s</code> (timestamps must stay non-decreasing).",
-        "<code>by_target(target)</code> returns a list of observations for <code>target</code> (empty list if none) using an internal dictionary index.",
-        "<code>in_window(t_start, t_end)</code> returns all observations with <code>t_start &lt;= obs.time_s &lt;= t_end</code> using binary search (or <code>bisect</code>)."
+        "Define <code>class ObsLog</code> with <code>add(obs)</code> rejecting negative flux or timestamps strictly earlier than the most recently added observation by raising <code>ValueError</code>.",
+        "<code>by_target(target)</code> returns a new list of all observations for <code>target</code> (or <code>[]</code> if none), in O(1) lookup time.",
+        "<code>in_window(t_start, t_end)</code> returns all observations with <code>t_start &lt;= obs.time_s &lt;= t_end</code> in O(log n) search time."
       ],
       starterCode: "",
       usesInput: false,
@@ -638,17 +760,93 @@ export const S2_CH3_LESSONS = [
         { kind: "require_node", node: "Raise", message: "Validate inputs with raise ValueError." }
       ],
       hints: [
-        "Keep three attributes in <code>ObsLog.__init__</code>: <code>self.records = []</code>, <code>self.times = []</code>, and <code>self.index = {}</code>.",
-        "In <code>by_target</code>, return <code>list(self.index.get(target, []))</code>.",
-        "In <code>in_window</code>, use <code>bisect.bisect_left(self.times, t_start)</code> and <code>bisect.bisect_right(self.times, t_end)</code> to slice <code>self.records[left:right]</code>."
+        "Maintain three attributes inside <code>ObsLog</code>: a list of records, a parallel sorted list of timestamps, and a dictionary mapping target name to its observation list.",
+        "Return <code>list(self.index.get(target, []))</code> from <code>by_target</code> so callers cannot mutate your internal index.",
+        "Use <code>bisect.bisect_left</code> and <code>bisect.bisect_right</code> on the timestamp list to slice <code>self.records[left:right]</code>."
       ],
       solution: {
         code: "import bisect\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Observation:\n    time_s: int\n    target: str\n    flux: float\n\n\nclass ObsLog:\n    def __init__(self):\n        self.records = []\n        self.times = []\n        self.index = {}\n\n    def add(self, obs):\n        if obs.flux < 0:\n            raise ValueError(\"Flux cannot be negative\")\n        if self.times and obs.time_s < self.times[-1]:\n            raise ValueError(\"Timestamps must be non-decreasing\")\n        self.records.append(obs)\n        self.times.append(obs.time_s)\n        if obs.target not in self.index:\n            self.index[obs.target] = []\n        self.index[obs.target].append(obs)\n\n    def by_target(self, target):\n        return list(self.index.get(target, []))\n\n    def in_window(self, t_start, t_end):\n        left = bisect.bisect_left(self.times, t_start)\n        right = bisect.bisect_right(self.times, t_end)\n        return self.records[left:right]",
         explain: [
-          "Maintaining a parallel <code>self.times</code> list lets <code>bisect_left</code> and <code>bisect_right</code> slice any time window in O(log n) time."
+          "A parallel timestamp list pairs directly with <code>bisect</code> for O(log n) window slicing, while the dictionary index gives O(1) target lookup."
         ]
       }
     },
     variant: null
+  },
+
+  /* ------------------------------------------------------------------ 3.7 */
+  {
+    id: "s2-3.7",
+    chapterId: "s2-ch3",
+    number: "3.7",
+    title: "Chapter 3 Review",
+    body: [],
+    task: {
+      title: "Validated Price Ledger",
+      prompt: "Design a <code>Trade</code> record and a <code>Ledger</code> class that enforces valid trades and supports fast symbol queries.",
+      specs: [
+        "Define a <code>Trade</code> dataclass with fields <code>symbol: str</code>, <code>qty: int</code>, and <code>price: float</code>.",
+        "Define <code>Ledger</code> with <code>record(trade)</code> raising <code>ValueError</code> if <code>trade.qty &lt;= 0</code> or <code>trade.price &lt;= 0</code>.",
+        "<code>total_value(symbol)</code> returns the sum of <code>qty * price</code> for that symbol (rounded to 2 decimals, or <code>0.0</code> if unseen) without scanning all trades on every query.",
+        "<code>symbols()</code> returns a sorted list of all recorded symbols."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "led.record(Trade('AAPL', 2, 150.0)); led.total_value('AAPL')", output: "300.0" }
+      ],
+      tests: [
+        {
+          label: "Tracks per-symbol totals and sorted symbols",
+          testCode: "l = Ledger()\nl.record(Trade('B', 2, 10.5))\nl.record(Trade('A', 3, 5.0))\nl.record(Trade('B', 1, 4.0))\n_result = (l.total_value('B'), l.total_value('A'), l.total_value('Z'), l.symbols())",
+          expectedReturnPy: "(25.0, 15.0, 0.0, ['A', 'B'])"
+        },
+        {
+          label: "Rejects non-positive quantity or price",
+          testCode: "l = Ledger()\nerrs = 0\nfor bad in [Trade('A', 0, 10.0), Trade('A', 2, -1.0)]:\n    try:\n        l.record(bad)\n    except ValueError:\n        errs += 1\n_result = (errs, l.symbols())",
+          expectedReturnPy: "(2, [])"
+        }
+      ],
+      astConstraints: [],
+      hints: [
+        "Maintain a running dictionary <code>self._totals = {}</code> updated inside <code>record(trade)</code> so <code>total_value(symbol)</code> is O(1)."
+      ],
+      solution: {
+        code: "from dataclasses import dataclass\n\n\n@dataclass\nclass Trade:\n    symbol: str\n    qty: int\n    price: float\n\n\nclass Ledger:\n    def __init__(self):\n        self._totals = {}\n\n    def record(self, trade):\n        if trade.qty <= 0 or trade.price <= 0:\n            raise ValueError(\"qty and price must be positive\")\n        self._totals[trade.symbol] = self._totals.get(trade.symbol, 0.0) + trade.qty * trade.price\n\n    def total_value(self, symbol):\n        return round(self._totals.get(symbol, 0.0), 2)\n\n    def symbols(self):\n        return sorted(self._totals)",
+        explain: [
+          "Updating per-symbol totals on insertion makes every lookup O(1) while rejecting bad trades before modifying state."
+        ]
+      }
+    },
+    variant: {
+      title: "Range Count in Sorted Data",
+      prompt: "Write <code>count_in_range(sorted_nums, lo, hi)</code> returning how many elements fall in the closed interval <code>[lo, hi]</code> in O(log n) time.",
+      specs: [
+        "Raise <code>ValueError</code> if <code>lo &gt; hi</code>.",
+        "Return the count of elements <code>x</code> in <code>sorted_nums</code> satisfying <code>lo &lt;= x &lt;= hi</code>."
+      ],
+      starterCode: "",
+      usesInput: false,
+      defaultSampleInputs: [],
+      examples: [
+        { input: "count_in_range([1, 3, 3, 5, 8, 10], 3, 8)", output: "4" }
+      ],
+      tests: [
+        { label: "Counts duplicates and boundaries", call: "count_in_range", args: [[1, 3, 3, 5, 8, 10], 3, 8], expectedReturn: 4 },
+        { label: "Out of bounds returns 0", call: "count_in_range", args: [[1, 2, 3], 10, 20], expectedReturn: 0 },
+        { label: "Invalid interval raises ValueError", call: "count_in_range", args: [[1, 2, 3], 5, 2], expectedException: "ValueError" }
+      ],
+      astConstraints: [],
+      hints: [
+        "Subtract <code>bisect.bisect_left(sorted_nums, lo)</code> from <code>bisect.bisect_right(sorted_nums, hi)</code>."
+      ],
+      solution: {
+        code: "import bisect\n\n\ndef count_in_range(sorted_nums, lo, hi):\n    if lo > hi:\n        raise ValueError(\"lo must be <= hi\")\n    return bisect.bisect_right(sorted_nums, hi) - bisect.bisect_left(sorted_nums, lo)",
+        explain: [
+          "Two binary searches compute the exact count in O(log n) without iterating over the slice."
+        ]
+      }
+    }
   }
 ];

@@ -10,7 +10,7 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do loops exist?</strong> Suppose you want to print a countdown from <code>n</code> to <code>1</code>. Typing 100 <code>print()</code> lines by hand is tedious — and if <code>n</code> comes from <code>input()</code>, you do not even know how many lines to type ahead of time."
+        html: "Suppose you want to print a countdown from <code>n</code> to <code>1</code>. Typing 100 <code>print()</code> lines by hand is impractical — and when <code>n</code> comes from <code>input()</code>, you do not know how many lines to print ahead of time."
       },
       {
         type: "p",
@@ -104,7 +104,7 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why write <code>while True:</code>?</strong> Often you do not know whether to stop <em>until after you read the next input</em> — for instance, reading numbers until the user types a special stop marker (called a <strong>sentinel value</strong>, such as <code>\"done\"</code> or <code>0</code>)."
+        html: "Often you do not know whether a loop should stop <em>until after you read the next input</em> — for instance, reading numbers until the user types a stop marker (a <strong>sentinel value</strong>, such as <code>\"done\"</code> or <code>0</code>)."
       },
       {
         type: "p",
@@ -113,7 +113,7 @@ export const CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "To compute a sum or count across passes, use the <strong>accumulator pattern</strong>: create a starting variable like <code>total = 0</code> <em>before</em> the loop (if you put it inside, it resets to 0 on every pass!) and update it inside."
+        html: "To compute a sum or count across passes, use the <strong>accumulator pattern</strong>: create a starting variable such as <code>total = 0</code> <em>before</em> the loop and update it inside. Putting <code>total = 0</code> inside the loop would reset it on every pass."
       },
       {
         type: "p",
@@ -196,7 +196,7 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do we have <code>for</code> loops when <code>while</code> loops already exist?</strong> With <code>while</code>, you have to create a counter, check it, and remember to increment it yourself. When you already have a known sequence of items — a range of numbers, characters in text, or items in a list — a <strong><code>for</code> loop</strong> steps through them automatically, one item per pass."
+        html: "With a <code>while</code> loop, you have to create a counter, check it, and remember to increment it yourself. When you already have a known sequence of items — a range of numbers, characters in text, or items in a list — a <strong><code>for</code> loop</strong> steps through them automatically, one item per pass."
       },
       {
         type: "p",
@@ -308,7 +308,7 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why can you not just start <code>high = 0</code> when finding a maximum?</strong> Suppose all your measurements are winter temperatures below zero (<code>-12.5, -3.0, -8.2</code>). None of them is greater than <code>0</code>, so your program would falsely report <code>0</code> as the highest temperature!"
+        html: "Starting a maximum search with <code>high = 0</code> fails on negative data. Suppose all your measurements are winter temperatures below zero (<code>-12.5, -3.0, -8.2</code>): none is greater than <code>0</code>, so the program would falsely report <code>0</code> as the highest temperature."
       },
       {
         type: "p",
@@ -395,11 +395,11 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why put one loop inside another?</strong> Whenever your problem has two dimensions — rows and columns of a table, coordinates on a grid, or comparing every pair of items — a single loop can only walk one direction at a time."
+        html: "Whenever a problem has two dimensions — rows and columns of a table, coordinates on a grid, or comparing every pair of items — a single loop can only walk one direction at a time."
       },
       {
         type: "p",
-        html: "In a <strong>nested loop</strong>, the inner loop runs completely from start to finish on <em>every single step</em> of the outer loop. Click <strong>Run</strong> to watch <code>row</code> stay at <code>1</code> while <code>col</code> runs <code>1, 2, 3</code>:"
+        html: "In a <strong>nested loop</strong>, the inner loop runs from start to finish on <em>every single step</em> of the outer loop. Click <strong>Run</strong> to watch <code>row</code> stay at <code>1</code> while <code>col</code> runs <code>1, 2, 3</code>:"
       },
       {
         type: "code",

@@ -19,7 +19,7 @@ export const CH5_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "To grab a range of characters, use a <strong>slice</strong>: <code>s[start:stop:step]</code> copies from <code>start</code> up to (excluding) <code>stop</code>. Excluding <code>stop</code> makes splits fit seamlessly: <code>word[:2] + word[2:]</code> always rebuilds <code>word</code> with no duplicate character. Setting <code>step = -1</code> walks backward (<code>s[::-1]</code> reverses <code>s</code>):"
+        html: "To grab a range of characters, use a <strong>slice</strong>: <code>s[start:stop:step]</code> copies from <code>start</code> up to (excluding) <code>stop</code>. Excluding <code>stop</code> makes splits fit cleanly: <code>word[:2] + word[2:]</code> always rebuilds <code>word</code> with no duplicate character. Setting <code>step = -1</code> walks backward (<code>s[::-1]</code> reverses <code>s</code>):"
       },
       {
         type: "code",
@@ -36,8 +36,8 @@ export const CH5_LESSONS = [
       prompt: "Write <code>is_palindrome(text)</code> returning <code>True</code> if <code>text</code> reads the same forward and backward (ignoring spaces and case).",
       specs: [
         "Define <code>def is_palindrome(text):</code>.",
-        "Lowercase with <code>.lower()</code> and strip all spaces with <code>.replace(\" \", \"\")</code>.",
-        "Compare the cleaned string to <code>cleaned[::-1]</code> and return the boolean."
+        "Ignore spaces and uppercase/lowercase differences (treat an empty string as a palindrome).",
+        "Return <code>True</code> or <code>False</code>."
       ],
       examples: [
         { input: "is_palindrome('Race car')", output: "True" },
@@ -104,7 +104,7 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why does <code>s.upper()</code> by itself seem to do nothing?</strong> In Python, strings are <strong>immutable</strong> — once created, their characters can never be changed in place (writing <code>s[0] = \"X\"</code> raises <code>TypeError</code>)."
+        html: "Calling <code>s.upper()</code> by itself leaves <code>s</code> unchanged because strings in Python are <strong>immutable</strong> — once created, their characters cannot be edited in place (writing <code>s[0] = \"X\"</code> raises <code>TypeError</code>)."
       },
       {
         type: "p",
@@ -125,7 +125,7 @@ export const CH5_LESSONS = [
       prompt: "Write <code>normalize_name(raw)</code> removing extra whitespace and capitalizing each word.",
       specs: [
         "Define <code>def normalize_name(raw):</code>.",
-        "Split on whitespace with <code>.split()</code>, rejoin with single spaces using <code>\" \".join(...)</code>, and format with <code>.title()</code>."
+        "Collapse runs of spaces or tabs into single spaces, remove outer whitespace, and capitalize the first letter of each word (return <code>\"\"</code> for blank input)."
       ],
       examples: [
         { input: "normalize_name('  ada   LOVELACE ')", output: "'Ada Lovelace'" }
@@ -187,7 +187,7 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do lists exist?</strong> Imagine tracking 100 quiz scores or a growing shopping cart: creating variables <code>score1</code>, <code>score2</code>, ..., <code>score100</code> is unworkable. A <strong>list</strong> stores an ordered collection of values under one name in square brackets: <code>scores = [88, 92, 79]</code>."
+        html: "Tracking 100 quiz scores or a growing shopping cart with separate variables (<code>score1</code>, <code>score2</code>, ..., <code>score100</code>) is unworkable. A <strong>list</strong> stores an ordered collection of values under one name in square brackets: <code>scores = [88, 92, 79]</code>."
       },
       {
         type: "p",
@@ -289,7 +289,7 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why does <code>b = a</code> behave differently for lists than for numbers?</strong> In Lesson 1.2, changing <code>a = 20</code> left <code>b</code> at <code>10</code> because assignment never copies data — it just points two names to the same object, and numbers cannot be edited in place."
+        html: "In Lesson 1.2, changing <code>a = 20</code> left <code>b</code> at <code>10</code> because assignment never copies data — it points two names to the same object, and numbers cannot be edited in place."
       },
       {
         type: "p",
@@ -440,7 +440,7 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "A word game splits neatly into two clean functions: <code>mask_word(secret, guessed)</code> displays the hidden progress (like <code>p _ t h _ n</code>), and <code>game_status(secret, guessed, max_wrong=6)</code> tracks wrong letters and decides if the player won, lost, or is still playing."
+        html: "A word game splits cleanly into two functions. <code>mask_word(secret, guessed)</code> formats the current revealed progress (such as <code>p _ t h _ n</code>). <code>game_status(secret, guessed, max_wrong=6)</code> tracks wrong letters and reports whether the player won, lost, or is still playing."
       }
     ],
     task: {
