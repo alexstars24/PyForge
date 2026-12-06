@@ -19,7 +19,7 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Customizing Python's protocols with dunder methods:</strong> Python delegates operators and built-ins to double-underscore methods on your class. <code>__repr__(self)</code> defines the unambiguous developer display used inside lists, debuggers, and tracebacks (whereas <code>__str__</code> is for end users). <code>__eq__(self, other)</code> defines what <code>a == b</code> evaluates:"
+        html: "<strong>Customizing Python's protocols with dunder methods:</strong> Python delegates operators and built-ins to double-underscore methods on your class. <code>__repr__(self)</code> defines the unambiguous developer display used inside lists, debuggers, and tracebacks (inside f-strings, <code>{self.name!r}</code> wraps strings in quotes via <code>repr()</code>). <code>__eq__(self, other)</code> defines what <code>a == b</code> evaluates:"
       },
       {
         type: "code",

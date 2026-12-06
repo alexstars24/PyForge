@@ -10,7 +10,7 @@ export const S2_CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>The root mental model of Git (snapshots, NOT line-by-line diffs):</strong> Many beginners imagine Git stores a list of \"changed lines\" like a Word document. Underneath, Git is far simpler: every <strong>commit</strong> is a complete, immutable <strong>snapshot</strong> of your project's files at that moment, identified by a unique hash ID and pointing back to its parent commit."
+        html: "<strong>The root mental model of Git (snapshots, NOT line-by-line diffs):</strong> Many beginners imagine Git stores a list of \"changed lines\" like a Word document. Underneath, Git is far simpler: every <strong>commit</strong> is a complete, immutable <strong>snapshot</strong> of your project's files at that moment, identified by a unique <strong>hash ID</strong> (a hexadecimal fingerprint computed from the snapshot's contents) and pointing back to its parent commit."
       },
       {
         type: "p",
@@ -226,7 +226,7 @@ export const S2_CH5_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>How Git merges diverged histories (finding the Merge Base):</strong> Because every commit points to its parent commit, your entire history forms a directed graph (a <strong>DAG</strong>). When two branches diverge and you run <code>git merge</code>, Git walks backward from both branch tips to find their most recent <strong>common ancestor</strong> (the merge base)—then applies each branch's edits relative to that shared starting point!"
+        html: "<strong>How Git merges diverged histories (finding the Merge Base):</strong> Because every commit points backward to its older parent commit (never in a loop), your history forms a one-way branching chain called a <strong>DAG</strong> (directed acyclic graph). When two branches diverge and you run <code>git merge</code>, Git walks backward from both tips to find their most recent <strong>common ancestor</strong> (the merge base)—then combines both sets of edits relative to that shared snapshot:"
       },
       {
         type: "code",

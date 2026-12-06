@@ -231,7 +231,7 @@ export const S2_CH4_LESSONS = [
         rows: [
           ["python3 -m venv .venv", "Creates a self-contained folder .venv/ with its own python3 and site-packages/"],
           ["source .venv/bin/activate", "Prepends .venv/bin to the FRONT of $PATH so python3 and pip use .venv"],
-          ["pip install numpy pytest", "Downloads wheels from PyPI into the active environment's site-packages/"],
+          ["pip install numpy pytest", "Downloads packages from PyPI (Python's public package index) into the active environment"],
           ["pip freeze > requirements.txt", "Records exact package versions so anyone can reproduce your environment"]
         ]
       },
@@ -242,7 +242,7 @@ export const S2_CH4_LESSONS = [
       },
       {
         type: "p",
-        html: "A virtual environment is NOT a virtual machine—it is just an ordinary directory (<code>.venv/</code>) containing a symlink to Python and its own private <code>site-packages/</code> folder. Activating it simply puts <code>.venv/bin</code> first in <code>$PATH</code>! Watch how <code>$PATH</code> resolution works in Python:"
+        html: "A virtual environment is NOT a virtual machine—it is just an ordinary directory (<code>.venv/</code>) containing a lightweight shortcut (symlink) to your Python interpreter plus its own private <code>site-packages/</code> folder for installed libraries. Activating it simply puts <code>.venv/bin</code> first in <code>$PATH</code>! Watch how <code>$PATH</code> resolution works in Python:"
       },
       {
         type: "code",
