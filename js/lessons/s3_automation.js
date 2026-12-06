@@ -59,15 +59,15 @@ export const S3_AUTOMATION_LESSONS = [
         type: "lab",
         id: "lab-http-requests",
         title: "Fetch Live JSON from a Public API",
-        intro: "Test <code>requests.get</code> with query parameters and a timeout against the public Open-Meteo API. If an existing environment (such as <code>~/.venvs/science</code>) already has <code>requests</code> and <code>beautifulsoup4</code>, use its <code>python3</code> instead of creating a new venv.",
+        intro: "Create an isolated <code>~/.venvs/web</code> environment for Track 4 and test <code>requests.get</code> against the public Open-Meteo API.",
         steps: [
           {
-            text: "Create a small automation environment with <code>requests</code> and <code>beautifulsoup4</code> (skip if an existing environment already has both).",
+            text: "Create <code>~/.venvs/web</code> and install <code>requests</code> and <code>beautifulsoup4</code>.",
             cmd: "python3 -m venv ~/.venvs/web && ~/.venvs/web/bin/pip install requests beautifulsoup4",
-            expect: "Successfully installed requests-... beautifulsoup4-..."
+            expect: "Successfully installed beautifulsoup4-... ... requests-..."
           },
           {
-            text: "Fetch current weather JSON for a coordinate pair and print status code and temperature (swap in your environment's <code>python3</code> path if reusing one).",
+            text: "Fetch current weather JSON for a coordinate pair and print status code and temperature.",
             cmd: "~/.venvs/web/bin/python3 -c \"import requests; r = requests.get('https://api.open-meteo.com/v1/forecast', params={'latitude': 51.5, 'longitude': -0.12, 'current_weather': 'true'}, timeout=10); print(r.status_code, r.json()['current_weather']['temperature'])\"",
             expect: "200 followed by a numeric temperature in degrees Celsius"
           }
@@ -191,17 +191,17 @@ export const S3_AUTOMATION_LESSONS = [
         type: "lab",
         id: "lab-bs4-parse",
         title: "Inspect robots.txt & Parse HTML with BeautifulSoup",
-        intro: "Run these two commands in Terminal using your environment containing <code>requests</code> and <code>beautifulsoup4</code> (shown below as <code>~/.venvs/web</code>; reuse an existing environment if you already have both installed).",
+        intro: "Run these two commands in Terminal using the <code>~/.venvs/web</code> environment created in Lesson 4.1.",
         steps: [
           {
-            text: "Fetch <code>robots.txt</code> from a public sandbox site to see which paths automated crawlers may visit.",
-            cmd: "~/.venvs/web/bin/python3 -c \"import requests; r = requests.get('https://example.com/robots.txt', timeout=10); print('Status:', r.status_code); print(r.text[:200])\"",
-            expect: "Prints the HTTP status and the start of robots.txt (or 404 when none is configured)"
+            text: "Fetch <code>robots.txt</code> from a public HTTP test service to see which paths automated crawlers are disallowed from visiting.",
+            cmd: "~/.venvs/web/bin/python3 -c \"import requests; r = requests.get('https://httpbin.org/robots.txt', timeout=10); print('Status:', r.status_code); print(r.text[:200])\"",
+            expect: "Status: 200 followed by User-agent: * and Disallow: /deny"
           },
           {
-            text: "Parse <code>https://example.com</code> with <code>BeautifulSoup</code> and print the page heading and all anchor links.",
-            cmd: "~/.venvs/web/bin/python3 -c \"import requests; from bs4 import BeautifulSoup; soup = BeautifulSoup(requests.get('https://example.com', timeout=10).text, 'html.parser'); print(soup.find('h1').get_text(strip=True)); print([(a.get('href'), a.get_text(strip=True)) for a in soup.find_all('a')])\"",
-            expect: "Example Domain followed by a list containing the documentation link"
+            text: "Parse the public scraping sandbox <code>https://books.toscrape.com/</code> with <code>BeautifulSoup</code> and print the page heading and first three links.",
+            cmd: "~/.venvs/web/bin/python3 -c \"import requests; from bs4 import BeautifulSoup; soup = BeautifulSoup(requests.get('https://books.toscrape.com/', timeout=10).text, 'html.parser'); print(soup.find('h1').get_text(strip=True)); print([(a.get('href'), a.get_text(strip=True)) for a in soup.find_all('a')[:3]])\"",
+            expect: "All products followed by a list of three (href, text) link tuples"
           }
         ]
       }
@@ -444,7 +444,7 @@ export const S3_AUTOMATION_LESSONS = [
             expect: "(silent success; creates pipeline.py inside your projects folder)"
           },
           {
-            text: "Add an <code>if __name__ == '__main__':</code> block using <code>argparse</code> (<code>--out-dir</code>) that fetches URLs with <code>requests.get(url, headers={'User-Agent': 'PyForgeBot/1.0'}, timeout=10)</code>, pauses <code>time.sleep(1.0)</code> between calls, passes responses into <code>run_pipeline</code>, and run it from that folder (swap in your environment's <code>python3</code> if reusing one).",
+            text: "Add an <code>if __name__ == '__main__':</code> block using <code>argparse</code> (<code>--out-dir</code>) that fetches URLs with <code>requests.get(url, headers={'User-Agent': 'PyForgeBot/1.0'}, timeout=10)</code>, pauses <code>time.sleep(1.0)</code> between calls, passes responses into <code>run_pipeline</code>, and run it from that folder.",
             cmd: "~/.venvs/web/bin/python3 pipeline.py --out-dir /tmp/pf-report && ls -l /tmp/pf-report",
             expect: "Prints the pipeline summary dict and creates catalog.csv and report.md in /tmp/pf-report"
           }
