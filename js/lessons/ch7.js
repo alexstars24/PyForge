@@ -363,11 +363,19 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Finish Stage 1 by building a <strong>Turn-Based Battle Simulator</strong> powered by a <code>Fighter</code> class. Each fighter tracks its own name, health points (<code>hp</code>, never dropping below 0 and never exceeding <code>max_hp</code>), attack power, and heal power."
+        html: "Finish Chapter 7 by building a <strong>Turn-Based Battle Simulator</strong> powered by a <code>Fighter</code> class. Each fighter tracks its name, health points (<code>hp</code>, clamped to <code>[0, max_hp]</code>), attack power, and heal power."
       },
       {
         type: "p",
-        html: "Once <code>Fighter</code> is defined, write <code>run_battle(f1, f2)</code> to alternate turns automatically until one fighter drops to 0 HP, returning the winner's name and total rounds fought."
+        html: "Next, write <code>run_battle(f1, f2)</code> to alternate turns until one fighter reaches 0 HP. For example, Knight (50 HP, 15 atk) vs. Goblin (30 HP, 10 atk) ends in round 2 as soon as Goblin falls:"
+      },
+      {
+        type: "table",
+        headers: ["Round", "f1 (Knight) action", "f2 (Goblin) action", "HP after round"],
+        rows: [
+          ["1", "hits Goblin (-15)", "hits Knight (-10)", "Knight 40, Goblin 15"],
+          ["2", "hits Goblin (-15)", "(skipped — 0 HP)", "returns ('Knight', 2)"]
+        ]
       }
     ],
     task: {
@@ -378,7 +386,9 @@ export const CH7_LESSONS = [
         "Add <code>is_alive(self)</code> returning <code>self.hp &gt; 0</code>.",
         "Add <code>hit(self, other)</code>: reduces <code>other.hp</code> by <code>self.attack</code>, clamped at <code>0</code> (<code>other.hp = max(0, other.hp - self.attack)</code>).",
         "Add <code>heal(self)</code>: increases <code>self.hp</code> by <code>self.heal_amount</code>, capped at <code>self.max_hp</code>.",
-        "Define <code>def run_battle(f1, f2):</code> alternating turns (<code>f1</code> acts first, then <code>f2</code> if still alive). On a fighter's turn: if the acting fighter's <code>hp &lt;= max_hp * 0.25</code> and <code>heal_amount &gt; 0</code>, call <code>heal()</code>; otherwise call <code>hit()</code> on the opponent. Count each pair of actions (starting a round when <code>f1</code> acts) as 1 round; stop as soon as either fighter is no longer alive (or at 100 rounds max) and return <code>(winner_name, rounds)</code> (or <code>(\"Draw\", rounds)</code> if both survive 100 rounds)."
+        "Define <code>def run_battle(f1, f2):</code> alternating turns with <code>f1</code> acting first, then <code>f2</code> if still alive.",
+        "On a fighter's turn: if <code>hp &lt;= max_hp * 0.25</code> and <code>heal_amount &gt; 0</code>, call <code>heal()</code>; otherwise call <code>hit()</code> on the opponent.",
+        "Count 1 round when <code>f1</code> starts a turn; stop immediately when either fighter falls and return <code>(winner_name, rounds)</code>, or return <code>(\"Draw\", 100)</code> if both survive 100 rounds."
       ],
       examples: [
         { input: "run_battle(Fighter('Knight', 50, 15, 0), Fighter('Goblin', 30, 10, 0))", output: "('Knight', 2)" }

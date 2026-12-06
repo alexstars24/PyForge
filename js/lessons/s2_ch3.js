@@ -384,7 +384,8 @@ export const S2_CH3_LESSONS = [
         { kind: "require_node", node: "Raise", message: "Use raise ValueError(...) for invalid inputs." }
       ],
       hints: [
-        "Put a single guard at the top: <code>if m1 &lt;= 0 or m2 &lt;= 0 or r &lt;= 0: raise ValueError(...)</code>."
+        "Validate inputs first with <code>if m1 &lt;= 0 or m2 &lt;= 0 or r &lt;= 0: raise ValueError(...)</code> so <code>r == 0</code> never reaches division.",
+        "After the guard, return <code>G * m1 * m2 / (r ** 2)</code> with <code>G = 6.674e-11</code>."
       ],
       solution: {
         code: "G = 6.674e-11\n\n\ndef gravity_force(m1, m2, r):\n    if m1 <= 0 or m2 <= 0 or r <= 0:\n        raise ValueError(\"Masses and distance must be positive\")\n    return G * m1 * m2 / (r ** 2)",
@@ -500,7 +501,8 @@ export const S2_CH3_LESSONS = [
       specs: [
         "Define <code>test_normalize(fn)</code> accepting a candidate function <code>fn</code>.",
         "Your tests must pass (return silently without raising) on a correct implementation of <code>normalize</code>.",
-        "Your tests must raise <code>AssertionError</code> when given a buggy implementation that: (1) fails on normal scaling like <code>[10, 20, 30]</code>, (2) fails on negative numbers like <code>[-10, 0, 10]</code>, (3) forgets to raise <code>ValueError</code> on an empty list, or (4) forgets to raise <code>ValueError</code> when all values are identical (e.g. <code>[5, 5]</code>)."
+        "Raise <code>AssertionError</code> if <code>fn</code> produces wrong scaled values on normal lists (such as <code>[10, 20, 30]</code>) or negative numbers (such as <code>[-10, 0, 10]</code>).",
+        "Raise <code>AssertionError</code> if <code>fn</code> forgets to raise <code>ValueError</code> on an empty list (<code>[]</code>) or a constant list (such as <code>[5, 5]</code>)."
       ],
       starterCode: "",
       usesInput: false,
@@ -808,7 +810,8 @@ export const S2_CH3_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Maintain a running dictionary <code>self._totals = {}</code> updated inside <code>record(trade)</code> so <code>total_value(symbol)</code> is O(1)."
+        "In <code>record(trade)</code>, validate <code>if trade.qty &lt;= 0 or trade.price &lt;= 0: raise ValueError(...)</code> before updating state.",
+        "Maintain a running dictionary <code>self._totals = {}</code> updated inside <code>record(trade)</code> so <code>total_value(symbol)</code> is O(1) and <code>symbols()</code> returns <code>sorted(self._totals)</code>."
       ],
       solution: {
         code: "from dataclasses import dataclass\n\n\n@dataclass\nclass Trade:\n    symbol: str\n    qty: int\n    price: float\n\n\nclass Ledger:\n    def __init__(self):\n        self._totals = {}\n\n    def record(self, trade):\n        if trade.qty <= 0 or trade.price <= 0:\n            raise ValueError(\"qty and price must be positive\")\n        self._totals[trade.symbol] = self._totals.get(trade.symbol, 0.0) + trade.qty * trade.price\n\n    def total_value(self, symbol):\n        return round(self._totals.get(symbol, 0.0), 2)\n\n    def symbols(self):\n        return sorted(self._totals)",

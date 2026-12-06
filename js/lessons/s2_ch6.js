@@ -125,7 +125,8 @@ export const S2_CH6_LESSONS = [
       specs: [
         "Define <code>@dataclass class Sample</code> with fields <code>t: float</code> and <code>val: float</code>.",
         "Define <code>class Series</code> with <code>append(sample)</code> raising <code>ValueError</code> if <code>sample.t</code> is strictly less than the previous sample's timestamp.",
-        "<code>window_mean(t_lo, t_hi)</code> raises <code>ValueError</code> if <code>t_lo &gt; t_hi</code>, uses binary search to locate samples with <code>t_lo &lt;= s.t &lt;= t_hi</code>, and returns their average rounded to 2 decimals (or <code>None</code> if no samples fall inside the window)."
+        "<code>window_mean(t_lo, t_hi)</code> raises <code>ValueError</code> if <code>t_lo &gt; t_hi</code>, and uses binary search to locate samples with <code>t_lo &lt;= s.t &lt;= t_hi</code>.",
+        "Return their average rounded to 2 decimals, or <code>None</code> if no samples fall inside the window."
       ],
       starterCode: "",
       usesInput: false,
@@ -147,7 +148,9 @@ export const S2_CH6_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Keep parallel lists <code>self._times</code> and <code>self._vals</code>, then slice with <code>bisect.bisect_left</code> and <code>bisect.bisect_right</code>."
+        "Store parallel lists <code>self._times</code> and <code>self._vals</code>; in <code>append(sample)</code>, check <code>if self._times and sample.t &lt; self._times[-1]: raise ValueError(...)</code>.",
+        "In <code>window_mean(t_lo, t_hi)</code>, validate <code>t_lo &lt;= t_hi</code>, then slice <code>chunk = self._vals[bisect.bisect_left(self._times, t_lo):bisect.bisect_right(self._times, t_hi)]</code>.",
+        "If <code>chunk</code> is empty, return <code>None</code>; otherwise return <code>round(sum(chunk) / len(chunk), 2)</code>."
       ],
       solution: {
         code: "import bisect\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Sample:\n    t: float\n    val: float\n\n\nclass Series:\n    def __init__(self):\n        self._times = []\n        self._vals = []\n\n    def append(self, sample):\n        if self._times and sample.t < self._times[-1]:\n            raise ValueError(\"Timestamps must be non-decreasing\")\n        self._times.append(sample.t)\n        self._vals.append(sample.val)\n\n    def window_mean(self, t_lo, t_hi):\n        if t_lo > t_hi:\n            raise ValueError(\"t_lo must be <= t_hi\")\n        left = bisect.bisect_left(self._times, t_lo)\n        right = bisect.bisect_right(self._times, t_hi)\n        chunk = self._vals[left:right]\n        if not chunk:\n            return None\n        return round(sum(chunk) / len(chunk), 2)",
@@ -171,7 +174,8 @@ export const S2_CH6_LESSONS = [
       prompt: "Read a messy CSV file of student quiz scores, skip malformed rows, and write a structured JSON summary.",
       specs: [
         "Define <code>build_gradebook(csv_path, json_path)</code>.",
-        "<code>csv_path</code> has header <code>student,score</code>; student names may have extra whitespace or quoted commas (e.g. <code>\"Doe, Ada\"</code>), and some rows have non-numeric or out-of-range scores (keep only <code>0 &lt;= score &lt;= 100</code>).",
+        "<code>csv_path</code> has header <code>student,score</code>; student names may have extra whitespace or quoted commas (such as <code>\"Doe, Ada\"</code>).",
+        "Skip rows with blank names, non-numeric scores, or scores outside <code>0 &lt;= score &lt;= 100</code>.",
         "Write a JSON object to <code>json_path</code> mapping each cleaned student name to <code>{\"count\": n, \"average\": round(avg, 2)}</code> (sorted alphabetically by student name).",
         "Return the written dictionary."
       ],
@@ -195,7 +199,9 @@ export const S2_CH6_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Read rows with <code>csv.DictReader</code>, parse scores inside <code>try / except ValueError</code>, and group valid scores with <code>defaultdict(list)</code>."
+        "Open <code>csv_path</code> with <code>csv.DictReader</code> (so quoted commas like <code>\"Doe, Ada\"</code> parse cleanly), strip each student name, and convert scores inside <code>try / except ValueError</code>.",
+        "Group valid scores (<code>0 &lt;= score &lt;= 100</code>) with <code>defaultdict(list)</code>, then build <code>report</code> by iterating over <code>sorted(grouped.items())</code>.",
+        "Write <code>report</code> to <code>json_path</code> with <code>json.dump(report, out, indent=2)</code> and return <code>report</code>."
       ],
       solution: {
         code: "import csv\nimport json\nfrom collections import defaultdict\n\n\ndef build_gradebook(csv_path, json_path):\n    grouped = defaultdict(list)\n    with open(csv_path, encoding=\"utf-8\", newline=\"\") as f:\n        for row in csv.DictReader(f):\n            name = (row.get(\"student\") or \"\").strip()\n            if not name:\n                continue\n            try:\n                score = float((row.get(\"score\") or \"\").strip())\n            except ValueError:\n                continue\n            if 0 <= score <= 100:\n                grouped[name].append(score)\n\n    report = {\n        name: {\"count\": len(vals), \"average\": round(sum(vals) / len(vals), 2)}\n        for name, vals in sorted(grouped.items())\n    }\n    with open(json_path, \"w\", encoding=\"utf-8\") as out:\n        json.dump(report, out, indent=2)\n    return report",

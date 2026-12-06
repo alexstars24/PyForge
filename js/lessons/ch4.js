@@ -150,7 +150,8 @@ export const CH4_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "While <code>n &gt; 0</code>, add <code>n % 10</code> to <code>total</code>, then update <code>n //= 10</code>."
+        "Convert negative inputs first with <code>n = abs(n)</code> and initialize <code>total = 0</code> before the loop.",
+        "While <code>n &gt; 0</code>, add <code>n % 10</code> to <code>total</code>, then update <code>n //= 10</code>, and <code>return total</code> after the loop."
       ],
       solution: {
         code: "def sum_digits(n):\n    n = abs(n)\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total",
@@ -322,7 +323,8 @@ export const CH4_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Keep <code>amount</code> local inside the function and loop <code>for _ in range(years):</code>."
+        "Initialize a local variable <code>amount = float(principal)</code> inside the function.",
+        "Loop <code>for _ in range(years):</code> multiplying <code>amount *= (1 + annual_rate)</code>, then return <code>round(amount, 2)</code>."
       ],
       solution: {
         code: "def compound_amount(principal, annual_rate, years):\n    amount = float(principal)\n    for _ in range(years):\n        amount *= 1 + annual_rate\n    return round(amount, 2)",

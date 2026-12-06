@@ -345,7 +345,7 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Every Matplotlib graphic is a three-layer tree. The outer <strong><code>Figure</code></strong> is the whole canvas sized in inches by <code>figsize=(width, height)</code>."
+        html: "Raw arrays of numbers hide trends and outliers until you plot them. Matplotlib structures every graphic as a three-layer tree, starting with an outer <strong><code>Figure</code></strong> canvas sized in inches by <code>figsize=(width, height)</code>."
       },
       {
         type: "p",
@@ -418,7 +418,8 @@ export const S3_SCIENCE_LESSONS = [
         { kind: "require_call", name: "errorbar", message: "Use ax.errorbar() for the measured points." }
       ],
       hints: [
-        "Use <code>fig, ax = plt.subplots()</code>, <code>ax.errorbar(t, T, yerr=1.2, fmt=\"o\", label=\"Measured\")</code>, and <code>t_smooth = np.linspace(0, 5, 100)</code> for the curve."
+        "Create the figure with <code>fig, ax = plt.subplots()</code>, plot data with <code>ax.errorbar(t, T, yerr=1.2, fmt=\"o\", label=\"Measured\")</code>, and sample the curve with <code>t_smooth = np.linspace(0, 5, 100)</code>.",
+        "Overlay the model with <code>ax.plot(t_smooth, T_model, label=\"Model\")</code>, then call <code>ax.set_xlabel(...)</code>, <code>ax.set_ylabel(...)</code>, <code>ax.set_title(...)</code>, <code>ax.grid(True)</code>, and <code>ax.legend()</code>."
       ],
       solution: {
         code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nt = np.array([0, 1, 2, 3, 4, 5], dtype=float)\nT = np.array([90.0, 74.5, 62.0, 52.8, 45.1, 39.6])\n\nt_smooth = np.linspace(0, 5, 100)\nT_model = 22.0 + 68.0 * np.exp(-0.27 * t_smooth)\n\nfig, ax = plt.subplots(figsize=(6, 3.6))\nax.errorbar(t, T, yerr=1.2, fmt=\"o\", capsize=3, label=\"Measured\")\nax.plot(t_smooth, T_model, label=\"Model\")\nax.set_xlabel(\"Time (min)\")\nax.set_ylabel(\"Temperature (C)\")\nax.set_title(\"Newton's Law of Cooling\")\nax.grid(True, alpha=0.3)\nax.legend()",
@@ -606,7 +607,7 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Given measured pairs \\((x_i, y_i)\\) and a model \\(f(x; \\mathbf{p})\\) with unknown parameters \\(\\mathbf{p}\\), <code>scipy.optimize.curve_fit</code> minimizes the sum of squared residuals: $$S(\\mathbf{p}) = \\sum_i \\bigl(y_i - f(x_i; \\mathbf{p})\\bigr)^2$$ Squaring prevents positive and negative misses from canceling out."
+        html: "Real measurements contain noise, so a theoretical curve never passes through every point. Given pairs \\((x_i, y_i)\\) and a model \\(f(x; \\mathbf{p})\\), <code>scipy.optimize.curve_fit</code> finds parameters \\(\\mathbf{p}\\) minimizing the sum of squared residuals: $$S(\\mathbf{p}) = \\sum_i \\bigl(y_i - f(x_i; \\mathbf{p})\\bigr)^2$$ Squaring stops positive and negative misses from canceling out."
       },
       {
         type: "p",
@@ -1082,7 +1083,8 @@ export const S3_SCIENCE_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Use <code>const.G</code>, <code>const.c</code>, <code>const.M_sun</code>, <code>const.R_sun</code>, <code>const.sigma_sb</code>, and convert with <code>.to(u.km).value</code> and <code>.to(u.L_sun).value</code>."
+        "Attach Astropy units first: <code>M = mass_solar * const.M_sun</code>, <code>R = radius_rsun * const.R_sun</code>, and <code>T = temp_k * u.K</code>.",
+        "Apply <code>const.G</code>, <code>const.c</code>, and <code>const.sigma_sb</code>, then convert and unwrap to plain floats with <code>float(r_s.to(u.km).value)</code> and <code>float(L.to(u.L_sun).value)</code>."
       ],
       solution: {
         code: "import numpy as np\nimport astropy.units as u\nimport astropy.constants as const\n\n\ndef schwarzschild_km(mass_solar):\n    M = mass_solar * const.M_sun\n    r_s = 2 * const.G * M / (const.c ** 2)\n    return float(r_s.to(u.km).value)\n\n\ndef stellar_luminosity_lsun(radius_rsun, temp_k):\n    R = radius_rsun * const.R_sun\n    T = temp_k * u.K\n    L = 4 * np.pi * (R ** 2) * const.sigma_sb * (T ** 4)\n    return float(L.to(u.L_sun).value)",
@@ -1206,8 +1208,9 @@ export const S3_SCIENCE_LESSONS = [
         { kind: "require_call", name: "invert_yaxis", message: "Invert the y-axis with ax.invert_yaxis()." }
       ],
       hints: [
-        "Filter <code>if plx &gt; 0:</code> while reading <code>csv.DictReader</code>, then convert lists to NumPy arrays.",
-        "Color dots from blue to red using <code>ax.scatter(bp_rp, M_G, c=bp_rp, cmap=\"coolwarm\")</code>, followed by <code>ax.invert_yaxis()</code>."
+        "Filter <code>if plx &gt; 0:</code> while reading <code>csv.DictReader</code>, then convert the collected lists to NumPy arrays before computing <code>d_pc</code> and <code>M_G</code>.",
+        "In <code>summary_counts</code>, count with NumPy boolean masks: <code>int(np.sum((bp_rp &gt; 1.0) &amp; (M_G &lt; 2.0)))</code> and <code>int(np.sum((bp_rp &lt; 0.6) &amp; (M_G &gt; 10.0)))</code>.",
+        "Color dots from blue to red using <code>ax.scatter(bp_rp, M_G, c=bp_rp, cmap=\"coolwarm\")</code>, then call <code>ax.invert_yaxis()</code> and set x/y labels."
       ],
       solution: {
         code: "import csv\nimport numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef summary_counts(bp_rp, M_G):\n    bp_rp = np.asarray(bp_rp, dtype=float)\n    M_G = np.asarray(M_G, dtype=float)\n    giants = int(np.sum((bp_rp > 1.0) & (M_G < 2.0)))\n    white_dwarfs = int(np.sum((bp_rp < 0.6) & (M_G > 10.0)))\n    return (giants, white_dwarfs)\n\n\nplx_list, g_list, color_list = [], [], []\nwith open(\"gaia_sample.csv\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        plx = float(row[\"parallax_mas\"])\n        if plx <= 0:\n            continue\n        plx_list.append(plx)\n        g_list.append(float(row[\"g_mag\"]))\n        color_list.append(float(row[\"bp_rp\"]))\n\nd_pc = 1000.0 / np.array(plx_list)\nM_G = np.array(g_list) - 5.0 * np.log10(d_pc / 10.0)\nbp_rp = np.array(color_list)\n\ngiants, wds = summary_counts(bp_rp, M_G)\nprint(f\"Giants: {giants}, White dwarfs: {wds}\")\n\nfig, ax = plt.subplots(figsize=(6, 4.2))\nax.scatter(bp_rp, M_G, c=bp_rp, cmap=\"coolwarm\", s=55, edgecolors=\"#222\", linewidths=0.5)\nax.invert_yaxis()\nax.set_xlabel(\"Color index (BP - RP)\")\nax.set_ylabel(\"Absolute magnitude M_G\")\nax.set_title(\"Gaia-Style Hertzsprung-Russell Diagram\")\nax.grid(True, alpha=0.3)",
@@ -1425,8 +1428,9 @@ export const S3_SCIENCE_LESSONS = [
         { kind: "require_call", name: "rfft", message: "Use np.fft.rfft() to compute the frequency spectrum." }
       ],
       hints: [
-        "A bin index <code>i</code> (from <code>1</code> to <code>len(amps) - 2</code>) is a local peak when <code>amps[i] &gt; amps[i - 1]</code> and <code>amps[i] &gt;= amps[i + 1]</code> and <code>amps[i] &gt;= min_amp</code>.",
-        "Sort detected <code>(float(freqs[i]), float(amps[i]))</code> pairs with <code>key=lambda p: -p[1]</code>."
+        "Step 1 — Build the time grid with <code>t = np.arange(0.0, duration_s, 1.0 / fs)</code>, start <code>y = np.zeros_like(t)</code>, and add <code>amp * np.sin(2.0 * np.pi * freq * t)</code> for each component.",
+        "Step 2 — A bin index <code>i</code> (from <code>1</code> to <code>len(amps) - 2</code>) is a local peak when <code>amps[i] &gt; amps[i - 1]</code> and <code>amps[i] &gt;= amps[i + 1]</code> and <code>amps[i] &gt;= min_amp</code>.",
+        "Step 3 — Sort detected <code>(float(freqs[i]), float(amps[i]))</code> pairs with <code>key=lambda p: -p[1]</code>, and plot the first 80 samples (20 ms at 4000 Hz) above the spectrum."
       ],
       solution: {
         code: "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef synthesize_tone(duration_s, fs, components):\n    t = np.arange(0.0, duration_s, 1.0 / fs)\n    y = np.zeros_like(t)\n    for freq, amp in components:\n        y += amp * np.sin(2.0 * np.pi * freq * t)\n    return t, y\n\n\ndef find_peaks_fft(y, fs, min_amp=0.1):\n    arr = np.asarray(y, dtype=float)\n    n = len(arr)\n    freqs = np.fft.rfftfreq(n, d=1.0 / fs)\n    amps = 2.0 * np.abs(np.fft.rfft(arr)) / n\n    peaks = []\n    for i in range(1, len(amps) - 1):\n        if amps[i] >= min_amp and amps[i] > amps[i - 1] and amps[i] >= amps[i + 1]:\n            peaks.append((float(freqs[i]), float(amps[i])))\n    return sorted(peaks, key=lambda p: -p[1])\n\n\nt, y = synthesize_tone(0.5, 4000.0, [(440, 1.0), (880, 0.5), (1320, 0.25)])\npeaks = find_peaks_fft(y, 4000.0, 0.1)\nprint(\"Detected peaks (Hz, amp):\", [(round(f, 1), round(a, 2)) for f, a in peaks])\n\nfreqs = np.fft.rfftfreq(len(y), d=1.0 / 4000.0)\namps = 2.0 * np.abs(np.fft.rfft(y)) / len(y)\n\nfig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6, 4.6))\nax1.plot(t[:80] * 1000, y[:80])\nax1.set_xlabel(\"Time (ms)\")\nax1.set_ylabel(\"Amplitude\")\nax1.set_title(\"Synthesized Waveform & FFT Spectrum\")\nax1.grid(True, alpha=0.3)\n\nax2.plot(freqs, amps)\nax2.set_xlim(0, 2000)\nax2.set_xlabel(\"Frequency (Hz)\")\nax2.set_ylabel(\"Amplitude\")\nax2.grid(True, alpha=0.3)",
@@ -1512,8 +1516,9 @@ export const S3_SCIENCE_LESSONS = [
         { kind: "require_call", name: "quad", message: "Integrate the Gamow window numerically with quad()." }
       ],
       hints: [
-        "Integrating up to <code>20 * E0</code> (or <code>np.inf</code> with split points <code>points=[E0]</code>) keeps <code>quad</code> centered right on the narrow peak instead of missing it on <code>[0, inf)</code>.",
-        "Normalize each curve by dividing <code>G(E, T)</code> by <code>G(E0, T)</code> so both temperatures share the vertical scale <code>[0, 1]</code>."
+        "Step 1 — Convert <code>E = np.asarray(E_keV, dtype=float)</code> inside <code>gamow_integrand</code> so the exact same formula works for both scalars and NumPy arrays.",
+        "Step 2 — Compute <code>E0 = float((0.5 * KB_KEV_MK * T_MK * np.sqrt(E_G_keV)) ** (2.0 / 3.0))</code>, then integrate from <code>1e-6</code> to <code>20.0 * E0</code> with <code>points=[E0]</code>.",
+        "Step 3 — Normalize each plotted curve by dividing <code>gamow_integrand(E_grid, T, 493.0)</code> by <code>gamow_integrand(E0, T, 493.0)</code> so both temperatures share the vertical scale <code>[0, 1]</code>."
       ],
       solution: {
         code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import quad\n\nKB_KEV_MK = 0.086173\n\n\ndef gamow_integrand(E_keV, T_MK, E_G_keV):\n    E = np.asarray(E_keV, dtype=float)\n    return np.exp(-E / (KB_KEV_MK * T_MK) - np.sqrt(E_G_keV / E))\n\n\ndef gamow_peak_and_area(T_MK, E_G_keV):\n    E0 = float((0.5 * KB_KEV_MK * T_MK * np.sqrt(E_G_keV)) ** (2.0 / 3.0))\n    area, _ = quad(lambda E: float(gamow_integrand(E, T_MK, E_G_keV)), 1e-6, 20.0 * E0, points=[E0])\n    return (E0, float(area))\n\n\nE_grid = np.linspace(0.5, 25.0, 400)\nfig, ax = plt.subplots(figsize=(6, 3.6))\nfor T in (15.0, 25.0):\n    E0, area = gamow_peak_and_area(T, 493.0)\n    curve = gamow_integrand(E_grid, T, 493.0) / gamow_integrand(E0, T, 493.0)\n    ax.plot(E_grid, curve, label=f\"T = {T:.0f} MK (E0 = {E0:.2f} keV)\")\n    print(f\"T = {T:.0f} MK -> E0 = {E0:.2f} keV, area = {area:.3e}\")\n\nax.set_xlabel(\"Collision Energy E (keV)\")\nax.set_ylabel(\"Normalized Gamow Factor\")\nax.set_title(\"Stellar p-p Gamow Window Across Core Temperatures\")\nax.grid(True, alpha=0.3)\nax.legend()",

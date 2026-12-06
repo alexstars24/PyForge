@@ -79,7 +79,8 @@ export const S3_AUTOMATION_LESSONS = [
       prompt: "Write a clean query-string builder and a defensive JSON response extractor that validates HTTP status codes.",
       specs: [
         "Define <code>build_api_url(base_url, params)</code> taking a base URL string and a dictionary <code>params</code>.",
-        "Ignore any key in <code>params</code> whose value is <code>None</code>; sort remaining keys alphabetically and percent-encode them as a query string appended to <code>base_url</code> (stripping any trailing <code>\"?\"</code> on <code>base_url</code>). If no non-<code>None</code> parameters remain, return the cleaned <code>base_url</code> alone.",
+        "Ignore any key in <code>params</code> whose value is <code>None</code>, then sort remaining keys alphabetically and percent-encode them into a query string.",
+        "Strip any trailing <code>\"?\"</code> from <code>base_url</code> and append <code>\"?\" + query</code> (or return the cleaned <code>base_url</code> alone if no non-<code>None</code> parameters remain).",
         "Define <code>extract_api_records(response)</code> taking a dictionary with keys <code>\"status\"</code> (int) and <code>\"data\"</code> (dict containing <code>\"items\"</code> list).",
         "If <code>status</code> is outside <code>200..299</code>, raise <code>ValueError</code>. Otherwise return a list of <code>(item_id, name)</code> tuples for every dictionary in <code>data[\"items\"]</code> that has a non-<code>None</code> <code>\"id\"</code> and a non-empty stripped <code>\"name\"</code> string."
       ],
@@ -167,6 +168,19 @@ export const S3_AUTOMATION_LESSONS = [
       { type: "break" },
       {
         type: "p",
+        html: "To capture text <em>inside</em> a tag, implement three callbacks: mark when the tag opens in <code>handle_starttag</code>, collect text in <code>handle_data</code>, and emit the finished text in <code>handle_endtag</code>."
+      },
+      {
+        type: "p",
+        html: "Append text pieces into a list (such as <code>self._chunks</code>) rather than overwriting one string, because nested tags split an element's text across multiple <code>handle_data</code> calls:"
+      },
+      {
+        type: "code",
+        code: "from html.parser import HTMLParser\n\nclass HeadingReader(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.in_h1, self._chunks, self.headings = False, [], []\n    def handle_starttag(self, tag, attrs):\n        if tag.lower() == \"h1\":\n            self.in_h1, self._chunks = True, []\n    def handle_data(self, data):\n        if self.in_h1:\n            self._chunks.append(data)\n    def handle_endtag(self, tag):\n        if tag.lower() == \"h1\" and self.in_h1:\n            self.headings.append(\" \".join(\"\".join(self._chunks).split()))\n            self.in_h1 = False\n\nr = HeadingReader()\nr.feed(\"<h1>  Welcome <span>Home</span> </h1>\")\nprint(r.headings)"
+      },
+      { type: "break" },
+      {
+        type: "p",
         html: "Notice how <code>urljoin(\"https://ex.org/blog/\", \"/news/1\")</code> resolves relative links cleanly into full URLs while leaving absolute URLs untouched. On your own machine, <code>BeautifulSoup</code> builds the exact same DOM tree and lets you query tags with short CSS selector patterns such as <code>soup.select(\"article h2 a\")</code> (every link inside an <code>h2</code> inside an <code>article</code>)."
       },
       {
@@ -248,8 +262,9 @@ export const S3_AUTOMATION_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Subclass <code>HTMLParser</code> and track active state (for example <code>self._current_href</code> and <code>self._chunks = []</code> in <code>handle_starttag</code>, append text in <code>handle_data</code>, and emit in <code>handle_endtag</code>).",
-        "Normalize whitespace cleanly with <code>\" \".join(\"\".join(chunks).split())</code>."
+        "For <code>extract_links</code>, follow the 3-callback pattern above: in <code>handle_starttag</code> on <code>\"a\"</code>, store the resolved <code>href</code> (skipping empty or <code>\"#\"</code> links) and reset <code>self._chunks = []</code>; append in <code>handle_data</code>; emit <code>(href, text)</code> in <code>handle_endtag</code>.",
+        "Collapse runs of whitespace and strip edges cleanly with <code>\" \".join(\"\".join(chunks).split())</code>.",
+        "For <code>extract_tag_texts(html_text, tag_name)</code>, compare <code>tag.lower() == self.target</code> using a <code>self.depth</code> counter (increment on start tag, decrement on end tag, and emit non-empty text when depth returns to <code>0</code>)."
       ],
       solution: {
         code: "from html.parser import HTMLParser\nfrom urllib.parse import urljoin\n\n\nclass _LinkParser(HTMLParser):\n    def __init__(self, base_url=None):\n        super().__init__()\n        self.base_url = base_url\n        self.links = []\n        self._href = None\n        self._chunks = []\n\n    def handle_starttag(self, tag, attrs):\n        if tag.lower() == \"a\":\n            href = dict(attrs).get(\"href\", \"\").strip()\n            if href and not href.startswith(\"#\"):\n                self._href = urljoin(self.base_url, href) if self.base_url else href\n                self._chunks = []\n            else:\n                self._href = None\n\n    def handle_data(self, data):\n        if self._href is not None:\n            self._chunks.append(data)\n\n    def handle_endtag(self, tag):\n        if tag.lower() == \"a\" and self._href is not None:\n            text = \" \".join(\"\".join(self._chunks).split())\n            self.links.append((self._href, text))\n            self._href = None\n            self._chunks = []\n\n\nclass _TagTextParser(HTMLParser):\n    def __init__(self, target):\n        super().__init__()\n        self.target = target.lower()\n        self.depth = 0\n        self._chunks = []\n        self.results = []\n\n    def handle_starttag(self, tag, attrs):\n        if tag.lower() == self.target:\n            if self.depth == 0:\n                self._chunks = []\n            self.depth += 1\n\n    def handle_data(self, data):\n        if self.depth > 0:\n            self._chunks.append(data)\n\n    def handle_endtag(self, tag):\n        if tag.lower() == self.target and self.depth > 0:\n            self.depth -= 1\n            if self.depth == 0:\n                text = \" \".join(\"\".join(self._chunks).split())\n                if text:\n                    self.results.append(text)\n                self._chunks = []\n\n\ndef extract_links(html_text, base_url=None):\n    parser = _LinkParser(base_url=base_url)\n    parser.feed(html_text)\n    return parser.links\n\n\ndef extract_tag_texts(html_text, tag_name):\n    parser = _TagTextParser(tag_name)\n    parser.feed(html_text)\n    return parser.results",
@@ -335,7 +350,8 @@ export const S3_AUTOMATION_LESSONS = [
         "Define <code>plan_folder_organization(filenames, rules)</code> taking a list of POSIX path strings and a dictionary <code>rules</code> mapping lowercase extensions (such as <code>\".png\"</code>) to folder names.",
         "For each input path in order, look up its lowercased suffix in <code>rules</code> (defaulting to <code>\"other\"</code> if absent) and map it to <code>\"&lt;folder&gt;/&lt;basename&gt;\"</code>.",
         "If that target path was already assigned to an earlier file, append <code>_1</code>, <code>_2</code>, ... right before the original suffix until unique. Return a list of <code>(original_path, target_path)</code> tuples.",
-        "Define <code>build_markdown_report(rows, headers)</code> taking a list of row dicts and a list of header column names; return a Markdown table string with a header row (<code>| h1 | h2 |</code>), a separator row (<code>| --- | --- |</code>), and one row per dict (missing keys become <code>\"\"</code>)."
+        "Define <code>build_markdown_report(rows, headers)</code> taking a list of row dicts and a list of header column names.",
+        "Return a Markdown table string with a header row (<code>| h1 | h2 |</code>), a separator row (<code>| --- | --- |</code>), and one row per dict (missing keys become <code>\"\"</code>)."
       ],
       starterCode: "",
       usesInput: false,
@@ -426,6 +442,19 @@ export const S3_AUTOMATION_LESSONS = [
       { type: "break" },
       {
         type: "p",
+        html: "Because each product wraps two <code>&lt;span&gt;</code> tags inside one <code>&lt;li&gt;</code> tag, track two pieces of parser state: whether you are inside an item, and which inner field is active."
+      },
+      {
+        type: "p",
+        html: "HTML elements can list multiple space-separated class names (such as <code>class=\"item featured\"</code>), so call <code>attr_map.get(\"class\", \"\").split()</code> before testing <code>\"item\" in classes</code>:"
+      },
+      {
+        type: "code",
+        code: "from html.parser import HTMLParser\n\nclass TagTrace(HTMLParser):\n    def handle_starttag(self, tag, attrs):\n        m = dict(attrs)\n        classes = m.get(\"class\", \"\").split()\n        if tag == \"li\" and \"item\" in classes:\n            print(\"OPEN item id =\", m.get(\"data-id\"))\n        elif tag == \"span\":\n            print(\"  SPAN field =\", classes)\n\nTagTrace().feed('<li class=\"item\" data-id=\"B2\"><span class=\"title\">Lens</span><span class=\"price\">$15</span></li>')"
+      },
+      { type: "break" },
+      {
+        type: "p",
         html: "To pass options like <code>--out-dir</code> from Terminal without editing code each run, Python includes the standard <code>argparse</code> module. It parses command-line flags into named attributes on an object:"
       },
       {
@@ -460,7 +489,8 @@ export const S3_AUTOMATION_LESSONS = [
         "On healthy pages, parse every <code>&lt;li class=\"item\" data-id=\"...\"&gt;</code> block containing <code>&lt;span class=\"title\"&gt;</code> and <code>&lt;span class=\"price\"&gt;</code>.",
         "Clean prices by stripping spaces, commas, and leading <code>$</code>, <code>€</code>, or <code>£</code> before converting to <code>float</code>; reject negative prices, non-numeric prices, missing ids, or empty titles, counting each rejected item in <code>skipped_items</code>.",
         "Deduplicate by <code>data-id</code> keeping the first valid item; sort surviving items by <code>(price, id)</code> ascending.",
-        "Write <code>out_csv</code> with headers <code>id,title,price</code> (price formatted to 2 decimal places) and <code>out_md</code> as a Markdown table with the same columns and formatted prices. Return <code>{\"saved\": int, \"skipped_items\": int, \"failed_urls\": list[str], \"avg_price\": float}</code> (<code>avg_price</code> rounded to 2 decimals, or <code>0.0</code> if no items saved)."
+        "Write <code>out_csv</code> with headers <code>id,title,price</code> and <code>out_md</code> as a Markdown table with the same columns, formatting every price to 2 decimal places.",
+        "Return <code>{\"saved\": int, \"skipped_items\": int, \"failed_urls\": list[str], \"avg_price\": float}</code> with <code>avg_price</code> rounded to 2 decimals (or <code>0.0</code> if no items are saved)."
       ],
       starterCode: "",
       usesInput: false,
@@ -485,8 +515,10 @@ export const S3_AUTOMATION_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Subclass <code>HTMLParser</code> to track when you are inside an <code>&lt;li class=\"item\"&gt;</code>, then collect text separately when inside <code>&lt;span class=\"title\"&gt;</code> vs <code>&lt;span class=\"price\"&gt;</code>.",
-        "Use <code>csv.writer(f, lineterminator=\"\\n\")</code> so CSV newlines are consistent across operating systems."
+        "Step 1 — In your <code>HTMLParser</code> subclass, track <code>self._in_item</code>, <code>self._item_id</code>, <code>self._field</code> (<code>\"title\"</code> or <code>\"price\"</code>), and separate chunk lists <code>self._title</code> and <code>self._price</code>; emit a raw tuple when <code>&lt;/li&gt;</code> closes.",
+        "Step 2 — Skip pages where <code>not (200 &lt;= status &lt;= 299)</code> (appending <code>url</code> to <code>failed_urls</code>). On healthy pages, validate each item's id, title, and parsed price (incrementing <code>skipped_items</code> on bad rows) and deduplicate with a <code>seen_ids</code> set.",
+        "Step 3 — Sort surviving tuples with <code>records.sort(key=lambda r: (r[2], r[0]))</code> and write <code>out_csv</code> using <code>csv.writer(f, lineterminator=\"\\n\")</code> so line endings stay consistent across platforms.",
+        "Step 4 — Write <code>out_md</code> with header <code>| id | title | price |</code>, separator <code>| --- | --- | --- |</code>, and one formatted line per record; guard <code>avg_price = 0.0</code> when <code>records</code> is empty."
       ],
       solution: {
         code: "import csv\nfrom html.parser import HTMLParser\n\n\nclass _CatalogParser(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.raw_items = []\n        self._in_item = False\n        self._item_id = \"\"\n        self._field = None\n        self._title = []\n        self._price = []\n\n    def handle_starttag(self, tag, attrs):\n        attr_map = dict(attrs)\n        classes = attr_map.get(\"class\", \"\").split()\n        if tag.lower() == \"li\" and \"item\" in classes:\n            self._in_item = True\n            self._item_id = attr_map.get(\"data-id\", \"\").strip()\n            self._title = []\n            self._price = []\n            self._field = None\n        elif self._in_item and tag.lower() == \"span\":\n            if \"title\" in classes:\n                self._field = \"title\"\n            elif \"price\" in classes:\n                self._field = \"price\"\n\n    def handle_data(self, data):\n        if self._in_item and self._field == \"title\":\n            self._title.append(data)\n        elif self._in_item and self._field == \"price\":\n            self._price.append(data)\n\n    def handle_endtag(self, tag):\n        if tag.lower() == \"span\" and self._in_item:\n            self._field = None\n        elif tag.lower() == \"li\" and self._in_item:\n            self.raw_items.append((\n                self._item_id,\n                \" \".join(\"\".join(self._title).split()),\n                \"\".join(self._price).strip(),\n            ))\n            self._in_item = False\n\n\ndef _parse_price(raw):\n    cleaned = raw.strip().replace(\",\", \"\").lstrip(\"$€£\")\n    try:\n        val = float(cleaned)\n    except ValueError:\n        return None\n    return val if val >= 0 else None\n\n\ndef run_pipeline(pages, out_csv=\"catalog.csv\", out_md=\"report.md\"):\n    failed_urls = []\n    skipped_items = 0\n    seen_ids = set()\n    records = []\n\n    for page in pages:\n        status = page.get(\"status\", 0)\n        if not (200 <= status <= 299):\n            failed_urls.append(page.get(\"url\", \"\"))\n            continue\n        parser = _CatalogParser()\n        parser.feed(page.get(\"html\", \"\"))\n        for item_id, title, raw_price in parser.raw_items:\n            price = _parse_price(raw_price)\n            if not item_id or not title or price is None:\n                skipped_items += 1\n                continue\n            if item_id in seen_ids:\n                continue\n            seen_ids.add(item_id)\n            records.append((item_id, title, price))\n\n    records.sort(key=lambda r: (r[2], r[0]))\n\n    with open(out_csv, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.writer(f, lineterminator=\"\\n\")\n        writer.writerow([\"id\", \"title\", \"price\"])\n        for item_id, title, price in records:\n            writer.writerow([item_id, title, f\"{price:.2f}\"])\n\n    md_lines = [\n        \"| id | title | price |\",\n        \"| --- | --- | --- |\",\n    ]\n    for item_id, title, price in records:\n        md_lines.append(f\"| {item_id} | {title} | {price:.2f} |\")\n    with open(out_md, \"w\", encoding=\"utf-8\") as f:\n        f.write(\"\\n\".join(md_lines) + \"\\n\")\n\n    avg_price = round(sum(r[2] for r in records) / len(records), 2) if records else 0.0\n    return {\n        \"saved\": len(records),\n        \"skipped_items\": skipped_items,\n        \"failed_urls\": failed_urls,\n        \"avg_price\": avg_price,\n    }",
