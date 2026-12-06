@@ -62,7 +62,7 @@ export const S3_SCIENCE_LESSONS = [
     ],
     task: {
       title: "Escape Velocities of Planets",
-      prompt: "Compute the surface escape velocity <code>v_esc = sqrt(2 * G * M / R)</code> for multiple worlds at once using NumPy vectorization, then count worlds exceeding a threshold.",
+      prompt: "Setting kinetic energy equal to gravitational binding energy (<code>0.5 * m * v² = G * M * m / R</code>) gives surface escape velocity <code>v_esc = sqrt(2 * G * M / R)</code>—the minimum launch speed needed to escape a planet's gravity without further thrust. Compute it for multiple worlds using NumPy vectorization.",
       specs: [
         "Define <code>escape_velocities(masses_kg, radii_m)</code> using <code>G = 6.6743e-11</code>.",
         "Convert inputs with <code>np.asarray(..., dtype=float)</code> and return a NumPy array of escape velocities in <strong>km/s</strong> (divide m/s by 1000).",
@@ -105,7 +105,7 @@ export const S3_SCIENCE_LESSONS = [
     },
     variant: {
       title: "Outlier-Trimmed Mean",
-      prompt: "Write <code>clean_mean(values)</code> that drops any reading more than 2 standard deviations away from the raw mean (<code>|x - mean| &lt;= 2 * std</code>) and returns the mean of the remaining values as a Python <code>float</code>.",
+      prompt: "<strong>Standard deviation (<code>std</code>)</strong> measures the typical spread of data around its mean. Write <code>clean_mean(values)</code> that drops glitches more than 2 standard deviations away from the raw mean (<code>|x - mean| &lt;= 2 * std</code>) and returns the mean of the remaining values as a Python <code>float</code>.",
       specs: [
         "Define <code>clean_mean(values)</code> using NumPy.",
         "Compute <code>mu = arr.mean()</code> and <code>sigma = arr.std()</code>.",
@@ -177,11 +177,11 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Element-wise <code>*</code> vs. matrix multiplication <code>@</code>:</strong> In NumPy, <code>A * B</code> multiplies matching positions element by element. For true linear algebra—dot products, coordinate rotations <code>R @ v</code>, and matrix equations <code>A @ x = b</code>—use the <strong><code>@</code></strong> operator."
+        html: "<strong>Element-wise <code>*</code> vs. matrix multiplication <code>@</code>:</strong> In NumPy, <code>A * B</code> multiplies matching entries element by element. For linear algebra—dot products, rotating a vector <code>R @ v</code> (where a 2D rotation matrix's columns are simply where <code>(1, 0)</code> and <code>(0, 1)</code> land: <code>[[cos θ, -sin θ], [sin θ, cos θ]]</code>), and matrix equations <code>A @ x = b</code>—use <strong><code>@</code></strong>."
       },
       {
         type: "p",
-        html: "To solve a linear system <code>Ax = b</code> (such as force balance or circuit currents), always call <code>np.linalg.solve(A, b)</code> rather than computing <code>inv(A) @ b</code>: Gaussian elimination inside <code>solve</code> is both faster and far more numerically stable:"
+        html: "In physics, balancing horizontal and vertical forces (<code>ΣF_x = 0</code>, <code>ΣF_y = 0</code>) produces a system of linear equations <code>Ax = b</code>. Always solve it with <code>np.linalg.solve(A, b)</code> rather than <code>inv(A) @ b</code>: Gaussian elimination inside <code>solve</code> is both faster and more numerically accurate:"
       },
       {
         type: "code",
@@ -367,7 +367,7 @@ export const S3_SCIENCE_LESSONS = [
     ],
     task: {
       title: "Cooling Curve with Error Bars",
-      prompt: "Plot experimental cooling data with vertical error bars alongside a smooth theoretical curve, complete with axis labels, title, and legend. Click <strong>Run</strong> to inspect your chart in the <strong>Plot</strong> tab (click the plot to zoom).",
+      prompt: "By <strong>Newton's law of cooling</strong>, an object cools at a rate proportional to its temperature excess above room temperature (<code>T - T_env</code>), giving exponential decay <code>T(t) = T_env + ΔT · e^(-k t)</code>. Plot experimental cooling data with vertical error bars alongside this theoretical curve in the <strong>Plot</strong> tab (click the plot to zoom).",
       specs: [
         "Plot lab points <code>t = [0, 1, 2, 3, 4, 5]</code>, <code>T = [90.0, 74.5, 62.0, 52.8, 45.1, 39.6]</code> with error bars <code>yerr = 1.2</code> using <code>ax.errorbar(..., fmt=\"o\", label=\"Measured\")</code>.",
         "Overlay a smooth curve (at least 50 points from 0 to 5) for <code>T_model = 22.0 + 68.0 * np.exp(-0.27 * t_smooth)</code> with <code>ax.plot(..., label=\"Model\")</code>.",
@@ -447,7 +447,7 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "For discrete data arrays, <code>scipy.integrate.trapezoid(y, x)</code> sums the area of trapezoids between consecutive points. Watch the argument order: <strong><code>y</code> comes first, <code>x</code> comes second</strong>:"
+        html: "For discrete data arrays, <code>scipy.integrate.trapezoid(y, x)</code> approximates the area between each adjacent pair of points as a trapezoid of area <code>0.5 * (y_i + y_{i+1}) * (x_{i+1} - x_i)</code> and sums them—directly generalizing Riemann sums. Watch the argument order: <strong><code>y</code> comes first, <code>x</code> comes second</strong>:"
       },
       {
         type: "code",
@@ -487,7 +487,7 @@ export const S3_SCIENCE_LESSONS = [
     ],
     task: {
       title: "Work Done by a Variable Force & Sampled Distance",
-      prompt: "Implement two physics integrators: <code>work_done(force_fn, x_start, x_end)</code> using <code>quad</code>, and <code>distance_traveled(times, speeds)</code> using <code>trapezoid</code>.",
+      prompt: "In mechanics, <strong>work</strong> is the area under force vs. position (<code>W = ∫ F(x) dx</code>) and <strong>distance</strong> is the area under speed vs. time (<code>d = ∫ v(t) dt</code>). Implement <code>work_done(force_fn, x_start, x_end)</code> with <code>quad</code> and <code>distance_traveled(times, speeds)</code> with <code>trapezoid</code>.",
       specs: [
         "Define <code>work_done(force_fn, x_start, x_end)</code> returning <code>∫ force_fn(x) dx</code> as a Python <code>float</code> via <code>scipy.integrate.quad</code>.",
         "Define <code>distance_traveled(times, speeds)</code> returning the numerical integral of <code>speeds</code> with respect to <code>times</code> as a Python <code>float</code> via <code>scipy.integrate.trapezoid</code>."
@@ -596,7 +596,7 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "<code>pcov</code> is a <code>k × k</code> matrix measuring that curvature and data scatter: its <strong>diagonal</strong> stores each parameter's variance (<code>σ²</code>), so <strong><code>perr = np.sqrt(np.diag(pcov))</code></strong> converts it back to a 1-sigma uncertainty in the parameter's own units. Its <strong>off-diagonal</strong> entries measure how two parameters trade off against each other:"
+        html: "<code>pcov</code> is a <code>k × k</code> matrix measuring that curvature and data scatter: its <strong>diagonal</strong> stores each parameter's variance (<code>σ²</code>), so <strong><code>perr = np.sqrt(np.diag(pcov))</code></strong> gives the standard <strong>1-sigma uncertainty</strong> (roughly a 68% confidence interval in the parameter's own units). Its <strong>off-diagonal</strong> entries measure how two parameters trade off against each other:"
       },
       {
         type: "code",
@@ -704,7 +704,7 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>How numerical ODE solvers work from first principles:</strong> Given a state <code>y(t)</code> and its rate of change <code>dy/dt = f(t, y)</code>, the simplest numerical idea is Euler's step: <code>y(t + Δt) ≈ y(t) + Δt · f(t, y)</code>. Repeat tiny steps forward and you trace out the solution even when no closed-form formula exists—as with quadratic air drag <code>a_drag = -k |v| v</code>, which couples <code>vx</code> and <code>vy</code>."
+        html: "<strong>How numerical ODE solvers work from first principles:</strong> Given a state <code>y(t)</code> and its derivative <code>dy/dt = f(t, y)</code>, Euler's step predicts the next instant via <code>y(t + Δt) ≈ y(t) + Δt · f(t, y)</code>. Repeating tiny steps solves equations that have no closed-form formula—such as air drag! Quadratic air drag has magnitude <code>k v²</code> pointing <em>opposite</em> velocity (<code>-v_vec / |v|</code>), giving <strong><code>a_drag = -k · |v| · v_vec</code></strong>, which couples <code>vx</code> and <code>vy</code> through total speed <code>|v| = sqrt(vx² + vy²)</code>."
       },
       {
         type: "p",
@@ -862,11 +862,16 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Step 2 — Vector gravity without trigonometry:</strong> Gravity pulls toward the Sun at <code>(0, 0)</code> with magnitude <code>μ / r²</code> along the inward unit vector <code>-r_vec / r</code>. Multiplying gives <code>a_vec = -μ · r_vec / r³</code>, so <code>ax = -mu * x / r³</code> and <code>ay = -mu * y / r³</code>—clean Cartesian math with zero <code>sin</code>/<code>cos</code> calls."
+        html: "<strong>Step 2 — Vector gravity without trigonometry:</strong> Gravity pulls toward the Sun at <code>(0, 0)</code> with magnitude <code>μ / r²</code> along the inward unit vector <code>-r_vec / r</code>. Multiplying gives <code>a_vec = -μ · r_vec / r³</code>, so <code>ax = -mu * x / r³</code> and <code>ay = -mu * y / r³</code>—clean Cartesian math with zero <code>sin</code>/<code>cos</code> calls:"
       },
       {
+        type: "code",
+        code: "import numpy as np\n\nmu = 4 * np.pi ** 2\nx, y = 0.6, 0.8              # distance r = 1.0 AU\nr3 = (x ** 2 + y ** 2) ** 1.5\nprint(f\"a = ({-mu * x / r3:.2f}, {-mu * y / r3:.2f}) AU/yr^2\")"
+      },
+      { type: "break" },
+      {
         type: "p",
-        html: "<strong>Step 3 — Numerical drift vs. physical invariants:</strong> General solvers like RK45 make tiny truncation errors each step that do <em>not</em> automatically cancel, so default tolerances (<code>rtol=1e-3</code>) cause simulated orbits to spiral artificially. Checking a conserved physical invariant—specific energy <code>E = 0.5 * v² - μ / r</code>—and tightening to <code>rtol=1e-9, atol=1e-9</code> proves your orbit is physically faithful:"
+        html: "<strong>Step 3 — Numerical drift vs. physical invariants:</strong> General solvers like RK45 make tiny truncation errors each step that do <em>not</em> automatically cancel, so default tolerances (<code>rtol=1e-3</code>) make simulated orbits spiral artificially. Divide total orbital energy (<code>½mv² - GMm/r</code>) by planet mass <code>m</code> to get <strong>specific energy</strong> <code>E = 0.5 * v² - μ / r</code> (<code>E &lt; 0</code> means a bound ellipse; <code>E &gt;= 0</code> means escape). Tightening to <code>rtol=1e-9, atol=1e-9</code> keeps <code>E</code> flat:"
       },
       {
         type: "code",
@@ -1002,7 +1007,7 @@ export const S3_SCIENCE_LESSONS = [
     ],
     task: {
       title: "Stellar Luminosity & Schwarzschild Radius",
-      prompt: "Use <code>astropy.units</code> and <code>astropy.constants</code> to compute a black hole's Schwarzschild radius in km and a star's luminosity in solar luminosities (<code>u.L_sun</code>).",
+      prompt: "The <strong>Schwarzschild radius</strong> (<code>r_s = 2GM / c²</code>) is the event-horizon radius where escape velocity reaches the speed of light <code>c</code>. The <strong>Stefan-Boltzmann law</strong> (<code>L = 4π R² σ T⁴</code>) multiplies a star's spherical surface area by the power radiated per unit area at temperature <code>T</code>. Compute both using <code>astropy.units</code> and <code>astropy.constants</code>.",
       specs: [
         "Define <code>schwarzschild_km(mass_solar)</code> taking mass in solar masses (<code>mass_solar * const.M_sun</code>) and returning <code>2 * G * M / c**2</code> converted to <code>u.km</code> as a Python <code>float</code>.",
         "Define <code>stellar_luminosity_lsun(radius_rsun, temp_k)</code> using the Stefan-Boltzmann law <code>L = 4 * pi * R**2 * sigma_sb * T**4</code> (with <code>R = radius_rsun * const.R_sun</code> and <code>T = temp_k * u.K</code>) converted to <code>u.L_sun</code> as a Python <code>float</code>."
@@ -1104,7 +1109,7 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "Apparent magnitude <code>g_mag</code> depends on both luminosity and distance; converting to <strong>absolute magnitude</strong> at a standard 10 pc (<code>M_G = g_mag - 5 * log10(d_pc / 10)</code>) strips out distance so stars can be compared directly:"
+        html: "Brightness falls off as <code>1 / d²</code> (inverse-square law), and astronomical magnitude is a logarithmic scale where 5 magnitudes equals a 100× brightness ratio. Converting apparent magnitude <code>g_mag</code> to <strong>absolute magnitude</strong> at a standard 10 pc (<code>M_G = g_mag - 5 * log10(d_pc / 10)</code>) removes distance so stars can be compared fairly:"
       },
       {
         type: "code",
@@ -1184,7 +1189,7 @@ export const S3_SCIENCE_LESSONS = [
     },
     variant: {
       title: "Exoplanet Transit Depth & Radius",
-      prompt: "When a planet crosses in front of its star, the measured brightness dips by <code>depth = (R_p / R_star) ** 2</code>. Write <code>measure_planet_radius(time_hr, flux, r_star_rearth=109.1)</code> to deduce the planet radius from photometry (you can also load and plot the preloaded <code>transit.csv</code> in Run!).",
+      prompt: "When a planet of radius <code>R_p</code> crosses in front of a star of radius <code>R_star</code>, the fraction of starlight blocked equals the ratio of their circular disk areas: <code>depth = (π R_p²) / (π R_star²) = (R_p / R_star) ** 2</code>. Write <code>measure_planet_radius(time_hr, flux, r_star_rearth=109.1)</code> to deduce the planet radius from photometry (or plot <code>transit.csv</code> in Run!).",
       specs: [
         "Define <code>measure_planet_radius(time_hr, flux, r_star_rearth=109.1)</code>.",
         "Estimate out-of-transit baseline flux as the median of points with <code>|time_hr| &gt; 2.0</code>, and in-transit flux as the median of points with <code>|time_hr| &lt; 1.0</code>.",

@@ -10,7 +10,7 @@ export const S2_CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>What actually happens when Python opens a file?</strong> Files on disk are sequences of bytes managed by the operating system. Calling <code>open(\"planets.txt\", encoding=\"utf-8\")</code> asks the OS for a <strong>file handle</strong>—an object holding an internal <strong>read cursor</strong> starting at byte 0 and decoding UTF-8 bytes into Python strings."
+        html: "<strong>What actually happens when Python opens a file?</strong> Files on disk store raw bytes (0–255 numbers). Calling <code>open(\"planets.txt\", encoding=\"utf-8\")</code> asks the operating system for a <strong>file handle</strong>—an object holding a moving <strong>read cursor</strong> starting at byte 0 and decoding those bytes into text using UTF-8 (the standard mapping between bytes and text characters)."
       },
       {
         type: "p",
@@ -399,7 +399,7 @@ export const S2_CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why JSON exists — the idea of serialization:</strong> Live Python dicts, lists, and booleans exist only as pointer structures in your process's RAM. To save nested data to disk or send it over the internet to another language, you must <strong>serialize</strong> it into a standardized plain-text format—and later <strong>deserialize</strong> that text back into Python objects."
+        html: "<strong>Why JSON exists — the idea of serialization:</strong> Live Python dicts, lists, and booleans exist only inside memory while your program runs. To save nested data to disk or send it over the network to another program, you must <strong>serialize</strong> it into a standardized plain-text format—and later <strong>deserialize</strong> that text back into Python objects."
       },
       {
         type: "p",
