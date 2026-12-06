@@ -133,7 +133,7 @@ export const CH4_LESSONS = [
       title: "Sum of Digits",
       prompt: "Write <code>sum_digits(n)</code> returning the sum of the decimal digits of integer <code>n</code> (ignoring any minus sign).",
       specs: [
-        "Define <code>def sum_digits(n):</code> and start with <code>n = abs(n)</code>.",
+        "Define <code>def sum_digits(n):</code> and start with <code>n = abs(n)</code> (built-in <code>abs()</code> returns the non-negative absolute value).",
         "Use a <code>while</code> loop with <code>% 10</code> (last digit) and <code>// 10</code> (drop last digit) and <code>return</code> the sum."
       ],
       examples: [
@@ -204,7 +204,7 @@ export const CH4_LESSONS = [
       },
       {
         type: "p",
-        html: "Assign an immutable <strong>default value</strong> (like a number, string, or <code>None</code>) in the <code>def</code> header so callers can omit it. Required parameters without defaults must always come first."
+        html: "Assign a fixed <strong>default value</strong> (like a number, string, or <code>None</code> — avoid changeable collections like lists, for a reason you will see in Stage 2) in the <code>def</code> header so callers can omit it. Required parameters without defaults must always come first."
       },
       { type: "break" },
       {
@@ -303,7 +303,7 @@ export const CH4_LESSONS = [
     ],
     task: {
       title: "Compound Growth Calculator",
-      prompt: "Write a pure function <code>compound_amount(principal, annual_rate, years)</code> using only local variables.",
+      prompt: "Write a self-contained function <code>compound_amount(principal, annual_rate, years)</code> using only its parameters and local variables.",
       specs: [
         "Define <code>def compound_amount(principal, annual_rate, years):</code>.",
         "Start with <code>amount = float(principal)</code> and multiply by <code>(1 + annual_rate)</code> for each year in <code>range(years)</code>.",
@@ -408,7 +408,7 @@ export const CH4_LESSONS = [
         "Call <code>is_leap_year(year)</code> inside the <code>if month == 2:</code> branch."
       ],
       solution: {
-        code: "def is_leap_year(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\ndef days_in_month(year, month):\n    if month == 2:\n        return 29 if is_leap_year(year) else 28\n    if month in (4, 6, 9, 11):\n        return 30\n    return 31",
+        code: "def is_leap_year(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\ndef days_in_month(year, month):\n    if month == 2:\n        if is_leap_year(year):\n            return 29\n        return 28\n    if month in (4, 6, 9, 11):\n        return 30\n    return 31",
         explain: [
           "Isolating leap-year logic inside a helper keeps <code>days_in_month</code> clear and testable."
         ]
@@ -460,7 +460,7 @@ export const CH4_LESSONS = [
       },
       {
         type: "p",
-        html: "Two built-ins handle letter math: <code>ord(ch)</code> returns a character's <strong>Unicode code point</strong> (a standard integer ID: <code>'a'</code> is 97, <code>'A'</code> is 65), and <code>chr(code)</code> converts a code point back to a character:"
+        html: "Computer memory can only store numbers, so the <strong>Unicode</strong> standard assigns every character a unique integer ID (<code>'a'</code> is 97, <code>'A'</code> is 65). Two built-ins convert between them: <code>ord(ch)</code> returns a character's integer code point, and <code>chr(code)</code> converts a code point back to a character:"
       },
       {
         type: "code",

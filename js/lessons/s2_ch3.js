@@ -10,7 +10,7 @@ export const S2_CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why plain Stage 1 classes break down in real programs:</strong> Every custom class inherits two defaults from Python's base <code>object</code>: <code>==</code> compares <strong>object identity</strong> (whether two variables point to the same memory address, like <code>is</code>) rather than field values, and printing a list of instances displays unreadable addresses like <code>&lt;PlainStar object at 0x...&gt;</code>:"
+        html: "<strong>Why plain Stage 1 classes fall short in larger programs:</strong> Every Python class starts with two built-in defaults: <code>==</code> compares <strong>memory identity</strong> (whether two variables point to the same object, like <code>is</code>) rather than field values, and printing a list of instances displays unreadable addresses like <code>&lt;PlainStar object at 0x...&gt;</code>:"
       },
       {
         type: "code",
@@ -19,7 +19,7 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Customizing Python's protocols with dunder methods:</strong> Python delegates operators and built-ins to double-underscore methods on your class. <code>__repr__(self)</code> defines the unambiguous developer display used inside lists, debuggers, and tracebacks (inside f-strings, <code>{self.name!r}</code> wraps strings in quotes via <code>repr()</code>). <code>__eq__(self, other)</code> defines what <code>a == b</code> evaluates:"
+        html: "<strong>Customizing Python's protocols with dunder methods:</strong> Python delegates operators and built-ins to double-underscore methods. <code>__repr__(self)</code> defines the unambiguous display used in lists and debuggers (<code>{self.name!r}</code> wraps strings in quotes via <code>repr()</code>). <code>__eq__(self, other)</code> defines <code>a == b</code>, using built-in <code>isinstance(other, Star)</code> to verify <code>other</code> is a <code>Star</code>:"
       },
       {
         type: "code",
@@ -28,15 +28,11 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Demystifying decorators (<code>@name</code>) from first principles:</strong> Earlier you learned that functions—and classes—are ordinary objects you can pass into a function and get back. Writing <code>@wrap</code> directly above <code>class C:</code> or <code>def f():</code> is NOT magic syntax: it literally tells Python to run <strong><code>C = wrap(C)</code></strong> right after creating <code>C</code>!"
-      },
-      {
-        type: "p",
-        html: "Run this tiny example to see <code>@</code> do the exact same thing as calling a function on a class:"
+        html: "<strong>How decorators (<code>@name</code>) work from first principles:</strong> Because functions and classes are ordinary objects, you can pass a class into a function and return the updated class. Writing <code>@wrap</code> directly above <code>class C:</code> or <code>def f():</code> is shorthand that makes Python run <strong><code>C = wrap(C)</code></strong> right after creating <code>C</code>:"
       },
       {
         type: "code",
-        code: "def tag_class(cls):\n    cls.origin = \"PyForge\"   # attach an attribute onto the class object\n    return cls\n\n@tag_class                   # exact shorthand for: Probe = tag_class(Probe)\nclass Probe:\n    pass\n\nprint(Probe.origin)"
+        code: "def tag_class(cls):\n    cls.origin = \"PyForge\"   # attach an attribute onto the class object\n    return cls\n\n@tag_class                   # exact shorthand for: Probe = tag_class(Probe)\nclass Probe:\n    pass                     # pass = placeholder statement that does nothing\n\nprint(Probe.origin)"
       },
       { type: "break" },
       {
@@ -174,7 +170,7 @@ export const S2_CH3_LESSONS = [
       },
       {
         type: "code",
-        code: "class Sensor:\n    def __init__(self, sid): self.sid = sid\n    def label(self): return f\"Sensor {self.sid}\"\n\nclass CalibratedSensor(Sensor):\n    def __init__(self, sid, offset):\n        super().__init__(sid)\n        self.offset = offset\n    def label(self):\n        return f\"{super().label()} (offset {self.offset:+})\"\n\nprint(CalibratedSensor(\"P2\", -0.3).label())"
+        code: "class Sensor:\n    def __init__(self, sid): self.sid = sid\n    def label(self): return f\"Sensor {self.sid}\"\n\nclass CalibratedSensor(Sensor):\n    def __init__(self, sid, offset):\n        super().__init__(sid)\n        self.offset = offset\n    def label(self):\n        # :+ always prints a leading + or - sign\n        return f\"{super().label()} (offset {self.offset:+})\"\n\nprint(CalibratedSensor(\"P2\", -0.3).label())"
       },
       { type: "break" },
       {
@@ -208,7 +204,7 @@ export const S2_CH3_LESSONS = [
       prompt: "Build a base class <code>Body(name, mass_kg)</code> and a subclass <code>Planet(name, mass_kg, orbit_au)</code> that inherits from <code>Body</code> and adds Kepler's orbital period.",
       specs: [
         "<code>Body.__init__(self, name, mass_kg)</code> stores <code>self.name</code> and <code>self.mass_kg</code>.",
-        "<code>Body.describe(self)</code> returns <code>f\"{self.name} ({self.mass_kg:.2e} kg)\"</code>.",
+        "<code>Body.describe(self)</code> returns <code>f\"{self.name} ({self.mass_kg:.2e} kg)\"</code> (<code>:.2e</code> formats scientific notation with 2 decimals, like <code>5.97e+24</code>).",
         "<code>Planet(Body)</code> accepts <code>(name, mass_kg, orbit_au)</code>, calls <code>super().__init__(name, mass_kg)</code>, and stores <code>self.orbit_au</code>.",
         "<code>Planet.period_years(self)</code> returns <code>self.orbit_au ** 1.5</code>, and <code>Planet.describe(self)</code> overrides the parent to return <code>f\"{super().describe()} at {self.orbit_au} AU\"</code>."
       ],
@@ -296,7 +292,7 @@ export const S2_CH3_LESSONS = [
       },
       {
         type: "p",
-        html: "Use <code>raise ValueError(\"...\")</code> at the start of a function to reject invalid values immediately with a clear explanation:"
+        html: "Use <code>raise ValueError(\"...\")</code> at the start of a function to reject invalid values immediately. Callers can capture that error object with <code>except ValueError as e:</code> to read your message:"
       },
       {
         type: "code",
@@ -319,7 +315,7 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why write automated test functions?</strong> Re-running manual print statements after every edit misses regressions. An <code>assert condition</code> stays silent when true and raises <code>AssertionError</code> when false. Good tests check three cases: typical inputs, edge cases (0, empty, boundaries), and invalid inputs. Local tools like <code>pytest</code> discover and run every <code>test_*()</code> function automatically:"
+        html: "<strong>Why write automated test functions?</strong> Manual print checks miss old features breaking after later edits. An <code>assert condition</code> stays silent when true and raises <code>AssertionError</code> when false. Good tests check typical inputs, edge cases (0, empty, boundaries), and invalid inputs; tools like <code>pytest</code> discover and run every <code>test_*()</code> function automatically:"
       },
       {
         type: "code",
@@ -470,7 +466,7 @@ export const S2_CH3_LESSONS = [
       },
       {
         type: "code",
-        code: "import time\n\nitems = list(range(30000))\nitem_set = set(items)\ntarget = 29999\n\nt0 = time.perf_counter()\nfor _ in range(200): _ = target in items\nt_list = time.perf_counter() - t0\n\nt0 = time.perf_counter()\nfor _ in range(200): _ = target in item_set\nt_set = time.perf_counter() - t0\n\nprint(f\"list: {t_list*1000:.2f} ms | set: {t_set*1000:.3f} ms\")"
+        code: "import time\n\nitems = list(range(30000))\nitem_set = set(items)\ntarget = 29999\n\nt0 = time.perf_counter()    # high-resolution timer in seconds\nfor _ in range(200): _ = target in items\nt_list = time.perf_counter() - t0\n\nt0 = time.perf_counter()\nfor _ in range(200): _ = target in item_set\nt_set = time.perf_counter() - t0\n\nprint(f\"list: {t_list*1000:.2f} ms | set: {t_set*1000:.3f} ms\")"
       },
       { type: "break" },
       {
@@ -479,7 +475,7 @@ export const S2_CH3_LESSONS = [
       },
       {
         type: "p",
-        html: "Repeating until the interval empties takes at most log₂(n) checks—20 comparisons cover over a million sorted items. (Python's built-in <code>bisect</code> module provides ready-made C-speed binary search.)"
+        html: "Repeating until the interval empties takes at most <strong>log₂(n)</strong> checks (how many times you can divide <em>n</em> by 2 before reaching 1)—so 20 comparisons cover over a million sorted items. Python's built-in <code>bisect</code> module provides ready-made fast binary search."
       },
       {
         type: "code",
@@ -647,7 +643,7 @@ export const S2_CH3_LESSONS = [
         "In <code>in_window</code>, use <code>bisect.bisect_left(self.times, t_start)</code> and <code>bisect.bisect_right(self.times, t_end)</code> to slice <code>self.records[left:right]</code>."
       ],
       solution: {
-        code: "import bisect\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Observation:\n    time_s: int\n    target: str\n    flux: float\n\n\nclass ObsLog:\n    def __init__(self):\n        self.records = []\n        self.times = []\n        self.index = {}\n\n    def add(self, obs):\n        if obs.flux < 0:\n            raise ValueError(\"Flux cannot be negative\")\n        if self.times and obs.time_s < self.times[-1]:\n            raise ValueError(\"Timestamps must be non-decreasing\")\n        self.records.append(obs)\n        self.times.append(obs.time_s)\n        self.index.setdefault(obs.target, []).append(obs)\n\n    def by_target(self, target):\n        return list(self.index.get(target, []))\n\n    def in_window(self, t_start, t_end):\n        left = bisect.bisect_left(self.times, t_start)\n        right = bisect.bisect_right(self.times, t_end)\n        return self.records[left:right]",
+        code: "import bisect\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Observation:\n    time_s: int\n    target: str\n    flux: float\n\n\nclass ObsLog:\n    def __init__(self):\n        self.records = []\n        self.times = []\n        self.index = {}\n\n    def add(self, obs):\n        if obs.flux < 0:\n            raise ValueError(\"Flux cannot be negative\")\n        if self.times and obs.time_s < self.times[-1]:\n            raise ValueError(\"Timestamps must be non-decreasing\")\n        self.records.append(obs)\n        self.times.append(obs.time_s)\n        if obs.target not in self.index:\n            self.index[obs.target] = []\n        self.index[obs.target].append(obs)\n\n    def by_target(self, target):\n        return list(self.index.get(target, []))\n\n    def in_window(self, t_start, t_end):\n        left = bisect.bisect_left(self.times, t_start)\n        right = bisect.bisect_right(self.times, t_end)\n        return self.records[left:right]",
         explain: [
           "Maintaining a parallel <code>self.times</code> list lets <code>bisect_left</code> and <code>bisect_right</code> slice any time window in O(log n) time."
         ]

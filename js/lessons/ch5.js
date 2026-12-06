@@ -14,7 +14,7 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "Negative indices count backward from the end, so <code>s[-1]</code> is always the last character without needing <code>len(s) - 1</code>."
+        html: "Built-in <code>len(s)</code> returns the number of characters in <code>s</code>. Negative indices count backward from the end, so <code>s[-1]</code> is always the last character without writing <code>s[len(s) - 1]</code>."
       },
       { type: "break" },
       {
@@ -28,7 +28,7 @@ export const CH5_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Watch one difference: asking for a single out-of-range index (<code>word[10]</code>) crashes with <code>IndexError</code>, whereas slicing stops safely at the ends (<code>word[2:99]</code> simply returns <code>\"BIT\"</code>)."
+        html: "Watch one difference: asking for a single out-of-range index (<code>word[10]</code>) crashes with <code>IndexError</code>, whereas slicing stops safely at the ends (<code>word[2:99]</code> returns <code>\"BIT\"</code>). Another handy string method is <code>s.replace(old, new)</code>, which returns a copy with every match of <code>old</code> replaced by <code>new</code>."
       }
     ],
     task: {
@@ -301,12 +301,12 @@ export const CH5_LESSONS = [
         code: "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
         options: ["[1, 2]", "[1, 2, 3]", "[3]", "Error"],
         correctIndex: 1,
-        explanation: "<code>b = a</code> makes both names point to the exact same list object in memory, so <code>b.append(3)</code> mutates <code>a</code> too. Make an independent shallow copy with <code>a.copy()</code> or <code>list(a)</code> (nested lists need deep copying later)."
+        explanation: "<code>b = a</code> makes both names point to the exact same list object in memory, so <code>b.append(3)</code> mutates <code>a</code> too. Make an independent <strong>shallow copy</strong> (copying only the outer list) with <code>a.copy()</code> or <code>list(a)</code>; nested lists need deep copying, covered in Stage 2."
       },
       { type: "break" },
       {
         type: "p",
-        html: "A second trap: <strong>never remove items from a list while looping over that same list</strong>. When you delete an item, every later item slides one index to the left while Python's loop moves one index to the right — silently skipping the item right after it:"
+        html: "A second trap: <strong>never remove items from a list while looping over that same list</strong>. When <code>bad.remove(x)</code> deletes the first matching value <code>x</code>, every later item slides one index left while Python's loop steps one index right — silently skipping the next item:"
       },
       {
         type: "code",
@@ -384,11 +384,11 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "The starter code in the editor hits two common list bugs: accessing <code>nums[i + 1]</code> on the last index (<code>IndexError</code>), and mutating the caller's list with <code>nums.sort()</code> instead of returning a sorted copy via <code>sorted(nums)</code>."
+        html: "Python offers two ways to sort: <code>nums.sort()</code> reorders a list in place (mutating the original and returning <code>None</code>), while built-in <code>sorted(nums)</code> returns a brand-new sorted list without touching <code>nums</code>."
       },
       {
         type: "p",
-        html: "Click <strong>Check</strong> or <strong>Step</strong> to inspect the failure, then fix both bugs."
+        html: "The starter code in the editor hits two common list bugs: accessing <code>nums[i + 1]</code> on the last index (<code>IndexError</code>), and mutating the caller's list with <code>nums.sort()</code>. Click <strong>Check</strong> or <strong>Step</strong> to inspect the failure, then fix both bugs."
       }
     ],
     task: {
@@ -477,7 +477,7 @@ export const CH5_LESSONS = [
       solution: {
         code: "def mask_word(secret, guessed):\n    pieces = []\n    for ch in secret:\n        if ch in guessed:\n            pieces.append(ch)\n        else:\n            pieces.append(\"_\")\n    return \" \".join(pieces)\n\ndef game_status(secret, guessed, max_wrong=6):\n    all_found = True\n    for ch in secret:\n        if ch not in guessed:\n            all_found = False\n            break\n    if all_found:\n        return \"won\"\n\n    wrong = []\n    for g in guessed:\n        if g not in secret and g not in wrong:\n            wrong.append(g)\n    if len(wrong) >= max_wrong:\n        return \"lost\"\n    return \"playing\"",
         explain: [
-          "Keeping <code>mask_word</code> and <code>game_status</code> as pure functions makes the game logic easy to test and connect to any user interface."
+          "Keeping <code>mask_word</code> and <code>game_status</code> as self-contained functions makes the game logic easy to test and connect to any user interface."
         ]
       }
     },
