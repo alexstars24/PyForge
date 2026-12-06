@@ -586,22 +586,27 @@ export const S2_CH4_LESSONS = [
         type: "lab",
         id: "lab-pytest-run",
         title: "Run pytest on a Real Test File",
-        intro: "If <code>pytest</code> is installed in an active virtual environment (or installable with <code>pip install pytest</code>), try running it on a real <code>test_*.py</code> file.",
+        intro: "Run <code>pytest</code> inside a temporary virtual environment in <code>/tmp/</code> so nothing stays behind when you finish.",
         steps: [
+          {
+            text: "Create a temporary virtual environment and install <code>pytest</code> into it.",
+            cmd: "python3 -m venv /tmp/pyforge-pytest-venv && /tmp/pyforge-pytest-venv/bin/pip install pytest",
+            expect: "Successfully installed ... pytest-..."
+          },
           {
             text: "Create a temporary test file containing two test functions (later try changing <code>== 3</code> to <code>== 4</code> to watch pytest's failure diff).",
             cmd: "printf 'def test_add():\\n    assert 2 + 2 == 4\\n\\ndef test_edge():\\n    assert 10 // 3 == 3\\n' > /tmp/test_demo_pf.py",
             expect: "Creates /tmp/test_demo_pf.py"
           },
           {
-            text: "Run <code>pytest</code> on that file (or <code>python3 -m pytest</code> inside your venv).",
-            cmd: "pytest /tmp/test_demo_pf.py",
-            expect: "2 passed in 0.01s"
+            text: "Run <code>pytest</code> on that file using the temporary environment's Python.",
+            cmd: "/tmp/pyforge-pytest-venv/bin/python -m pytest /tmp/test_demo_pf.py",
+            expect: "2 passed in 0.0Xs"
           },
           {
-            text: "Clean up the temporary test file.",
-            cmd: "rm -f /tmp/test_demo_pf.py",
-            expect: "(file removed)"
+            text: "Remove both the temporary test file and the temporary virtual environment.",
+            cmd: "rm -rf /tmp/test_demo_pf.py /tmp/pyforge-pytest-venv",
+            expect: "(temporary files removed)"
           }
         ]
       }

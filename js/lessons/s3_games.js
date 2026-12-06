@@ -316,17 +316,17 @@ export const S3_GAMES_LESSONS = [
         type: "lab",
         id: "lab-pygame-setup",
         title: "Verify pygame-ce & a 60 FPS Delta-Time Window",
-        intro: "Keep game packages in their own virtual environment (<code>~/.venvs/games</code>) if you do not already have <code>pygame</code> installed locally; otherwise reuse your existing Python interpreter that has <code>pygame</code>.",
+        intro: "Keep game packages in their own dedicated virtual environment (<code>~/.venvs/games</code>) so they stay isolated from your system Python and scientific libraries.",
         steps: [
           {
-            text: "Create a dedicated games environment and install <code>pygame-ce</code> (skip this step if <code>python3 -c \"import pygame\"</code> already works).",
+            text: "Create the <code>~/.venvs/games</code> environment and install <code>pygame-ce</code>.",
             cmd: "python3 -m venv ~/.venvs/games && ~/.venvs/games/bin/pip install pygame-ce",
             expect: "Successfully installed pygame-ce-2.x.x"
           },
           {
-            text: "Verify the import and version from Terminal (swap in <code>python3</code> if using an existing interpreter).",
-            cmd: "~/.venvs/games/bin/python3 -c \"import pygame; print('pygame ready:', pygame.ver)\"",
-            expect: "pygame ready: 2.x.x"
+            text: "Verify the import, version, and that the community edition (<code>IS_CE</code>) is active.",
+            cmd: "~/.venvs/games/bin/python3 -c \"import pygame; print('pygame-ce ready:', pygame.ver, 'CE:', getattr(pygame, 'IS_CE', False))\"",
+            expect: "pygame-ce ready: 2.x.x CE: True"
           }
         ]
       }
@@ -442,7 +442,7 @@ export const S3_GAMES_LESSONS = [
             expect: "Shows shooter_engine.py in your current pyforge-games/ folder"
           },
           {
-            text: "Create <code>shooter_app.py</code> importing <code>ShooterWorld</code>, using the four calls above: map held <code>pygame.K_LEFT</code> / <code>pygame.K_RIGHT</code> keys to <code>move_player(±280, dt)</code>, <code>K_SPACE</code> to <code>fire_bullet()</code>, spawn an enemy every 1.2 s, call <code>world.step(dt)</code>, draw each entity with <code>pygame.draw.rect</code>, and run it with whichever Python has <code>pygame</code>.",
+            text: "Create <code>shooter_app.py</code> importing <code>ShooterWorld</code>, using the four calls above: map held <code>pygame.K_LEFT</code> / <code>pygame.K_RIGHT</code> keys to <code>move_player(±280, dt)</code>, <code>K_SPACE</code> to <code>fire_bullet()</code>, spawn an enemy every 1.2 s, call <code>world.step(dt)</code>, draw each entity with <code>pygame.draw.rect</code>, and run it with <code>~/.venvs/games</code>.",
             cmd: "~/.venvs/games/bin/python3 shooter_app.py",
             expect: "Opens a playable 2D space shooter window with smooth 60 FPS movement, firing, scoring, and game-over state"
           }
