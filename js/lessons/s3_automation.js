@@ -11,7 +11,7 @@ export const S3_AUTOMATION_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Whenever a program fetches live weather, exchange rates, or astronomy catalogs from the web, it speaks <strong>HTTP</strong> (Hypertext Transfer Protocol). Your script sends a <strong>request</strong> (a method like <code>GET</code>, a URL, and optional query parameters) and gets back a <strong>response</strong> containing a numeric status code and a body—most often formatted as JSON."
+        html: "Whenever a program fetches live weather, exchange rates, or astronomy catalogs from a web <strong>API</strong> (Application Programming Interface—a server endpoint returning structured data), it speaks <strong>HTTP</strong> (Hypertext Transfer Protocol). Your script sends a <strong>request</strong> (a method like <code>GET</code>, a <strong>URL</strong> web address, and query parameters) and gets a <strong>response</strong> with a status code and body."
       },
       {
         type: "p",
@@ -151,7 +151,7 @@ export const S3_AUTOMATION_LESSONS = [
     body: [
       {
         type: "p",
-        html: "When a website publishes structured information without a JSON API, the page arrives as <strong>HTML</strong>—nested tags forming a tree called the <strong>DOM</strong> (Document Object Model). For example, <code>&lt;a href=\"/docs/intro\"&gt;Guide&lt;/a&gt;</code> is an anchor element with an <code>href</code> attribute and inner text."
+        html: "When a website publishes information without a JSON API, the page arrives as <strong>HTML</strong> (HyperText Markup Language)—nested tags forming a tree called the <strong>DOM</strong> (Document Object Model). For example, <code>&lt;a href=\"/docs/intro\"&gt;Guide&lt;/a&gt;</code> is an anchor element with an <code>href</code> attribute and inner text."
       },
       {
         type: "p",
@@ -181,7 +181,7 @@ export const S3_AUTOMATION_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Notice how <code>urljoin(\"https://ex.org/blog/\", \"/news/1\")</code> resolves relative links cleanly into full URLs while leaving absolute URLs untouched. On your own machine, <code>BeautifulSoup</code> builds the exact same DOM tree and lets you query tags with short CSS selector patterns such as <code>soup.select(\"article h2 a\")</code> (every link inside an <code>h2</code> inside an <code>article</code>)."
+        html: "Notice how <code>urljoin(\"https://ex.org/blog/\", \"/news/1\")</code> resolves relative links into full URLs while leaving absolute URLs untouched. Locally, <code>BeautifulSoup</code> builds the same DOM tree and queries tags with <strong>CSS</strong> (Cascading Style Sheets) selectors like <code>soup.select(\"article h2 a\")</code> (every link inside an <code>h2</code> inside an <code>article</code>)."
       },
       {
         type: "predict",
@@ -455,7 +455,7 @@ export const S3_AUTOMATION_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "To pass options like <code>--out-dir</code> from Terminal without editing code each run, Python includes the standard <code>argparse</code> module. It parses command-line flags into named attributes on an object:"
+        html: "To pass options like <code>--out-dir</code> from Terminal without editing code each run, Python includes the standard <code>argparse</code> (<em>argument parser</em>) module. It parses command-line flags into named attributes on an object:"
       },
       {
         type: "code",

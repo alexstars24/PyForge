@@ -24,15 +24,25 @@ ROOT = Path(__file__).resolve().parent.parent
 NODE_DUMP = r"""
 import { pathToFileURL } from "url";
 const root = process.argv[1];
+const lang = process.argv[2] || "en";
 const { LESSONS } = await import(pathToFileURL(root + "/js/lessons/index.js").href);
 const { ROADMAP } = await import(pathToFileURL(root + "/js/roadmap.js").href);
-process.stdout.write(JSON.stringify({ lessons: LESSONS, roadmap: ROADMAP }));
+if (lang === "zh") {
+  const { localizeLesson, localizeRoadmap } = await import(pathToFileURL(root + "/js/i18n/index.js").href);
+  const { ZH_BUNDLE } = await import(pathToFileURL(root + "/js/i18n/zh/index.js").href);
+  process.stdout.write(JSON.stringify({
+    lessons: LESSONS.map((l) => localizeLesson(l, "zh", ZH_BUNDLE)),
+    roadmap: localizeRoadmap(ROADMAP, "zh", ZH_BUNDLE),
+  }));
+} else {
+  process.stdout.write(JSON.stringify({ lessons: LESSONS, roadmap: ROADMAP }));
+}
 """
 
 
-def load_data():
+def load_data(lang="en"):
     out = subprocess.run(
-        ["node", "--input-type=module", "-e", NODE_DUMP, str(ROOT)],
+        ["node", "--input-type=module", "-e", NODE_DUMP, str(ROOT), lang],
         capture_output=True, text=True, check=True,
     )
     return json.loads(out.stdout)
@@ -187,10 +197,11 @@ def main():
     parser.add_argument("--stage", type=int, choices=[1, 2, 3], help="Export only Stage 1, 2, or 3.")
     parser.add_argument("--chapter", help="Export only one chapter/track id (e.g., ch1, s2-ch1, track-science).")
     parser.add_argument("--out", help="Output file path, or '-' for stdout.")
+    parser.add_argument("--lang", choices=["en", "zh"], default="en", help="Language to export (en or zh).")
     parser.add_argument("--no-solutions", action="store_true", help="Omit reference solutions.")
     args = parser.parse_args()
 
-    data = load_data()
+    data = load_data(args.lang)
     lessons = data["lessons"]
     roadmap = data["roadmap"]
 
@@ -238,14 +249,15 @@ def main():
         sys.stdout.write(text)
         return 0
 
+    suffix = "-zh" if args.lang == "zh" else ""
     if args.out:
         out_path = Path(args.out)
     elif args.chapter:
-        out_path = ROOT / "my-projects" / f"pyforge-{args.chapter}.md"
+        out_path = ROOT / "my-projects" / f"pyforge-{args.chapter}{suffix}.md"
     elif args.stage:
-        out_path = ROOT / "my-projects" / f"pyforge-stage{args.stage}.md"
+        out_path = ROOT / "my-projects" / f"pyforge-stage{args.stage}{suffix}.md"
     else:
-        out_path = ROOT / "my-projects" / "pyforge-book.md"
+        out_path = ROOT / "my-projects" / f"pyforge-book{suffix}.md"
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(text, encoding="utf-8")

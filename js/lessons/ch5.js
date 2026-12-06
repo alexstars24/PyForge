@@ -14,7 +14,7 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "Built-in <code>len(s)</code> returns the number of characters in <code>s</code>. Negative indices count backward from the end, so <code>s[-1]</code> is always the last character without writing <code>s[len(s) - 1]</code>."
+        html: "Built-in <code>len(s)</code> (short for <em>length</em>) returns the number of characters in <code>s</code>. Negative indices count backward from the end, so <code>s[-1]</code> is always the last character without writing <code>s[len(s) - 1]</code>."
       },
       { type: "break" },
       {

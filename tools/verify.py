@@ -37,10 +37,18 @@ import fs from "fs";
 import { pathToFileURL } from "url";
 const root = process.argv[1];
 const { LESSONS } = await import(pathToFileURL(root + "/js/lessons/index.js").href);
+const { ROADMAP } = await import(pathToFileURL(root + "/js/roadmap.js").href);
+const { REFERENCE_SECTIONS } = await import(pathToFileURL(root + "/js/reference.js").href);
+let zhBundle = null;
+const zhIndex = root + "/js/i18n/zh/index.js";
+if (fs.existsSync(zhIndex)) {
+  const mod = await import(pathToFileURL(zhIndex).href);
+  zhBundle = mod.ZH_BUNDLE;
+}
 const src = fs.readFileSync(root + "/js/py-worker.js", "utf8");
 const m = src.match(/const HARNESS_CODE = (`[\s\S]*?\n`);/);
 const harness = (0, eval)(m[1]);
-process.stdout.write(JSON.stringify({ lessons: LESSONS, harness }));
+process.stdout.write(JSON.stringify({ lessons: LESSONS, roadmap: ROADMAP, reference: REFERENCE_SECTIONS, zhBundle, harness }));
 """
 
 MATH_RE = re.compile(r"\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\\)\$[^$\n]+?(?<!\\)\$")
@@ -85,6 +93,110 @@ def extract_missing_optional_pkg(val):
         if top in OPTIONAL_PACKAGES:
             return top
     return None
+
+
+CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def verify_zh_bundle(lessons, roadmap, reference, zh_bundle, problems):
+    if not zh_bundle:
+        problems.append("i18n/zh: ZH_BUNDLE missing")
+        return 0
+    zh_rm = zh_bundle.get("roadmap") or {}
+    for group in ("stage1", "stage2", "stage3"):
+        for ch in roadmap.get(group, []):
+            cid = ch["id"]
+            entry = zh_rm.get(cid)
+            if not entry or not entry.get("title") or not entry.get("summary"):
+                problems.append(f"i18n/zh roadmap: missing title or summary for {cid}")
+    zh_ref = zh_bundle.get("reference") or {}
+    for sec in reference:
+        sid = sec["id"]
+        entry = zh_ref.get(sid)
+        if not entry or len(entry.get("descs") or []) != len(sec["items"]):
+            problems.append(
+                f"i18n/zh reference: {sid} expected {len(sec['items'])} descs"
+            )
+
+    zh_lessons = zh_bundle.get("lessons") or {}
+    checked_lessons = 0
+    for les in lessons:
+        lid = les["id"]
+        zh = zh_lessons.get(lid)
+        if not zh:
+            problems.append(f"i18n/zh {lid}: missing lesson translation")
+            continue
+        checked_lessons += 1
+        if not zh.get("title") or not CJK_RE.search(zh["title"]):
+            problems.append(f"i18n/zh {lid}: title missing or untranslated")
+
+        zh_body = zh.get("body") or {}
+        for idx, blk in enumerate(les.get("body", [])):
+            btype = blk["type"]
+            if btype in ("break", "code"):
+                continue
+            patch = zh_body.get(str(idx))
+            if patch is None:
+                problems.append(f"i18n/zh {lid}: missing body[{idx}] ({btype})")
+                continue
+            if btype == "p":
+                if not isinstance(patch, str) or not CJK_RE.search(patch):
+                    problems.append(f"i18n/zh {lid}: body[{idx}] prose missing Chinese text")
+                elif patch.count("<code>") != patch.count("</code>"):
+                    problems.append(f"i18n/zh {lid}: body[{idx}] unbalanced <code> tags")
+            elif btype == "table":
+                if not isinstance(patch, dict):
+                    problems.append(f"i18n/zh {lid}: body[{idx}] table must be an object")
+                else:
+                    if len(patch.get("headers") or []) != len(blk["headers"]):
+                        problems.append(f"i18n/zh {lid}: body[{idx}] table headers length mismatch")
+                    rows = patch.get("rows") or []
+                    if len(rows) != len(blk["rows"]):
+                        problems.append(f"i18n/zh {lid}: body[{idx}] table rows length mismatch")
+                    else:
+                        for ri, (r_zh, r_en) in enumerate(zip(rows, blk["rows"])):
+                            if len(r_zh) != len(r_en):
+                                problems.append(f"i18n/zh {lid}: body[{idx}] table row {ri} column count mismatch")
+            elif btype == "predict":
+                if not isinstance(patch, dict) or not patch.get("question") or not patch.get("explanation"):
+                    problems.append(f"i18n/zh {lid}: body[{idx}] predict missing question or explanation")
+                elif "options" in patch and len(patch["options"]) != len(blk["options"]):
+                    problems.append(f"i18n/zh {lid}: body[{idx}] predict options length mismatch")
+            elif btype == "lab":
+                if not isinstance(patch, dict) or not patch.get("title"):
+                    problems.append(f"i18n/zh {lid}: body[{idx}] lab missing title")
+                elif len(patch.get("steps") or []) != len(blk.get("steps") or []):
+                    problems.append(f"i18n/zh {lid}: body[{idx}] lab steps length mismatch")
+
+        for kind in ("task", "variant"):
+            t_en = les.get(kind)
+            if not t_en:
+                continue
+            t_zh = zh.get(kind)
+            if not isinstance(t_zh, dict):
+                problems.append(f"i18n/zh {lid}: missing {kind} translation")
+                continue
+            for field in ("title", "prompt"):
+                if not t_zh.get(field) or not CJK_RE.search(t_zh[field]):
+                    problems.append(f"i18n/zh {lid} {kind}: {field} missing Chinese text")
+            for arr_en, arr_zh_name in (
+                (t_en.get("specs") or [], "specs"),
+                (t_en.get("hints") or [], "hints"),
+                ((t_en.get("solution") or {}).get("explain") or [], "explain"),
+                (t_en.get("tests") or [], "testLabels"),
+            ):
+                arr_zh = t_zh.get(arr_zh_name) or []
+                if len(arr_zh) != len(arr_en):
+                    problems.append(
+                        f"i18n/zh {lid} {kind}: {arr_zh_name} length {len(arr_zh)} != {len(arr_en)}"
+                    )
+            oe_en = t_en.get("openExploration")
+            if oe_en:
+                oe_zh = t_zh.get("openExploration") or {}
+                if len(oe_zh.get("prompts") or []) != len(oe_en.get("prompts") or []):
+                    problems.append(f"i18n/zh {lid} {kind}: openExploration prompts length mismatch")
+
+    return checked_lessons
 
 
 def main():
@@ -192,9 +304,11 @@ def main():
                         continue
                     problems.append(f"{lid} snippet #{i}: {err.get('type')}: {err.get('message')}")
 
+    zh_checked = verify_zh_bundle(lessons, data["roadmap"], data["reference"], data.get("zhBundle"), problems)
+
     print(
         f"{len(lessons)} lessons · {n_tasks} tasks · {n_tests} tests · "
-        f"{n_predict} predict checks · {n_snippets} snippets"
+        f"{n_predict} predict checks · {n_snippets} snippets · {zh_checked} zh-CN lessons"
     )
     if skipped:
         pkgs_str = ", ".join(sorted(missing_pkgs))

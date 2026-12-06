@@ -285,7 +285,7 @@ export const S3_GAMES_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Real-time games run a continuous loop: read input, update positions, detect collisions, and draw the frame. If you move a player by a fixed <code>x += 5</code> pixels per frame, the game runs twice as fast on a 120 FPS screen as on a 60 FPS screen."
+        html: "Real-time games run a continuous loop: read input, update positions, detect collisions, and draw the frame. If you move a player by a fixed <code>x += 5</code> pixels per frame, the game runs twice as fast on a 120 <strong>FPS</strong> (Frames Per Second) screen as on a 60 FPS screen."
       },
       {
         type: "p",

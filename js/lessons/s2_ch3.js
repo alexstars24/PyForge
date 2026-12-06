@@ -11,7 +11,7 @@ export const S2_CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "In Stage 1 you built basic classes with <code>__init__</code> and <code>__str__</code>. As soon as you compare two instances or print a list of objects, two defaults get in the way."
+        html: "In Stage 1 you built basic classes—the foundation of <strong>OOP</strong> (Object-Oriented Programming)—with <code>__init__</code> and <code>__str__</code>. As soon as you compare two instances or print a list of objects, two defaults get in the way."
       },
       {
         type: "p",
@@ -24,11 +24,11 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Python delegates built-in behaviors to double-underscore methods on your class. Defining <code>__repr__(self)</code> controls how an object displays inside lists and debuggers (<code>{self.name!r}</code> formats a string with quotes via <code>repr()</code>)."
+        html: "Python delegates built-in behaviors to double-underscore methods on your class. Defining <code>__repr__(self)</code> (short for <em>representation</em>) controls how an object displays inside lists and debuggers (<code>{self.name!r}</code> formats a string with quotes via <code>repr()</code>)."
       },
       {
         type: "p",
-        html: "Defining <code>__eq__(self, other)</code> controls what <code>a == b</code> returns. Use built-in <code>isinstance(other, Star)</code> to check that <code>other</code> is a <code>Star</code> before reading its fields:"
+        html: "Defining <code>__eq__(self, other)</code> (short for <em>equal</em>) controls what <code>a == b</code> returns. Use built-in <code>isinstance(other, Star)</code> (\"is an instance of\") to check that <code>other</code> is a <code>Star</code> before reading its fields:"
       },
       {
         type: "code",

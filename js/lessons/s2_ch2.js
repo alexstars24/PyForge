@@ -275,7 +275,7 @@ export const S2_CH2_LESSONS = [
       },
       {
         type: "p",
-        html: "Python's standard <code>pathlib.Path</code> treats a file path as a structured object. Use <code>/</code> to join folders and filenames, and read parts directly with <code>.parent</code>, <code>.name</code>, <code>.stem</code> (name without extension), and <code>.suffix</code> (the extension):"
+        html: "Python's standard <code>pathlib</code> (<em>path library</em>) provides <code>Path</code> to treat file paths as structured objects. Use <code>/</code> to join folders and filenames, and read parts via <code>.parent</code>, <code>.name</code>, <code>.stem</code> (name without extension), <code>.suffix</code> (extension), or <code>.as_posix()</code> (Unix-style forward-slash path):"
       },
       {
         type: "code",
@@ -678,7 +678,7 @@ export const S2_CH2_LESSONS = [
       },
       {
         type: "p",
-        html: "Python's <code>re</code> module searches strings by <strong>text pattern</strong> (a regular expression). Prefix patterns with <code>r\"...\"</code> (a <strong>raw string</strong>) so backslashes like <code>\\d</code> reach <code>re</code> unchanged instead of acting as Python escapes like <code>\\n</code>:"
+        html: "Python's <code>re</code> module (short for <em>regular expressions</em>, often called <em>regex</em>) searches strings by text pattern. Prefix patterns with <code>r\"...\"</code> (a <strong>raw string</strong>) so backslashes like <code>\\d</code> reach <code>re</code> unchanged instead of acting as Python escapes like <code>\\n</code>:"
       },
       {
         type: "table",

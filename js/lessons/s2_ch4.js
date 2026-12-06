@@ -15,7 +15,7 @@ export const S2_CH4_LESSONS = [
       },
       {
         type: "p",
-        html: "When Python executes <code>import units</code>, it searches the folders listed in <code>sys.path</code>: your script's folder, then Python's built-in <strong>standard library</strong> (such as <code>math</code> and <code>csv</code>), then installed <strong>third-party packages</strong> (such as <code>numpy</code>)."
+        html: "When Python executes <code>import units</code>, it searches the folders in <code>sys.path</code> (<code>sys</code> is short for <em>system</em>). It checks your script's folder first, then the built-in <strong>standard library</strong> (such as <code>math</code> and <code>csv</code>), then installed <strong>third-party packages</strong> (such as <code>numpy</code>)."
       },
       {
         type: "p",
@@ -237,12 +237,13 @@ export const S2_CH4_LESSONS = [
       },
       {
         type: "table",
-        headers: ["Command", "What it does"],
+        headers: ["Command", "Stands for", "What it does"],
         rows: [
-          ["pwd", "Print the full path of your current working folder"],
-          ["ls", "List files and subfolders in the current folder"],
-          ["cd folder  /  cd ..", "Move into a subfolder / move up one folder"],
-          ["which python3", "Show the exact executable path the shell runs for python3"]
+          ["pwd", "print working directory", "Print the full path of your current folder"],
+          ["ls", "list", "List files and subfolders in the current folder"],
+          ["cd folder / cd ..", "change directory", "Move into a subfolder / move up one folder"],
+          ["mkdir / rm", "make directory / remove", "Create a new folder / delete files or folders"],
+          ["which python3", "locate command", "Show the exact executable path the shell runs"]
         ]
       },
       { type: "break" },
@@ -357,7 +358,7 @@ export const S2_CH4_LESSONS = [
         rows: [
           ["python3 -m venv myenv", "Create an isolated environment folder named myenv/"],
           ["source myenv/bin/activate", "Put myenv/bin first in $PATH so python3 and pip use myenv"],
-          ["pip install pytest", "Download a package from PyPI (Python's package index) into the active venv"],
+          ["pip install pytest", "Run pip (Python's package installer) to download a library from PyPI (Python Package Index)"],
           ["pip freeze > requirements.txt", "Save exact installed versions into a text file (> redirects output)"],
           ["deactivate", "Restore your shell's original $PATH"]
         ]

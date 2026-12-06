@@ -157,12 +157,12 @@ export const CH1_LESSONS = [
       },
       {
         type: "table",
-        headers: ["Type", "Examples", "Used for"],
+        headers: ["Type", "Stands for", "Examples", "Used for"],
         rows: [
-          ["int", "0, 42, -7", "Whole numbers of any size (no decimal point)"],
-          ["float", "3.14, -0.5, 1e6", "Decimals or scientific notation (1e6 = 1 × 10^6, 1e-3 = 0.001)"],
-          ["str", "\"hello\", 'A-01'", "Text (sequences of characters in quotes)"],
-          ["bool", "True, False", "Yes/no logic values (capital T and F)"]
+          ["int", "integer", "0, 42, -7", "Whole numbers of any size (no decimal point)"],
+          ["float", "floating-point number", "3.14, -0.5, 1e6", "Decimals or scientific notation (decimal point can 'float'; 1e6 = 1 × 10^6)"],
+          ["str", "string", "\"hello\", 'A-01'", "Text (a 'string' of characters wrapped in quotes)"],
+          ["bool", "boolean (George Boole)", "True, False", "Yes/no logic values (capital T and F)"]
         ]
       },
       {

@@ -52,6 +52,8 @@
           <span id="progress-text">0 / 45</span>
         </div>
 
+        <button id="btn-lang" class="text-btn lang-btn" title="Switch to Simplified Chinese (简体中文)" aria-label="Switch language">中文</button>
+
         <button id="btn-theme" class="icon-btn" title="Switch light / dark theme" aria-label="Switch theme">
           <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"></circle>
@@ -69,7 +71,7 @@
       <!-- Collapsible Lesson Menu -->
       <aside id="sidebar" class="sidebar" aria-label="Course navigation">
         <div class="sidebar-header">
-          <span class="sidebar-title">Lessons</span>
+          <span id="sidebar-title" class="sidebar-title">Lessons</span>
           <button id="btn-sidebar-close" class="icon-btn small" aria-label="Close menu">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -90,7 +92,7 @@
       <!-- Python Syntax Reference (Formula Sheet Drawer) -->
       <aside id="ref-drawer" class="ref-drawer" aria-label="Python syntax reference">
         <div class="sidebar-header">
-          <span class="sidebar-title">Python Reference</span>
+          <span id="ref-title" class="sidebar-title">Python Reference</span>
           <button id="btn-ref-close" class="icon-btn small" aria-label="Close reference">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -145,12 +147,12 @@
           <div id="output-deck" class="output-deck">
             <div class="output-header">
               <div class="output-tabs" role="tablist">
-                <button class="output-tab active" data-tab="console" role="tab">Output</button>
+                <button class="output-tab active" data-tab="console" role="tab"><span id="tab-console-label">Output</span></button>
                 <button class="output-tab" data-tab="tests" role="tab">
-                  Tests <span id="test-badge" class="tab-badge hidden"></span>
+                  <span id="tab-tests-label">Tests</span> <span id="test-badge" class="tab-badge hidden"></span>
                 </button>
                 <button id="tab-visual" class="output-tab hidden" data-tab="visual" role="tab">
-                  Plot <span id="visual-badge" class="tab-badge hidden"></span>
+                  <span id="tab-visual-label">Plot</span> <span id="visual-badge" class="tab-badge hidden"></span>
                 </button>
               </div>
               <div id="sample-input-wrap" class="sample-input-wrap hidden" title="Values sent to input() when you click Run (separate multiple inputs with |)">

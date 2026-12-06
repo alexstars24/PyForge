@@ -15,7 +15,7 @@ export const S3_DATA_LESSONS = [
       },
       {
         type: "p",
-        html: "<strong>pandas</strong> stores tabular data in two core structures. A <strong><code>Series</code></strong> is a single labeled 1D column where every value shares one data type (<code>dtype</code>). A <strong><code>DataFrame</code></strong> is a 2D table made of aligned <code>Series</code> columns that share the same row labels, called the <strong>index</strong>."
+        html: "<strong>pandas</strong> (named after <em>panel data</em>, usually imported as <code>pd</code>) stores tables in two structures. A <strong><code>Series</code></strong> is one labeled 1D column sharing one <code>dtype</code>. A <strong><code>DataFrame</code></strong> (often named <code>df</code>) is a 2D table of aligned columns sharing one row <strong>index</strong>."
       },
       {
         type: "code",
@@ -132,8 +132,8 @@ export const S3_DATA_LESSONS = [
         type: "table",
         headers: ["Method", "How it selects", "Example"],
         rows: [
-          [".loc[rows, cols]", "By label or boolean mask", "df.loc[df[\"pm25\"] > 15, [\"station\", \"pm25\"]]"],
-          [".iloc[rows, cols]", "By 0-based integer position", "df.iloc[0]  (first row regardless of index label)"],
+          [".loc[rows, cols]", "Label-location: by row/column names or boolean mask", "df.loc[df[\"pm25\"] > 15, [\"station\", \"pm25\"]]"],
+          [".iloc[rows, cols]", "Integer-location: by 0-based numeric position", "df.iloc[0]  (first row regardless of index label)"],
           [".dropna(subset=[...])", "Drop rows missing key columns", "df.dropna(subset=[\"pm25\"])"],
           [".fillna(value)", "Replace NaN with a fallback", "df[\"humidity\"].fillna(avg_hum)"]
         ]
@@ -312,7 +312,7 @@ export const S3_DATA_LESSONS = [
       },
       {
         type: "p",
-        html: "<strong><code>groupby</code></strong> solves this with three steps called <strong>split-apply-combine</strong>. First, pandas splits rows by shared key values. Second, it applies a summary function (<code>sum</code>, <code>mean</code>, <code>count</code>, <code>min</code>, <code>max</code>) to each group. Third, it combines the group results into a new table:"
+        html: "<strong><code>groupby</code></strong> with <code>.agg()</code> (short for <em>aggregate</em>) solves this via <strong>split-apply-combine</strong>: split rows by key, apply summary functions (<code>sum</code>, <code>mean</code>, <code>count</code>, <code>min</code>, <code>max</code>) to each group, and combine the results into a new table:"
       },
       {
         type: "code",

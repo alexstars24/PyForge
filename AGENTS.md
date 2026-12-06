@@ -3,7 +3,7 @@
 Read `PLAN.md` for the curriculum, pedagogy standards, UI principles, and execution roadmap before making changes.
 
 ## What this project is
-PyForge is a standalone, all-English, zero-build browser-based Python learning website hosted on GitHub Pages (`https://alexstars24.github.io/PyForge/`), designed for deep independent Python mastery without relying on AI.
+PyForge is a standalone, zero-build browser-based Python learning website (English by default with a lazy-loaded Simplified Chinese `简体中文` mode keeping all Python code and identifiers in English) hosted on GitHub Pages (`https://alexstars24.github.io/PyForge/`), designed for deep independent Python mastery without relying on AI.
 
 ## Working Rules
 - **Public repo hygiene**: Never commit personal identifiers, school names, raw personal lab or research datasets, personal/machine-specific file paths (e.g. `/Users/<name>/...`), or machine specs into tracked files. Use synthetic or small bundled sample data in projects.
@@ -21,8 +21,9 @@ PyForge is a standalone, all-English, zero-build browser-based Python learning w
 - `js/editor.js`: CodeMirror 6 wrapper (VS Code-like editing, lint squiggles, error/Step highlights; never hijack `Cmd+Enter`).
 - `js/py-runner.js` + `js/py-worker.js`: Pyodide 3.12 in a Web Worker (auto-loads imported packages including `numpy`, `matplotlib`, `scipy`, `astropy`, `pandas`; isolated `tmpdir` multi-file imports; off-screen Matplotlib AGG rendering; deterministic `input()` replay; execution timeouts with worker restart).
 - `js/lessons/`: `ch1.js`–`ch8.js` (Stage 1), `s2_ch1.js`–`s2_ch6.js` (Stage 2), `s3_science.js` (Track 1), `s3_data.js` (Track 2), `s3_games.js` (Track 3), `s3_automation.js` (Track 4), `index.js` (registry); `js/roadmap.js` (Curriculum metadata); `js/reference.js` (syntax formula sheet).
-- `tools/verify.py`: verifies every solution/test, predict check, snippet, formula-aware page word budget, reading rhythm, and sentence length (`--strict-style` fails on any long sentence); skips checks requiring optional scientific packages absent in the active Python environment.
-- `tools/export_book.py`: exports all lessons (or a single stage/chapter) into readable Markdown (`my-projects/pyforge-book.md`, git-ignored) for end-to-end review.
+- `js/i18n/`: `index.js` (UI strings, lazy loader, non-destructive `localizeLesson`/`localizeRoadmap`/`localizeReference` merger) and `zh/` (`index.js`, `ui.js`, and 18 chapter overlay modules mirroring `js/lessons/` so code/tests/commands remain single-sourced in English).
+- `tools/verify.py`: verifies every solution/test, predict check, snippet, formula-aware page word budget, reading rhythm, sentence length (`--strict-style`), and 100% `zh-CN` i18n structural/HTML parity across all lessons, roadmap chapters, and reference items; skips checks requiring optional scientific packages absent in the active Python environment.
+- `tools/export_book.py`: exports all lessons (or a single stage/chapter, with `--lang en|zh`) into readable Markdown (`my-projects/pyforge-book.md` / `pyforge-book-zh.md`, git-ignored) for end-to-end review.
 
 ## Verifying changes
 - Run `python3 tools/verify.py --strict-style` (requires `node`). Running with the learner's shared scientific venv (see global agent instructions, which has `numpy`, `scipy`, `matplotlib`, `pandas`, and `astropy`) verifies every lesson across Stages 1–3 with zero skipped checks; in an environment without those optional libraries, scientific checks are reported as skipped rather than failed.
