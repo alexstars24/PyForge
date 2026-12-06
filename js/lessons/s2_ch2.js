@@ -10,11 +10,11 @@ export const S2_CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why read files?</strong> Real data—such as a star catalog or lab measurements—lives in files on disk so programs can process new datasets without editing code. <code>with open(\"planets.txt\", encoding=\"utf-8\") as f:</code> opens a file and binds it to <code>f</code>; when the indented block finishes, Python closes the file automatically."
+        html: "<strong>What actually happens when Python opens a file?</strong> Files on disk are sequences of bytes managed by the operating system. Calling <code>open(\"planets.txt\", encoding=\"utf-8\")</code> asks the OS for a <strong>file handle</strong>—an object holding an internal <strong>read cursor</strong> starting at byte 0 and decoding UTF-8 bytes into Python strings."
       },
       {
         type: "p",
-        html: "<code>for line in f:</code> reads one line at a time as a <code>str</code>. Each line still ends with a newline character <code>\\n</code>, which <code>.strip()</code> removes:"
+        html: "Wrapping <code>open(...)</code> inside a <strong><code>with</code> block</strong> (a context manager) guarantees Python closes the OS handle the instant the indented block finishes—even if an error crashes halfway through:"
       },
       {
         type: "code",
@@ -24,21 +24,21 @@ export const S2_CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "A <strong>CSV file</strong> (comma-separated values) stores a table as plain text: each line is one row, commas separate columns, and the first line usually holds column names."
+        html: "<strong>How the file cursor explains every file method:</strong> Reading from <code>f</code> advances the cursor forward through the file, just like a generator. Calling <code>f.readline()</code> reads up to the first newline <code>\\n</code> and leaves the cursor at the start of line 2. A <code>for line in f:</code> loop then streams the remaining lines one at a time without loading a gigabyte file all into RAM."
       },
       {
         type: "p",
-        html: "Read the header once with <code>f.readline()</code> so the <code>for</code> loop begins on the first data row. Split each row on commas and convert numbers with <code>float()</code>, because everything read from a file starts as text:"
+        html: "In a <strong>CSV file</strong> (comma-separated values), line 1 is the column header, so <code>f.readline()</code> skips it cleanly. Every character read from a text file arrives as a <code>str</code>, so numeric columns must be converted with <code>float()</code> or <code>int()</code>:"
       },
       {
         type: "code",
-        code: "with open(\"stars.csv\", encoding=\"utf-8\") as f:\n    header = f.readline()\n    for line in f:\n        parts = line.strip().split(\",\")\n        name = parts[0]\n        distance = float(parts[1])\n        print(f\"{name} is {distance} light-years away\")",
+        code: "with open(\"stars.csv\", encoding=\"utf-8\") as f:\n    header = f.readline().strip()\n    print(\"Header:\", header)\n    for line in f:\n        parts = line.strip().split(\",\")\n        name, distance = parts[0], float(parts[1])\n        print(f\"{name} is {distance} light-years away\")",
         files: { "stars.csv": "name,distance_ly\nSirius,8.6\nVega,25.0\nAltair,16.7\n" }
       },
       { type: "break" },
       {
         type: "p",
-        html: "A common mistake with file data is forgetting the numeric conversion. Here the value is still a string:"
+        html: "Watch what happens if you forget to convert text read from a file into a number:"
       },
       {
         type: "predict",
@@ -399,22 +399,26 @@ export const S2_CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why JSON when we already have CSV?</strong> CSV only handles flat rows and columns. Real configuration files, saved app state, and web API responses are <em>nested</em>—for example, a spacecraft containing a list of instruments and a dictionary of settings. <strong>JSON</strong> (JavaScript Object Notation) is the universal text format for nested data."
+        html: "<strong>Why JSON exists — the idea of serialization:</strong> Live Python dicts, lists, and booleans exist only as pointer structures in your process's RAM. To save nested data to disk or send it over the internet to another language, you must <strong>serialize</strong> it into a standardized plain-text format—and later <strong>deserialize</strong> that text back into Python objects."
+      },
+      {
+        type: "p",
+        html: "CSV only represents flat 2D grids. <strong>JSON</strong> (JavaScript Object Notation) is the universal text format for nested structures, mapping almost 1-to-1 onto Python's core types:"
       },
       {
         type: "table",
-        headers: ["Python", "JSON", "Note"],
+        headers: ["Python", "JSON", "Key detail"],
         rows: [
           ["dict", "{ \"key\": value }", "Keys must be double-quoted strings"],
-          ["list / tuple", "[1, 2, 3]", "Both become JSON arrays"],
-          ["True / False / None", "true / false / null", "Lowercase in JSON"],
-          ["int / float / str", "42 / 3.14 / \"hi\"", "Numeric types are preserved"]
+          ["list / tuple", "[1, 2, 3]", "Both serialize to JSON arrays (always loads back as list)"],
+          ["True / False / None", "true / false / null", "Lowercase literals in JSON"],
+          ["int / float / str", "42 / 3.14 / \"hi\"", "Unlike CSV, numeric and bool types survive round-trip"]
         ]
       },
       { type: "break" },
       {
         type: "p",
-        html: "Python's <code>json</code> module has two pairs of functions: <strong><code>load</code> / <code>dump</code></strong> read and write <em>files</em>, while <strong><code>loads</code> / <code>dumps</code></strong> (the <code>s</code> stands for string) convert between Python objects and JSON <em>strings</em>. Passing <code>indent=2</code> formats output for humans:"
+        html: "Python's <code>json</code> module exposes two symmetric pairs: <strong><code>json.dumps</code> / <code>json.loads</code></strong> (the <code>s</code> stands for <em>string</em>) convert between Python objects and JSON strings in memory; <strong><code>json.dump</code> / <code>json.load</code></strong> write to and read from open file handles. Passing <code>indent=2</code> pretty-prints for human readers:"
       },
       {
         type: "code",
@@ -423,7 +427,7 @@ export const S2_CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Saving and loading a JSON file combines <code>with open(...)</code> with <code>json.dump</code> and <code>json.load</code>:"
+        html: "Combining <code>with open(...)</code> with <code>json.dump</code> and <code>json.load</code> lets any program save structured state and restore it cleanly later:"
       },
       {
         type: "code",
@@ -432,7 +436,7 @@ export const S2_CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Compare JSON parsing with CSV parsing:"
+        html: "Compare JSON deserialization against CSV parsing:"
       },
       {
         type: "predict",
@@ -440,7 +444,7 @@ export const S2_CH2_LESSONS = [
         code: "import json\ndata = json.loads('{\"count\": 3, \"ok\": true, \"note\": null}')\nprint(type(data[\"count\"]).__name__, data[\"ok\"], data[\"note\"])",
         options: ["int True None", "str True None", "int true null", "Error"],
         correctIndex: 0,
-        explanation: "JSON preserves types: <code>3</code> becomes Python <code>int</code>, <code>true</code> becomes <code>True</code>, and <code>null</code> becomes <code>None</code>."
+        explanation: "Because JSON encodes data types explicitly, <code>3</code> loads as Python <code>int</code>, <code>true</code> as <code>True</code>, and <code>null</code> as <code>None</code>."
       }
     ],
     task: {
