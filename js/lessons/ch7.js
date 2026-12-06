@@ -78,7 +78,7 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do we need <code>try / except</code> if we can just write careful code?</strong> You can control your own logic, but you cannot control external data — users type <code>\"ten\"</code> where a number is expected, or a spreadsheet row is blank. Without handling that, one bad line crashes the entire program."
+        html: "You can control your own logic, yet you cannot control external data — users type <code>\"ten\"</code> where a number is expected, or a spreadsheet row is blank. Without handling that, one bad line crashes the entire program."
       },
       {
         type: "p",
@@ -170,7 +170,7 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do classes exist when we already have dictionaries and functions?</strong> Imagine tracking five bank accounts or five space probes, each with its own data (name, fuel) and rules (fuel can never drop below zero). Keeping loose dictionaries and separate functions scattered around makes it easy for stray code to break those rules."
+        html: "Imagine tracking five bank accounts or five space probes, each with its own data (name, fuel) and rules (fuel can never drop below zero). Keeping loose dictionaries and separate functions scattered around makes it easy for stray code to break those rules."
       },
       {
         type: "p",
@@ -193,7 +193,7 @@ export const CH7_LESSONS = [
         verify: false,
         options: ["20", "50", "80", "Error"],
         correctIndex: 1,
-        explanation: "Each instance has its own separate attributes attached to <code>self</code>. Changing <code>p1.fuel</code> leaves <code>p2.fuel</code> completely untouched at <code>50</code>."
+        explanation: "Each instance has its own separate attributes attached to <code>self</code>. Changing <code>p1.fuel</code> leaves <code>p2.fuel</code> untouched at <code>50</code>."
       }
     ],
     task: {
@@ -280,7 +280,7 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why define <code>__str__</code>?</strong> If you pass a custom object to <code>print()</code> without it, Python prints a cryptic memory address like <code>&lt;__main__.Battery object at 0x...&gt;</code>. Defining <strong><code>__str__(self)</code></strong> — a special \"dunder\" (double-underscore) method like <code>__init__</code> — tells Python what clean text to return for <code>print()</code> and <code>str()</code>."
+        html: "If you pass a custom object to <code>print()</code> without customizing its display, Python prints a memory address like <code>&lt;__main__.Battery object at 0x...&gt;</code>. Defining <strong><code>__str__(self)</code></strong> — a special \"dunder\" (double-underscore) method like <code>__init__</code> — tells Python what readable text to return for <code>print()</code> and <code>str()</code>."
       },
       { type: "break" },
       {

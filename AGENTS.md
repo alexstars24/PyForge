@@ -14,23 +14,26 @@ PyForge is a standalone, all-English, zero-build browser-based Python learning w
 - **Keep `CHANGELOG.md` compact**: One short line per settled milestone, newest first.
 
 ## Architecture
-- `index.html`: app shell and pinned CDN importmap.
-- `css/style.css`: Paper (light) and Obsidian (dark) themes and all UI styles.
-- `js/app.js`: UI controller (lesson paging, predict checks, Practice, Step, inline/workbench Plot rendering, Playground, Curriculum, Reference drawer, hash routing, `localStorage` state & migrations). Split by feature when adding new block types like interactive `lab` blocks.
+- `index.html`: app shell, pinned CDN importmap (CodeMirror 6), and pinned KaTeX `0.16.11` assets.
+- `css/style.css`: Paper (light) and Obsidian (dark) themes and all UI styles (including `.lab-block`, `.open-exp-card`, and `.katex`).
+- `js/renderers.js`: pure block renderers (`p`, `code`, `table`, `predict`, `lab`), `Open Exploration` cards, inline-backtick formatter, and KaTeX `renderMathIn` (`$$...$$`, `\[...\]`, `\(...\)`).
+- `js/app.js`: UI controller (lesson paging, predict checks, local `lab` completion & progress tracking, Practice, Step, inline/workbench Plot rendering, Playground, Curriculum, Reference drawer, hash routing, `localStorage` state & versioned migrations `STATE_VERSION = 3`).
 - `js/editor.js`: CodeMirror 6 wrapper (VS Code-like editing, lint squiggles, error/Step highlights; never hijack `Cmd+Enter`).
-- `js/py-runner.js` + `js/py-worker.js`: Pyodide 3.12 in a Web Worker (auto-loads imported packages, isolated `tmpdir` multi-file imports, off-screen Matplotlib AGG rendering, deterministic `input()` replay, execution timeouts with worker restart).
-- `js/lessons/`: `ch1.js`–`ch8.js` (Stage 1), `s2_ch1.js`–`s2_ch5.js` (Stage 2), `s3_science.js` (Stage 3 Track 1), `index.js` (registry); `js/roadmap.js` (Curriculum metadata); `js/reference.js` (syntax formula sheet).
-- `tools/verify.py`: verifies every solution/test, predict check, snippet, page word budget, reading rhythm, and flags overly long sentences; skips tests requiring optional scientific packages if absent in the active Python environment.
-- `tools/export_book.py`: exports all lessons (or a single stage/chapter) into readable Markdown for end-to-end review.
+- `js/py-runner.js` + `js/py-worker.js`: Pyodide 3.12 in a Web Worker (auto-loads imported packages including `numpy`, `matplotlib`, `scipy`, `astropy`, `pandas`; isolated `tmpdir` multi-file imports; off-screen Matplotlib AGG rendering; deterministic `input()` replay; execution timeouts with worker restart).
+- `js/lessons/`: `ch1.js`–`ch8.js` (Stage 1), `s2_ch1.js`–`s2_ch6.js` (Stage 2), `s3_science.js` (Track 1), `s3_data.js` (Track 2), `s3_games.js` (Track 3), `s3_automation.js` (Track 4), `index.js` (registry); `js/roadmap.js` (Curriculum metadata); `js/reference.js` (syntax formula sheet).
+- `tools/verify.py`: verifies every solution/test, predict check, snippet, formula-aware page word budget, reading rhythm, and sentence length (`--strict-style` fails on any long sentence); skips checks requiring optional scientific packages absent in the active Python environment.
+- `tools/export_book.py`: exports all lessons (or a single stage/chapter) into readable Markdown (`my-projects/pyforge-book.md`, git-ignored) for end-to-end review.
 
 ## Verifying changes
-- Run `python3 tools/verify.py` (requires `node`). To verify Stage 3 scientific lessons locally without installing new packages, run it with an environment that has `numpy`, `matplotlib`, `scipy`, and `astropy`; otherwise Stage 3 scientific checks are reported as skipped rather than failed.
-- Check UI changes visually in a real browser in both Paper and Obsidian themes (`Open PyForge.command`, `python3 -m http.server 8765 --bind 127.0.0.1`, or headless Chrome).
+- Run `python3 tools/verify.py --strict-style` (requires `node`). To verify Stage 3 scientific lessons locally without installing extra packages, run with the learner's shared scientific venv (see global agent instructions); `pandas` checks (Track 2) are reported as skipped when `pandas` is not installed locally and should be verified live in browser Pyodide.
+- Check UI changes visually in a real browser in both Paper (`light`) and Obsidian (`dark`) themes (`Open PyForge.command`, `python3 -m http.server 8765 --bind 127.0.0.1`, or headless Chrome).
 
 ## Status (2026-12-05)
 - **Done**:
-  - Stage 1 (Ch 1–8), Stage 2 (Ch 1–5), and Stage 3 Track 1 Part A (Scientific Computing Tools) are live on GitHub Pages.
-  - Phase 1 (unified docs, `verify.py` skip/math/long-sentence upgrades, `export_book.py`), **Phase 2 Batch 1** (Stage 2 Ch 1 refactored to 10 lessons `s2-1.1`–`s2-1.10` with `collections`, `Recursion`, and `stateVersion: 1` migration), and **Phase 2 Batch 2** (Stage 2 Ch 2 refactored to 8 lessons `s2-2.1`–`s2-2.8` splitting `Writing & Appending Files` from `pathlib`, adding `Chapter 2 Review`, non-spoiling specs, and `stateVersion: 2` migration) are complete.
-- **Awaiting review**: Exported `my-projects/pyforge-s2-ch1.md` and `my-projects/pyforge-s2-ch2.md` are available for learner review.
-- **Next**: Phase 2 Batch 3 (Stage 2 Ch 3: split `raise` from `assert`/tests, add Ch 3 Review, clean long sentences & specs), then Ch 4–5 + Stage 2 Mixed Practice, interactive `lab` blocks (Phase 3), pinned KaTeX + Stage 3 Track 1 Part B multi-step open projects with synthetic/bundled data (Phase 4), and Stage 3 Track 3 (`pandas`, Phase 5).
-- **Settled boundaries (do not undo)**: keep `Stage 1 → Stage 2 → Stage 3` non-overlapping; keep Track 1 & 3 browser-first; never commit personal raw research/lab data; never drop lead-in context when shortening sentences; always increment `STATE_VERSION` + `LESSON_ID_MIGRATIONS` when splitting/renumbering lessons.
+  - **All 3 stages and all 5 overhaul phases are complete and live**:
+    - Stage 1 (Ch 1–8): all lessons polished (zero long sentences, zero formulaic bold `Why` openers, zero AI phrasing/exclamations).
+    - Stage 2 (Ch 1–6): Ch 1–5 refactored to 1 core concept per lesson (`collections`, `Recursion`, split `pathlib`/`raise`/`assert`/`$PATH`/`venv`/`debugger`/`pytest`/`.gitignore`, unlabeled Ch 2–5 Reviews), new Ch 6 Mixed Practice, interactive `lab` blocks in Ch 4–5 (with cleanup/central-venv guidance and `/tmp/` Git repos outside any existing repo), and `STATE_VERSION = 3` legacy-ID migrations.
+    - Stage 3 (Tracks 1–4): pinned KaTeX `0.16.11` verified in Paper & Obsidian; Track 1 Part A (starting with a Pyodide/WebAssembly vs. local `venv` explainer) + Part B (3 multi-step open projects with `Open Exploration` cards and synthetic data); Track 2 (`pandas` Data Analysis + Urban Transit capstone, verified live in browser Pyodide); Track 3 (Games: 2048, Game of Life, delta-time/AABB, 2D Space Shooter + local labs); Track 4 (Web Scraping & Automation: HTTP/JSON, ethical HTML DOM parsing, dry-run batch organizer, Fetch-Clean-Report pipeline + local labs).
+  - Full-book Markdown export regenerated at `my-projects/pyforge-book.md` (git-ignored).
+- **Awaiting review**: Learner can read through the live site or `my-projects/pyforge-book.md` and flag any lessons needing deeper explanation or extra exercises.
+- **Settled boundaries (do not undo)**: keep `Stage 1 → Stage 2 → Stage 3` non-overlapping; keep Track 1 & Track 2 browser-first and Track 3 & Track 4 browser-tested engines + local labs; never commit personal raw research/lab data; never drop lead-in context when shortening sentences; always increment `STATE_VERSION` + `LESSON_ID_MIGRATIONS` when splitting/renumbering existing lessons.

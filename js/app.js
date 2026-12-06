@@ -5,9 +5,16 @@ import { REFERENCE_SECTIONS } from "./reference.js";
 import { LESSONS, LESSON_MAP, getLessonsByChapter } from "./lessons/index.js";
 import { PyRunner } from "./py-runner.js";
 import { PyEditor } from "./editor.js";
+import {
+  escapeHtml,
+  formatInlineBackticks,
+  renderSingleBlock,
+  renderOpenExploration,
+  renderMathIn,
+} from "./renderers.js";
 
 const STORAGE_KEY = "pyforge_state_v3";
-const STATE_VERSION = 2;
+const STATE_VERSION = 3;
 
 // Ordered, one-shot lesson-ID migrations applied only when saved stateVersion < toVersion.
 const LESSON_ID_MIGRATIONS = [
@@ -25,6 +32,15 @@ const LESSON_ID_MIGRATIONS = [
       "s2-2.4": "s2-2.5",
       "s2-2.5": "s2-2.6",
       "s2-2.6": "s2-2.7",
+    },
+  },
+  {
+    toVersion: 3,
+    map: {
+      "s2-3.4": "s2-3.5",
+      "s2-3.5": "s2-3.6",
+      "s2-4.4": "s2-4.6",
+      "s2-5.3": "s2-5.4",
     },
   },
 ];
@@ -53,18 +69,6 @@ function migrateState(parsed) {
   }
 
   return { version, lessons, currentLessonId, migrated };
-}
-
-function escapeHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function formatInlineBackticks(text) {
-  return escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
 }
 
 const isStage2 = (lesson) => lesson.chapterId.startsWith("s2-");
@@ -159,7 +163,7 @@ function splitBodyIntoBeats(body = []) {
       }
       current.push({ block, idx });
       proseCount++;
-    } else if (block.type === "code" || block.type === "table" || block.type === "predict") {
+    } else if (block.type === "code" || block.type === "table" || block.type === "predict" || block.type === "lab") {
       current.push({ block, idx });
       beats.push(current);
       current = [];
@@ -250,10 +254,23 @@ class PyForgeApp {
         variantCode: null,
         passed: false,
         variantPassed: false,
+        labsDone: {},
         lastStyleTips: [],
       };
     }
+    if (!this.state.lessons[lessonId].labsDone) {
+      this.state.lessons[lessonId].labsDone = {};
+    }
     return this.state.lessons[lessonId];
+  }
+
+  isLessonDone(lesson) {
+    const rec = this.getLessonRecord(lesson.id);
+    if (rec.passed) return true;
+    const labBlocks = (lesson.body || [])
+      .map((b, idx) => (b.type === "lab" ? b.id || `lab-${idx}` : null))
+      .filter(Boolean);
+    return labBlocks.length > 0 && labBlocks.every((id) => Boolean(rec.labsDone[id]));
   }
 
   getCurrentLesson() {
@@ -819,7 +836,7 @@ class PyForgeApp {
   }
 
   renderTopbar() {
-    const totalDone = LESSONS.filter((l) => this.getLessonRecord(l.id).passed).length;
+    const totalDone = LESSONS.filter((l) => this.isLessonDone(l)).length;
     if (this.viewMode === "playground") {
       this.$.topbarCrumb.innerHTML = `<strong>Playground</strong>`;
       this.$.progressText.textContent = `${totalDone} / ${LESSONS.length}`;
@@ -836,8 +853,9 @@ class PyForgeApp {
         : isStage2(lesson)
         ? LESSONS.filter((l) => isStage2(l))
         : LESSONS.filter((l) => !isStage2(l) && !isStage3(l));
-      const groupDone = groupLessons.filter((l) => this.getLessonRecord(l.id).passed).length;
-      const groupName = isStage3(lesson) ? "Track 1" : isStage2(lesson) ? "Stage 2" : "Stage 1";
+      const groupDone = groupLessons.filter((l) => this.isLessonDone(l)).length;
+      const ch = findChapter(lesson);
+      const groupName = isStage3(lesson) ? (ch?.label || "Stage 3") : isStage2(lesson) ? "Stage 2" : "Stage 1";
       this.$.progressText.textContent = `${groupDone} / ${groupLessons.length}`;
       this.$.progressText.title = `${groupDone}/${groupLessons.length} in ${groupName} · ${totalDone}/${LESSONS.length} total`;
     }
@@ -861,7 +879,7 @@ class PyForgeApp {
           </div>
         </div>`;
       }
-      const done = chLessons.filter((l) => this.getLessonRecord(l.id).passed).length;
+      const done = chLessons.filter((l) => this.isLessonDone(l)).length;
       const expanded = isChapterOpen(ch.id);
       let out = `<div class="nav-chapter ${expanded ? "open" : "collapsed"}">
         <button class="nav-chapter-title nav-chapter-toggle" data-toggle-chapter="${ch.id}" aria-expanded="${expanded}">
@@ -870,12 +888,12 @@ class PyForgeApp {
         </button>`;
       if (expanded) {
         for (const l of chLessons) {
-          const rec = this.getLessonRecord(l.id);
+          const isDone = this.isLessonDone(l);
           const activeClass = l.id === currentId && this.viewMode === "lesson" ? "active" : "";
           const miniTag = l.isMiniProgram ? `<span class="nav-mini-tag">${miniLabel}</span>` : "";
           out += `
             <button class="nav-lesson-btn ${activeClass}" data-lesson="${l.id}">
-              <span class="status-icon ${rec.passed ? "done" : ""}">${rec.passed ? "✓" : ""}</span>
+              <span class="status-icon ${isDone ? "done" : ""}">${isDone ? "✓" : ""}</span>
               <span class="nav-lesson-num">${l.number}</span>
               <span class="nav-lesson-name">${escapeHtml(l.title)}</span>
               ${miniTag}
@@ -929,71 +947,12 @@ class PyForgeApp {
   }
 
   renderSingleBlock(lesson, block, idx) {
-    if (block.type === "p") {
-      return `<p>${block.html}</p>`;
-    }
-    if (block.type === "code") {
-      const savedOut = this.snippetOutputs[`${lesson.id}:${idx}`];
-      const hasText = Boolean(savedOut && savedOut.text);
-      const outClass = hasText
-        ? `code-block-out${savedOut.state === "error" ? " error" : savedOut.state === "pending" ? " pending" : ""}`
-        : "code-block-out hidden";
-      const outText = hasText ? escapeHtml(savedOut.text) : "";
-      const plotsHtml = savedOut && savedOut.images && savedOut.images.length
-        ? `<div id="code-plots-${idx}" class="code-block-plots">${savedOut.images
-            .map((src) => `<img class="code-block-plot-img" src="${src}" alt="Example plot">`)
-            .join("")}</div>`
-        : `<div id="code-plots-${idx}" class="code-block-plots hidden"></div>`;
-      return `
-        <div class="code-block">
-          <pre class="code-block-pre">${escapeHtml(block.code)}</pre>
-          <div class="code-block-actions">
-            <button class="code-try-btn" data-try-block="${idx}" title="Open this example in Playground">Try</button>
-            <button class="code-run-btn" data-run-block="${idx}">Run</button>
-          </div>
-          <pre id="code-out-${idx}" class="${outClass}">${outText}</pre>
-          ${plotsHtml}
-        </div>`;
-    }
-    if (block.type === "table") {
-      const ths = block.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
-      const trs = block.rows
-        .map(
-          (row) =>
-            `<tr>${row
-              .map((cell, ci) => `<td class="${ci === row.length - 1 ? "desc" : ""}">${escapeHtml(cell)}</td>`)
-              .join("")}</tr>`
-        )
-        .join("");
-      return `<table class="clean-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
-    }
-    if (block.type === "predict") {
-      const key = `${lesson.id}:${idx}`;
-      const chosen = this.predictAnswers[key];
-      const answered = chosen !== undefined;
-      const codeHtml = block.code ? `<pre class="predict-code">${escapeHtml(block.code)}</pre>` : "";
-      const optsHtml = block.options
-        .map((opt, oi) => {
-          let cls = "predict-opt";
-          if (answered) {
-            if (oi === block.correctIndex) cls += " correct";
-            else if (oi === chosen) cls += " wrong";
-          }
-          return `<button class="${cls}" data-predict-idx="${idx}" data-opt-idx="${oi}" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
-        })
-        .join("");
-      const feedbackHtml = answered
-        ? `<p class="predict-feedback">${block.explanation}</p>`
-        : "";
-      return `
-        <div class="predict-block">
-          <div class="predict-question">${block.question}</div>
-          ${codeHtml}
-          <div class="predict-options">${optsHtml}</div>
-          ${feedbackHtml}
-        </div>`;
-    }
-    return "";
+    const rec = this.getLessonRecord(lesson.id);
+    return renderSingleBlock(lesson, block, idx, {
+      snippetOutputs: this.snippetOutputs,
+      predictAnswers: this.predictAnswers,
+      labsDone: rec.labsDone,
+    });
   }
 
   buildCards24WidgetHtml() {
@@ -1070,6 +1029,7 @@ class PyForgeApp {
 
       const hintsHtml = this.buildHintsHtml(lesson, task);
       const widgetHtml = task.widget === "cards24" ? this.buildCards24WidgetHtml() : "";
+      const openExpHtml = renderOpenExploration(task.openExploration || lesson.openExploration);
       const isPassed = this.taskMode === "variant" ? rec.variantPassed : rec.passed;
       const passedHtml = isPassed ? this.buildPassedHtml(lesson, rec, nextLesson) : "";
 
@@ -1080,13 +1040,18 @@ class PyForgeApp {
           ? `<button class="practice-switch-link" id="btn-switch-task">${rec.variantPassed ? "Extra problem ✓" : "Extra problem →"}</button>`
           : "";
 
-      const headingPrefix = lesson.isMiniProgram && this.taskMode === "main" ? "Mini-Program" : "Practice";
+      const headingPrefix =
+        lesson.isMiniProgram && this.taskMode === "main"
+          ? isStage3(lesson)
+            ? ""
+            : "Mini-Program: "
+          : "Practice: ";
       const pinHtml = lesson.pin ? `<div class="lesson-pin">${lesson.pin}</div>` : "";
 
       return `
         ${withDivider ? `<hr class="section-divider">` : ""}
         <div class="practice-heading">
-          <h2 class="practice-title">${headingPrefix}: ${escapeHtml(task.title)}</h2>
+          <h2 class="practice-title">${headingPrefix}${escapeHtml(task.title)}</h2>
           ${switchLink}
         </div>
         ${pinHtml}
@@ -1095,6 +1060,7 @@ class PyForgeApp {
         <div class="io-examples">${sampleFilesHtml}${examplesHtml}</div>
         ${widgetHtml}
         ${hintsHtml}
+        ${openExpHtml}
         ${passedHtml}`;
     };
 
@@ -1165,6 +1131,7 @@ class PyForgeApp {
       </div>
     `;
 
+    renderMathIn(this.$.lessonContent);
     this.bindLessonEvents(lesson, beats.length, prevLesson, nextLesson);
   }
 
@@ -1310,6 +1277,36 @@ class PyForgeApp {
         const blockIdx = Number(btn.dataset.predictIdx);
         const optIdx = Number(btn.dataset.optIdx);
         this.predictAnswers[`${lesson.id}:${blockIdx}`] = optIdx;
+        this.renderLessonPane();
+      });
+    });
+
+    this.$.lessonContent.querySelectorAll("[data-lab-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const cmd = btn.dataset.labCopy || "";
+        try {
+          await navigator.clipboard.writeText(cmd);
+        } catch {
+          // Clipboard may be unavailable in non-secure contexts
+        }
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove("copied");
+        }, 1200);
+      });
+    });
+
+    this.$.lessonContent.querySelectorAll("[data-lab-check]").forEach((input) => {
+      input.addEventListener("change", () => {
+        const labId = input.dataset.labCheck;
+        const rec = this.getLessonRecord(lesson.id);
+        rec.labsDone[labId] = input.checked;
+        this.saveState();
+        this.renderTopbar();
+        this.renderSidebar();
         this.renderLessonPane();
       });
     });
@@ -1872,7 +1869,7 @@ class PyForgeApp {
     const stage1Cards = ROADMAP.stage1
       .map((ch) => {
         const chLessons = getLessonsByChapter(ch.id);
-        const done = chLessons.filter((l) => this.getLessonRecord(l.id).passed).length;
+        const done = chLessons.filter((l) => this.isLessonDone(l)).length;
         const pct = chLessons.length ? Math.round((done / chLessons.length) * 100) : 0;
         return `
           <div class="chapter-card available" data-open-chapter="${ch.id}">
@@ -1902,12 +1899,12 @@ class PyForgeApp {
             <p class="chapter-card-desc">${escapeHtml(tr.summary)}</p>
           </div>`;
         }
-        const done = trLessons.filter((l) => this.getLessonRecord(l.id).passed).length;
+        const done = trLessons.filter((l) => this.isLessonDone(l)).length;
         const pct = Math.round((done / trLessons.length) * 100);
         return `
           <div class="chapter-card available" data-open-chapter="${tr.id}">
             <div class="chapter-card-top">
-              <span>${escapeHtml(tr.label)} · In-browser</span>
+              <span>${escapeHtml(tr.label)} · ${escapeHtml(tr.unlock)}</span>
               <span style="color:var(--green);white-space:nowrap;flex-shrink:0;">${done} / ${trLessons.length} done</span>
             </div>
             <h3 class="chapter-card-title">${escapeHtml(tr.title)}</h3>
@@ -1931,7 +1928,7 @@ class PyForgeApp {
             <p class="chapter-card-desc">${escapeHtml(ch.summary)}</p>
           </div>`;
         }
-        const done = chLessons.filter((l) => this.getLessonRecord(l.id).passed).length;
+        const done = chLessons.filter((l) => this.isLessonDone(l)).length;
         const pct = Math.round((done / chLessons.length) * 100);
         return `
           <div class="chapter-card available" data-open-chapter="${ch.id}">
@@ -1963,7 +1960,7 @@ class PyForgeApp {
         <div class="chapter-grid">${stage2Cards}</div>
 
         <div class="roadmap-branch-note">
-          <strong>Recommended path:</strong> Follow Stage 1 → Stage 2 → Stage 3 in order. If you want to start Track 1 (Math, Physics &amp; Astrophysics) early, you can jump in right after Stage 2 Chapter 3. Nothing is locked.
+          <strong>Recommended path:</strong> Follow Stage 1 → Stage 2 → Stage 3 in order. If you want to start browser-based Track 1 or Track 2 early, you can jump in after Stage 2 Chapter 3. Nothing is locked.
         </div>
 
         <div class="roadmap-group-title">Stage 3 · Projects</div>
@@ -1975,7 +1972,7 @@ class PyForgeApp {
     this.$.roadmapView.querySelectorAll("[data-open-chapter]").forEach((card) => {
       card.addEventListener("click", () => {
         const chLessons = getLessonsByChapter(card.dataset.openChapter);
-        const firstIncomplete = chLessons.find((l) => !this.getLessonRecord(l.id).passed);
+        const firstIncomplete = chLessons.find((l) => !this.isLessonDone(l));
         this.openLesson((firstIncomplete || chLessons[0]).id, "main");
       });
     });
@@ -1999,12 +1996,14 @@ class PyForgeApp {
       try {
         const imported = JSON.parse(String(reader.result));
         if (imported && typeof imported === "object" && imported.lessons) {
+          const { version, lessons, currentLessonId } = migrateState(imported);
           this.state = {
+            stateVersion: version,
             theme: imported.theme || this.state.theme,
             autocomplete: imported.autocomplete !== false,
-            currentLessonId: LESSON_MAP.has(imported.currentLessonId) ? imported.currentLessonId : "1.1",
+            currentLessonId: LESSON_MAP.has(currentLessonId) ? currentLessonId : "1.1",
             playgroundCode: imported.playgroundCode || this.state.playgroundCode,
-            lessons: imported.lessons,
+            lessons,
           };
           this.saveState();
           this.hintLevel = {};
@@ -2031,3 +2030,4 @@ class PyForgeApp {
 
 const app = new PyForgeApp();
 app.start();
+window.addEventListener("load", () => renderMathIn(app.$.lessonContent));

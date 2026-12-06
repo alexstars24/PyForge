@@ -44,7 +44,7 @@ export const CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "Any text after <code>#</code> is a <strong>comment</strong> — a note for human readers that Python ignores completely. Click <strong>Run</strong> below:"
+        html: "Any text after <code>#</code> is a <strong>comment</strong> — a note for human readers that Python ignores. Click <strong>Run</strong> below:"
       },
       {
         type: "code",
@@ -114,7 +114,7 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do we need variables?</strong> Imagine computing a shopping total and needing that same subtotal in three places: tax, discount, and the final receipt. Retyping the calculation three times is error-prone, and if one price changes you have to fix every copy."
+        html: "Imagine computing a shopping total and needing that same subtotal in three places: tax, discount, and the final receipt. Retyping the calculation three times invites mistakes, and if one price changes you have to fix every copy."
       },
       {
         type: "p",
@@ -140,7 +140,7 @@ export const CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why do data types exist?</strong> Humans can tell from context whether <code>5</code> is a quantity to add or a digit in a street address. A computer cannot guess — it needs to know what <em>kind</em> of value it is holding so it knows which operations make sense."
+        html: "Humans can tell from context whether <code>5</code> is a quantity to add or a digit in a street address. A computer cannot guess — it needs to know what <em>kind</em> of value it is holding so it knows which operations make sense."
       },
       {
         type: "p",
@@ -239,7 +239,7 @@ export const CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "<strong>Why does Python have two division symbols?</strong> Sometimes you want an exact decimal answer (<code>7 / 2</code> is <code>3.5</code>). Other times you want <em>how many whole groups fit</em> (<code>135</code> minutes holds <code>2</code> whole hours) — for that, Python provides <strong>floor division</strong> (<code>//</code>)."
+        html: "Python has two division symbols because division serves two purposes. Sometimes you want an exact decimal answer (<code>7 / 2</code> is <code>3.5</code>). Other times you want <em>how many whole groups fit</em> (<code>135</code> minutes holds <code>2</code> whole hours) — for that, use <strong>floor division</strong> (<code>//</code>)."
       },
       { type: "break" },
       {
@@ -453,16 +453,16 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do f-strings exist?</strong> Mixing text and variables with <code>+</code> requires calling <code>str(...)</code> on every number and manually inserting spaces — otherwise <code>\"Total: \" + 13.5</code> crashes with a <code>TypeError</code>."
+        html: "Mixing text and variables with <code>+</code> requires calling <code>str(...)</code> on every number and manually inserting spaces — otherwise <code>\"Total: \" + 13.5</code> crashes with a <code>TypeError</code>."
       },
       {
         type: "p",
-        html: "An <strong>f-string</strong> puts <code>f</code> right before the opening quote. Anything inside <code>{...}</code> is evaluated as Python code and cleanly inserted into the sentence."
+        html: "An <strong>f-string</strong> avoids that friction: put <code>f</code> right before the opening quote, and anything inside <code>{...}</code> is evaluated as Python code and inserted into the text."
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why format with <code>:.2f</code> when <code>round()</code> exists?</strong> <code>round(13.5, 2)</code> returns the number <code>13.5</code> and drops trailing zeros, whereas a receipt needs <code>$13.50</code>. Adding <code>:.2f</code> after a colon forces exactly 2 decimal places, and <code>:,.1f</code> adds thousands commas."
+        html: "<code>round(13.5, 2)</code> returns the number <code>13.5</code> and drops trailing zeros, whereas a receipt needs <code>$13.50</code>. Adding <code>:.2f</code> after a colon inside an f-string forces two decimal places, and <code>:,.1f</code> adds thousands commas:"
       },
       {
         type: "code",

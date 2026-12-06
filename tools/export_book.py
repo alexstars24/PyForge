@@ -108,6 +108,14 @@ def render_task(label, task, include_solutions):
         for note in task["solution"].get("explain", []):
             out.append(f"- {html_to_md(note)}")
         out.append("")
+    if task.get("openExploration"):
+        oe = task["openExploration"]
+        out.append(f"**Open Exploration: {oe.get('title', 'Go Further')}**")
+        if oe.get("intro"):
+            out.append(html_to_md(oe["intro"]))
+        for prompt in oe.get("prompts", []):
+            out.append(f"- {html_to_md(prompt)}")
+        out.append("")
     return "\n".join(out)
 
 

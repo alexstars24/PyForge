@@ -10,7 +10,7 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do functions exist?</strong> Suppose your program needs to convert temperatures from Kelvin to Celsius in five different places. Copy-pasting <code>k - 273.15</code> five times clutters your code — and if a formula changes, you have to fix every copy."
+        html: "Suppose your program needs to convert temperatures from Kelvin to Celsius in five different places. Copy-pasting <code>k - 273.15</code> five times clutters your code — and if a formula changes, you have to fix every copy."
       },
       {
         type: "p",
@@ -105,7 +105,7 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do we need <code>return</code> when <code>print()</code> already shows the answer?</strong> Because <code>print()</code> only displays text for human eyes — the rest of your program cannot store it or do math with it."
+        html: "<code>print()</code> only displays text for human eyes — the rest of your program cannot store it or do math with it."
       },
       {
         type: "p",
@@ -200,7 +200,7 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do default arguments exist?</strong> Imagine a greeting function where 95% of callers want <code>\"Hello\"</code> and <code>\"!\"</code>, while a few want to customize them. Requiring every caller to pass all three arguments every time is noisy."
+        html: "Imagine a greeting function where most callers want <code>\"Hello\"</code> and <code>\"!\"</code>, while a few want to customize them. Requiring every caller to pass all three arguments every time makes calls noisy."
       },
       {
         type: "p",
@@ -285,7 +285,7 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do functions have their own private variables?</strong> Imagine if every variable in a 1,000-line program were shared globally: calling a helper function that uses a loop variable named <code>total</code> would silently overwrite your own <code>total</code>!"
+        html: "Imagine if every variable in a 1,000-line program were shared globally: calling a helper function that uses a loop variable named <code>total</code> would silently overwrite your own <code>total</code>."
       },
       {
         type: "p",
@@ -369,7 +369,7 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why split one problem into multiple small functions?</strong> Cramming everything into one long block makes bugs hard to locate. <strong>Decomposition</strong> breaks a task into small helper functions where each does one clear job you can test on its own, then combines them in a higher-level function."
+        html: "Cramming a multi-step problem into one long block makes bugs hard to locate. <strong>Decomposition</strong> breaks a task into small helper functions where each does one clear job you can test on its own, then combines them in a higher-level function."
       },
       {
         type: "p",
@@ -497,7 +497,7 @@ export const CH4_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "For lowercase: <code>base = ord('a')</code>, then <code>return chr(base + (ord(ch) - base + shift) % 26)</code>. Python's <code>%</code> handles negative shifts automatically!",
+        "For lowercase: <code>base = ord('a')</code>, then <code>return chr(base + (ord(ch) - base + shift) % 26)</code>. Python's <code>%</code> handles negative shifts automatically.",
         "Repeat the same formula with <code>ord('A')</code> for uppercase letters.",
         "In <code>caesar(text, shift)</code>, accumulate <code>out += shift_char(ch, shift)</code> in a <code>for ch in text:</code> loop."
       ],
