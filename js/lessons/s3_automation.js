@@ -15,7 +15,7 @@ export const S3_AUTOMATION_LESSONS = [
       },
       {
         type: "p",
-        html: "Never build query strings with manual string concatenation: spaces, accents, and <code>&amp;</code> characters corrupt URLs. Use <code>urllib.parse.urlencode()</code> so special characters are percent-encoded automatically:"
+        html: "Never build query strings with manual string concatenation: spaces, accents, and <code>&amp;</code> characters corrupt URLs. Use <code>urllib.parse.urlencode()</code> so special characters are <strong>percent-encoded</strong> (turned into safe codes like <code>+</code> for space and <code>%26</code> for <code>&amp;</code>):"
       },
       {
         type: "code",
@@ -34,7 +34,7 @@ export const S3_AUTOMATION_LESSONS = [
           ["301 / 302", "Redirect to another URL", "HTTP clients usually follow automatically"],
           ["400 / 401 / 404", "Client error (bad query, auth, missing)", "Fix request or skip; do not blindly retry"],
           ["429 Too Many Requests", "Rate limit exceeded", "Pause and wait before sending another request"],
-          ["500 / 503", "Server error or temporary outage", "Log failure or retry a few times with backoff"]
+          ["500 / 503", "Server error or temporary outage", "Log failure or retry with increasing wait delays (backoff)"]
         ]
       },
       {
@@ -154,7 +154,7 @@ export const S3_AUTOMATION_LESSONS = [
       },
       {
         type: "p",
-        html: "Before scraping any site, follow basic web etiquette. Prefer an official API if one exists, and read <code>/robots.txt</code> to respect disallowed paths. Send an honest <code>User-Agent</code> header and pause between requests (<code>time.sleep(1)</code>) so you never overload the server."
+        html: "Before scraping any site, follow basic web etiquette. Prefer an official API if one exists, and read <code>/robots.txt</code> (a site's plain-text policy listing paths crawlers should skip). Send an honest <code>User-Agent</code> header identifying your script, and pause between requests (<code>time.sleep(1)</code>) so you never overload the server."
       },
       {
         type: "p",
@@ -167,7 +167,7 @@ export const S3_AUTOMATION_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Notice how <code>urljoin(\"https://ex.org/blog/\", \"/news/1\")</code> resolves relative links cleanly into full URLs while leaving absolute URLs untouched. On your own machine, <code>BeautifulSoup</code> builds the exact same DOM tree and lets you query tags with CSS selectors such as <code>soup.select(\"article h2 a\")</code>."
+        html: "Notice how <code>urljoin(\"https://ex.org/blog/\", \"/news/1\")</code> resolves relative links cleanly into full URLs while leaving absolute URLs untouched. On your own machine, <code>BeautifulSoup</code> builds the exact same DOM tree and lets you query tags with short CSS selector patterns such as <code>soup.select(\"article h2 a\")</code> (every link inside an <code>h2</code> inside an <code>article</code>)."
       },
       {
         type: "predict",
@@ -426,7 +426,11 @@ export const S3_AUTOMATION_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Once your pipeline passes in the browser, turn it into a command-line script on your computer that fetches live pages politely with <code>requests</code> and <code>time.sleep</code>:"
+        html: "To pass options like <code>--out-dir</code> from Terminal without editing code each run, Python includes the standard <code>argparse</code> module. It parses command-line flags into named attributes on an object:"
+      },
+      {
+        type: "code",
+        code: "import argparse\n\nparser = argparse.ArgumentParser()\nparser.add_argument(\"--out-dir\", default=\"reports\")\nargs = parser.parse_args([\"--out-dir\", \"/tmp/pf-report\"])\nprint(\"Output directory:\", args.out_dir)"
       },
       {
         type: "lab",

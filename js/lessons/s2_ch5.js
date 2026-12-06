@@ -66,8 +66,8 @@ export const S2_CH5_LESSONS = [
         intro: "Always run <code>git init</code> in a folder outside any existing repository (never inside a subfolder of another repo) so you never wonder which repository a Git command acts on. Here we use a throwaway folder in <code>/tmp/</code>.",
         steps: [
           {
-            text: "Create a temporary repository and initialize Git.",
-            cmd: "mkdir -p /tmp/git-lab-1 && cd /tmp/git-lab-1 && git init",
+            text: "Create a temporary repository outside any existing repo and initialize Git with default branch <code>main</code>.",
+            cmd: "mkdir -p /tmp/git-lab-1 && cd /tmp/git-lab-1 && git init -b main",
             expect: "Initialized empty Git repository in /tmp/git-lab-1/.git/"
           },
           {
@@ -185,7 +185,7 @@ export const S2_CH5_LESSONS = [
         steps: [
           {
             text: "Create a scratch repo with one commit on <code>main</code>.",
-            cmd: "mkdir -p /tmp/git-lab-2 && cd /tmp/git-lab-2 && git init && echo 'v1' > data.txt && git add data.txt && git commit -m \"Base\"",
+            cmd: "mkdir -p /tmp/git-lab-2 && cd /tmp/git-lab-2 && git init -b main && echo 'v1' > data.txt && git add data.txt && git commit -m \"Base\"",
             expect: "Creates root commit on main"
           },
           {
@@ -260,7 +260,7 @@ export const S2_CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Every Python folder accumulates generated clutter: cached bytecode files, macOS metadata, virtual environments, or local secret keys. Committing those files bloats your history and can accidentally leak private credentials on GitHub."
+        html: "Every Python folder accumulates generated clutter: Python's pre-processed cache files (<code>.pyc</code> files inside <code>__pycache__/</code>), macOS Finder metadata (<code>.DS_Store</code>), virtual environments, or local secret keys. Committing those files bloats your history and can accidentally leak private credentials on GitHub."
       },
       {
         type: "p",
@@ -303,14 +303,14 @@ export const S2_CH5_LESSONS = [
         intro: "See how Git stops showing ignored files the instant <code>.gitignore</code> is in place.",
         steps: [
           {
-            text: "Create a scratch repo with a real script and a macOS <code>.DS_Store</code> file.",
-            cmd: "mkdir -p /tmp/git-lab-3 && cd /tmp/git-lab-3 && git init && touch main.py .DS_Store && git status -s",
-            expect: "Shows both ?? .DS_Store and ?? main.py"
+            text: "Create a scratch repo with a real script and a generated <code>debug.log</code> file.",
+            cmd: "mkdir -p /tmp/git-lab-3 && cd /tmp/git-lab-3 && git init -b main && touch main.py debug.log && git status -s",
+            expect: "Shows both ?? debug.log and ?? main.py"
           },
           {
-            text: "Add <code>.DS_Store</code> to <code>.gitignore</code> and re-check <code>git status -s</code>.",
-            cmd: "echo '.DS_Store' > .gitignore && git status -s",
-            expect: ".DS_Store disappears; only ?? .gitignore and ?? main.py appear"
+            text: "Add <code>*.log</code> to <code>.gitignore</code> and re-check <code>git status -s</code>.",
+            cmd: "echo '*.log' > .gitignore && git status -s",
+            expect: "debug.log disappears; only ?? .gitignore and ?? main.py appear"
           },
           {
             text: "Remove the scratch folder.",

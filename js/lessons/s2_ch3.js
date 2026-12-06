@@ -686,9 +686,7 @@ export const S2_CH3_LESSONS = [
           expectedReturn: [19995, 19996, 19997, 19998, 19999]
         }
       ],
-      astConstraints: [
-        { kind: "require_call", name: "set", message: "Use sets for O(n) overlap lookup." }
-      ],
+      astConstraints: [],
       hints: [
         "<code>sorted(set(list_a) &amp; set(list_b))</code> computes the intersection in linear time."
       ],

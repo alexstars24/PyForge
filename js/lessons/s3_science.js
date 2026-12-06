@@ -759,7 +759,7 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "Because flight time is unknown under drag, pass an event function <code>hit(t, s)</code> returning height <code>s[1]</code>. Set <code>hit.terminal = True</code> and <code>hit.direction = -1</code> so <code>solve_ivp</code> stops precisely on downward impact and saves that state in <code>sol.y_events[0][0]</code> (event 0, hit 0):"
+        html: "Because flight time is unknown under drag, pass an event function <code>hit(t, s)</code> returning height <code>s[1]</code>. In Python, functions are objects, so SciPy lets you attach two settings onto <code>hit</code>: <code>hit.terminal = True</code> stops integration at zero height, and <code>hit.direction = -1</code> triggers only on downward landing (saved in <code>sol.y_events[0][0]</code>):"
       },
       {
         type: "code",
@@ -904,7 +904,11 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Every numerical step introduces tiny rounding drift, so default tolerances (<code>rtol=1e-3</code>) make orbits spiral slowly. You can audit solver accuracy using a physical conserved quantity: dividing orbital energy by planet mass gives <strong>specific energy</strong> $$E = \\frac{1}{2} v^2 - \\frac{\\mu}{r}$$ where \\(E &lt; 0\\) is a bound ellipse and \\(E \\ge 0\\) escapes. Tightening tolerances to <code>rtol=1e-9, atol=1e-9</code> keeps \\(E\\) flat:"
+        html: "Every numerical step introduces tiny rounding drift, so default tolerances make orbits spiral slowly. You can audit accuracy with a conserved physical quantity—<strong>specific energy</strong> $$E = \\frac{1}{2} v^2 - \\frac{\\mu}{r}$$ where \\(E &lt; 0\\) stays bound and \\(E \\ge 0\\) escapes."
+      },
+      {
+        type: "p",
+        html: "Tightening relative tolerance (<code>rtol=1e-9</code>, fractional precision) and absolute tolerance (<code>atol=1e-9</code>, precision near zero) keeps \\(E\\) flat:"
       },
       {
         type: "code",
@@ -1281,6 +1285,25 @@ export const S3_SCIENCE_LESSONS = [
       {
         type: "code",
         code: "import numpy as np\n\nr = np.array([0.3, -0.4, 0.2, -0.1, 0.0])\nrms = np.sqrt(np.mean(r ** 2))\nprint(f\"RMS residual: {rms:.3f} C\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "When your data includes measurement error bars <code>err</code>, pass <code>sigma=err, absolute_sigma=True</code> to <code>curve_fit</code>. Setting <code>sigma</code> weights precise measurements more heavily (by \\(1/\\sigma_i^2\\)), and <code>absolute_sigma=True</code> propagates your actual sensor uncertainties straight into <code>pcov</code>."
+      },
+      {
+        type: "p",
+        html: "To stack the fit plot above its residuals on one aligned time axis, call <code>fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)</code> and draw a zero reference line with <code>ax2.axhline(0, linestyle=\"--\")</code>:"
+      },
+      {
+        type: "table",
+        headers: ["Option", "What it does"],
+        rows: [
+          ["sigma=err", "Weights each point by 1 / err^2 during least-squares fitting"],
+          ["absolute_sigma=True", "Computes parameter uncertainties directly from your real error bars"],
+          ["plt.subplots(2, 1, sharex=True)", "Stacks two panels sharing the same horizontal axis"],
+          ["ax2.axhline(0, linestyle='--')" , "Draws a horizontal zero-residual reference line"]
+        ]
       }
     ],
     task: {
@@ -1352,11 +1375,29 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "The <strong>Discrete Fourier Transform (DFT)</strong> decomposes any \\(N\\)-point signal into pure sinusoids at discrete frequencies up to the Nyquist limit \\(f_s / 2\\). NumPy's Fast Fourier Transform <code>np.fft.rfft(y)</code> computes those frequency amplitudes in \\(O(N\\log N)\\) time:"
+        html: "The <strong>Discrete Fourier Transform (DFT)</strong> breaks any \\(N\\)-point signal into a sum of pure sine and cosine waves at discrete frequencies. NumPy's Fast Fourier Transform <code>np.fft.rfft(y)</code> computes that spectrum in \\(O(N\\log N)\\) time:"
       },
       {
         type: "code",
         code: "import numpy as np\n\nfs = 4000.0                           # 4000 samples/second\nt = np.arange(0, 0.5, 1.0 / fs)       # 0.5 s -> N = 2000 samples\ny = 1.0 * np.sin(2 * np.pi * 220 * t) + 0.4 * np.sin(2 * np.pi * 660 * t)\n\nfreqs = np.fft.rfftfreq(len(y), d=1.0 / fs)\namps = 2.0 * np.abs(np.fft.rfft(y)) / len(y)\npeak_f = freqs[np.argmax(amps)]\nprint(f\"Dominant frequency: {peak_f:.1f} Hz (amp {amps.max():.2f})\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Two details in that formula deserve a plain explanation. First, each bin returned by <code>rfft(y)</code> stores both the cosine weight \\(a\\) and sine weight \\(b\\) packed into one complex number (capturing both strength and timing offset). Calling <code>np.abs(...)</code> computes \\(\\sqrt{a^2 + b^2}\\), giving a plain positive strength."
+      },
+      {
+        type: "p",
+        html: "Second, <code>rfft</code> sums across all \\(N\\) samples and keeps only positive frequencies, so multiplying by \\(2/N\\) recovers each sine wave's exact amplitude \\(A_k\\). Meanwhile <code>rfftfreq(N, d=1/fs)</code> returns the matching frequencies up to the <strong>Nyquist limit</strong> \\(f_s / 2\\)—the highest frequency measurable with at least 2 samples per cycle:"
+      },
+      {
+        type: "table",
+        headers: ["Quantity", "Formula / Call", "Meaning"],
+        rows: [
+          ["Frequency axis", "np.fft.rfftfreq(N, d=1/fs)", "Bin frequencies in Hz from 0 up to fs / 2 (spaced by fs / N)"],
+          ["Amplitude", "2 * np.abs(np.fft.rfft(y)) / N", "Recovers peak amplitude A_k of each A_k sin(2*pi*f_k*t) component"],
+          ["Nyquist limit", "f_max = fs / 2", "Higher tones fold back as false ghost peaks (aliasing)"]
+        ]
       }
     ],
     task: {
@@ -1424,12 +1465,25 @@ export const S3_SCIENCE_LESSONS = [
         html: "Fusion happens through the tug-of-war of two steep exponentials: the Maxwell–Boltzmann distribution of fast particles falls off as \\(e^{-E / k_B T}\\), while quantum tunneling probability rises sharply as \\(e^{-\\sqrt{E_G / E}}\\) (where \\(E_G\\) is the reaction's Gamow energy scale)."
       },
       {
-        type: "p",
-        html: "Multiplying them produces a sharp peak—the <strong>Gamow window</strong>—where nearly all fusion takes place: $$G(E, T) = \\exp\\!\\left(-\\frac{E}{k_B T} - \\sqrt{\\frac{E_G}{E}}\\right), \\qquad E_0 = \\left(\\frac{1}{2}\\,k_B T\\,\\sqrt{E_G}\\right)^{2/3}$$ Setting \\(\\frac{d}{dE}(-E/k_BT - \\sqrt{E_G/E}) = 0\\) yields \\(E_0\\) directly:"
-      },
-      {
         type: "code",
         code: "import numpy as np\n\nkB = 0.086173    # keV per million Kelvin (MK)\nT = 15.0         # Solar core temperature (MK)\nE_G = 493.0      # p-p chain Gamow energy (keV)\nE0 = (0.5 * kB * T * np.sqrt(E_G)) ** (2.0 / 3.0)\nprint(f\"Thermal kB*T = {kB * T:.2f} keV | Gamow peak E0 = {E0:.2f} keV\")"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Multiplying those two factors produces a sharp peak—the <strong>Gamow window</strong>—where nearly all fusion occurs: $$G(E, T) = \\exp\\!\\left(-\\frac{E}{k_B T} - \\sqrt{\\frac{E_G}{E}}\\right), \\qquad E_0 = \\left(\\frac{1}{2}\\,k_B T\\,\\sqrt{E_G}\\right)^{2/3}$$ Setting \\(\\frac{d}{dE}(-E/k_BT - \\sqrt{E_G/E}) = 0\\) yields \\(E_0\\) directly."
+      },
+      {
+        type: "p",
+        html: "Watch two numerical traps when integrating \\(\\int_0^\\infty G(E, T)\\,dE\\) with <code>quad</code>. Evaluating \\(\\sqrt{E_G / E}\\) right at \\(E = 0\\) divides by zero, so start just above zero (such as <code>1e-6</code>). Also, because the peak near \\(E_0\\) is narrow and tiny, passing <code>points=[E0]</code> (or capping the upper bound at <code>20 * E0</code>) stops <code>quad</code> from stepping right over it:"
+      },
+      {
+        type: "table",
+        headers: ["Trap", "What goes wrong", "Fix"],
+        rows: [
+          ["Lower limit E = 0", "E_G / 0 triggers ZeroDivisionError", "Integrate starting at E = 1e-6 keV"],
+          ["Blind [0, np.inf] interval", "Adaptive sampler can step right past a narrow 1e-6 peak", "Pass points=[E0] and integrate up to ~20 * E0"]
+        ]
       }
     ],
     task: {

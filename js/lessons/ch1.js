@@ -49,6 +49,10 @@ export const CH1_LESSONS = [
       {
         type: "code",
         code: "# Lines starting with # are ignored by Python\nprint(\"Hello, Python!\")\nprint(\"24 * 60 =\", 24 * 60)   # comma separates text and calculated result"
+      },
+      {
+        type: "p",
+        html: "In the editor on the right, <strong>Run</strong> executes your code as-is, <strong>Step</strong> traces it one line at a time, and <strong>Check</strong> tests your solution against the Practice requirements. Open <strong>Reference</strong> in the top bar anytime you want a syntax lookup."
       }
     ],
     task: {

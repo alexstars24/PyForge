@@ -154,7 +154,7 @@ export const S3_DATA_LESSONS = [
     ],
     task: {
       title: "Clean Air-Quality Sensor Logs",
-      prompt: "Filter faulty sensor readings, drop missing PM2.5 rows, and impute missing humidity values with the valid mean.",
+      prompt: "Filter faulty sensor readings, drop missing PM2.5 rows, and fill missing humidity values with the valid mean.",
       specs: [
         "Define <code>clean_air_quality(filename)</code> reading a CSV with columns <code>station,pm25,humidity,status</code>.",
         "Keep only rows where <code>status == \"ok\"</code> and <code>pm25</code> is not missing.",
@@ -231,7 +231,7 @@ export const S3_DATA_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "For quick exploratory checks on any numeric column, <code>df.describe()</code> prints count, mean, standard deviation, minimum, quartiles (25%, 50%, 75%), and maximum in a single call. Notice that passing a list to <code>ascending=[False, True]</code> sorts the first key descending and breaks ties ascending."
+        html: "For quick exploratory checks on numeric columns, <code>df.describe()</code> prints count, mean, standard deviation (typical spread from the mean), min, quartiles (the 25%, 50% median, and 75% cutoffs), and max in one call. Passing <code>ascending=[False, True]</code> sorts the first key descending and breaks ties ascending."
       },
       {
         type: "predict",
