@@ -81,7 +81,7 @@ export const ROADMAP = {
       number: 2,
       title: "Files & Data Formats",
       mode: "In-browser",
-      summary: "Reading and writing files, pathlib, csv.DictReader, JSON, introductory regular expressions (re), and the Star Catalog Analyzer.",
+      summary: "Reading and writing files, pathlib paths, csv.DictReader and csv.writer, JSON serialization, introductory regular expressions (re), Star Catalog Analyzer, and Chapter 2 Review.",
       available: true,
     },
     {

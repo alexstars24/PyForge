@@ -7,7 +7,7 @@ import { PyRunner } from "./py-runner.js";
 import { PyEditor } from "./editor.js";
 
 const STORAGE_KEY = "pyforge_state_v3";
-const STATE_VERSION = 1;
+const STATE_VERSION = 2;
 
 // Ordered, one-shot lesson-ID migrations applied only when saved stateVersion < toVersion.
 const LESSON_ID_MIGRATIONS = [
@@ -16,6 +16,15 @@ const LESSON_ID_MIGRATIONS = [
     map: {
       "s2-1.6": "s2-1.9",
       "s2-1.7": "s2-1.10",
+    },
+  },
+  {
+    toVersion: 2,
+    map: {
+      "s2-2.3": "s2-2.4",
+      "s2-2.4": "s2-2.5",
+      "s2-2.5": "s2-2.6",
+      "s2-2.6": "s2-2.7",
     },
   },
 ];
