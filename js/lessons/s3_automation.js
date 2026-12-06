@@ -59,15 +59,15 @@ export const S3_AUTOMATION_LESSONS = [
         type: "lab",
         id: "lab-http-requests",
         title: "Fetch Live JSON from a Public API",
-        intro: "Test <code>requests.get</code> with query parameters and a timeout against the public Open-Meteo API.",
+        intro: "Test <code>requests.get</code> with query parameters and a timeout against the public Open-Meteo API. If an existing environment (such as <code>~/.venvs/science</code>) already has <code>requests</code> and <code>beautifulsoup4</code>, use its <code>python3</code> instead of creating a new venv.",
         steps: [
           {
-            text: "Create a small automation environment with <code>requests</code> and <code>beautifulsoup4</code> (skip if you already have them in an environment).",
+            text: "Create a small automation environment with <code>requests</code> and <code>beautifulsoup4</code> (skip if an existing environment already has both).",
             cmd: "python3 -m venv ~/.venvs/web && ~/.venvs/web/bin/pip install requests beautifulsoup4",
             expect: "Successfully installed requests-... beautifulsoup4-..."
           },
           {
-            text: "Fetch current weather JSON for a coordinate pair and print status code and temperature.",
+            text: "Fetch current weather JSON for a coordinate pair and print status code and temperature (swap in your environment's <code>python3</code> path if reusing one).",
             cmd: "~/.venvs/web/bin/python3 -c \"import requests; r = requests.get('https://api.open-meteo.com/v1/forecast', params={'latitude': 51.5, 'longitude': -0.12, 'current_weather': 'true'}, timeout=10); print(r.status_code, r.json()['current_weather']['temperature'])\"",
             expect: "200 followed by a numeric temperature in degrees Celsius"
           }
@@ -191,7 +191,7 @@ export const S3_AUTOMATION_LESSONS = [
         type: "lab",
         id: "lab-bs4-parse",
         title: "Inspect robots.txt & Parse HTML with BeautifulSoup",
-        intro: "Run these two commands in Terminal using the <code>~/.venvs/web</code> environment.",
+        intro: "Run these two commands in Terminal using your environment containing <code>requests</code> and <code>beautifulsoup4</code> (shown below as <code>~/.venvs/web</code>; reuse an existing environment if you already have both installed).",
         steps: [
           {
             text: "Fetch <code>robots.txt</code> from a public sandbox site to see which paths automated crawlers may visit.",
@@ -436,16 +436,16 @@ export const S3_AUTOMATION_LESSONS = [
         type: "lab",
         id: "lab-pipeline-local",
         title: "Run Your Pipeline as a Local CLI Tool",
-        intro: "Wrap <code>run_pipeline</code> with <code>argparse</code> and polite rate limiting so you can run it from Terminal with one command.",
+        intro: "Pick your projects folder (for example <code>~/Desktop/Coding</code>; substitute your own folder if different), create <code>pyforge-automation/</code> inside it, and wrap <code>run_pipeline</code> with <code>argparse</code> and polite rate limiting.",
         steps: [
           {
-            text: "Create a project folder and save your passing <code>run_pipeline</code> code inside <code>pipeline.py</code>.",
-            cmd: "mkdir -p ~/pyforge-automation && touch ~/pyforge-automation/pipeline.py",
-            expect: "(silent success; creates ~/pyforge-automation/pipeline.py)"
+            text: "Create <code>pyforge-automation</code> inside your projects folder, enter it, and save your passing <code>run_pipeline</code> code inside <code>pipeline.py</code>.",
+            cmd: "mkdir -p ~/Desktop/Coding/pyforge-automation && cd ~/Desktop/Coding/pyforge-automation && touch pipeline.py",
+            expect: "(silent success; creates pipeline.py inside your projects folder)"
           },
           {
-            text: "Add an <code>if __name__ == '__main__':</code> block using <code>argparse</code> (<code>--out-dir</code>) that fetches URLs with <code>requests.get(url, headers={'User-Agent': 'PyForgeBot/1.0'}, timeout=10)</code>, pauses <code>time.sleep(1.0)</code> between calls, passes responses into <code>run_pipeline</code>, and prints the summary.",
-            cmd: "~/.venvs/web/bin/python3 ~/pyforge-automation/pipeline.py --out-dir /tmp/pf-report && ls -l /tmp/pf-report",
+            text: "Add an <code>if __name__ == '__main__':</code> block using <code>argparse</code> (<code>--out-dir</code>) that fetches URLs with <code>requests.get(url, headers={'User-Agent': 'PyForgeBot/1.0'}, timeout=10)</code>, pauses <code>time.sleep(1.0)</code> between calls, passes responses into <code>run_pipeline</code>, and run it from that folder (swap in your environment's <code>python3</code> if reusing one).",
+            cmd: "~/.venvs/web/bin/python3 pipeline.py --out-dir /tmp/pf-report && ls -l /tmp/pf-report",
             expect: "Prints the pipeline summary dict and creates catalog.csv and report.md in /tmp/pf-report"
           }
         ]

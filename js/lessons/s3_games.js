@@ -58,16 +58,16 @@ export const S3_GAMES_LESSONS = [
         type: "lab",
         id: "lab-2048-cli",
         title: "Play Your 2048 Engine in Terminal",
-        intro: "Save your tested <code>slide_row_left</code> and <code>move_board</code> functions into a local script and wrap them in a small input loop.",
+        intro: "Pick the folder where you keep coding projects (for example <code>~/Desktop/Coding</code>; substitute your own folder if different), create <code>pyforge-games/</code> inside it, and run from there.",
         steps: [
           {
-            text: "Create a folder for your game projects and an empty script file.",
-            cmd: "mkdir -p ~/pyforge-games && touch ~/pyforge-games/game_2048.py",
-            expect: "(silent success; creates game_2048.py)"
+            text: "Create a <code>pyforge-games</code> folder inside your projects folder, enter it, and create <code>game_2048.py</code>.",
+            cmd: "mkdir -p ~/Desktop/Coding/pyforge-games && cd ~/Desktop/Coding/pyforge-games && touch game_2048.py",
+            expect: "(silent success; creates game_2048.py inside your projects folder)"
           },
           {
-            text: "Paste your tested <code>slide_row_left</code> and <code>move_board</code> into <code>game_2048.py</code>, add a helper that places a random 2 or 4 in an empty cell after each changed move, and print the 4x4 grid after each <code>w/a/s/d</code> prompt.",
-            cmd: "python3 ~/pyforge-games/game_2048.py",
+            text: "Paste your tested <code>slide_row_left</code> and <code>move_board</code> into <code>game_2048.py</code>, add a helper that places a random 2 or 4 in an empty cell after each changed move, and run it from that folder.",
+            cmd: "python3 game_2048.py",
             expect: "Displays a 4x4 board and updates tiles and score cleanly on w/a/s/d moves"
           }
         ]
@@ -191,11 +191,11 @@ export const S3_GAMES_LESSONS = [
         type: "lab",
         id: "lab-life-cli",
         title: "Animate a Glider in Your Terminal",
-        intro: "Once your <code>step_life</code> engine passes in the browser, animate it locally with <code>time.sleep</code>.",
+        intro: "Inside your <code>pyforge-games/</code> folder (for example <code>cd ~/Desktop/Coding/pyforge-games</code>), animate your tested <code>step_life</code> engine with <code>time.sleep</code>.",
         steps: [
           {
-            text: "Save <code>step_life</code> into <code>~/pyforge-games/life.py</code> and add a 30-step loop that prints <code>\\033[H\\033[J</code> (clear screen), joins each row with <code>\"#\"</code> for 1 and <code>\".\"</code> for 0, and pauses <code>time.sleep(0.15)</code>.",
-            cmd: "python3 ~/pyforge-games/life.py",
+            text: "Save <code>step_life</code> into <code>life.py</code> in that folder, add a 30-step loop that prints <code>\\033[H\\033[J</code> (clear screen), joins each row with <code>\"#\"</code> for 1 and <code>\".\"</code> for 0, pauses <code>time.sleep(0.15)</code>, and run it.",
+            cmd: "python3 life.py",
             expect: "A 5-cell glider crawls smoothly across the terminal grid and wraps around when wrap=True"
           }
         ]
@@ -316,15 +316,15 @@ export const S3_GAMES_LESSONS = [
         type: "lab",
         id: "lab-pygame-setup",
         title: "Verify pygame-ce & a 60 FPS Delta-Time Window",
-        intro: "Keep game packages in their own virtual environment (<code>~/.venvs/games</code>) so they stay isolated from scientific packages.",
+        intro: "Keep game packages in their own virtual environment (<code>~/.venvs/games</code>) if you do not already have <code>pygame</code> installed locally; otherwise reuse your existing Python interpreter that has <code>pygame</code>.",
         steps: [
           {
-            text: "Create a dedicated games environment and install <code>pygame-ce</code> (skip if you already have pygame installed in a local environment).",
+            text: "Create a dedicated games environment and install <code>pygame-ce</code> (skip this step if <code>python3 -c \"import pygame\"</code> already works).",
             cmd: "python3 -m venv ~/.venvs/games && ~/.venvs/games/bin/pip install pygame-ce",
             expect: "Successfully installed pygame-ce-2.x.x"
           },
           {
-            text: "Verify the import and version from Terminal.",
+            text: "Verify the import and version from Terminal (swap in <code>python3</code> if using an existing interpreter).",
             cmd: "~/.venvs/games/bin/python3 -c \"import pygame; print('pygame ready:', pygame.ver)\"",
             expect: "pygame ready: 2.x.x"
           }
@@ -434,16 +434,16 @@ export const S3_GAMES_LESSONS = [
         type: "lab",
         id: "lab-shooter-pygame",
         title: "Attach a pygame Renderer to ShooterWorld",
-        intro: "Your tested <code>ShooterWorld</code> needs zero changes to run inside a 60 FPS desktop window.",
+        intro: "Inside your <code>pyforge-games/</code> folder (for example <code>cd ~/Desktop/Coding/pyforge-games</code>), your tested <code>ShooterWorld</code> needs zero changes to run inside a 60 FPS desktop window.",
         steps: [
           {
-            text: "Save your passing <code>ShooterWorld</code> class into <code>~/pyforge-games/shooter_engine.py</code>.",
-            cmd: "ls -l ~/pyforge-games/shooter_engine.py",
-            expect: "Shows shooter_engine.py in your games folder"
+            text: "Save your passing <code>ShooterWorld</code> class into <code>shooter_engine.py</code> inside your <code>pyforge-games/</code> folder.",
+            cmd: "ls -l shooter_engine.py",
+            expect: "Shows shooter_engine.py in your current pyforge-games/ folder"
           },
           {
-            text: "Create <code>shooter_app.py</code> importing <code>ShooterWorld</code>, using the four calls above: map held <code>pygame.K_LEFT</code> / <code>pygame.K_RIGHT</code> keys to <code>move_player(±280, dt)</code>, <code>K_SPACE</code> to <code>fire_bullet()</code>, spawn an enemy every 1.2 s, call <code>world.step(dt)</code>, and draw each entity with <code>pygame.draw.rect</code>.",
-            cmd: "~/.venvs/games/bin/python3 ~/pyforge-games/shooter_app.py",
+            text: "Create <code>shooter_app.py</code> importing <code>ShooterWorld</code>, using the four calls above: map held <code>pygame.K_LEFT</code> / <code>pygame.K_RIGHT</code> keys to <code>move_player(±280, dt)</code>, <code>K_SPACE</code> to <code>fire_bullet()</code>, spawn an enemy every 1.2 s, call <code>world.step(dt)</code>, draw each entity with <code>pygame.draw.rect</code>, and run it with whichever Python has <code>pygame</code>.",
+            cmd: "~/.venvs/games/bin/python3 shooter_app.py",
             expect: "Opens a playable 2D space shooter window with smooth 60 FPS movement, firing, scoring, and game-over state"
           }
         ]
