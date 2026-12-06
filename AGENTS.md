@@ -6,7 +6,7 @@ Read `PLAN.md` for the curriculum, pedagogy standards, UI principles, and execut
 PyForge is a standalone, all-English, zero-build browser-based Python learning website hosted on GitHub Pages (`https://alexstars24.github.io/PyForge/`), designed for deep independent Python mastery without relying on AI.
 
 ## Working Rules
-- **Public repo hygiene**: Never commit personal identifiers, school names, raw personal IA/YPT datasets, local file paths, or machine specs into tracked files. Use synthetic or small bundled sample data in projects.
+- **Public repo hygiene**: Never commit personal identifiers, school names, raw personal lab or research datasets, local file paths, or machine specs into tracked files. Use synthetic or small bundled sample data in projects.
 - **Preserve learner progress**: Whenever lesson IDs are split, renamed, or reorganized, add a migration map in the browser state loader (`js/app.js`) so existing `localStorage` progress and saved code carry over cleanly.
 - **Batch large content edits**: Refactor one chapter at a time, run `tools/verify.py`, export the chapter with `tools/export_book.py`, and wait for user review before continuing.
 - **Zero-build static repo**: Keep all code as static ES modules with zero `node_modules`. Pin exact CDN versions for any external asset (CodeMirror 6, Pyodide, KaTeX).
@@ -33,4 +33,4 @@ PyForge is a standalone, all-English, zero-build browser-based Python learning w
   - Phase 1 (unified docs, `verify.py` skip/math/long-sentence upgrades, `export_book.py`) and **Phase 2 Batch 1** (Stage 2 Ch 1 refactored to 10 focused lessons `s2-1.1`–`s2-1.10` with `collections`, `Recursion`, non-spoiling specs, and `stateVersion: 1` ID migration in `js/app.js`) are complete and pushed (`f63a35b`).
 - **Awaiting review**: Exported Stage 2 Ch 1 Markdown (`my-projects/pyforge-s2-ch1.md`) is ready for learner review of tone, lead-ins, and pacing before continuing.
 - **Next**: Phase 2 Batch 2 (Stage 2 Ch 2 + Ch 2 Review) once Batch 1 is approved, followed by Ch 3–5, Stage 2 Mixed Practice, interactive `lab` blocks (Phase 3), pinned KaTeX + Stage 3 Track 1 Part B multi-step open projects with synthetic/bundled data (Phase 4), and Stage 3 Track 3 (`pandas`, Phase 5).
-- **Settled boundaries (do not undo)**: keep `Stage 1 → Stage 2 → Stage 3` non-overlapping; keep Track 1 & 3 browser-first; never commit personal raw IA/YPT data; never drop lead-in context when shortening sentences; always increment `STATE_VERSION` + `LESSON_ID_MIGRATIONS` when splitting/renumbering lessons.
+- **Settled boundaries (do not undo)**: keep `Stage 1 → Stage 2 → Stage 3` non-overlapping; keep Track 1 & 3 browser-first; never commit personal raw research/lab data; never drop lead-in context when shortening sentences; always increment `STATE_VERSION` + `LESSON_ID_MIGRATIONS` when splitting/renumbering lessons.
