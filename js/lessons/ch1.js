@@ -565,7 +565,8 @@ export const CH1_LESSONS = [
       specs: [
         "Read three inputs in order: <code>target</code> (str), <code>distance_mkm</code> (float, in million km), and <code>speed_kms</code> (float, in km/s).",
         "Convert distance to km: <code>distance_km = distance_mkm * 1_000_000</code> (Python ignores underscores inside numbers so large values stay readable).",
-        "Compute total travel hours as a whole integer: <code>total_hours = int((distance_km / speed_kms) // 3600)</code> (<code>int()</code> drops the <code>.0</code> because <code>//</code> on floats returns a float), then split into <code>days = total_hours // 24</code> and <code>hours = total_hours % 24</code>.",
+        "Compute total travel hours as a whole integer: <code>total_hours = int((distance_km / speed_kms) // 3600)</code> (<code>int()</code> drops the <code>.0</code> because <code>//</code> on floats returns a float).",
+        "Split <code>total_hours</code> into whole days and leftover hours: <code>days = total_hours // 24</code> and <code>hours = total_hours % 24</code>.",
         "Compute one-way radio delay in minutes: <code>signal_min = (distance_km / 299792.458) / 60</code>.",
         "Print exactly 4 lines: <code>Mission: &lt;target&gt;</code>, <code>Distance: &lt;distance_mkm:.1f&gt; million km</code>, <code>Cruise time: &lt;days&gt; days, &lt;hours&gt; hours</code>, and <code>Signal delay: &lt;signal_min:.2f&gt; min</code>."
       ],

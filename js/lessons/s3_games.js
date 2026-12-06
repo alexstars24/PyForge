@@ -37,6 +37,10 @@ export const S3_GAMES_LESSONS = [
         ]
       },
       {
+        type: "code",
+        code: "board = [[2, 4], [2, 0]]\ncols_as_rows = [list(col) for col in zip(*board)]\nprint(\"Transposed (columns become rows):\", cols_as_rows)"
+      },
+      {
         type: "predict",
         question: "What does `compress_and_merge([4, 0, 4, 8])` return?",
         code: "def compress_and_merge(row):\n    tiles = [x for x in row if x != 0]\n    out, pts, i = [], 0, 0\n    while i < len(tiles):\n        if i + 1 < len(tiles) and tiles[i] == tiles[i + 1]:\n            out.append(tiles[i] * 2); pts += tiles[i] * 2; i += 2\n        else:\n            out.append(tiles[i]); i += 1\n    return out + [0] * (len(row) - len(out)), pts\n\nprint(compress_and_merge([4, 0, 4, 8]))",
@@ -125,7 +129,8 @@ export const S3_GAMES_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Write a helper <code>transpose(grid)</code> using <code>[list(col) for col in zip(*grid)]</code>.",
+        "Validate <code>direction in (\"left\", \"right\", \"up\", \"down\")</code> first (else <code>raise ValueError</code>), and copy rows with <code>[list(r) for r in board]</code> so the input grid is never mutated.",
+        "Write a helper <code>_transpose(grid)</code> using <code>[list(col) for col in zip(*grid)]</code> to swap rows and columns.",
         "For <code>\"right\"</code>, reverse each row before and after <code>slide_row_left</code>. For <code>\"up\"</code>, transpose before and after; for <code>\"down\"</code>, transpose, slide right, and transpose back."
       ],
       solution: {
@@ -366,7 +371,8 @@ export const S3_GAMES_LESSONS = [
         { kind: "require_node", node: "ClassDef", message: "Define Rect as a class (using @dataclass)." }
       ],
       hints: [
-        "Clamp a coordinate with <code>max(0.0, min(val, limit))</code> where <code>limit</code> is <code>bounds_w - rect.w</code> (or <code>bounds_h - rect.h</code>)."
+        "In <code>rects_overlap(a, b)</code>, use strict inequalities (<code>&lt;</code> and <code>&gt;</code>) on both axes so boxes touching only at an edge return <code>False</code>.",
+        "In <code>step_box</code>, clamp each shifted coordinate with <code>max(0.0, min(val, limit))</code> where <code>limit</code> is <code>bounds_w - rect.w</code> (or <code>bounds_h - rect.h</code>), and return a new <code>Rect</code>."
       ],
       solution: {
         code: "from dataclasses import dataclass\n\n\n@dataclass\nclass Rect:\n    x: float\n    y: float\n    w: float\n    h: float\n\n\ndef rects_overlap(a, b):\n    return (\n        a.x < b.x + b.w\n        and a.x + a.w > b.x\n        and a.y < b.y + b.h\n        and a.y + a.h > b.y\n    )\n\n\ndef step_box(rect, vx, vy, dt, bounds_w, bounds_h):\n    nx = max(0.0, min(rect.x + vx * dt, float(bounds_w - rect.w)))\n    ny = max(0.0, min(rect.y + vy * dt, float(bounds_h - rect.h)))\n    return Rect(nx, ny, rect.w, rect.h)",
@@ -458,7 +464,10 @@ export const S3_GAMES_LESSONS = [
         "<code>move_player(vx, dt)</code>: shift <code>player.x</code> by <code>vx * dt</code> clamped to <code>[0, width - player.w]</code> (ignored if <code>game_over</code>).",
         "<code>fire_bullet(speed=300.0)</code>: append a bullet of size <code>w=4, h=10</code> centered on the player (<code>x = player.x + (player.w - 4) / 2</code>, <code>y = player.y - 10</code>) with <code>vy = -abs(speed)</code> (ignored if <code>game_over</code>).",
         "<code>spawn_enemy(x, y, w=30, h=20, speed=80.0)</code>: append an enemy with <code>vy = abs(speed)</code>.",
-        "<code>step(dt)</code>: return early if <code>game_over</code>; move bullets and drop those with <code>y + h &lt;= 0</code>; move enemies; destroy overlapping bullet-enemy pairs (each bullet hits at most one enemy, +10 score each); set <code>game_over = True</code> if any surviving enemy overlaps <code>player</code> or satisfies <code>enemy.y + enemy.h &gt;= height</code>."
+        "<code>step(dt)</code> — Stage 1: return immediately without changing anything if <code>game_over</code> is already <code>True</code>.",
+        "<code>step(dt)</code> — Stage 2 &amp; 3: advance every bullet by <code>vy * dt</code> and discard bullets with <code>y + h &lt;= 0</code>, then advance every enemy by <code>vy * dt</code>.",
+        "<code>step(dt)</code> — Stage 4: destroy overlapping bullet–enemy pairs (each bullet hits at most one enemy, adding <code>10</code> to <code>score</code> per hit).",
+        "<code>step(dt)</code> — Stage 5: set <code>game_over = True</code> if any surviving enemy overlaps <code>player</code> or satisfies <code>enemy.y + enemy.h &gt;= height</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -492,8 +501,10 @@ export const S3_GAMES_LESSONS = [
         { kind: "require_node", node: "ClassDef", message: "Define Entity and ShooterWorld as classes." }
       ],
       hints: [
-        "Write a small module-level helper <code>_overlaps(a, b)</code> using strict AABB inequalities so both bullet-enemy and enemy-player checks reuse the exact same logic.",
-        "Collect hit indices in <code>hit_bullets = set()</code> and <code>hit_enemies = set()</code>; break out of the inner enemy loop as soon as a bullet hits one enemy."
+        "Step 1 — Write <code>_overlaps(a, b)</code> using strict AABB inequalities so both bullet–enemy and enemy–player checks share one helper.",
+        "Step 2 — Guard <code>if self.game_over: return</code> at the top of <code>move_player</code>, <code>fire_bullet</code>, and <code>step</code>; clamp <code>player.x</code> to <code>[0.0, self.width - self.player.w]</code>.",
+        "Step 3 — For collisions, collect destroyed indices in <code>hit_b = set()</code> and <code>hit_e = set()</code>; skip enemies already in <code>hit_e</code>, <code>break</code> after a bullet hits one enemy, then rebuild both lists with comprehensions.",
+        "Step 4 — After removing destroyed enemies, loop over the surviving <code>self.enemies</code> and set <code>self.game_over = True</code> if <code>_overlaps(e, self.player)</code> or <code>e.y + e.h &gt;= self.height</code>."
       ],
       solution: {
         code: "from dataclasses import dataclass\n\n\n@dataclass\nclass Entity:\n    x: float\n    y: float\n    w: float\n    h: float\n    vx: float = 0.0\n    vy: float = 0.0\n\n\ndef _overlaps(a, b):\n    return (\n        a.x < b.x + b.w\n        and a.x + a.w > b.x\n        and a.y < b.y + b.h\n        and a.y + a.h > b.y\n    )\n\n\nclass ShooterWorld:\n    def __init__(self, width, height):\n        self.width = float(width)\n        self.height = float(height)\n        self.score = 0\n        self.game_over = False\n        self.player = Entity((self.width - 40.0) / 2.0, self.height - 30.0, 40.0, 20.0)\n        self.bullets = []\n        self.enemies = []\n\n    def move_player(self, vx, dt):\n        if self.game_over:\n            return\n        nx = self.player.x + vx * dt\n        self.player.x = max(0.0, min(nx, self.width - self.player.w))\n\n    def fire_bullet(self, speed=300.0):\n        if self.game_over:\n            return\n        bx = self.player.x + (self.player.w - 4.0) / 2.0\n        by = self.player.y - 10.0\n        self.bullets.append(Entity(bx, by, 4.0, 10.0, vy=-abs(float(speed))))\n\n    def spawn_enemy(self, x, y, w=30.0, h=20.0, speed=80.0):\n        self.enemies.append(Entity(float(x), float(y), float(w), float(h), vy=abs(float(speed))))\n\n    def step(self, dt):\n        if self.game_over:\n            return\n        for b in self.bullets:\n            b.y += b.vy * dt\n        self.bullets = [b for b in self.bullets if b.y + b.h > 0]\n\n        for e in self.enemies:\n            e.y += e.vy * dt\n\n        hit_b = set()\n        hit_e = set()\n        for bi, b in enumerate(self.bullets):\n            for ei, e in enumerate(self.enemies):\n                if ei in hit_e:\n                    continue\n                if _overlaps(b, e):\n                    hit_b.add(bi)\n                    hit_e.add(ei)\n                    self.score += 10\n                    break\n\n        self.bullets = [b for i, b in enumerate(self.bullets) if i not in hit_b]\n        self.enemies = [e for i, e in enumerate(self.enemies) if i not in hit_e]\n\n        for e in self.enemies:\n            if _overlaps(e, self.player) or e.y + e.h >= self.height:\n                self.game_over = True\n                break",

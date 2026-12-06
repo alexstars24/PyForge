@@ -101,7 +101,8 @@ export const CH6_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Loop <code>for word in text.lower().split():</code> and update <code>counts[word] = counts.get(word, 0) + 1</code>."
+        "Start with an empty dict <code>counts = {}</code> and split lowercase words with <code>text.lower().split()</code>.",
+        "Inside the loop, update each entry with <code>counts[word] = counts.get(word, 0) + 1</code>."
       ],
       solution: {
         code: "def word_counts(text):\n    counts = {}\n    for word in text.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts",
@@ -158,7 +159,11 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Dictionaries also let you <strong>group</strong> items into categories by storing a <em>list</em> as each value: the first time a category key appears, initialize <code>groups[key] = []</code>, then call <code>groups[key].append(item)</code>. Just like lists, never add or delete keys while looping directly over a dictionary."
+        html: "Dictionaries also let you <strong>group</strong> items into categories by storing a <em>list</em> as each value: the first time a category key appears, initialize <code>groups[key] = []</code>, then call <code>groups[key].append(item)</code>. Never add or delete keys while looping directly over a dictionary:"
+      },
+      {
+        type: "code",
+        code: "groups = {}\nfor word in [\"cat\", \"car\", \"dog\"]:\n    key = word[0]\n    if key not in groups:\n        groups[key] = []\n    groups[key].append(word)\nprint(groups)"
       }
     ],
     task: {
@@ -180,7 +185,8 @@ export const CH6_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "If <code>first not in groups:</code> set <code>groups[first] = []</code>, then append <code>word</code>."
+        "Skip blank strings first with <code>if not word: continue</code> so <code>word[0]</code> never raises <code>IndexError</code>.",
+        "Compute <code>first = word[0].lower()</code>; if <code>first not in groups:</code> set <code>groups[first] = []</code>, then append <code>word</code>."
       ],
       solution: {
         code: "def group_by_letter(words):\n    groups = {}\n    for word in words:\n        if not word:\n            continue\n        first = word[0].lower()\n        if first not in groups:\n            groups[first] = []\n        groups[first].append(word)\n    return groups",
@@ -433,11 +439,20 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Watch one float detail: <code>8 / (3 - 8 / 3)</code> evaluates to <code>23.999999999999996</code> in binary floating point. Check <code>abs(val - 24) &lt; 1e-6</code> instead of <code>val == 24</code>, and write a helper <code>apply_op(x, op, y)</code> returning <code>None</code> on division by zero:"
+        html: "Watch one float detail: <code>8 / (3 - 8 / 3)</code> evaluates to <code>23.999999999999996</code> in binary floating point. Compare with <code>abs(val - 24) &lt; 1e-6</code> instead of <code>val == 24</code>:"
       },
       {
         type: "code",
         code: "val = 8 / (3 - 8 / 3)\nprint(val)\nprint(\"Exact == 24:\", val == 24, \"| Close:\", abs(val - 24) < 1e-6)"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Build the solver in three small pieces: a safe math helper <code>apply_op(x, op, y)</code>, the search function <code>solve_24(nums)</code>, and the dealer <code>deal_24()</code>. Making <code>apply_op</code> return <code>None</code> whenever an input is <code>None</code> or a divisor is near zero lets nested calls fail cleanly without crashing:"
+      },
+      {
+        type: "code",
+        code: "def safe_div(x, y):\n    if x is None or y is None or abs(y) < 1e-9:\n        return None\n    return x / y\n\n# 8 / (3 - 3) propagates None instead of raising ZeroDivisionError\ninner = 3 - 3\nprint(\"Result:\", safe_div(8, inner))"
       }
     ],
     task: {
@@ -520,9 +535,10 @@ _result = ok
       ],
       astConstraints: [],
       hints: [
-        "Start with a helper <code>apply_op(x, op, y)</code>: if <code>x is None or y is None</code> return <code>None</code>; if <code>op == '/' and abs(y) &lt; 1e-9</code> return <code>None</code>; otherwise compute <code>+</code>, <code>-</code>, <code>*</code>, or <code>/</code>.",
-        "For each <code>a, b, c, d</code> in <code>set(permutations(nums))</code> and each <code>o1, o2, o3</code> in <code>('+', '-', '*', '/')</code>, test the 5 shapes — for instance shape 1 computes <code>v = apply_op(apply_op(apply_op(a, o1, b), o2, c), o3, d)</code> and returns <code>f\"(({a} {o1} {b}) {o2} {c}) {o3} {d}\"</code> if <code>v is not None and abs(v - 24) &lt; 1e-6</code>.",
-        "In <code>deal_24()</code>, loop <code>while True:</code>, build a list of 4 calls to <code>random.randint(1, 13)</code>, call <code>sol = solve_24(cards)</code>, and return <code>(cards, sol)</code> as soon as <code>sol is not None</code>."
+        "Step 1 — Write <code>apply_op(x, op, y)</code>: return <code>None</code> if <code>x is None or y is None</code> or if <code>op == '/' and abs(y) &lt; 1e-9</code>; otherwise apply <code>+</code>, <code>-</code>, <code>*</code>, or <code>/</code>.",
+        "Step 2 — In <code>solve_24(nums)</code>, loop over <code>a, b, c, d</code> in <code>set(permutations(nums))</code> and nested loops over <code>o1, o2, o3</code> in <code>('+', '-', '*', '/')</code>.",
+        "Step 3 — For each combination, store the 5 shapes as <code>(value, expr_string)</code> pairs — for example shape 1 is <code>(apply_op(apply_op(apply_op(a, o1, b), o2, c), o3, d), f\"(({a} {o1} {b}) {o2} {c}) {o3} {d}\")</code> — and return <code>expr</code> as soon as <code>val is not None and abs(val - 24) &lt; 1e-6</code>.",
+        "Step 4 — In <code>deal_24()</code>, loop <code>while True:</code>, build 4 calls to <code>random.randint(1, 13)</code>, call <code>sol = solve_24(cards)</code>, and return <code>(cards, sol)</code> when <code>sol is not None</code>."
       ],
       solution: {
         code: "import random\nfrom itertools import permutations\n\ndef apply_op(x, op, y):\n    if x is None or y is None:\n        return None\n    if op == \"+\":\n        return x + y\n    if op == \"-\":\n        return x - y\n    if op == \"*\":\n        return x * y\n    if abs(y) < 1e-9:\n        return None\n    return x / y\n\ndef solve_24(nums):\n    ops = (\"+\", \"-\", \"*\", \"/\")\n    for a, b, c, d in set(permutations(nums)):\n        for o1 in ops:\n            for o2 in ops:\n                for o3 in ops:\n                    shapes = [\n                        (apply_op(apply_op(apply_op(a, o1, b), o2, c), o3, d), f\"(({a} {o1} {b}) {o2} {c}) {o3} {d}\"),\n                        (apply_op(apply_op(a, o1, apply_op(b, o2, c)), o3, d), f\"({a} {o1} ({b} {o2} {c})) {o3} {d}\"),\n                        (apply_op(apply_op(a, o1, b), o2, apply_op(c, o3, d)), f\"({a} {o1} {b}) {o2} ({c} {o3} {d})\"),\n                        (apply_op(a, o1, apply_op(apply_op(b, o2, c), o3, d)), f\"{a} {o1} (({b} {o2} {c}) {o3} {d})\"),\n                        (apply_op(a, o1, apply_op(b, o2, apply_op(c, o3, d))), f\"{a} {o1} ({b} {o2} ({c} {o3} {d}))\"),\n                    ]\n                    for val, expr in shapes:\n                        if val is not None and abs(val - 24) < 1e-6:\n                            return expr\n    return None\n\ndef deal_24():\n    while True:\n        cards = []\n        for _ in range(4):\n            cards.append(random.randint(1, 13))\n        sol = solve_24(cards)\n        if sol is not None:\n            return (cards, sol)",

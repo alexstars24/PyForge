@@ -500,7 +500,8 @@ export const CH3_LESSONS = [
         "Import <code>random</code> and pick <code>secret = random.randint(1, 100)</code>.",
         "Initialize <code>tries = 0</code> and loop reading integer guesses with <code>int(input())</code>, incrementing <code>tries</code> on each guess.",
         "If <code>guess &lt; secret</code>, print <code>Too low</code>; if <code>guess &gt; secret</code>, print <code>Too high</code>.",
-        "When <code>guess == secret</code>, print <code>Correct in &lt;tries&gt; tries!</code>, then on the next line print a rating: <code>Rating: Sharp</code> (<code>tries &lt;= 5</code>), <code>Rating: Solid</code> (<code>tries &lt;= 8</code>), or <code>Rating: Keep practicing</code> (<code>&gt; 8</code>), then <code>break</code>."
+        "When <code>guess == secret</code>, print <code>Correct in &lt;tries&gt; tries!</code> on one line.",
+        "On the next line, print <code>Rating: Sharp</code> (<code>tries &lt;= 5</code>), <code>Rating: Solid</code> (<code>tries &lt;= 8</code>), or <code>Rating: Keep practicing</code> (<code>&gt; 8</code>), then <code>break</code>."
       ],
       examples: [
         { input: "50\n75\n63", output: "Too low\nToo high\nCorrect in 3 tries!\nRating: Sharp" }

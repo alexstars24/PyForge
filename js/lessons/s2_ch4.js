@@ -642,7 +642,8 @@ export const S2_CH4_LESSONS = [
         { kind: "require_node", node: "Try", message: "Catch exceptions with try/except." }
       ],
       hints: [
-        "Catch <code>except AssertionError:</code> before <code>except Exception:</code> because <code>AssertionError</code> is a subclass of <code>Exception</code>."
+        "Create <code>report = {\"passed\": [], \"failed\": [], \"errors\": []}</code> and wrap each <code>fn()</code> call inside its own <code>try / except</code> block.",
+        "Catch <code>except AssertionError:</code> before <code>except Exception:</code> (since <code>AssertionError</code> is a subclass of <code>Exception</code>) and append <code>fn.__name__</code> to the matching list."
       ],
       solution: {
         code: "def run_suite(test_funcs):\n    report = {\"passed\": [], \"failed\": [], \"errors\": []}\n    for fn in test_funcs:\n        try:\n            fn()\n            report[\"passed\"].append(fn.__name__)\n        except AssertionError:\n            report[\"failed\"].append(fn.__name__)\n        except Exception:\n            report[\"errors\"].append(fn.__name__)\n    return report",

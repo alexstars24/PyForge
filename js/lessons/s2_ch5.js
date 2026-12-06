@@ -96,7 +96,8 @@ export const S2_CH5_LESSONS = [
         "<code>stage(filename, content)</code> records <code>content</code> for <code>filename</code> in the staging area.",
         "<code>commit(message)</code> saves an immutable snapshot of the current staging area along with <code>message</code> (later <code>stage()</code> calls must never alter earlier snapshots), and returns the 1-based commit count.",
         "Expose <code>self.commits</code> as a list of dicts <code>{\"message\": msg, \"files\": snapshot_dict}</code>.",
-        "<code>status(working_files)</code> takes a <code>{filename: content}</code> dict of disk files and returns <code>{\"staged\": [...], \"modified\": [...]}</code> (sorted filename lists): <code>staged</code> holds files differing between staging and the latest commit (or all staged files before commit 1); <code>modified</code> holds files in <code>working_files</code> differing from staging."
+        "<code>status(working_files)</code> takes a <code>{filename: content}</code> dict of disk files and returns <code>{\"staged\": [...], \"modified\": [...]}</code> as sorted filename lists.",
+        "Include in <code>staged</code> every file in staging whose content differs from the latest commit (or all staged files before commit 1); include in <code>modified</code> every file in <code>working_files</code> whose content differs from staging."
       ],
       starterCode: "",
       usesInput: false,
@@ -238,7 +239,8 @@ export const S2_CH5_LESSONS = [
         { kind: "require_node", node: "ClassDef", message: "Define BranchTable as a class." }
       ],
       hints: [
-        "Store <code>self.branches = {\"main\": initial_commit}</code> and <code>self.head = \"main\"</code>."
+        "Store <code>self.branches = {\"main\": initial_commit}</code> and <code>self.head = \"main\"</code>; <code>current_commit()</code> returns <code>self.branches[self.head]</code>.",
+        "Check <code>if name in self.branches:</code> in <code>create_branch</code> and <code>if name not in self.branches:</code> in <code>switch</code> to raise <code>ValueError</code> on invalid names."
       ],
       solution: {
         code: "class BranchTable:\n    def __init__(self, initial_commit):\n        self.branches = {\"main\": initial_commit}\n        self.head = \"main\"\n\n    def create_branch(self, name):\n        if name in self.branches:\n            raise ValueError(f\"Branch {name} already exists\")\n        self.branches[name] = self.branches[self.head]\n\n    def switch(self, name):\n        if name not in self.branches:\n            raise ValueError(f\"Unknown branch {name}\")\n        self.head = name\n\n    def commit(self, new_id):\n        self.branches[self.head] = new_id\n\n    def current_commit(self):\n        return self.branches[self.head]",
@@ -510,7 +512,8 @@ export const S2_CH5_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Use set operations on <code>old_files.keys()</code> and <code>new_files.keys()</code> for added (<code>new - old</code>), removed (<code>old - new</code>), and shared (<code>old &amp; new</code>) files."
+        "Use set operations on <code>set(old_files)</code> and <code>set(new_files)</code> to find added (<code>new - old</code>), removed (<code>old - new</code>), and shared (<code>old &amp; new</code>) filenames.",
+        "Keep only shared keys where <code>old_files[k] != new_files[k]</code> for <code>modified</code>, and wrap all three lists with <code>sorted(...)</code>."
       ],
       solution: {
         code: "def diff_snapshots(old_files, new_files):\n    old_keys = set(old_files)\n    new_keys = set(new_files)\n    added = sorted(new_keys - old_keys)\n    removed = sorted(old_keys - new_keys)\n    modified = sorted(k for k in (old_keys & new_keys) if old_files[k] != new_files[k])\n    return {\"added\": added, \"removed\": removed, \"modified\": modified}",

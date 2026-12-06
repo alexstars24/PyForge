@@ -242,7 +242,8 @@ export const CH5_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Guard empty input with <code>if not nums: return []</code> before computing <code>mean</code>."
+        "Guard empty input with <code>if not nums: return []</code> before dividing by <code>len(nums)</code>.",
+        "Compute <code>mean = sum(nums) / len(nums)</code>, then loop over <code>nums</code> and append each <code>x &gt; mean</code> to a new list."
       ],
       solution: {
         code: "def above_average(nums):\n    if not nums:\n        return []\n    mean = sum(nums) / len(nums)\n    result = []\n    for x in nums:\n        if x > mean:\n            result.append(x)\n    return result",
@@ -338,7 +339,8 @@ export const CH5_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Create <code>kept = []</code> and append every <code>x &gt;= 0</code> instead of calling <code>.remove()</code>."
+        "Create an empty list <code>kept = []</code> instead of calling <code>.remove()</code> on <code>nums</code>.",
+        "Loop <code>for x in nums:</code>, append every <code>x &gt;= 0</code> to <code>kept</code>, and return <code>kept</code>."
       ],
       solution: {
         code: "def remove_negatives(nums):\n    kept = []\n    for x in nums:\n        if x >= 0:\n            kept.append(x)\n    return kept",
@@ -440,7 +442,15 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "A word game splits cleanly into two functions. <code>mask_word(secret, guessed)</code> formats the current revealed progress (such as <code>p _ t h _ n</code>). <code>game_status(secret, guessed, max_wrong=6)</code> tracks wrong letters and reports whether the player won, lost, or is still playing."
+        html: "A word game splits cleanly into two functions. <code>mask_word(secret, guessed)</code> formats the revealed letters, while <code>game_status(secret, guessed, max_wrong=6)</code> tracks unique wrong letters and reports <code>\"won\"</code>, <code>\"lost\"</code>, or <code>\"playing\"</code>:"
+      },
+      {
+        type: "table",
+        headers: ["secret", "guessed", "mask_word", "Unique wrong count"],
+        rows: [
+          ["\"python\"", "['p', 'z', 't', 'z']", "\"p _ t _ _ _\"", "1 ('z' counted once)"],
+          ["\"mars\"", "['m', 'a', 'r', 's']", "\"m a r s\"", "0 -> \"won\""]
+        ]
       }
     ],
     task: {
@@ -450,7 +460,8 @@ export const CH5_LESSONS = [
         "Define <code>def mask_word(secret, guessed):</code> where <code>secret</code> is a lowercase word and <code>guessed</code> is a list of lowercase guessed letters.",
         "For each character in <code>secret</code>, show the character if it is in <code>guessed</code>, otherwise <code>\"_\"</code>, and join them with single spaces (e.g., <code>\"p _ t h _ n\"</code>).",
         "Define <code>def game_status(secret, guessed, max_wrong=6):</code>.",
-        "Count how many unique letters in <code>guessed</code> do <em>not</em> appear in <code>secret</code>. If every letter of <code>secret</code> is in <code>guessed</code>, return <code>\"won\"</code>; else if wrong guesses <code>&gt;= max_wrong</code>, return <code>\"lost\"</code>; otherwise return <code>\"playing\"</code>."
+        "Return <code>\"won\"</code> if every letter of <code>secret</code> appears in <code>guessed</code>.",
+        "Otherwise count how many unique letters in <code>guessed</code> do <em>not</em> appear in <code>secret</code>; return <code>\"lost\"</code> if that count is <code>&gt;= max_wrong</code>, else <code>\"playing\"</code>."
       ],
       examples: [
         { input: "mask_word('python', ['p', 't', 'h', 'n'])", output: "'p _ t h _ n'" },
