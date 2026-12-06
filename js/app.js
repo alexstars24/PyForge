@@ -227,6 +227,9 @@ class PyForgeApp {
       btnPlayground: document.getElementById("btn-playground"),
       btnRoadmap: document.getElementById("btn-roadmap"),
       btnLang: document.getElementById("btn-lang"),
+      btnLangLabel: document.getElementById("btn-lang-label"),
+      langMenuWrap: document.getElementById("lang-menu-wrap"),
+      langMenu: document.getElementById("lang-menu"),
       btnTheme: document.getElementById("btn-theme"),
       btnExport: document.getElementById("btn-export"),
       btnImport: document.getElementById("btn-import"),
@@ -405,8 +408,15 @@ class PyForgeApp {
     document.documentElement.lang = isZh ? "zh-CN" : "en";
     document.title = u.pageTitle;
     if (this.$.btnLang) {
-      this.$.btnLang.textContent = u.langButton;
+      if (this.$.btnLangLabel) this.$.btnLangLabel.textContent = u.langButton;
       this.$.btnLang.title = u.langButtonTitle;
+    }
+    if (this.$.langMenu) {
+      this.$.langMenu.querySelectorAll("[data-lang]").forEach((opt) => {
+        const active = opt.dataset.lang === this.state.lang;
+        opt.classList.toggle("active", active);
+        opt.setAttribute("aria-checked", String(active));
+      });
     }
     if (this.$.btnSidebar) this.$.btnSidebar.title = u.lessonsMenuTitle;
     if (this.$.btnReference) {
@@ -441,21 +451,30 @@ class PyForgeApp {
     this.updateAutocompleteButton();
   }
 
-  async toggleLanguage() {
-    const next = this.state.lang === "zh" ? "en" : "zh";
-    if (next === "zh" && !this.zhBundle) {
+  toggleLangMenu(force) {
+    if (!this.$.langMenu || !this.$.btnLang) return;
+    const isOpen = !this.$.langMenu.classList.contains("hidden");
+    const nextOpen = typeof force === "boolean" ? force : !isOpen;
+    this.$.langMenu.classList.toggle("hidden", !nextOpen);
+    this.$.btnLang.setAttribute("aria-expanded", String(nextOpen));
+  }
+
+  async setLanguage(next) {
+    const target = next === "zh" ? "zh" : "en";
+    this.toggleLangMenu(false);
+    if (target === this.state.lang) return;
+    if (target === "zh" && !this.zhBundle) {
       if (this.$.btnLang) this.$.btnLang.disabled = true;
       try {
         this.zhBundle = await loadZhBundle();
       } catch (err) {
         console.error("Failed to load Simplified Chinese bundle:", err);
-        if (this.$.btnLang) this.$.btnLang.disabled = false;
         return;
       } finally {
         if (this.$.btnLang) this.$.btnLang.disabled = false;
       }
     }
-    this.state.lang = next;
+    this.state.lang = target;
     this.saveState();
     this.applyStaticLanguage();
     this.renderReferenceDrawer(this.$.refFilter.value || "");
@@ -524,7 +543,22 @@ class PyForgeApp {
       this.setViewMode(this.viewMode === "roadmap" ? "lesson" : "roadmap");
     });
 
-    this.$.btnLang?.addEventListener("click", () => this.toggleLanguage());
+    this.$.btnLang?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.toggleLangMenu();
+    });
+
+    this.$.langMenu?.addEventListener("click", (e) => {
+      const opt = e.target.closest("[data-lang]");
+      if (!opt) return;
+      this.setLanguage(opt.dataset.lang);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (this.$.langMenuWrap && !this.$.langMenuWrap.contains(e.target)) {
+        this.toggleLangMenu(false);
+      }
+    });
 
     this.$.btnTheme.addEventListener("click", () => {
       const next = this.state.theme === "dark" ? "light" : "dark";
@@ -660,6 +694,7 @@ class PyForgeApp {
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         this.closePlotLightbox();
+        this.toggleLangMenu(false);
         this.toggleSidebar(false);
         this.toggleReference(false);
         return;

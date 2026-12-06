@@ -52,8 +52,6 @@
           <span id="progress-text">0 / 45</span>
         </div>
 
-        <button id="btn-lang" class="text-btn lang-btn" title="Switch to Simplified Chinese (简体中文)" aria-label="Switch language">中文</button>
-
         <button id="btn-theme" class="icon-btn" title="Switch light / dark theme" aria-label="Switch theme">
           <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"></circle>
@@ -63,6 +61,30 @@
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
+
+        <div class="lang-menu-wrap" id="lang-menu-wrap">
+          <button id="btn-lang" class="text-btn lang-btn" title="Language" aria-label="Language" aria-haspopup="menu" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span id="btn-lang-label">Language</span>
+            <svg class="lang-caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="lang-menu" class="lang-menu hidden" role="menu" aria-label="Language">
+            <button type="button" class="lang-option active" data-lang="en" role="menuitemradio" aria-checked="true">
+              <span>English</span>
+              <span class="lang-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="lang-option" data-lang="zh" role="menuitemradio" aria-checked="false">
+              <span>简体中文</span>
+              <span class="lang-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 

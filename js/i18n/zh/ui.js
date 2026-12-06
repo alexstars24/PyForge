@@ -1,8 +1,8 @@
 /* PyForge — Simplified Chinese UI, Curriculum Roadmap & Syntax Reference */
 
 export const UI_ZH = {
-  langButton: "EN",
-  langButtonTitle: "切换回英文 (Switch to English)",
+  langButton: "语言",
+  langButtonTitle: "选择语言 / Choose language",
   pageTitle: "PyForge — Python 学习工作台",
   reference: "语法速查",
   referenceTitle: "Python 语法公式表",
