@@ -296,7 +296,7 @@ export const ZH_S3_SCIENCE = {
         "用公转周期对轨道半长轴做幂律拟合，可以直接从数据中还原开普勒定律 \\(T \\propto a^{1.5}\\)。"
       ],
       testLabels: [
-        "还原开普勒定律指数 p = 1.5"
+        "还原开普勒定律幂律参数"
       ]
     }
   },
@@ -466,8 +466,8 @@ export const ZH_S3_SCIENCE = {
         "<code>np.sqrt</code> 会妥善保留 Astropy 物理量的单位，之后可直接转换到 <code>u.km / u.s</code>。"
       ],
       testLabels: [
-        "地球在 1 AU 处公转速度约 29.78 km/s",
-        "木星在 5.2 AU 处公转速度约 13.06 km/s"
+        "地球在 1 AU 处的圆轨道公转速度",
+        "木星在 5.2 AU 处的圆轨道公转速度"
       ]
     }
   },
@@ -663,7 +663,7 @@ export const ZH_S3_SCIENCE = {
         "传入 <code>points=[E0]</code> 能直接引导 <code>quad</code> 聚焦到狭窄的聚变峰，即使被积函数量级低至 \\(\\sim 10^{-6}\\) 也能保持数值积分精度。"
       ],
       testLabels: [
-        "算出太阳 p-p 链 Gamow 峰值（约 5.91 keV）与积分面积，并绘制双温度对比图"
+        "算出太阳 p-p 链 Gamow 峰值与积分面积，并绘制双温度对比图"
       ],
       openExploration: {
         title: "对比 p–p 链与 CNO 循环",

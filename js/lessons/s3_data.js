@@ -61,8 +61,9 @@ export const S3_DATA_LESSONS = [
       defaultSampleInputs: [],
       examples: [
         {
-          input: "inspect_station_csv('weather.csv')",
-          output: "{'rows': 4, 'cols': 3, 'cities': ['Kyoto', 'Lisbon', 'Oslo'], 'max_temp': 24.8}"
+          kind: "contract",
+          input: "inspect_station_csv(filename)",
+          output: '{"rows": int, "cols": int, "cities": [sorted unique str, ...], "max_temp": float}'
         }
       ],
       tests: [
@@ -166,8 +167,9 @@ export const S3_DATA_LESSONS = [
       defaultSampleInputs: [],
       examples: [
         {
-          input: "clean_air_quality('air.csv')",
-          output: "(3, 21.0, 55.0)"
+          kind: "contract",
+          input: "clean_air_quality(filename)",
+          output: "(kept_count: int, mean_pm25: float, mean_humidity: float)"
         }
       ],
       tests: [
@@ -256,8 +258,9 @@ export const S3_DATA_LESSONS = [
       defaultSampleInputs: [],
       examples: [
         {
-          input: "top_efficiency_vehicles('fleet.csv', 2)",
-          output: "(['Aero', 'Spark'], {'compact': 2, 'suv': 2, 'van': 1})"
+          kind: "contract",
+          input: "top_efficiency_vehicles(filename, k)",
+          output: "([top_1_model, ...], {<category: str>: <count: int>, ...})"
         }
       ],
       tests: [
@@ -345,8 +348,9 @@ export const S3_DATA_LESSONS = [
       defaultSampleInputs: [],
       examples: [
         {
-          input: "summarize_orders('orders.csv')",
-          output: "{'East': {'orders': 2, 'total_units': 7, 'total_revenue': 85.0}, 'West': {'orders': 1, 'total_units': 4, 'total_revenue': 60.0}}"
+          kind: "contract",
+          input: "summarize_orders(filename)",
+          output: '{<region: str>: {"orders": int, "total_units": int, "total_revenue": float}, ...}'
         }
       ],
       tests: [
@@ -447,8 +451,9 @@ export const S3_DATA_LESSONS = [
       defaultSampleInputs: [],
       examples: [
         {
-          input: "merge_and_pivot('trips.csv', 'stations.csv')",
-          output: "{'Bay': {'weekday': 80, 'weekend': 0}, 'Core': {'weekday': 150, 'weekend': 60}, 'Unknown': {'weekday': 0, 'weekend': 25}}"
+          kind: "contract",
+          input: "merge_and_pivot(trips_file, stations_file)",
+          output: "{<district: str>: {<day_type: str>: <total_riders: int>, ...}, ...}"
         }
       ],
       tests: [
@@ -551,8 +556,9 @@ export const S3_DATA_LESSONS = [
       defaultSampleInputs: [],
       examples: [
         {
-          input: "analyze_transit()",
-          output: "{'clean_rows': 12, 'rainy_mean_riders': 1020.0, 'dry_mean_riders': 1350.0, 'top_line': 'Red'}\n(plus a 2-panel comparison figure in the Plot tab)"
+          kind: "contract",
+          input: "analyze_transit(transit_file, weather_file)",
+          output: '{"clean_rows": int, "rainy_mean_riders": float, "dry_mean_riders": float, "top_line": str}\n(plus a 2-panel comparison figure in the Plot tab)'
         }
       ],
       tests: [

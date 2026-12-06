@@ -24,7 +24,7 @@ export const ZH_CH1 = {
       specs: [
         "第 1 行：打印 <code>Python is ready.</code>",
         "第 2 行：打印 <code>Seconds in an hour:</code>",
-        "第 3 行：计算并打印 <code>60 * 60</code>（输出 <code>3600</code>）。"
+        "第 3 行：计算并打印 <code>60 * 60</code>。"
       ],
       hints: [
         "写三条独立的 <code>print(...)</code> 语句，每条占一行。",
@@ -99,7 +99,7 @@ export const ZH_CH1 = {
         "每条赋值语句都会在执行到该行时按当前变量值重新算一次结果。"
       ],
       testLabels: [
-        "t=2 时落距 19.6 m，t=4 时落距 78.4 m"
+        "t=2 与 t=4 时的自由落体距离"
       ]
     },
     variant: {
@@ -161,7 +161,7 @@ export const ZH_CH1 = {
         "<code>195 // 60</code> 得 <code>3</code>，<code>195 % 60</code> 得 <code>15</code>。"
       ],
       testLabels: [
-        "195 分钟 -> 3 小时 15 分钟"
+        "195 分钟拆分为整小时与剩余分钟"
       ]
     },
     variant: {
@@ -178,7 +178,7 @@ export const ZH_CH1 = {
         "<code>100 // 24</code> 得 <code>4</code> 个整天，余下 <code>4</code> 小时。"
       ],
       testLabels: [
-        "100 小时 -> 4 天 4 小时"
+        "100 小时拆分为整天数与剩余小时"
       ]
     }
   },
@@ -281,8 +281,8 @@ export const ZH_CH1 = {
         "用 f-string 的格式说明符可以准确控制输出的小数位数。"
       ],
       testLabels: [
-        "145 km 用时 2 h -> 72.50 km/h",
-        "100 km 用时 3 h -> 33.33 km/h"
+        "145 km 用时 2 小时",
+        "100 km 用时 3 小时"
       ]
     }
   },

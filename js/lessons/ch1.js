@@ -61,9 +61,9 @@ export const CH1_LESSONS = [
       specs: [
         "Line 1: print <code>Python is ready.</code>",
         "Line 2: print <code>Seconds in an hour:</code>",
-        "Line 3: compute and print <code>60 * 60</code> (which prints <code>3600</code>)."
+        "Line 3: compute and print <code>60 * 60</code>."
       ],
-      examples: [{ input: null, output: "Python is ready.\nSeconds in an hour:\n3600" }],
+      examples: [],
       usesInput: false,
       defaultSampleInputs: [],
       tests: [
@@ -89,7 +89,7 @@ export const CH1_LESSONS = [
       specs: [
         "Print exactly: <code>Einstein said, \"Keep it simple.\"</code>"
       ],
-      examples: [{ input: null, output: "Einstein said, \"Keep it simple.\"" }],
+      examples: [],
       usesInput: false,
       defaultSampleInputs: [],
       tests: [
@@ -177,12 +177,12 @@ export const CH1_LESSONS = [
         "Set <code>g = 9.8</code> and <code>t = 2</code>. Compute <code>d = 0.5 * g * t * t</code> and print <code>d</code>.",
         "Reassign <code>t = 4</code>, recompute <code>d = 0.5 * g * t * t</code>, and print the new <code>d</code>."
       ],
-      examples: [{ input: null, output: "19.6\n78.4" }],
+      examples: [],
       usesInput: false,
       defaultSampleInputs: [],
       tests: [
         {
-          label: "Free-fall at t=2 (19.6 m) and t=4 (78.4 m)",
+          label: "Free-fall distance at t=2 and t=4",
           expected: "19.6\n78.4",
           expectedVars: { g: 9.8, t: 4, d: 78.4 }
         }
@@ -207,7 +207,7 @@ export const CH1_LESSONS = [
         "Swap them using <code>first, second = second, first</code> (or a temporary variable).",
         "Print <code>first</code> then <code>second</code> on two lines."
       ],
-      examples: [{ input: null, output: "Mars\nEarth" }],
+      examples: [],
       usesInput: false,
       defaultSampleInputs: [],
       tests: [
@@ -295,12 +295,12 @@ export const CH1_LESSONS = [
         "Compute <code>hours = total_minutes // 60</code> and <code>minutes = total_minutes % 60</code>.",
         "Print <code>hours</code> on line 1 and <code>minutes</code> on line 2."
       ],
-      examples: [{ input: null, output: "3\n15" }],
+      examples: [],
       usesInput: false,
       defaultSampleInputs: [],
       tests: [
         {
-          label: "195 minutes -> 3 hours, 15 minutes",
+          label: "195 minutes split into whole hours and leftover minutes",
           expected: "3\n15",
           expectedVars: { hours: 3, minutes: 15 }
         }
@@ -327,11 +327,11 @@ export const CH1_LESSONS = [
         "Set <code>total_hours = 100</code>.",
         "Compute <code>days</code> and <code>hours</code> with <code>//</code> and <code>%</code>, then print both."
       ],
-      examples: [{ input: null, output: "4\n4" }],
+      examples: [],
       usesInput: false,
       defaultSampleInputs: [],
       tests: [
-        { label: "100 hours -> 4 days, 4 hours", expected: "4\n4", expectedVars: { days: 4, hours: 4 } }
+        { label: "100 hours split into full days and leftover hours", expected: "4\n4", expectedVars: { days: 4, hours: 4 } }
       ],
       astConstraints: [
         { kind: "require_op", op: "FloorDiv", message: "Use // to compute full days." },
@@ -396,8 +396,7 @@ export const CH1_LESSONS = [
         "Print the share rounded to 2 decimal places with <code>round(share, 2)</code>."
       ],
       examples: [
-        { input: "80\n15\n4", output: "23.0" },
-        { input: "62.40\n15\n3", output: "23.92" }
+        { input: "100\n20\n4", output: "30.0" }
       ],
       usesInput: true,
       defaultSampleInputs: ["80", "15", "4"],
@@ -426,8 +425,7 @@ export const CH1_LESSONS = [
         "Divide by <code>299792.458</code> and print the result rounded to 2 decimal places."
       ],
       examples: [
-        { input: "384400", output: "1.28" },
-        { input: "149597870.7", output: "499.0" }
+        { kind: "format", output: "<seconds (rounded to 2 decimals)>" }
       ],
       usesInput: true,
       defaultSampleInputs: ["384400"],
@@ -487,8 +485,7 @@ export const CH1_LESSONS = [
         "Print exactly: <code>&lt;qty&gt; x &lt;item&gt; = $&lt;total&gt;</code> with 2 decimal places."
       ],
       examples: [
-        { input: "Espresso\n4.5\n3", output: "3 x Espresso = $13.50" },
-        { input: "Notebook\n12\n2", output: "2 x Notebook = $24.00" }
+        { input: "Tea\n2.5\n4", output: "4 x Tea = $10.00" }
       ],
       usesInput: true,
       defaultSampleInputs: ["Espresso", "4.5", "3"],
@@ -519,13 +516,13 @@ export const CH1_LESSONS = [
         "Print exactly: <code>Average speed: &lt;speed&gt; km/h</code> (2 decimal places)."
       ],
       examples: [
-        { input: "145\n2", output: "Average speed: 72.50 km/h" }
+        { input: "120\n2", output: "Average speed: 60.00 km/h" }
       ],
       usesInput: true,
       defaultSampleInputs: ["145", "2"],
       tests: [
-        { label: "145 km in 2 h -> 72.50 km/h", inputs: ["145", "2"], expected: "Average speed: 72.50 km/h" },
-        { label: "100 km in 3 h -> 33.33 km/h", inputs: ["100", "3"], expected: "Average speed: 33.33 km/h" }
+        { label: "145 km in 2 hours", inputs: ["145", "2"], expected: "Average speed: 72.50 km/h" },
+        { label: "100 km in 3 hours", inputs: ["100", "3"], expected: "Average speed: 33.33 km/h" }
       ],
       astConstraints: [
         { kind: "require_node", node: "JoinedStr", message: "Use an f-string to format the speed." }
@@ -572,8 +569,8 @@ export const CH1_LESSONS = [
       ],
       examples: [
         {
-          input: "Mars\n225\n12.5",
-          output: "Mission: Mars\nDistance: 225.0 million km\nCruise time: 208 days, 8 hours\nSignal delay: 12.51 min"
+          kind: "format",
+          output: "Mission: <target>\nDistance: <million_km (1 decimal)> million km\nCruise time: <days> days, <hours> hours\nSignal delay: <minutes (2 decimals)> min"
         }
       ],
       usesInput: true,
@@ -637,8 +634,8 @@ export const CH1_LESSONS = [
       ],
       examples: [
         {
-          input: "5",
-          output: "Area: 78.54\nCircumference: 31.42"
+          kind: "format",
+          output: "Area: <value (2 decimals)>\nCircumference: <value (2 decimals)>"
         }
       ],
       tests: [
@@ -692,8 +689,8 @@ export const CH1_LESSONS = [
       ],
       examples: [
         {
-          input: "3725",
-          output: "1 h 2 min 5 s"
+          kind: "format",
+          output: "<hours> h <minutes> min <seconds> s"
         }
       ],
       tests: [

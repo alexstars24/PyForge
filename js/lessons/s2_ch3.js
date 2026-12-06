@@ -357,7 +357,7 @@ export const S2_CH3_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "gravity_force(5.972e24, 1.0, 6.371e6)", output: "~9.82 (N)" }
+        { kind: "contract", input: "gravity_force(m1, m2, r)", output: "float (force in N; raises ValueError if m1, m2, or r <= 0)" }
       ],
       tests: [
         {

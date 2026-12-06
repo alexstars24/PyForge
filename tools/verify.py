@@ -226,6 +226,14 @@ def main():
                 continue
             n_tasks += 1
             n_tests += len(task["tests"])
+            for ex_i, ex in enumerate(task.get("examples") or []):
+                ex_kind = ex.get("kind")
+                if ex_kind not in (None, "format", "contract"):
+                    problems.append(f"{lid} {kind} example #{ex_i}: invalid kind {ex_kind!r}")
+                if ex.get("input") is None and ex_kind != "format":
+                    problems.append(
+                        f"{lid} {kind} example #{ex_i}: fixed-input example must either be omitted or use kind='format' (no answer spoiler)"
+                    )
             spec = {"tests": task["tests"], "astConstraints": task.get("astConstraints", [])}
             res = json.loads(check(task["solution"]["code"], json.dumps(spec)))
             if not res["allPassed"]:

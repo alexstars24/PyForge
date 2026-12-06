@@ -62,7 +62,7 @@ export const S2_CH2_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Readings: 4\nAverage: 26.00 C" }
+        { kind: "format", output: "Readings: <count>\nAverage: <value (2 decimals)> C" }
       ],
       tests: [
         {
@@ -103,7 +103,7 @@ export const S2_CH2_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Brightest: Sirius (-1.46)" }
+        { kind: "format", output: "Brightest: <name> (<magnitude>)" }
       ],
       tests: [
         {
@@ -189,7 +189,7 @@ export const S2_CH2_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Saved 3 values\n(clean.txt contains 12.5, 0.0, 18.2 on separate lines)" }
+        { kind: "format", output: "Saved <count> values\n(clean.txt: kept values to 1 decimal, one per line)" }
       ],
       tests: [
         {
@@ -445,7 +445,7 @@ export const S2_CH2_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Exported 2 missions\n(active.csv contains header name,year plus active rows)" }
+        { kind: "format", output: "Exported <count> missions\n(active.csv: header name,year plus kept rows)" }
       ],
       tests: [
         {
@@ -491,7 +491,7 @@ export const S2_CH2_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "category_totals('expenses.csv')", output: "{'optics': 57.5, 'lab': 12.0}" }
+        { kind: "contract", input: "category_totals(filename)", output: "{<category: str>: <total: float>, ...}" }
       ],
       tests: [
         {
@@ -587,7 +587,7 @@ export const S2_CH2_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Active: 2\n(summary.json holds {\"active_count\": 2, \"missions\": [\"Voyager 1\", \"JWST\"]})" }
+        { kind: "format", output: "Active: <count>\n(summary.json: {\"active_count\": <int>, \"missions\": [<name>, ...]})" }
       ],
       tests: [
         {
@@ -848,8 +848,8 @@ export const S2_CH2_LESSONS = [
       defaultSampleInputs: [],
       examples: [
         {
-          input: null,
-          output: "1. Rigel: -6.98\n2. Polaris: -3.64\n3. Vega: 0.60\n4. Sirius: 1.43\n5. Proxima Centauri: 15.56\nBrighter than the Sun: 4"
+          kind: "format",
+          output: "1. <name>: <M (2 decimals)>\n...\nBrighter than the Sun: <count>"
         }
       ],
       tests: [
@@ -920,7 +920,7 @@ export const S2_CH2_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "summarize_log('obs.log', 'totals.json')", output: "{'M31': 180, 'M42': 60} (and saved to totals.json)" }
+        { kind: "contract", input: "summarize_log(log_path, json_path)", output: "{<target: str>: <total_seconds: int>, ...}\n(also saved to json_path)" }
       ],
       tests: [
         {
@@ -970,7 +970,7 @@ export const S2_CH2_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "merge_catalogs('a.csv', 'b.csv', 'merged.csv')", output: "3 (merged.csv sorted by id)" }
+        { kind: "contract", input: "merge_catalogs(file_a, file_b, out_csv)", output: "<merged_row_count: int>\n(out_csv sorted by id)" }
       ],
       tests: [
         {

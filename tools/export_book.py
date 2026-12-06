@@ -92,19 +92,32 @@ def render_task(label, task, include_solutions):
         out.append("**Starter code**")
         out.append("```python\n" + task["starterCode"].rstrip("\n") + "\n```\n")
     if task.get("examples"):
-        out.append("**Examples**")
+        out.append("**Format & Examples**")
         for ex in task["examples"]:
+            ex_kind = ex.get("kind")
             inp = ex.get("input")
             exp = str(ex.get("output", ""))
-            if inp and "\n" not in str(inp) and "\n" not in exp:
-                out.append(f"- Input: `{inp}` -> Output: `{exp}`")
+            if ex_kind == "format":
+                if "\n" not in exp:
+                    out.append(f"- Output format: `{exp}`")
+                else:
+                    out.append("- Output format:")
+                    out.append("```text\n" + exp.rstrip("\n") + "\n```")
+            elif ex_kind == "contract":
+                if "\n" not in str(inp or "") and "\n" not in exp:
+                    out.append(f"- Call: `{inp}` -> Return format: `{exp}`")
+                else:
+                    out.append(f"- Call: `{inp}`")
+                    out.append("```text\n" + exp.rstrip("\n") + "\n```")
+            elif inp and "\n" not in str(inp) and "\n" not in exp:
+                out.append(f"- Sample input: `{inp}` -> Sample output: `{exp}`")
             elif not inp and "\n" not in exp:
-                out.append(f"- Output: `{exp}`")
+                out.append(f"- Output format: `{exp}`")
             else:
                 if inp:
-                    out.append("- Input:")
+                    out.append("- Sample input:")
                     out.append("```text\n" + str(inp).rstrip("\n") + "\n```")
-                out.append("- Output:")
+                out.append("- Sample output:")
                 out.append("```text\n" + exp.rstrip("\n") + "\n```")
         out.append("")
     if task.get("hints"):

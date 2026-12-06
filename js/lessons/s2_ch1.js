@@ -78,9 +78,7 @@ export const S2_CH1_LESSONS = [
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
-      examples: [
-        { input: null, output: "[23.0, 54.5, 86.0, 64.4, 9.5]\n[30.0, 18.0]" }
-      ],
+      examples: [],
       tests: [
         {
           label: "Converted and filtered lists",
@@ -116,9 +114,7 @@ export const S2_CH1_LESSONS = [
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
-      examples: [
-        { input: null, output: "['MARS', 'VENUS', 'EARTH']" }
-      ],
+      examples: [],
       tests: [
         {
           label: "Filtered and upper-cased",
@@ -204,7 +200,7 @@ export const S2_CH1_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Mercury: 0.24 yr\nVenus: 0.61 yr\nEarth: 1.00 yr\nMars: 1.87 yr" }
+        { kind: "format", output: "<planet>: <T (2 decimals)> yr\n(one line per planet)" }
       ],
       tests: [
         {
@@ -237,7 +233,7 @@ export const S2_CH1_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "1. Lin\n2. Ada\n3. Kai\n4. Noor" }
+        { kind: "format", output: "1. <name>\n2. <name>\n..." }
       ],
       tests: [
         { label: "Numbered from 1", expected: "1. Lin\n2. Ada\n3. Kai\n4. Noor" }
@@ -334,7 +330,7 @@ export const S2_CH1_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: null, output: "Proxima Centauri: 4.24 ly\nAlpha Centauri: 4.37 ly\nBarnard's Star: 5.96 ly" }
+        { kind: "format", output: "<name>: <distance> ly\n(3 lines, closest to farthest)" }
       ],
       tests: [
         {
@@ -367,9 +363,7 @@ export const S2_CH1_LESSONS = [
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
-      examples: [
-        { input: null, output: "asteroid\n['asteroid', 'comet', 'moon', 'sun']" }
-      ],
+      examples: [],
       tests: [
         { label: "Longest word and sorted list", expected: "asteroid\n['asteroid', 'comet', 'moon', 'sun']" }
       ],

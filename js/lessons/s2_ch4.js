@@ -86,7 +86,7 @@ export const S2_CH4_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "planet_summary('Earth', 5.972e24, 6.371e6, 1.0)", output: "'Earth: v_esc=11.19 km/s, T=1.00 yr'" }
+        { kind: "contract", input: "planet_summary(name, mass_kg, radius_m, a_au)", output: "'<name>: v_esc=<2 decimals> km/s, T=<2 decimals> yr'" }
       ],
       tests: [
         {
@@ -192,7 +192,7 @@ export const S2_CH4_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "Run directly  |  Import as module", output: "25 C = 298.15 K  |  (no stdout)" }
+        { kind: "format", output: "Run directly: 25 C = <K (2 decimals)> K\nImport as module: (no stdout)" }
       ],
       tests: [
         {
@@ -675,7 +675,7 @@ export const S2_CH4_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "report_line('Lab', [10, 14, 16])", output: "'Lab: mean=13.33, spread=6.00'" }
+        { kind: "contract", input: "report_line(label, values)", output: "'<label>: mean=<2 decimals>, spread=<2 decimals>'" }
       ],
       tests: [
         {
