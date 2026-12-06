@@ -1364,7 +1364,10 @@ class PyForgeApp {
       const explain = (task.solution.explain || []).map((li) => `<li>${li}</li>`).join("");
       boxesHtml += `
         <div class="hint-box">
-          <div class="hint-box-label">${escapeHtml(u.solutionLabel)}</div>
+          <div class="hint-box-header">
+            <div class="hint-box-label">${escapeHtml(u.solutionLabel)}</div>
+            <button type="button" class="hint-collapse-btn" id="btn-collapse-solution">${escapeHtml(u.collapseBtn)}</button>
+          </div>
           <pre>${escapeHtml(task.solution.code)}</pre>
           ${explain ? `<ul class="solution-explain">${explain}</ul>` : ""}
         </div>`;
@@ -1372,17 +1375,22 @@ class PyForgeApp {
 
     const nextHintBtn =
       shownCount < totalHints
-        ? `<button class="hint-btn" id="btn-next-hint">${escapeHtml(shownCount === 0 ? u.showHint : u.nextHint(shownCount, totalHints))}</button>`
+        ? `<button type="button" class="hint-btn" id="btn-next-hint">${escapeHtml(shownCount === 0 ? u.showHint : u.nextHint(shownCount, totalHints))}</button>`
         : "";
 
-    const solBtn = !showSol
-      ? `<button class="hint-btn subtle" id="btn-show-solution">${escapeHtml(u.showSolution)}</button>`
+    const hideHintsBtn =
+      shownCount > 0
+        ? `<button type="button" class="hint-btn${shownCount < totalHints ? " subtle" : ""}" id="btn-hide-hints">${escapeHtml(u.hideHints(shownCount))}</button>`
+        : "";
+
+    const solBtn = task.solution
+      ? `<button type="button" class="hint-btn subtle" id="btn-toggle-solution">${escapeHtml(showSol ? u.hideSolution : u.showSolution)}</button>`
       : "";
 
     return `
       <div class="hint-area">
         ${boxesHtml ? `<div class="revealed-hints">${boxesHtml}</div>` : ""}
-        <div class="hint-actions">${nextHintBtn}${solBtn}</div>
+        <div class="hint-actions">${nextHintBtn}${hideHintsBtn}${solBtn}</div>
       </div>`;
   }
 
@@ -1613,9 +1621,21 @@ class PyForgeApp {
       this.renderLessonPane();
     });
 
-    document.getElementById("btn-show-solution")?.addEventListener("click", () => {
+    document.getElementById("btn-hide-hints")?.addEventListener("click", () => {
       const key = `${lesson.id}:${this.taskMode}`;
-      this.solutionOpen[key] = true;
+      this.hintLevel[key] = 0;
+      this.renderLessonPane();
+    });
+
+    document.getElementById("btn-toggle-solution")?.addEventListener("click", () => {
+      const key = `${lesson.id}:${this.taskMode}`;
+      this.solutionOpen[key] = !this.solutionOpen[key];
+      this.renderLessonPane();
+    });
+
+    document.getElementById("btn-collapse-solution")?.addEventListener("click", () => {
+      const key = `${lesson.id}:${this.taskMode}`;
+      this.solutionOpen[key] = false;
       this.renderLessonPane();
     });
 
