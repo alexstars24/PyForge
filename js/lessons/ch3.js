@@ -192,7 +192,7 @@ export const CH3_LESSONS = [
     chapterId: "ch3",
     number: "3.3",
     title: "for Loops & range()",
-    pin: "<code>for x in iterable:</code> · <code>range(start, stop, step)</code>",
+    pin: "<code>for x in sequence:</code> · <code>range(start, stop, step)</code>",
     body: [
       {
         type: "p",
@@ -227,7 +227,7 @@ export const CH3_LESSONS = [
       },
       {
         type: "p",
-        html: "A <code>for</code> loop also works directly on a string, handing you one character per pass:"
+        html: "A <code>for</code> loop also steps directly through a string, handing you one character per pass. When you only want to repeat an action <code>n</code> times without using the counter variable, Python programmers conventionally name it <code>_</code> (<code>for _ in range(3):</code>):"
       },
       {
         type: "code",

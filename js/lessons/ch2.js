@@ -36,7 +36,7 @@ export const CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "An <code>if</code> statement runs its block only when the condition is <code>True</code>; an optional <code>else</code> block runs when it is <code>False</code>. End both headers with a colon <code>:</code> and indent lines inside each branch by <strong>4 spaces</strong>."
+        html: "An <code>if</code> statement runs its <strong>block</strong> (a group of indented lines belonging together) only when the condition is <code>True</code>; an optional <code>else</code> block runs when it is <code>False</code>. End both headers with a colon <code>:</code> and indent lines inside each branch by <strong>4 spaces</strong>."
       },
       {
         type: "p",
@@ -170,13 +170,13 @@ export const CH2_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "Filter invalid scores first with <code>if score &lt; 0 or score &gt; 100:</code>.",
+        "Filter invalid scores first with two top branches: <code>if score &lt; 0:</code> and <code>elif score &gt; 100:</code>.",
         "Order thresholds downward: 90, 80, 70, 60, then <code>else</code> for F."
       ],
       solution: {
-        code: "score = int(input())\n\nif score < 0 or score > 100:\n    print(\"Invalid\")\nelif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelif score >= 60:\n    print(\"D\")\nelse:\n    print(\"F\")",
+        code: "score = int(input())\n\nif score < 0:\n    print(\"Invalid\")\nelif score > 100:\n    print(\"Invalid\")\nelif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelif score >= 60:\n    print(\"D\")\nelse:\n    print(\"F\")",
         explain: [
-          "Checking out-of-range scores first keeps 105 from matching <code>&gt;= 90</code>."
+          "Checking out-of-range scores first keeps 105 from matching <code>&gt;= 90</code> (in Lesson 2.3 you will combine those two checks with <code>or</code>)."
         ]
       }
     },
@@ -327,7 +327,7 @@ export const CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>What is truthiness?</strong> You do not always need <code>==</code> inside an <code>if</code>. Python treats empty or zero values — <code>False</code>, <code>None</code>, <code>0</code>, <code>0.0</code>, <code>\"\"</code>, <code>[]</code>, <code>{}</code> — as <code>False</code> (<strong>falsy</strong>), and every non-empty string (even <code>\"no\"</code> or <code>\"0\"</code>) as <code>True</code> (<strong>truthy</strong>). That is why <code>if not cmd:</code> cleanly tests for an empty string."
+        html: "<strong>What is truthiness?</strong> You do not always need <code>==</code> inside an <code>if</code>. Python treats empty or zero values — <code>False</code>, <code>0</code>, <code>0.0</code>, empty text <code>\"\"</code>, <code>None</code> (\"no value\", covered in Ch 3), and empty collections (<code>[]</code>, <code>{}</code>, covered in Ch 5–6) — as <code>False</code> (<strong>falsy</strong>), and every non-empty string (even <code>\"no\"</code> or <code>\"0\"</code>) as <code>True</code> (<strong>truthy</strong>). That is why <code>if not cmd:</code> tests cleanly for an empty string."
       },
       { type: "break" },
       {
@@ -395,7 +395,7 @@ export const CH2_LESSONS = [
       ],
       astConstraints: [],
       hints: [
-        "<code>.endswith()</code> accepts a tuple of suffixes: <code>(\".py\", \".txt\")</code>."
+        "<code>.endswith()</code> accepts a parenthesized group of suffixes: <code>(\".py\", \".txt\")</code>."
       ],
       solution: {
         code: "name = input().strip().lower()\nif name.endswith((\".py\", \".txt\")):\n    print(\"Text file\")\nelse:\n    print(\"Other\")",
@@ -468,7 +468,7 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "You do not have to build everything from scratch. Python ships with a built-in library of ready-made toolboxes called <strong>modules</strong>. Writing <code>import random</code> loads the <code>random</code> module so you can pick a random item with <code>random.choice(...)</code>:"
+        html: "You do not have to build everything from scratch. Python ships with built-in <strong>modules</strong> of ready-made tools. Writing <code>import random</code> loads the <code>random</code> module so <code>random.choice([...])</code> picks one random item from a <strong>list</strong> in square brackets (explored fully in Chapter 5):"
       },
       {
         type: "code",

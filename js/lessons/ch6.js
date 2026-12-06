@@ -46,7 +46,7 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "A <strong>dictionary</strong> (<code>dict</code>) pairs each <strong>key</strong> directly with a <strong>value</strong> in insertion order: <code>masses = {\"Earth\": 1.0, \"Mars\": 0.107}</code>. Under the hood, Python computes a numeric fingerprint (a <strong>hash</strong>) from the key to jump straight to its slot — which is why keys must be <strong>hashable</strong> (like <code>str</code>, <code>int</code>, or a <code>tuple</code> of immutables, never a mutable <code>list</code>)."
+        html: "A <strong>dictionary</strong> (<code>dict</code>) pairs each <strong>key</strong> with a <strong>value</strong> in insertion order: <code>masses = {\"Earth\": 1.0, \"Mars\": 0.107}</code>. Python computes a numeric fingerprint (a <strong>hash</strong>) from the key to jump straight to its memory slot. Because a changeable key would change its fingerprint after insertion, keys must be immutable (<strong>hashable</strong>: <code>str</code>, <code>int</code>, or fixed tuples from 6.3, never a mutable <code>list</code>)."
       },
       {
         type: "code",
@@ -327,7 +327,7 @@ export const CH6_LESSONS = [
           ["A | B", "Union (in A or B)", "{1, 2, 3, 4}"],
           ["A & B", "Intersection (in both)", "{2, 3}"],
           ["A - B", "Difference (in A, not B)", "{1}"],
-          ["A ^ B", "Symmetric difference", "{1, 4}"]
+          ["A ^ B", "Symmetric difference (in A or B, not both)", "{1, 4}"]
         ]
       },
       { type: "break" },
@@ -408,7 +408,7 @@ export const CH6_LESSONS = [
       },
       {
         type: "p",
-        html: "Python's built-in <code>itertools.permutations</code> generates every ordering of 4 cards in one line (and <code>set(permutations(nums))</code> skips duplicate orderings when two cards match):"
+        html: "<code>from module import name</code> loads one specific tool directly so you can call it without typing the module prefix. Here, <code>from itertools import permutations</code> generates every ordering of 4 cards (and <code>set(permutations(nums))</code> drops duplicate orderings when two cards match):"
       },
       {
         type: "code",

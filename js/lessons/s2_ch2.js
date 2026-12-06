@@ -10,11 +10,11 @@ export const S2_CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>What actually happens when Python opens a file?</strong> Files on disk store raw bytes (0–255 numbers). Calling <code>open(\"planets.txt\", encoding=\"utf-8\")</code> asks the operating system for a <strong>file handle</strong>—an object holding a moving <strong>read cursor</strong> starting at byte 0 and decoding those bytes into text using UTF-8 (the standard mapping between bytes and text characters)."
+        html: "<strong>What happens when Python opens a file?</strong> Files on disk store raw <strong>bytes</strong> (integers 0–255). Calling <code>open(\"planets.txt\", encoding=\"utf-8\")</code> asks your <strong>operating system</strong> (macOS/Windows/Linux) for a <strong>file handle</strong>—an object holding a moving <strong>read cursor</strong> starting at byte 0 that decodes bytes into text using UTF-8 (the standard byte-to-character mapping)."
       },
       {
         type: "p",
-        html: "Wrapping <code>open(...)</code> inside a <strong><code>with</code> block</strong> (a context manager) guarantees Python closes the OS handle the instant the indented block finishes—even if an error crashes halfway through:"
+        html: "Wrapping <code>open(...)</code> in a <strong><code>with</code> block</strong> guarantees Python closes that OS handle as soon as the indented block ends, even if an error crashes halfway through:"
       },
       {
         type: "code",
@@ -24,7 +24,7 @@ export const S2_CH2_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>How the file cursor explains every file method:</strong> Reading from <code>f</code> advances the cursor forward through the file, just like a generator. Calling <code>f.readline()</code> reads up to the first newline <code>\\n</code> and leaves the cursor at the start of line 2. A <code>for line in f:</code> loop then streams the remaining lines one at a time without loading a gigabyte file all into RAM."
+        html: "<strong>How the file cursor explains every file method:</strong> Lines in a text file end with an invisible line-break character written <strong><code>\\n</code></strong> (a <em>newline</em>, just as <code>\\t</code> writes a tab). Calling <code>f.readline()</code> reads up to the first <code>\\n</code> and leaves the cursor at line 2; <code>for line in f:</code> then streams remaining lines one at a time without loading a huge file into RAM."
       },
       {
         type: "p",
@@ -299,7 +299,7 @@ export const S2_CH2_LESSONS = [
       {
         type: "predict",
         question: "What does this print?",
-        code: "import csv, io\nraw = \"item,qty\\nbolts,12\\n\"\nrow = next(csv.DictReader(io.StringIO(raw)))\nprint(type(row[\"qty\"]).__name__, row[\"qty\"] == 12)",
+        code: "import csv\nlines = [\"item,qty\", \"bolts,12\"]\nrow = next(csv.DictReader(lines))\nprint(type(row[\"qty\"]).__name__, row[\"qty\"] == 12)",
         options: ["str False", "int True", "str True", "Error"],
         correctIndex: 0,
         explanation: "CSV stores plain text with no type tags, so <code>csv.DictReader</code> always returns strings. Convert with <code>int(row[\"qty\"])</code> or <code>float(...)</code> before comparing numerically."
@@ -551,16 +551,16 @@ export const S2_CH2_LESSONS = [
       },
       {
         type: "p",
-        html: "Always prefix regex strings with <code>r\"...\"</code> (a <strong>raw string</strong>) so backslashes like <code>\\d</code> pass straight to <code>re</code> instead of being treated as Python escapes:"
+        html: "Always prefix regex strings with <code>r\"...\"</code> (a <strong>raw string</strong>) so backslashes like <code>\\d</code> pass straight to <code>re</code> instead of acting as Python escape sequences like <code>\\n</code>:"
       },
       {
         type: "table",
         headers: ["Token", "Matches", "Example"],
         rows: [
           ["\\d  /  \\w  /  \\s", "Digit / word char / whitespace", "r\"\\d+\" matches 42"],
+          ["[A-Z]  /  [0-9]", "Any one char in a range or set", "r\"[A-Z]\\d+\" matches A7"],
           ["+  /  *  /  ?", "1+ times / 0+ times / optional (0 or 1)", "r\"-?\\d+\" matches -7 or 7"],
-          ["{n}", "Exact repeat count", "r\"\\d{4}\" matches 2028"],
-          ["\\.  /  (...)", "Literal dot / capture group", "r\"id=(\\d+)\" captures digits"]
+          ["{n}  /  \\.  /  (...)", "Exact repeat / literal dot / capture group", "r\"id=(\\d{4})\" captures 2028"]
         ]
       },
       { type: "break" },
@@ -700,7 +700,7 @@ export const S2_CH2_LESSONS = [
       },
       {
         type: "p",
-        html: "To compare stars fairly, the <strong>absolute magnitude</strong> <code>M</code> gives the magnitude a star would have at 10 parsecs: <code>M = m - 5 * log10(d / 10)</code>, with <code>d</code> in parsecs. The Sun's absolute magnitude is about 4.83."
+        html: "To compare stars fairly, the <strong>absolute magnitude</strong> <code>M</code> gives the magnitude a star would have at 10 <strong>parsecs</strong> (1 parsec ≈ 3.26 light-years): <code>M = m - 5 * math.log10(d / 10)</code>, where <code>math.log10</code> is the base-10 logarithm. The Sun's absolute magnitude is about 4.83."
       },
       {
         type: "code",

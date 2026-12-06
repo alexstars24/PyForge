@@ -14,11 +14,11 @@ export const S2_CH4_LESSONS = [
       },
       {
         type: "p",
-        html: "When Python executes <code>import units</code>, it does three things in order: (1) searches the list of directories in <code>sys.path</code> (starting with your script's folder, then the standard library, then installed third-party packages), (2) runs <code>units.py</code> top-to-bottom <em>once</em> and caches the module object inside <code>sys.modules</code>, and (3) binds the name <code>units</code> in your file:"
+        html: "When Python executes <code>import units</code>, it does three steps: (1) searches the folders in <code>sys.path</code> (your script's folder, then Python's built-in <strong>standard library</strong> like <code>math</code>/<code>csv</code>, then separately installed <strong>third-party packages</strong> like <code>numpy</code>), (2) runs <code>units.py</code> top-to-bottom <em>once</em> and caches it in <code>sys.modules</code>, and (3) binds <code>units</code> in your file:"
       },
       {
         type: "code",
-        code: "import units\n\nprint(\"1 AU in km:\", units.au_to_km(1.0))\nprint(\"Light-year in AU:\", round(units.LY_IN_AU, 1))\nprint(\"Cached in sys.modules:\", \"units\" in __import__(\"sys\").modules)",
+        code: "import sys\nimport units\n\nprint(\"1 AU in km:\", units.au_to_km(1.0))\nprint(\"Light-year in AU:\", round(units.LY_IN_AU, 1))\nprint(\"Cached in sys.modules:\", \"units\" in sys.modules)",
         files: {
           "units.py": "AU_KM = 149_597_870.7\nLY_IN_AU = 63_241.077\n\ndef au_to_km(au):\n    return au * AU_KM\n"
         }
@@ -142,7 +142,7 @@ export const S2_CH4_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why this pattern is so clean:</strong> Putting demo code or CLI entry points inside <code>if __name__ == \"__main__\":</code> lets a single <code>.py</code> file act as <em>both</em> a runnable command-line script and a quiet, reusable library that tests (like <code>pytest</code>) can import without triggering side effects."
+        html: "<strong>Why this pattern is so clean:</strong> Putting demo code or command-line (Terminal) entry points inside <code>if __name__ == \"__main__\":</code> lets a single <code>.py</code> file act as <em>both</em> a runnable script and a quiet, reusable library that tests (like <code>pytest</code>) can import without triggering side effects."
       },
       {
         type: "p",
@@ -219,11 +219,11 @@ export const S2_CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>How your Terminal finds commands (<code>$PATH</code>):</strong> When you type <code>python3 script.py</code> in macOS Terminal (zsh), the shell does not magically know where <code>python3</code> lives. It checks an environment variable called <strong><code>PATH</code></strong>—a colon-separated list of directories—from left to right, and executes the very first matching program it finds."
+        html: "<strong>What Terminal, shell, and <code>$PATH</code> are:</strong> Instead of clicking icons in Finder, the <strong>Terminal</strong> lets you control your computer by typing text commands; the program running those commands is the <strong>shell</strong> (<code>zsh</code> on macOS)."
       },
       {
         type: "p",
-        html: "Essential everyday shell commands: <code>pwd</code> (print current directory), <code>ls</code> (list files), <code>cd folder</code> (change directory), <code>which python3</code> (show which exact executable <code>PATH</code> found)."
+        html: "When you type <code>python3 script.py</code>, the shell checks an <strong>environment variable</strong> (a named shell setting) called <strong><code>PATH</code></strong>—a colon-separated list of folders—from left to right, and runs the first matching program file (<strong>executable</strong>) it finds. Everyday commands: <code>pwd</code> (current folder), <code>ls</code> (list files), <code>cd folder</code> (move into folder), <code>which python3</code> (show which executable <code>PATH</code> found)."
       },
       {
         type: "table",
@@ -232,26 +232,26 @@ export const S2_CH4_LESSONS = [
           ["python3 -m venv .venv", "Creates a self-contained folder .venv/ with its own python3 and site-packages/"],
           ["source .venv/bin/activate", "Prepends .venv/bin to the FRONT of $PATH so python3 and pip use .venv"],
           ["pip install numpy pytest", "Downloads packages from PyPI (Python's public package index) into the active environment"],
-          ["pip freeze > requirements.txt", "Records exact package versions so anyone can reproduce your environment"]
+          ["pip freeze > requirements.txt", "Writes exact installed versions into requirements.txt (> redirects output to a file)"]
         ]
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why virtual environments (<code>venv</code>) are essential:</strong> Without a <code>venv</code>, <code>pip install</code> dumps every package into one global folder. Soon Project A needs <code>numpy 1.26</code> while Project B needs <code>numpy 2.0</code>, and installing one breaks the other."
+        html: "<strong>Why virtual environments (<code>venv</code>) are essential:</strong> Without a <code>venv</code>, <code>pip install</code> puts every library into one global folder. Soon Project A needs <code>numpy 1.26</code> while Project B needs <code>numpy 2.0</code>, and installing one breaks the other."
       },
       {
         type: "p",
-        html: "A virtual environment is NOT a virtual machine—it is just an ordinary directory (<code>.venv/</code>) containing a lightweight shortcut (symlink) to your Python interpreter plus its own private <code>site-packages/</code> folder for installed libraries. Activating it simply puts <code>.venv/bin</code> first in <code>$PATH</code>! Watch how <code>$PATH</code> resolution works in Python:"
+        html: "A virtual environment is an ordinary directory (<code>.venv/</code>) containing a lightweight link (shortcut) to your Python interpreter plus its own private <code>site-packages/</code> folder for libraries. Activating it puts <code>.venv/bin</code> first in <code>$PATH</code>:"
       },
       {
         type: "code",
-        code: "# Simulating how zsh resolves `python3` using $PATH (left-to-right priority)\npath_dirs = [\".venv/bin\", \"/opt/homebrew/bin\", \"/usr/bin\"]\ninstalled = {\n    \".venv/bin\": {\"python3\", \"pip\"},\n    \"/opt/homebrew/bin\": {\"python3\", \"git\", \"node\"},\n    \"/usr/bin\": {\"python3\", \"ls\"},\n}\nfor cmd in [\"python3\", \"git\"]:\n    found = next((f\"{d}/{cmd}\" for d in path_dirs if cmd in installed[d]), None)\n    print(cmd, \"->\", found)"
+        code: "# Simulating how zsh resolves `python3` using $PATH (left-to-right priority)\npath_dirs = [\".venv/bin\", \"/opt/homebrew/bin\", \"/usr/bin\"]\ninstalled = {\n    \".venv/bin\": {\"python3\", \"pip\"},\n    \"/opt/homebrew/bin\": {\"python3\", \"git\", \"node\"},\n    \"/usr/bin\": {\"python3\", \"ls\"},\n}\nfor cmd in [\"python3\", \"git\"]:\n    # next(..., None) returns the first match or None if nothing matches\n    found = next((f\"{d}/{cmd}\" for d in path_dirs if cmd in installed[d]), None)\n    print(cmd, \"->\", found)"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Your local macOS Lab (try this in Terminal inside <code>my-projects/</code>):</strong><br>1. <code>mkdir -p my-projects/demo &amp;&amp; cd my-projects/demo</code><br>2. <code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate</code><br>3. <code>which python3</code> (confirm it points inside <code>.venv/bin/python3</code>!)<br>4. <code>pip install pytest &amp;&amp; pip freeze &gt; requirements.txt</code><br>5. Type <code>deactivate</code> when finished."
+        html: "<strong>Your local macOS Lab (in Terminal inside <code>my-projects/</code>; <code>&amp;&amp;</code> runs the next command only if the first succeeds, and <code>&gt;</code> saves output to a file):</strong><br>1. <code>mkdir -p my-projects/demo &amp;&amp; cd my-projects/demo</code><br>2. <code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate</code><br>3. <code>which python3</code> (confirm it points inside <code>.venv/bin/python3</code>)<br>4. <code>pip install pytest &amp;&amp; pip freeze &gt; requirements.txt</code><br>5. Type <code>deactivate</code> when finished."
       },
       {
         type: "predict",
@@ -396,7 +396,7 @@ export const S2_CH4_LESSONS = [
         "Put <code>except AssertionError:</code> BEFORE <code>except Exception:</code> (because <code>AssertionError</code> is a subclass of <code>Exception</code>!)."
       ],
       solution: {
-        code: "def run_suite(test_funcs):\n    report = {\"passed\": [], \"failed\": [], \"errors\": []}\n    for fn in test_funcs:\n        try:\n            fn()\n        except AssertionError:\n            report[\"failed\"].append(fn.__name__)\n        except Exception:\n            report[\"errors\"].append(fn.__name__)\n        else:\n            report[\"passed\"].append(fn.__name__)\n    return report",
+        code: "def run_suite(test_funcs):\n    report = {\"passed\": [], \"failed\": [], \"errors\": []}\n    for fn in test_funcs:\n        try:\n            fn()\n            report[\"passed\"].append(fn.__name__)\n        except AssertionError:\n            report[\"failed\"].append(fn.__name__)\n        except Exception:\n            report[\"errors\"].append(fn.__name__)\n    return report",
         explain: [
           "Catching <code>AssertionError</code> before general <code>Exception</code> distinguishes a failed test expectation from an unexpected runtime crash—the exact split real test runners report."
         ]

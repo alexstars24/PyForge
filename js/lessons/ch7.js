@@ -10,7 +10,7 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Every programmer hits errors — an error message is not a failure, it is Python handing you a diagnostic map. When a crash happens at runtime, Python prints a <strong>traceback</strong> listing which calls led up to the failing line."
+        html: "Every programmer hits errors — an error message is Python handing you a diagnostic map. When a crash happens at <strong>runtime</strong> (while your program is executing, after syntax checking passes), Python prints a <strong>traceback</strong> listing which calls led up to the failing line."
       },
       {
         type: "p",
@@ -174,12 +174,12 @@ export const CH7_LESSONS = [
       },
       {
         type: "p",
-        html: "A <strong>class</strong> is a blueprint that bundles an object's data (<strong>attributes</strong>) and the functions that manage it (<strong>methods</strong>) into one self-contained unit. Each object created from that blueprint is an <strong>instance</strong>."
+        html: "You have already used built-in types like <code>str</code> and <code>list</code>, each bundling data with methods. A <strong><code>class</code></strong> lets you define your own custom type bundling an object's data (<strong>attributes</strong>) and its functions (<strong>methods</strong>) in one unit; each value created from it is an <strong>instance</strong>."
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>What are <code>__init__</code> and <code>self</code>?</strong> When you call <code>Probe(\"Voyager\", 80)</code>, Python creates a fresh empty object and automatically runs <strong><code>__init__(self, ...)</code></strong> to set it up. <code>self</code> simply refers to <em>that specific object being created or used</em> — so <code>self.fuel = fuel</code> stores fuel on that probe rather than mixing it with other probes:"
+        html: "<strong>How <code>__init__</code> and <code>self</code> work:</strong> Calling <code>Probe(\"Voyager\", 80)</code> creates a new empty object and automatically runs <strong><code>__init__(self, ...)</code></strong> with that new object passed in as <code>self</code>. Likewise, every method receives its owning object as <code>self</code> automatically (<code>p1.burn(10)</code> passes <code>p1</code> as <code>self</code>), keeping each probe's data separate:"
       },
       {
         type: "code",

@@ -10,11 +10,11 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A computer cannot guess what you mean — it only follows exact, step-by-step instructions. A <strong>program</strong> is a list of those instructions written in a language the computer can run."
+        html: "A computer's processor only executes simple electronic operations on numbers. A <strong>programming language</strong> lets humans write exact, step-by-step instructions in structured text; a <strong>program</strong> is a list of those instructions."
       },
       {
         type: "p",
-        html: "<strong>Python</strong> is a general-purpose programming language designed to read clearly. People use it for everyday automation, websites, data analysis, scientific computing, AI, and building software tools. Click <strong>Run</strong> below to execute your first line:"
+        html: "<strong>Python</strong> is a general-purpose programming language whose <strong>interpreter</strong> reads your text and runs each instruction for you. People use it for automation, websites, data analysis, scientific computing, AI, and everyday tools. Click <strong>Run</strong> below:"
       },
       {
         type: "code",
@@ -23,7 +23,7 @@ export const CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "When you click <strong>Run</strong>, Python does two things in order. First, it scans your entire file to check its grammar (called <strong>syntax</strong>). If a line has a typo or missing quote, Python stops before running line 1."
+        html: "When you click <strong>Run</strong>, Python does two things in order. First, it scans your entire code to check its grammar (called <strong>syntax</strong>). If a line has a typo or missing quote, Python stops before running line 1."
       },
       {
         type: "p",
@@ -40,15 +40,15 @@ export const CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Your first instruction is <code>print(...)</code>, which displays a result in the <strong>Output</strong> panel. Quotes (<code>\"...\"</code> or <code>'...'</code>) tell Python to treat something as literal text; leaving quotes off tells Python to calculate it."
+        html: "<code>print(...)</code> is your first built-in command (a <strong>function</strong>): put the value you want to display inside the parentheses <code>(...)</code>, or separate multiple values with commas to print them with a space between them. Quotes (<code>\"...\"</code> or <code>'...'</code>) mark literal text; unquoted math is calculated first."
       },
       {
         type: "p",
-        html: "Any text after <code>#</code> is a <strong>comment</strong> — a note for human readers that Python completely ignores. Click <strong>Run</strong> below to see the difference between quoted text and a calculation:"
+        html: "Any text after <code>#</code> is a <strong>comment</strong> — a note for human readers that Python ignores completely. Click <strong>Run</strong> below:"
       },
       {
         type: "code",
-        code: "# Lines starting with # are ignored by Python\nprint(\"Hello, Python!\")\nprint(\"24 * 60\")      # quoted: prints literal characters\nprint(24 * 60)        # unquoted: calculates 1440"
+        code: "# Lines starting with # are ignored by Python\nprint(\"Hello, Python!\")\nprint(\"24 * 60 =\", 24 * 60)   # comma separates text and calculated result"
       }
     ],
     task: {
@@ -127,7 +127,7 @@ export const CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "So if <code>score</code> is <code>50</code>, running <code>score = score + 15</code> (or shorthand <code>score += 15</code>) computes <code>65</code> and moves the name <code>score</code> to <code>65</code>. Assignment runs once at that line — later changes to other variables do not automatically recalculate old ones."
+        html: "So if <code>score</code> is <code>50</code>, running <code>score = score + 15</code> computes <code>65</code> and moves the name <code>score</code> to <code>65</code>. Because updating a variable is so common, Python offers shorthand operators: <code>score += 15</code> means <code>score = score + 15</code> (likewise <code>-=</code>, <code>*=</code>, <code>/=</code>). Assignment runs once at that line — later changes do not retroactively recalculate older variables."
       },
       {
         type: "predict",
@@ -156,7 +156,7 @@ export const CH1_LESSONS = [
         headers: ["Type", "Examples", "Used for"],
         rows: [
           ["int", "0, 42, -7", "Whole numbers of any size (no decimal point)"],
-          ["float", "3.14, -0.5, 1e6", "Decimal or scientific-notation numbers"],
+          ["float", "3.14, -0.5, 1e6", "Decimals or scientific notation (1e6 = 1 × 10^6, 1e-3 = 0.001)"],
           ["str", "\"hello\", 'A-01'", "Text (sequences of characters in quotes)"],
           ["bool", "True, False", "Yes/no logic values (capital T and F)"]
         ]
@@ -244,7 +244,7 @@ export const CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Floor division pairs naturally with <strong>modulo</strong> (<code>%</code>), which gives the <em>leftover remainder</em>. Together, <code>135 // 60</code> gives <code>2</code> whole hours and <code>135 % 60</code> gives the <code>15</code> leftover minutes. Modulo is also how programs check if a number is even (<code>n % 2 == 0</code>)."
+        html: "Floor division pairs naturally with <strong>modulo</strong> (<code>%</code>), which gives the <em>leftover remainder</em>. Together, <code>135 // 60</code> gives <code>2</code> whole hours and <code>135 % 60</code> gives the <code>15</code> leftover minutes. Modulo is also how programs check divisibility: if <code>n % 2</code> gives <code>0</code>, then <code>n</code> is even."
       },
       {
         type: "table",
@@ -372,7 +372,7 @@ export const CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Convert whole-number text with <code>int(...)</code>, decimal text with <code>float(...)</code>, and numbers back to text with <code>str(...)</code>. Typically you convert right on the input line: <code>price = float(input())</code>."
+        html: "Convert whole-number text with <code>int(...)</code>, decimal text with <code>float(...)</code>, and numbers back to text with <code>str(...)</code>. Typically you convert right on the input line: <code>price = float(input())</code>. Use built-in <code>round(value, 2)</code> to round a number to 2 decimal places."
       },
       {
         type: "p",
@@ -471,7 +471,7 @@ export const CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Formatting only changes how the text looks — the underlying variable keeps full precision. Notice also why <code>0.1 + 0.2</code> shows tiny trailing noise: computers store decimals in binary, so formatting keeps displayed numbers clean."
+        html: "Formatting only changes how text looks — the underlying variable keeps full precision. Notice why <code>0.1 + 0.2</code> shows tiny trailing noise: computers store numbers in <strong>binary</strong> (base 2, using only 0s and 1s), where <code>0.1</code> repeats infinitely just as <code>1/3 = 0.333...</code> repeats in base 10. Formatting keeps displayed numbers clean."
       }
     ],
     task: {
@@ -560,7 +560,7 @@ export const CH1_LESSONS = [
       prompt: "Read mission parameters and print a clean four-line mission briefing.",
       specs: [
         "Read three inputs in order: <code>target</code> (str), <code>distance_mkm</code> (float, in million km), and <code>speed_kms</code> (float, in km/s).",
-        "Convert distance to km: <code>distance_km = distance_mkm * 1_000_000</code>.",
+        "Convert distance to km: <code>distance_km = distance_mkm * 1_000_000</code> (Python ignores underscores inside numbers so large values stay readable).",
         "Compute total travel hours as a whole integer: <code>total_hours = int((distance_km / speed_kms) // 3600)</code> (<code>int()</code> drops the <code>.0</code> because <code>//</code> on floats returns a float), then split into <code>days = total_hours // 24</code> and <code>hours = total_hours % 24</code>.",
         "Compute one-way radio delay in minutes: <code>signal_min = (distance_km / 299792.458) / 60</code>.",
         "Print exactly 4 lines: <code>Mission: &lt;target&gt;</code>, <code>Distance: &lt;distance_mkm:.1f&gt; million km</code>, <code>Cruise time: &lt;days&gt; days, &lt;hours&gt; hours</code>, and <code>Signal delay: &lt;signal_min:.2f&gt; min</code>."

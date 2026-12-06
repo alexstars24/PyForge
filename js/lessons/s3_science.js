@@ -14,7 +14,7 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "A NumPy <strong><code>ndarray</code></strong> trades away mixed types for speed: every element has the <em>exact same fixed data type</em> (<code>dtype</code>, usually 64-bit <code>float64</code>) packed side-by-side in one <strong>contiguous block of memory</strong>. Math operations like <code>0.5 * g * t ** 2</code> run inside compiled C loops (<strong>vectorization</strong>), bypassing Python loop overhead completely:"
+        html: "A NumPy <strong><code>ndarray</code></strong> trades away mixed types for speed: every element has the same fixed type (<code>dtype</code>, usually <code>float64</code>—64 binary digits ≈ 16 decimal digits) packed side-by-side in one <strong>contiguous block of memory</strong>. Operations like <code>0.5 * g * t ** 2</code> run in pre-compiled C code (translated directly into fast processor instructions) instead of Python loops (<strong>vectorization</strong>):"
       },
       {
         type: "code",
@@ -27,11 +27,11 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "When an operation combines arrays of different shapes—such as <code>a * b + 1</code> where <code>1</code> is a single scalar—NumPy uses <strong>broadcasting</strong>: it aligns dimensions from the right and treats any dimension of size 1 (or a scalar) as stretched to match, without allocating extra copies in memory:"
+        html: "When an operation combines arrays of different shapes—such as <code>a * b + 1</code> where <code>1</code> is a <strong>scalar</strong> (a single number)—NumPy uses <strong>broadcasting</strong>: it aligns dimensions from the right and treats any dimension of size 1 (or a scalar) as stretched to match, without copying memory:"
       },
       {
         type: "code",
-        code: "import numpy as np\n\na = np.array([1.0, 2.0, 3.0])\nb = np.array([10.0, 20.0, 30.0])\nprint(\"a * b + 1:\", a * b + 1)\nprint(\"mean:\", a.mean(), \"std:\", round(float(a.std()), 3), \"argmax:\", int(np.argmax(b)))"
+        code: "import numpy as np\n\na = np.array([1.0, 2.0, 3.0])\nb = np.array([10.0, 20.0, 30.0])\nprint(\"a * b + 1:\", a * b + 1)\n# .std() = standard deviation (spread around mean); argmax = index of largest value\nprint(\"mean:\", a.mean(), \"std:\", round(float(a.std()), 3), \"argmax:\", int(np.argmax(b)))"
       },
       { type: "break" },
       {
@@ -62,7 +62,7 @@ export const S3_SCIENCE_LESSONS = [
     ],
     task: {
       title: "Escape Velocities of Planets",
-      prompt: "Setting kinetic energy equal to gravitational binding energy (<code>0.5 * m * v² = G * M * m / R</code>) gives surface escape velocity <code>v_esc = sqrt(2 * G * M / R)</code>—the minimum launch speed needed to escape a planet's gravity without further thrust. Compute it for multiple worlds using NumPy vectorization.",
+      prompt: "Setting kinetic energy equal to gravitational binding energy (<code>0.5 * m * v² = G * M * m / R</code>, where <code>G</code> is Newton's gravitational constant) gives surface escape velocity <code>v_esc = sqrt(2 * G * M / R)</code>—the minimum launch speed needed to escape a planet's gravity without further thrust. Compute it for multiple worlds using NumPy vectorization.",
       specs: [
         "Define <code>escape_velocities(masses_kg, radii_m)</code> using <code>G = 6.6743e-11</code>.",
         "Convert inputs with <code>np.asarray(..., dtype=float)</code> and return a NumPy array of escape velocities in <strong>km/s</strong> (divide m/s by 1000).",
@@ -181,7 +181,7 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "In physics, balancing horizontal and vertical forces (<code>ΣF_x = 0</code>, <code>ΣF_y = 0</code>) produces a system of linear equations <code>Ax = b</code>. Always solve it with <code>np.linalg.solve(A, b)</code> rather than <code>inv(A) @ b</code>: Gaussian elimination inside <code>solve</code> is both faster and more numerically accurate:"
+        html: "In physics, balancing horizontal and vertical forces (<code>ΣF_x = 0</code>, <code>ΣF_y = 0</code>) produces a linear system <code>A @ x = b</code>, where each row of <code>A</code> holds one equation's coefficients. Always solve with <code>np.linalg.solve(A, b)</code> rather than <code>inv(A) @ b</code>: eliminating variables directly is faster and more numerically accurate:"
       },
       {
         type: "code",
@@ -262,9 +262,9 @@ export const S3_SCIENCE_LESSONS = [
       title: "Angle Between Two Vectors",
       prompt: "Write <code>angle_between_deg(u, v)</code> returning the angle in degrees between two non-zero vectors using <code>u @ v = |u| |v| cos θ</code>.",
       specs: [
-        "Define <code>angle_between_deg(u, v)</code> using <code>np.linalg.norm</code> and <code>@</code>.",
-        "Clamp the cosine to <code>[-1.0, 1.0]</code> with <code>np.clip</code> before <code>np.arccos</code> to prevent floating-point domain errors.",
-        "Return a Python <code>float</code> in degrees."
+        "Define <code>angle_between_deg(u, v)</code> using <code>np.linalg.norm(v)</code> (vector length <code>|v|</code>) and <code>@</code> (dot product).",
+        "Clamp the cosine to <code>[-1.0, 1.0]</code> with <code>np.clip(val, -1.0, 1.0)</code> before <code>np.arccos</code> (inverse cosine) to prevent floating-point domain errors.",
+        "Convert radians to degrees with <code>np.rad2deg</code> and return a Python <code>float</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -321,11 +321,11 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "Using methods on <code>ax</code> directly (the <strong>Object-Oriented API</strong>) instead of global <code>plt.plot()</code> makes it unambiguous which subplot you are editing as soon as a figure has more than one panel:"
+        html: "Calling methods directly on <code>ax</code> (the <strong>Object-Oriented interface</strong>) instead of global <code>plt.plot()</code> makes it unambiguous which subplot you are editing as soon as a figure has more than one panel:"
       },
       {
         type: "code",
-        code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nt = np.linspace(0, 10, 100)\ny = np.exp(-0.3 * t) * np.cos(2 * t)\n\nfig, ax = plt.subplots(figsize=(5.5, 3.0))\nax.plot(t, y, label=\"Damped oscillation\")\nax.set_xlabel(\"Time (s)\")\nax.set_ylabel(\"Displacement (m)\")\nax.set_title(\"Damped Harmonic Oscillator\")\nax.grid(True, alpha=0.3)\nax.legend()"
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nt = np.linspace(0, 10, 100)\ny = np.exp(-0.3 * t) * np.cos(2 * t)   # e^(-0.3t) shrinks the cosine amplitude\n\nfig, ax = plt.subplots(figsize=(5.5, 3.0))\nax.plot(t, y, label=\"Damped oscillation\")\nax.set_xlabel(\"Time (s)\")\nax.set_ylabel(\"Displacement (m)\")\nax.set_title(\"Damped Harmonic Oscillator\")\nax.grid(True, alpha=0.3)\nax.legend()"
       },
       { type: "break" },
       {
@@ -334,16 +334,16 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "code",
-        code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nt_lab = np.array([0, 2, 4, 6, 8])\nT_lab = np.array([82.0, 65.5, 53.0, 44.2, 37.8])\nt_smooth = np.linspace(0, 8, 100)\nT_model = 22.0 + 60.0 * np.exp(-0.165 * t_smooth)\n\nfig, ax = plt.subplots(figsize=(5.5, 3.0))\nax.errorbar(t_lab, T_lab, yerr=1.5, fmt=\"o\", capsize=3, label=\"Lab data\")\nax.plot(t_smooth, T_model, \"--\", label=\"Cooling model\")\nax.set_xlabel(\"Time (min)\"); ax.set_ylabel(\"Temperature (C)\")\nax.grid(True, alpha=0.3); ax.legend()"
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nt_lab = np.array([0, 2, 4, 6, 8])\nT_lab = np.array([82.0, 65.5, 53.0, 44.2, 37.8])\nt_smooth = np.linspace(0, 8, 100)\nT_model = 22.0 + 60.0 * np.exp(-0.165 * t_smooth)\n\nfig, ax = plt.subplots(figsize=(5.5, 3.0))\nax.errorbar(t_lab, T_lab, yerr=1.5, fmt=\"o\", capsize=3, label=\"Lab data\")\nax.plot(t_smooth, T_model, \"--\", label=\"Cooling model\")\nax.set_xlabel(\"Time (min)\")\nax.set_ylabel(\"Temperature (C)\")\nax.grid(True, alpha=0.3)\nax.legend()"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Multi-panel figures:</strong> Passing <code>plt.subplots(2, 1, sharex=True)</code> returns one <code>Figure</code> and a 2-element array of <code>Axes</code> objects—unpack them as <code>(ax1, ax2)</code>. Setting <code>sharex=True</code> locks both horizontal axes together so you can compare position above velocity, or a curve above its residuals:"
+        html: "<strong>Multi-panel figures:</strong> Passing <code>plt.subplots(2, 1, sharex=True)</code> returns one <code>Figure</code> and a 2-element array of <code>Axes</code> objects—unpack them as <code>(ax1, ax2)</code>. Setting <code>sharex=True</code> locks both horizontal axes together so you can compare position above velocity, or a curve above its <strong>residuals</strong> (the differences <code>y_measured - y_model</code>):"
       },
       {
         type: "code",
-        code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(0, 2 * np.pi, 80)\nfig, (ax1, ax2) = plt.subplots(2, 1, sharex=True, figsize=(5.2, 3.6))\nax1.plot(x, np.sin(x)); ax1.set_ylabel(\"sin(x)\"); ax1.grid(True, alpha=0.3)\nax2.plot(x, np.cos(x)); ax2.set_ylabel(\"cos(x)\"); ax2.set_xlabel(\"x (rad)\"); ax2.grid(True, alpha=0.3)"
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(0, 2 * np.pi, 80)\nfig, (ax1, ax2) = plt.subplots(2, 1, sharex=True, figsize=(5.2, 3.6))\nax1.plot(x, np.sin(x))\nax1.set_ylabel(\"sin(x)\")\nax1.grid(True, alpha=0.3)\nax2.plot(x, np.cos(x))\nax2.set_ylabel(\"cos(x)\")\nax2.set_xlabel(\"x (rad)\")\nax2.grid(True, alpha=0.3)"
       },
       { type: "break" },
       {
@@ -443,7 +443,7 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why integrate numerically?</strong> In calculus class, every integral has a neat antiderivative. In physics and astronomy, two everyday situations break that: (1) you only have <strong>sampled sensor readings</strong> (no formula at all), or (2) the formula has no elementary antiderivative, like the Gaussian bell curve <code>e^(-x^2)</code>."
+        html: "<strong>Why integrate numerically?</strong> A definite integral <code>∫ f(x) dx</code> measures the signed area under a curve. In real physics and astronomy, either you only have <strong>sampled sensor readings</strong> (no formula at all), or the formula has no elementary antiderivative, like the bell curve <code>e^(-x^2)</code>."
       },
       {
         type: "p",
@@ -579,7 +579,7 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>What nonlinear least squares actually optimizes:</strong> Given data points <code>(x_i, y_i)</code> and a physics model <code>f(x; p)</code> with unknown parameters <code>p</code>, <code>scipy.optimize.curve_fit</code> defines the total squared error <code>S(p) = Σ(y_i - f(x_i; p))²</code> and steps iteratively downhill from your starting guess <code>p0</code> until it reaches the minimum of <code>S(p)</code>."
+        html: "<strong>What nonlinear least squares optimizes:</strong> Given data <code>(x_i, y_i)</code> and a physics model <code>f(x; p)</code> with unknown parameters <code>p</code>, <code>scipy.optimize.curve_fit</code> sums the squared misses <code>S(p) = Σ(y_i - f(x_i; p))²</code> (squaring prevents positive and negative misses from canceling) and steps iteratively downhill from your starting guess <code>p0</code> to the minimum."
       },
       {
         type: "p",
@@ -596,11 +596,11 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "p",
-        html: "<code>pcov</code> is a <code>k × k</code> matrix measuring that curvature and data scatter: its <strong>diagonal</strong> stores each parameter's variance (<code>σ²</code>), so <strong><code>perr = np.sqrt(np.diag(pcov))</code></strong> gives the standard <strong>1-sigma uncertainty</strong> (roughly a 68% confidence interval in the parameter's own units). Its <strong>off-diagonal</strong> entries measure how two parameters trade off against each other:"
+        html: "<code>pcov</code> is a <code>k × k</code> matrix measuring that curvature and data scatter: <code>np.diag(pcov)</code> extracts its diagonal entries (each parameter's variance <code>σ²</code>), so <strong><code>perr = np.sqrt(np.diag(pcov))</code></strong> gives the standard <strong>1-sigma uncertainty</strong> (~68% confidence interval in the parameter's own units). Off-diagonal entries measure how two parameters trade off:"
       },
       {
         type: "code",
-        code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.optimize import curve_fit\n\ndef cooling(t, dT, k):\n    return 22.0 + dT * np.exp(-k * t)\n\nt = np.array([0.0, 2.0, 4.0, 6.0, 8.0, 10.0])\nT = np.array([82.4, 65.1, 52.8, 44.0, 37.9, 33.4])\npopt, pcov = curve_fit(cooling, t, T, p0=[60.0, 0.15])\nperr = np.sqrt(np.diag(pcov))\nprint(f\"dT = {popt[0]:.2f} +/- {perr[0]:.2f} C | k = {popt[1]:.4f} +/- {perr[1]:.4f} /min\")\n\nt_s = np.linspace(0, 10, 100)\nfig, ax = plt.subplots(figsize=(5.5, 3.0))\nax.errorbar(t, T, yerr=1.0, fmt=\"o\", capsize=3, label=\"Measured\")\nax.plot(t_s, cooling(t_s, *popt), label=\"Best fit\")\nax.set_xlabel(\"Time (min)\"); ax.set_ylabel(\"Temp (C)\"); ax.grid(True, alpha=0.3); ax.legend()"
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.optimize import curve_fit\n\ndef cooling(t, dT, k):\n    return 22.0 + dT * np.exp(-k * t)\n\nt = np.array([0.0, 2.0, 4.0, 6.0, 8.0, 10.0])\nT = np.array([82.4, 65.1, 52.8, 44.0, 37.9, 33.4])\npopt, pcov = curve_fit(cooling, t, T, p0=[60.0, 0.15])\nperr = np.sqrt(np.diag(pcov))\nprint(f\"dT = {popt[0]:.2f} +/- {perr[0]:.2f} C | k = {popt[1]:.4f} +/- {perr[1]:.4f} /min\")\n\nt_s = np.linspace(0, 10, 100)\nfig, ax = plt.subplots(figsize=(5.5, 3.0))\nax.errorbar(t, T, yerr=1.0, fmt=\"o\", capsize=3, label=\"Measured\")\nax.plot(t_s, cooling(t_s, *popt), label=\"Best fit\")\nax.set_xlabel(\"Time (min)\")\nax.set_ylabel(\"Temp (C)\")\nax.grid(True, alpha=0.3)\nax.legend()"
       },
       { type: "break" },
       {
@@ -704,7 +704,7 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>How numerical ODE solvers work from first principles:</strong> Given a state <code>y(t)</code> and its derivative <code>dy/dt = f(t, y)</code>, Euler's step predicts the next instant via <code>y(t + Δt) ≈ y(t) + Δt · f(t, y)</code>. Repeating tiny steps solves equations that have no closed-form formula—such as air drag! Quadratic air drag has magnitude <code>k v²</code> pointing <em>opposite</em> velocity (<code>-v_vec / |v|</code>), giving <strong><code>a_drag = -k · |v| · v_vec</code></strong>, which couples <code>vx</code> and <code>vy</code> through total speed <code>|v| = sqrt(vx² + vy²)</code>."
+        html: "<strong>How numerical ODE solvers work:</strong> An <strong>ordinary differential equation (ODE)</strong> gives a quantity's rate of change <code>dy/dt = f(t, y)</code> rather than <code>y(t)</code> directly. Euler's step advances <code>y(t + Δt) ≈ y(t) + Δt · f(t, y)</code>, solving problems with no exact algebraic formula—like air drag, where magnitude <code>k|v|²</code> along opposite unit vector <code>-v_vec/|v|</code> cancels one <code>|v|</code> to give <strong><code>a_drag = -k · |v| · v_vec</code></strong>."
       },
       {
         type: "p",
@@ -730,11 +730,11 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Stopping accurately at ground impact with <code>events</code>:</strong> With drag, you do not know total flight time in advance. Pass an event function <code>hit(t, s)</code> returning <code>s[1]</code> (height <code>y</code>). Whenever <code>hit</code> changes sign, <code>solve_ivp</code> uses root-finding to pinpoint the exact landing time and state in <code>sol.y_events[0][0]</code>. Set <code>hit.terminal = True</code> to stop there, and <code>hit.direction = -1</code> to ignore the upward crossing at launch:"
+        html: "<strong>Stopping accurately at ground impact with <code>events</code>:</strong> With drag, flight time is unknown ahead of time. Pass an event function <code>hit(t, s)</code> returning <code>s[1]</code> (height <code>y</code>). When <code>hit</code> crosses 0, <code>solve_ivp</code> pinpoints the exact landing state in <code>sol.y_events[0][0]</code> (event #0, crossing #0; append <code>[0]</code> for its <code>x</code>). Set <code>hit.terminal = True</code> to stop there, and <code>hit.direction = -1</code> to ignore launching upward:"
       },
       {
         type: "code",
-        code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\ndef sim(v0, angle_deg, drag_k):\n    rad = np.deg2rad(angle_deg)\n    y0 = [0.0, 0.0, v0 * np.cos(rad), v0 * np.sin(rad)]\n    def deriv(t, s):\n        x, y, vx, vy = s\n        spd = np.hypot(vx, vy)\n        return [vx, vy, -drag_k * spd * vx, -9.81 - drag_k * spd * vy]\n    def hit(t, s): return s[1]\n    hit.terminal = True\n    hit.direction = -1\n    return solve_ivp(deriv, (0, 20), y0, events=hit, max_step=0.05)\n\nvac = sim(35, 45, 0.0)\nair = sim(35, 45, 0.015)\nprint(f\"Vacuum: {vac.y_events[0][0][0]:.1f} m | Drag: {air.y_events[0][0][0]:.1f} m\")\nfig, ax = plt.subplots(figsize=(5.5, 2.8))\nax.plot(vac.y[0], vac.y[1], \"--\", label=\"Vacuum\")\nax.plot(air.y[0], air.y[1], label=\"Quadratic drag\")\nax.set_xlabel(\"x (m)\"); ax.set_ylabel(\"y (m)\"); ax.legend(); ax.grid(True, alpha=0.3)"
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\ndef sim(v0, angle_deg, drag_k):\n    rad = np.deg2rad(angle_deg)\n    y0 = [0.0, 0.0, v0 * np.cos(rad), v0 * np.sin(rad)]\n    def deriv(t, s):\n        x, y, vx, vy = s\n        spd = np.hypot(vx, vy)   # sqrt(vx**2 + vy**2)\n        return [vx, vy, -drag_k * spd * vx, -9.81 - drag_k * spd * vy]\n    def hit(t, s): return s[1]\n    hit.terminal = True\n    hit.direction = -1\n    return solve_ivp(deriv, (0, 20), y0, events=hit, max_step=0.05)\n\nvac = sim(35, 45, 0.0)\nair = sim(35, 45, 0.015)\nprint(f\"Vacuum: {vac.y_events[0][0][0]:.1f} m | Drag: {air.y_events[0][0][0]:.1f} m\")\nfig, ax = plt.subplots(figsize=(5.5, 2.8))\nax.plot(vac.y[0], vac.y[1], \"--\", label=\"Vacuum\")\nax.plot(air.y[0], air.y[1], label=\"Quadratic drag\")\nax.set_xlabel(\"x (m)\")\nax.set_ylabel(\"y (m)\")\nax.legend()\nax.grid(True, alpha=0.3)"
       },
       { type: "break" },
       {
@@ -853,7 +853,7 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Step 1 — Choose natural astronomical units:</strong> In SI units, <code>G ≈ 6.67×10⁻¹¹</code> and <code>M_sun ≈ 1.99×10³⁰</code> span 41 orders of magnitude. Measure distance in <strong>AU</strong> and time in <strong>years</strong> instead: Earth orbits at <code>r = 1 AU</code> with speed <code>v = 2π AU/yr</code>, so centripetal acceleration <code>v²/r = GM/r²</code> gives <strong><code>μ = GM = 4π²</code></strong> directly!"
+        html: "<strong>Step 1 — Choose natural astronomical units:</strong> In metric SI units (m, kg, s), <code>G ≈ 6.67×10⁻¹¹</code> and <code>M_sun ≈ 1.99×10³⁰</code> span 41 orders of magnitude. Measure distance in <strong>AU</strong> (Astronomical Units, Earth–Sun distance) and time in <strong>years</strong> instead: Earth orbits at <code>r = 1 AU</code> with speed <code>v = 2π AU/yr</code>, so centripetal acceleration <code>v²/r = GM/r²</code> gives <strong><code>μ = GM = 4π²</code></strong> directly:"
       },
       {
         type: "code",
@@ -871,11 +871,11 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Step 3 — Numerical drift vs. physical invariants:</strong> General solvers like RK45 make tiny truncation errors each step that do <em>not</em> automatically cancel, so default tolerances (<code>rtol=1e-3</code>) make simulated orbits spiral artificially. Divide total orbital energy (<code>½mv² - GMm/r</code>) by planet mass <code>m</code> to get <strong>specific energy</strong> <code>E = 0.5 * v² - μ / r</code> (<code>E &lt; 0</code> means a bound ellipse; <code>E &gt;= 0</code> means escape). Tightening to <code>rtol=1e-9, atol=1e-9</code> keeps <code>E</code> flat:"
+        html: "<strong>Step 3 — Numerical drift vs. physical invariants:</strong> General solvers make tiny per-step errors that accumulate, so default tolerances (relative <code>rtol=1e-3</code>) make orbits spiral artificially. Divide orbital energy (<code>½mv² - GMm/r</code>) by mass <code>m</code> to get <strong>specific energy</strong> <code>E = 0.5 * v² - μ / r</code> (<code>E &lt; 0</code> bound ellipse; <code>E &gt;= 0</code> escape). Tightening relative/absolute tolerances to <code>rtol=1e-9, atol=1e-9</code> keeps <code>E</code> flat:"
       },
       {
         type: "code",
-        code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\nmu = 4 * np.pi ** 2\ny0 = [0.6, 0.0, 0.0, 9.2]   # start at perihelion -> elliptical orbit\n\ndef deriv(t, s):\n    x, y, vx, vy = s\n    r3 = (x ** 2 + y ** 2) ** 1.5\n    return [vx, vy, -mu * x / r3, -mu * y / r3]\n\nsol = solve_ivp(deriv, (0, 2.5), y0, max_step=0.01, rtol=1e-9, atol=1e-9)\nx, y, vx, vy = sol.y\nE = 0.5 * (vx ** 2 + vy ** 2) - mu / np.hypot(x, y)\nprint(f\"Max energy drift: {np.max(np.abs(E - E[0])):.2e}\")\n\nfig, ax = plt.subplots(figsize=(4.0, 4.0))\nax.plot(x, y, label=\"Orbit\")\nax.scatter([0], [0], color=\"orange\", s=90, label=\"Sun\")\nax.set_aspect(\"equal\"); ax.set_xlabel(\"x (AU)\"); ax.set_ylabel(\"y (AU)\")\nax.grid(True, alpha=0.3); ax.legend()"
+        code: "import numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.integrate import solve_ivp\n\nmu = 4 * np.pi ** 2\ny0 = [0.6, 0.0, 0.0, 9.2]   # start at closest point to Sun (perihelion)\n\ndef deriv(t, s):\n    x, y, vx, vy = s\n    r3 = (x ** 2 + y ** 2) ** 1.5\n    return [vx, vy, -mu * x / r3, -mu * y / r3]\n\nsol = solve_ivp(deriv, (0, 2.5), y0, max_step=0.01, rtol=1e-9, atol=1e-9)\nx, y, vx, vy = sol.y\nE = 0.5 * (vx ** 2 + vy ** 2) - mu / np.hypot(x, y)\nprint(f\"Max energy drift: {np.max(np.abs(E - E[0])):.2e}\")\n\nfig, ax = plt.subplots(figsize=(4.0, 4.0))\nax.plot(x, y, label=\"Orbit\")\nax.scatter([0], [0], color=\"orange\", s=90, label=\"Sun\")\nax.set_aspect(\"equal\")\nax.set_xlabel(\"x (AU)\")\nax.set_ylabel(\"y (AU)\")\nax.grid(True, alpha=0.3)\nax.legend()"
       },
       { type: "break" },
       {
@@ -989,7 +989,7 @@ export const S3_SCIENCE_LESSONS = [
       },
       {
         type: "code",
-        code: "import astropy.units as u\nimport astropy.constants as const\n\nr_s = (2 * const.G * const.M_sun / const.c ** 2).to(u.km)\ng_earth = (const.G * const.M_earth / const.R_earth ** 2).si\nprint(f\"Solar Schwarzschild radius: {r_s.value:.2f} {r_s.unit}\")\nprint(f\"Earth surface gravity: {g_earth.value:.2f} {g_earth.unit}\")"
+        code: "import astropy.units as u\nimport astropy.constants as const\n\n# Schwarzschild radius r_s = 2GM/c^2 (where escape speed reaches light speed c)\nr_s = (2 * const.G * const.M_sun / const.c ** 2).to(u.km)\ng_earth = (const.G * const.M_earth / const.R_earth ** 2).si\nprint(f\"Solar Schwarzschild radius: {r_s.value:.2f} {r_s.unit}\")\nprint(f\"Earth surface gravity: {g_earth.value:.2f} {g_earth.unit}\")"
       },
       { type: "break" },
       {
@@ -1152,7 +1152,7 @@ export const S3_SCIENCE_LESSONS = [
         "Read <code>gaia_sample.csv</code> (columns: <code>name,parallax_mas,g_mag,bp_rp</code>) and skip any row with <code>parallax_mas &lt;= 0</code>.",
         "Compute <code>d_pc = 1000.0 / parallax_mas</code> and <code>M_G = g_mag - 5.0 * np.log10(d_pc / 10.0)</code> as NumPy arrays.",
         "Define <code>summary_counts(bp_rp, M_G)</code> returning <code>(n_giants, n_white_dwarfs)</code> as Python <code>int</code>s where Giants satisfy <code>(bp_rp &gt; 1.0) &amp; (M_G &lt; 2.0)</code>, and White Dwarfs satisfy <code>(bp_rp &lt; 0.6) &amp; (M_G &gt; 10.0)</code>.",
-        "Plot <code>ax.scatter(bp_rp, M_G, c=bp_rp, cmap=\"coolwarm\")</code>, call <code>ax.invert_yaxis()</code>, label both axes and title, and print <code>Giants: &lt;g&gt;, White dwarfs: &lt;wd&gt;</code>."
+        "Plot <code>ax.scatter(bp_rp, M_G, c=bp_rp, cmap=\"coolwarm\")</code> (<code>c</code> colors each dot by <code>bp_rp</code> using the blue-to-red <code>coolwarm</code> palette), call <code>ax.invert_yaxis()</code>, label both axes and title, and print <code>Giants: &lt;g&gt;, White dwarfs: &lt;wd&gt;</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -1189,10 +1189,10 @@ export const S3_SCIENCE_LESSONS = [
     },
     variant: {
       title: "Exoplanet Transit Depth & Radius",
-      prompt: "When a planet of radius <code>R_p</code> crosses in front of a star of radius <code>R_star</code>, the fraction of starlight blocked equals the ratio of their circular disk areas: <code>depth = (π R_p²) / (π R_star²) = (R_p / R_star) ** 2</code>. Write <code>measure_planet_radius(time_hr, flux, r_star_rearth=109.1)</code> to deduce the planet radius from photometry (or plot <code>transit.csv</code> in Run!).",
+      prompt: "When a planet of radius <code>R_p</code> crosses in front of a star of radius <code>R_star</code>, the fraction of starlight blocked equals the ratio of their circular disk areas: <code>depth = (π R_p²) / (π R_star²) = (R_p / R_star) ** 2</code>. Write <code>measure_planet_radius(time_hr, flux, r_star_rearth=109.1)</code> to deduce the planet radius from brightness measurements (<strong>photometry</strong>)—or plot <code>transit.csv</code> in Run.",
       specs: [
         "Define <code>measure_planet_radius(time_hr, flux, r_star_rearth=109.1)</code>.",
-        "Estimate out-of-transit baseline flux as the median of points with <code>|time_hr| &gt; 2.0</code>, and in-transit flux as the median of points with <code>|time_hr| &lt; 1.0</code>.",
+        "Estimate out-of-transit baseline flux as the <strong>median</strong> (middle sorted value, less sensitive to stray spikes than mean) of points with <code>|time_hr| &gt; 2.0</code>, and in-transit flux as the median of points with <code>|time_hr| &lt; 1.0</code>.",
         "Compute <code>depth = 1.0 - (f_in / f_out)</code> and return <code>float(r_star_rearth * np.sqrt(depth))</code>."
       ],
       starterCode: "",

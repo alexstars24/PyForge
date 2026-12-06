@@ -518,15 +518,15 @@ export const S2_CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Eager vs. lazy evaluation — why generators exist:</strong> A list comprehension <code>[x * x for x in range(1_000_000)]</code> is <strong>eager</strong>: it immediately computes all one million numbers and stores the entire list in RAM. If you only want their sum, allocating that giant list is pure waste."
+        html: "<strong>Eager vs. lazy evaluation — why generators exist:</strong> A list comprehension <code>[x * x for x in range(1_000_000)]</code> is <strong>eager</strong>: it immediately computes all one million numbers and stores the entire list in <strong>RAM</strong> (your computer's fast working memory). If you only want their sum, storing that giant list is wasted memory."
       },
       {
         type: "p",
-        html: "Replace brackets with parentheses—<code>(x * x for x in range(1_000_000))</code>—and Python creates a <strong>generator</strong>: a tiny stateful object that computes <em>one</em> value at a time only when requested (by <code>next()</code> or a <code>for</code> loop), keeping memory usage constant:"
+        html: "Replace brackets with parentheses—<code>(x * x for x in range(1_000_000))</code>—to create a <strong>generator</strong>: a tiny stateful object that computes <em>one</em> value on demand whenever <code>next(gen)</code> or a <code>for</code> loop asks for it:"
       },
       {
         type: "code",
-        code: "gen = (x * x for x in range(1, 5))\nprint(\"Type:\", type(gen).__name__)\nprint(\"First:\", next(gen), \"Second:\", next(gen))\nprint(\"Remaining:\", list(gen))\nprint(\"Second pass:\", list(gen))   # exhausted! Cursor is at the end"
+        code: "gen = (x * x for x in range(1, 5))\nprint(\"Type:\", type(gen).__name__)   # .__name__ prints just 'generator'\nprint(\"First:\", next(gen), \"Second:\", next(gen))\nprint(\"Remaining:\", list(gen))\nprint(\"Second pass:\", list(gen))     # exhausted: cursor is at the end"
       },
       { type: "break" },
       {
@@ -667,7 +667,7 @@ export const S2_CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "Python does not reject wrong types at runtime—type hints are stored as metadata (<code>fn.__annotations__</code>) for humans, editors, and tools like <code>@dataclass</code>:"
+        html: "Python does not reject wrong types at runtime—type hints are stored as metadata (<code>fn.__annotations__</code>) for humans, editors, and tools like <code>@dataclass</code> (covered in Chapter 3):"
       },
       {
         type: "code",
@@ -707,11 +707,11 @@ export const S2_CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Mechanism behind Gotcha 2 (shallow vs. deep copy):</strong> In Python, a list does not hold numbers or sub-lists directly inside its cells—it holds <strong>object references</strong> (memory pointers). Calling <code>orig.copy()</code> allocates a new outer list, then copies those pointers verbatim."
+        html: "<strong>Mechanism behind Gotcha 2 (shallow vs. deep copy):</strong> In Python, a list cell stores the <strong>memory address</strong> (a reference) pointing to where each item lives. Calling <code>orig.copy()</code> allocates a new outer list and copies those addresses verbatim."
       },
       {
         type: "p",
-        html: "For a 2D list <code>[[1, 2], [3, 4]]</code>, both outer lists still point to the <em>same two inner lists</em>! Editing <code>shallow[0][0]</code> mutates <code>orig[0][0]</code>. Calling <code>copy.deepcopy(orig)</code> walks the entire object graph recursively and allocates independent copies at every depth:"
+        html: "For a 2D list <code>[[1, 2], [3, 4]]</code>, both outer lists still point to the <em>same two inner lists</em>, so editing <code>shallow[0][0]</code> mutates <code>orig[0][0]</code>. Calling <code>copy.deepcopy(orig)</code> follows every nested container all the way down and makes brand-new independent copies at every level:"
       },
       {
         type: "code",

@@ -10,11 +10,11 @@ export const S2_CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>The root mental model of Git (snapshots, NOT line-by-line diffs):</strong> Many beginners imagine Git stores a list of \"changed lines\" like a Word document. Underneath, Git is far simpler: every <strong>commit</strong> is a complete, immutable <strong>snapshot</strong> of your project's files at that moment, identified by a unique <strong>hash ID</strong> (a hexadecimal fingerprint computed from the snapshot's contents) and pointing back to its parent commit."
+        html: "<strong>What Git is &amp; why snapshots matter:</strong> Saving copies named <code>project_v2_final.py</code> breaks down as soon as a project grows. <strong>Git</strong> is a <strong>version control</strong> tool that records the complete history of a project folder (a <strong>repository</strong>, or <strong>repo</strong>) so you can safely experiment, compare edits, undo mistakes, and share code."
       },
       {
         type: "p",
-        html: "When you work inside a Git repository, your files move through <strong>three distinct areas</strong>:"
+        html: "Underneath, each Git <strong>commit</strong> stores a complete, immutable <strong>snapshot</strong> of your project's files, labeled by a unique <strong>hash ID</strong> (a fingerprint computed from the snapshot's contents) and pointing back to its parent commit. Files move through <strong>three areas</strong>:"
       },
       {
         type: "table",
@@ -111,7 +111,7 @@ export const S2_CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>What a Git branch actually is:</strong> A branch is NOT a copied folder of your project. A branch is literally a tiny <strong>movable label (pointer)</strong> storing a single commit hash—and <strong><code>HEAD</code></strong> is a pointer to whichever branch you currently have checked out."
+        html: "<strong>What a Git branch actually is:</strong> A branch is a tiny <strong>movable label (pointer)</strong> storing a single commit hash—and <strong><code>HEAD</code></strong> is a pointer to whichever branch is currently active in your working folder."
       },
       {
         type: "p",
@@ -135,7 +135,7 @@ export const S2_CH5_LESSONS = [
         headers: [".gitignore entry", "What it excludes"],
         rows: [
           [".venv/", "Entire local virtual environment directory"],
-          ["__pycache__/  and  *.pyc", "Compiled Python bytecode caches"],
+          ["__pycache__/  and  *.pyc", "Python's internal pre-processed cache files (.pyc)"],
           [".DS_Store", "macOS Finder folder metadata"],
           [".env  /  my-projects/", "Local secrets or personal scratch directories"]
         ]
@@ -166,7 +166,7 @@ export const S2_CH5_LESSONS = [
       specs: [
         "Define <code>is_ignored(path, ignore_text)</code> returning <code>True</code> or <code>False</code>.",
         "Ignore blank lines and comment lines starting with <code>#</code> in <code>ignore_text</code>.",
-        "Support three core rules: (1) directory rules ending in <code>/</code> (e.g. <code>.venv/</code> matches <code>.venv/bin/python</code> or <code>sub/.venv/a.py</code>), (2) wildcard rules using <code>fnmatch.fnmatch</code> on either the full path or the filename (e.g. <code>*.pyc</code> matches <code>src/app.pyc</code>), and (3) exact filename matches (e.g. <code>.DS_Store</code> matches <code>data/.DS_Store</code>)."
+        "Support three core rules: (1) directory rules ending in <code>/</code> (e.g. <code>.venv/</code> matches <code>.venv/bin/python</code> or <code>sub/.venv/a.py</code>), (2) wildcard rules using Python's built-in <code>fnmatch.fnmatch(text, pattern)</code> (where <code>*</code> matches any characters, e.g. <code>*.pyc</code> matches <code>src/app.pyc</code>) on either the full path or the filename, and (3) exact filename matches (e.g. <code>.DS_Store</code> matches <code>data/.DS_Store</code>)."
       ],
       starterCode: "",
       usesInput: false,
@@ -211,7 +211,7 @@ export const S2_CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Local repo vs. Remote repo (<code>origin</code>):</strong> Git is <em>distributed</em>—your Mac holds a complete, standalone repository with the entire commit history, and GitHub holds another copy (conventionally nicknamed <strong><code>origin</code></strong>). Synchronizing them simply transfers missing commit snapshots between the two graphs:"
+        html: "<strong>Local repo vs. GitHub (<code>origin</code>):</strong> <strong>GitHub</strong> is a website that hosts online copies of Git repositories for backup and collaboration. Because Git is <em>distributed</em>, your Mac holds a full, standalone repo with the complete history, and GitHub holds another copy (conventionally nicknamed <strong><code>origin</code></strong>). Syncing transfers missing commit snapshots between them:"
       },
       {
         type: "table",
@@ -235,7 +235,7 @@ export const S2_CH5_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Your Local Capstone Lab (do this once on your Mac without AI):</strong><br>1. Create a folder in <code>my-projects/git-lab</code> and run <code>git init</code>.<br>2. Add a <code>.gitignore</code> (excluding <code>.venv/</code>, <code>__pycache__/</code>, <code>.DS_Store</code>) and a <code>hello.py</code>; run <code>git status</code>, <code>git add .</code>, and <code>git commit -m \"Initial commit\"</code>.<br>3. Run <code>git switch -c feat</code>, edit <code>hello.py</code>, commit, switch back to <code>main</code>, and run <code>git merge feat</code>.<br>4. Create an empty repo on GitHub, link it with <code>git remote add origin &lt;url&gt;</code>, and run <code>git push -u origin main</code>."
+        html: "<strong>Your Local Capstone Lab (do this once on your Mac without AI):</strong><br>1. Create a folder in <code>my-projects/git-lab</code> and run <code>git init</code>.<br>2. Add a <code>.gitignore</code> (excluding <code>.venv/</code>, <code>__pycache__/</code>, <code>.DS_Store</code>) and a <code>hello.py</code>; run <code>git status</code>, <code>git add .</code>, and <code>git commit -m \"Initial commit\"</code>.<br>3. Run <code>git switch -c feat</code>, edit <code>hello.py</code>, commit, switch back to <code>main</code>, and run <code>git merge feat</code>.<br>4. Create an empty repo on GitHub, link it with <code>git remote add origin &lt;url&gt;</code>, and run <code>git push -u origin main</code> (<code>-u</code> remembers the link so future pushes only need <code>git push</code>)."
       },
       {
         type: "predict",
