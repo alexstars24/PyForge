@@ -10,16 +10,24 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why NumPy instead of Python lists?</strong> In Python, <code>[1, 2, 3] * 2</code> repeats the list rather than doubling each number, so computing physics formulas across 10,000 points requires slow Python loops. A <strong>NumPy array</strong> (<code>ndarray</code>) stores numbers tightly in memory and applies math to every element at once (<strong>vectorization</strong>)."
+        html: "<strong>Why NumPy exists — memory layout from first principles:</strong> A Python <code>list</code> can hold mixed types (<code>[1, \"hi\", True]</code>) because each slot only stores a pointer to a separate, independently allocated Python object scattered in memory. Looping over 100,000 numbers forces the interpreter to chase pointers and re-check object types on every iteration."
+      },
+      {
+        type: "p",
+        html: "A NumPy <strong><code>ndarray</code></strong> trades away mixed types for speed: every element has the <em>exact same fixed data type</em> (<code>dtype</code>, usually 64-bit <code>float64</code>) packed side-by-side in one <strong>contiguous block of memory</strong>. Math operations like <code>0.5 * g * t ** 2</code> run inside compiled C loops (<strong>vectorization</strong>), bypassing Python loop overhead completely:"
       },
       {
         type: "code",
-        code: "import numpy as np\n\nt = np.linspace(0, 4, 5)   # 5 evenly spaced values from 0 to 4\ng = 9.81\ny = 0.5 * g * t ** 2       # free-fall distance at every time t\nprint(\"t:\", t, \"shape:\", t.shape, \"dtype:\", t.dtype)\nprint(\"y:\", np.round(y, 2))"
+        code: "import numpy as np\n\nt = np.linspace(0, 4, 5)   # 5 evenly spaced values from 0 to 4 (inclusive)\ng = 9.81\ny = 0.5 * g * t ** 2       # compiled C loop across all 5 elements at once\nprint(\"t:\", t, \"shape:\", t.shape, \"dtype:\", t.dtype)\nprint(\"y:\", np.round(y, 2))"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Creating arrays and broadcasting:</strong> Use <code>np.array([...])</code> to convert a list, <code>np.linspace(start, stop, count)</code> for an exact point count (inclusive of both ends), and <code>np.arange(start, stop, step)</code> for a fixed step. When you combine an array with a single number (<code>y * 2 + 1</code>), NumPy automatically <strong>broadcasts</strong> that scalar across every element:"
+        html: "<strong>Array creation &amp; broadcasting:</strong> Use <code>np.array([...])</code> (or <code>np.asarray(..., dtype=float)</code>) to wrap sequences, <code>np.linspace(a, b, n)</code> for <code>n</code> evenly spaced points, and <code>np.arange(a, b, step)</code> for fixed spacing."
+      },
+      {
+        type: "p",
+        html: "When an operation combines arrays of different shapes—such as <code>a * b + 1</code> where <code>1</code> is a single scalar—NumPy uses <strong>broadcasting</strong>: it aligns dimensions from the right and treats any dimension of size 1 (or a scalar) as stretched to match, without allocating extra copies in memory:"
       },
       {
         type: "code",
@@ -28,20 +36,20 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Boolean masking &amp; the <code>&amp;</code> trap:</strong> Comparing an array (<code>speeds &gt;= 15</code>) returns a boolean array of <code>True</code>/<code>False</code> values; indexing with that mask keeps only the <code>True</code> entries."
+        html: "<strong>Boolean masking &amp; why Python's <code>and</code> fails on arrays:</strong> Comparing an array (<code>speeds &gt;= 15</code>) produces a boolean array of <code>True</code>/<code>False</code> flags. Indexing with that mask (<code>speeds[mask]</code>) extracts every element where the flag is <code>True</code>."
       },
       {
         type: "p",
-        html: "To combine two array conditions, Python's <code>and</code> / <code>or</code> fail with a <code>ValueError</code> because an array has many truth values. Always use element-wise <strong><code>&amp;</code></strong> (and), <strong><code>|</code></strong> (or), and <strong><code>~</code></strong> (not) with parentheses around each comparison:"
+        html: "Why does <code>(speeds &gt;= 15) and (speeds &lt;= 20)</code> crash? Python's <code>and</code> expects <em>one</em> boolean truth value, whereas an array has many. Always use element-wise <strong><code>&amp;</code></strong> (and), <strong><code>|</code></strong> (or), and <strong><code>~</code></strong> (not), wrapped in parentheses because <code>&amp;</code> binds tighter than <code>&gt;=</code>:"
       },
       {
         type: "code",
-        code: "import numpy as np\n\nspeeds = np.array([12.0, 18.5, 9.2, 24.0, 15.3])\nmid = speeds[(speeds >= 15.0) & (speeds <= 20.0)]\nprint(\"Between 15 and 20:\", mid)\nprint(\"Count >= 15:\", int(np.sum(speeds >= 15.0)))"
+        code: "import numpy as np\n\nspeeds = np.array([12.0, 18.5, 9.2, 24.0, 15.3])\nmask = (speeds >= 15.0) & (speeds <= 20.0)\nprint(\"Mask:\", mask)\nprint(\"Kept values:\", speeds[mask])\nprint(\"Count >= 15:\", int(np.sum(speeds >= 15.0)))"
       },
       { type: "break" },
       {
         type: "p",
-        html: "Check how element-wise masking and <code>np.sum</code> count matching items (since <code>True == 1</code> and <code>False == 0</code>):"
+        html: "Trace element-wise masking on this array:"
       },
       {
         type: "predict",
@@ -49,7 +57,7 @@ export const S3_SCIENCE_LESSONS = [
         code: "import numpy as np\nx = np.array([-2, 0, 3, 5, 8])\nprint(x[(x > 0) & (x < 6)])",
         options: ["[3 5]", "[0 3 5]", "[3 5 8]", "Error"],
         correctIndex: 0,
-        explanation: "<code>(x &gt; 0) &amp; (x &lt; 6)</code> is <code>True</code> only for 3 and 5, so indexing with that mask returns <code>[3 5]</code>."
+        explanation: "<code>(x &gt; 0) &amp; (x &lt; 6)</code> produces <code>[False, False, True, True, False]</code>, so indexing keeps only 3 and 5: <code>[3 5]</code>."
       }
     ],
     task: {
@@ -147,7 +155,11 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Indexing and slicing 2D arrays:</strong> A 2D NumPy array has <code>shape = (rows, cols)</code>. Instead of <code>M[r][c]</code>, NumPy lets you write <code>M[r, c]</code> and slice both dimensions at once: <code>M[0, :]</code> is row 0, <code>M[:, 1]</code> is column 1, and <code>M[0, -1]</code> is the last element of row 0. You will use this exact syntax later to read ODE solver trajectories:"
+        html: "<strong>2D memory, indexing &amp; views:</strong> A 2D NumPy array has <code>shape = (rows, cols)</code>. Index both dimensions inside one pair of brackets: <code>M[row, col]</code>. Use a colon <code>:</code> to select an entire axis—<code>M[0, :]</code> is row 0, <code>M[:, 1]</code> is column 1, and <code>M[0, -1]</code> is the last element of row 0."
+      },
+      {
+        type: "p",
+        html: "Important difference from Python lists: slicing a NumPy array returns a <strong>view</strong> pointing into the same underlying memory block (fast, zero copying), so editing a slice modifies the original unless you call <code>.copy()</code>:"
       },
       {
         type: "code",
@@ -156,16 +168,20 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Collapsing along an axis:</strong> In a 2D table of trials (rows) by sensors (columns), <code>axis=0</code> collapses <em>down</em> each column (one value per sensor), while <code>axis=1</code> collapses <em>across</em> each row (one value per trial):"
+        html: "<strong>The exact rule for <code>axis=0</code> vs. <code>axis=1</code>:</strong> Never guess which way an axis points—just remember <strong><code>axis=k</code> is the shape dimension that collapses away</strong>. On a <code>(3, 2)</code> array (3 trials × 2 sensors), collapsing <code>axis=0</code> removes the 3, leaving shape <code>(2,)</code> (one mean per sensor). Collapsing <code>axis=1</code> removes the 2, leaving shape <code>(3,)</code> (one mean per trial):"
       },
       {
         type: "code",
-        code: "import numpy as np\n\ndata = np.array([[20.0, 21.0], [22.0, 23.0], [24.0, 25.0]])\nprint(\"Per sensor (axis=0):\", data.mean(axis=0))\nprint(\"Per trial  (axis=1):\", data.mean(axis=1))"
+        code: "import numpy as np\n\ndata = np.array([[20.0, 21.0], [22.0, 23.0], [24.0, 25.0]])   # shape (3, 2)\nprint(\"axis=0 -> shape\", data.mean(axis=0).shape, data.mean(axis=0))\nprint(\"axis=1 -> shape\", data.mean(axis=1).shape, data.mean(axis=1))"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Matrix multiplication (<code>@</code>) &amp; linear systems:</strong> In NumPy, <code>*</code> multiplies element by element, while <code>@</code> computes true matrix/vector products (dot product). To solve a linear system <strong>Ax = b</strong>—like Kirchhoff circuit loops or static force balance—call <code>np.linalg.solve(A, b)</code>:"
+        html: "<strong>Element-wise <code>*</code> vs. matrix multiplication <code>@</code>:</strong> In NumPy, <code>A * B</code> multiplies matching positions element by element. For true linear algebra—dot products, coordinate rotations <code>R @ v</code>, and matrix equations <code>A @ x = b</code>—use the <strong><code>@</code></strong> operator."
+      },
+      {
+        type: "p",
+        html: "To solve a linear system <code>Ax = b</code> (such as force balance or circuit currents), always call <code>np.linalg.solve(A, b)</code> rather than computing <code>inv(A) @ b</code>: Gaussian elimination inside <code>solve</code> is both faster and far more numerically stable:"
       },
       {
         type: "code",
@@ -174,7 +190,7 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Verify the difference between <code>axis=0</code> and <code>axis=1</code> on a 2x3 matrix:"
+        html: "Apply the shape-collapse rule to a <code>(2, 3)</code> matrix:"
       },
       {
         type: "predict",
@@ -182,7 +198,7 @@ export const S3_SCIENCE_LESSONS = [
         code: "import numpy as np\nM = np.array([[1, 2, 3], [4, 5, 6]])\nprint(M.sum(axis=1))",
         options: ["[ 6 15]", "[5 7 9]", "21", "[[6], [15]]"],
         correctIndex: 0,
-        explanation: "<code>axis=1</code> sums across columns inside each row: <code>1+2+3 = 6</code> and <code>4+5+6 = 15</code>."
+        explanation: "<code>M</code> has shape <code>(2, 3)</code>. Collapsing <code>axis=1</code> removes the 3 columns inside each row, leaving shape <code>(2,)</code>: <code>[1+2+3, 4+5+6] = [6, 15]</code>."
       }
     ],
     task: {
@@ -301,7 +317,11 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why plot instead of printing tables?</strong> Curvature, outliers, and model mismatches jump out visually in seconds. In Matplotlib, start with <code>fig, ax = plt.subplots()</code>. It returns a tuple of two objects: <strong><code>fig</code></strong> (the overall figure canvas, sized by <code>figsize=(width, height)</code> in inches) and <strong><code>ax</code></strong> (the coordinate axes where you draw curves and set labels)."
+        html: "<strong>Matplotlib's object hierarchy (why <code>fig, ax = plt.subplots()</code>):</strong> Every Matplotlib graphic is a strict tree of three layers: a top-level <strong><code>Figure</code></strong> (the full image canvas of size <code>figsize=(width, height)</code> in inches), one or more <strong><code>Axes</code></strong> inside it (each <code>Axes</code> is one complete coordinate plot area—not just a single x- or y-line), and <strong>Artists</strong> (lines, markers, ticks, labels) drawn onto that <code>Axes</code>."
+      },
+      {
+        type: "p",
+        html: "Using methods on <code>ax</code> directly (the <strong>Object-Oriented API</strong>) instead of global <code>plt.plot()</code> makes it unambiguous which subplot you are editing as soon as a figure has more than one panel:"
       },
       {
         type: "code",
@@ -310,7 +330,7 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Experimental data vs. theoretical models:</strong> Real lab readings always carry uncertainty. Never connect noisy lab measurements with jagged straight lines. Instead, draw measurements as discrete points with error bars using <code>ax.errorbar(x, y, yerr=dy, fmt=\"o\", capsize=3)</code>, and draw the theoretical model as a smooth <code>ax.plot(...)</code> curve:"
+        html: "<strong>Experimental data vs. theoretical models:</strong> Real lab measurements always carry uncertainty, so connecting noisy measurements with straight line segments misleads the eye. Standard scientific convention is discrete points with error bars via <code>ax.errorbar(x, y, yerr=dy, fmt=\"o\", capsize=3)</code> overlaid with a continuous theoretical curve via <code>ax.plot(...)</code>:"
       },
       {
         type: "code",
@@ -319,7 +339,7 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Multi-panel figures:</strong> Passing <code>plt.subplots(2, 1, sharex=True)</code> creates two stacked panels sharing the same x-axis—useful for comparing position above velocity, or a fitted curve above its residuals. Notice why using <code>ax1</code> and <code>ax2</code> explicitly is cleaner than global <code>plt.plot()</code>:"
+        html: "<strong>Multi-panel figures:</strong> Passing <code>plt.subplots(2, 1, sharex=True)</code> returns one <code>Figure</code> and a 2-element array of <code>Axes</code> objects—unpack them as <code>(ax1, ax2)</code>. Setting <code>sharex=True</code> locks both horizontal axes together so you can compare position above velocity, or a curve above its residuals:"
       },
       {
         type: "code",
@@ -328,7 +348,7 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Check how <code>ax.legend()</code> knows what text to show for each plotted series:"
+        html: "Check how <code>ax.legend()</code> collects labels for each plotted artist:"
       },
       {
         type: "predict",
@@ -342,7 +362,7 @@ export const S3_SCIENCE_LESSONS = [
         ],
         correctIndex: 0,
         verify: false,
-        explanation: "<code>ax.legend()</code> collects the <code>label=</code> strings attached to each plotted curve, scatter, or errorbar series."
+        explanation: "<code>ax.legend()</code> scans the artists attached to <code>ax</code> and lists every artist that was given a <code>label=</code> string."
       }
     ],
     task: {
@@ -559,11 +579,11 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why nonlinear curve fitting?</strong> Real lab curves—cooling water, radioactive decay, pendulum period vs. length—are rarely straight lines. <code>scipy.optimize.curve_fit(model, x, y, p0=[...])</code> searches for the model parameters that minimize the sum of squared residuals <code>∑(y_data - model(x))²</code>."
+        html: "<strong>What nonlinear least squares actually optimizes:</strong> Given data points <code>(x_i, y_i)</code> and a physics model <code>f(x; p)</code> with unknown parameters <code>p</code>, <code>scipy.optimize.curve_fit</code> defines the total squared error <code>S(p) = Σ(y_i - f(x_i; p))²</code> and steps iteratively downhill from your starting guess <code>p0</code> until it reaches the minimum of <code>S(p)</code>."
       },
       {
         type: "p",
-        html: "Your model function must take the independent variable <code>x</code> as its <em>first</em> parameter, followed by every unknown parameter you want SciPy to fit:"
+        html: "Your model function must accept the independent variable <code>x</code> as its <em>first</em> argument, followed by every parameter you want SciPy to fit. Always supply a sensible <code>p0</code> (otherwise SciPy starts every parameter at <code>1.0</code>, which can overflow exponentials or converge to the wrong valley):"
       },
       {
         type: "code",
@@ -572,11 +592,11 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why pass an initial guess <code>p0</code>?</strong> Unlike a straight line, nonlinear fitting steps downhill from a starting point. Without <code>p0</code>, SciPy starts every parameter at <code>1.0</code>, which can overflow or fail to converge when a true constant is <code>0.002</code> or <code>5000</code>."
+        html: "<strong>Understanding <code>pcov</code> (the covariance matrix) from first principles:</strong> Near the best fit, <code>S(p)</code> forms a bowl. If the bowl is steep and narrow, nudging a parameter slightly ruins the fit—so you know that parameter tightly (small variance). If the bowl is wide and flat, many parameter values fit almost equally well (large variance)."
       },
       {
         type: "p",
-        html: "The second return value, <strong><code>pcov</code></strong>, is the covariance matrix. Taking the square root of its diagonal—<code>perr = np.sqrt(np.diag(pcov))</code>—gives the 1-sigma uncertainty on each fitted parameter:"
+        html: "<code>pcov</code> is a <code>k × k</code> matrix measuring that curvature and data scatter: its <strong>diagonal</strong> stores each parameter's variance (<code>σ²</code>), so <strong><code>perr = np.sqrt(np.diag(pcov))</code></strong> converts it back to a 1-sigma uncertainty in the parameter's own units. Its <strong>off-diagonal</strong> entries measure how two parameters trade off against each other:"
       },
       {
         type: "code",
@@ -585,7 +605,7 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Notice <code>cooling(t_s, *popt)</code> above: the <code>*</code> unpacks the fitted parameter array into separate arguments for <code>cooling(t_s, dT, k)</code>. Check what <code>popt</code> contains:"
+        html: "Notice <code>cooling(t_s, *popt)</code> above: the <code>*</code> unpacking operator from Stage 2 feeds every fitted parameter directly into <code>cooling(t_s, dT, k)</code>. Check the shape of <code>popt</code> and <code>pcov</code>:"
       },
       {
         type: "predict",
@@ -594,7 +614,7 @@ export const S3_SCIENCE_LESSONS = [
         options: ["3", "4", "2", "len(x_data)"],
         correctIndex: 0,
         verify: false,
-        explanation: "<code>x</code> is the independent variable; the 3 remaining parameters (<code>a, b, c</code>) are what <code>curve_fit</code> fits, so <code>popt</code> has length 3 and <code>pcov</code> has shape <code>(3, 3)</code>."
+        explanation: "<code>x</code> is the independent variable; the 3 remaining parameters (<code>a, b, c</code>) are fitted, so <code>popt</code> has length 3 and <code>pcov</code> is a <code>3 × 3</code> matrix."
       }
     ],
     task: {
@@ -684,11 +704,11 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why numerical ODE solvers?</strong> In vacuum, horizontal and vertical motion separate cleanly. With quadratic air drag (<code>a_drag = -k * |v| * v</code>), the drag on <code>vx</code> depends on total speed <code>sqrt(vx² + vy²)</code>, coupling both axes so no elementary formula exists. A numerical solver advances the system forward in tiny adaptive time steps."
+        html: "<strong>How numerical ODE solvers work from first principles:</strong> Given a state <code>y(t)</code> and its rate of change <code>dy/dt = f(t, y)</code>, the simplest numerical idea is Euler's step: <code>y(t + Δt) ≈ y(t) + Δt · f(t, y)</code>. Repeat tiny steps forward and you trace out the solution even when no closed-form formula exists—as with quadratic air drag <code>a_drag = -k |v| v</code>, which couples <code>vx</code> and <code>vy</code>."
       },
       {
         type: "p",
-        html: "<strong>Step 1 — Start with a 1st-order ODE:</strong> <code>scipy.integrate.solve_ivp(deriv, (t0, tf), y0)</code> solves <code>dy/dt = deriv(t, y)</code>. Notice <code>y0</code> is always a list/array, and <code>sol.y</code> is a 2D array with one row per state variable:"
+        html: "<code>scipy.integrate.solve_ivp(deriv, (t0, tf), y0)</code> uses adaptive Runge-Kutta (RK45) steps that sample the slope multiple times per step for far higher accuracy. Always pass <code>y0</code> as a list; <code>sol.y</code> comes back as a 2D array with one row per state variable:"
       },
       {
         type: "code",
@@ -697,20 +717,20 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Step 2 — The State-Vector Trick for Newton's 2nd Law:</strong> Acceleration is a <em>second</em> derivative (<code>d²x/dt² = ax</code>), while <code>solve_ivp</code> expects <em>first</em> derivatives. Bundle position and velocity together into a 4-element state vector <code>s = [x, y, vx, vy]</code>. Its time derivative is simply <code>[vx, vy, ax, ay]</code>!"
+        html: "<strong>The State-Vector Method (reducing 2nd-order Newton's law to 1st-order):</strong> Every ODE solver only knows how to advance <em>first</em> derivatives <code>dy/dt</code>, whereas Newton's 2nd law gives <em>second</em> derivatives (<code>d²x/dt² = ax</code>). The universal solution in physics is to pack every position <em>and</em> velocity needed to specify the system right now into one <strong>state vector</strong>: <code>s = [x, y, vx, vy]</code>."
       },
       {
         type: "p",
-        html: "Inside <code>sol.y</code> (shape <code>(4, N)</code>), row 0 is all <code>x</code> values, row 1 is all <code>y</code> values, row 2 is <code>vx</code>, and row 3 is <code>vy</code>. So <code>sol.y[0, -1]</code> is the final horizontal position."
+        html: "Take its time derivative element by element: <code>dx/dt = vx</code>, <code>dy/dt = vy</code>, <code>dvx/dt = ax</code>, <code>dvy/dt = ay</code>—four coupled 1st-order equations! In <code>sol.y</code> (shape <code>(4, N)</code>), row 0 is all <code>x</code> values and <code>sol.y[0, -1]</code> is the final <code>x</code>:"
       },
       {
         type: "code",
-        code: "import numpy as np\nfrom scipy.integrate import solve_ivp\n\n# Vacuum throw: x0=0, y0=0, vx0=20, vy0=20\ndef vac_deriv(t, s):\n    x, y, vx, vy = s\n    return [vx, vy, 0.0, -9.81]\n\nsol = solve_ivp(vac_deriv, (0, 2.0), [0.0, 0.0, 20.0, 20.0], max_step=0.05)\nprint(f\"At t=2s: x={sol.y[0, -1]:.2f} m, y={sol.y[1, -1]:.2f} m\")"
+        code: "import numpy as np\nfrom scipy.integrate import solve_ivp\n\ndef vac_deriv(t, s):\n    x, y, vx, vy = s\n    return [vx, vy, 0.0, -9.81]\n\nsol = solve_ivp(vac_deriv, (0, 2.0), [0.0, 0.0, 20.0, 20.0], max_step=0.05)\nprint(f\"At t=2s: x={sol.y[0, -1]:.2f} m, y={sol.y[1, -1]:.2f} m\")"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Step 3 — Stopping automatically at ground impact:</strong> You do not know flight time ahead of time when drag is present. Give <code>solve_ivp</code> an <strong>event function</strong> <code>hit_ground(t, s)</code> that returns <code>s[1]</code> (height <code>y</code>). Set <code>hit_ground.terminal = True</code> (stop on zero-crossing) and <code>hit_ground.direction = -1</code> (trigger only while falling downward, not at launch!):"
+        html: "<strong>Stopping accurately at ground impact with <code>events</code>:</strong> With drag, you do not know total flight time in advance. Pass an event function <code>hit(t, s)</code> returning <code>s[1]</code> (height <code>y</code>). Whenever <code>hit</code> changes sign, <code>solve_ivp</code> uses root-finding to pinpoint the exact landing time and state in <code>sol.y_events[0][0]</code>. Set <code>hit.terminal = True</code> to stop there, and <code>hit.direction = -1</code> to ignore the upward crossing at launch:"
       },
       {
         type: "code",
@@ -719,7 +739,7 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Make sure the role of <code>hit_ground.direction = -1</code> is crystal clear:"
+        html: "Confirm why <code>hit_ground.direction = -1</code> is essential when launching from ground level:"
       },
       {
         type: "predict",
@@ -733,7 +753,7 @@ export const S3_SCIENCE_LESSONS = [
         ],
         correctIndex: 0,
         verify: false,
-        explanation: "At launch <code>y</code> rises through 0 (positive direction); on landing <code>y</code> falls through 0 (negative direction <code>-1</code>)."
+        explanation: "At launch <code>y</code> rises through 0 (positive crossing); on landing <code>y</code> falls through 0 (negative crossing <code>-1</code>)."
       }
     ],
     task: {
@@ -842,11 +862,11 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Step 2 — Vector gravity without trigonometry:</strong> Gravity pulls toward the Sun at <code>(0, 0)</code> with magnitude <code>μ / r²</code> along the unit vector <code>-r_vec / r</code>. Multiplying them gives <code>a_vec = -μ * r_vec / r³</code>, so <code>ax = -mu * x / r³</code> and <code>ay = -mu * y / r³</code>—clean Cartesian components with zero <code>sin</code>/<code>cos</code> calls."
+        html: "<strong>Step 2 — Vector gravity without trigonometry:</strong> Gravity pulls toward the Sun at <code>(0, 0)</code> with magnitude <code>μ / r²</code> along the inward unit vector <code>-r_vec / r</code>. Multiplying gives <code>a_vec = -μ · r_vec / r³</code>, so <code>ax = -mu * x / r³</code> and <code>ay = -mu * y / r³</code>—clean Cartesian math with zero <code>sin</code>/<code>cos</code> calls."
       },
       {
         type: "p",
-        html: "<strong>Step 3 — Validate with physics:</strong> Specific orbital energy <code>E = 0.5 * v² - μ / r</code> must stay constant. Default solver tolerances (<code>rtol=1e-3</code>) let energy drift so orbits slowly spiral; tightening to <code>rtol=1e-9, atol=1e-9</code> keeps drift tiny:"
+        html: "<strong>Step 3 — Numerical drift vs. physical invariants:</strong> General solvers like RK45 make tiny truncation errors each step that do <em>not</em> automatically cancel, so default tolerances (<code>rtol=1e-3</code>) cause simulated orbits to spiral artificially. Checking a conserved physical invariant—specific energy <code>E = 0.5 * v² - μ / r</code>—and tightening to <code>rtol=1e-9, atol=1e-9</code> proves your orbit is physically faithful:"
       },
       {
         type: "code",
@@ -1080,7 +1100,11 @@ export const S3_SCIENCE_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Step 1 — From parallax to true luminosity:</strong> The Gaia space telescope measures stellar <strong>parallax</strong> in milliarcseconds (<code>mas</code>), giving distance <code>d_pc = 1000 / parallax_mas</code>. Combining distance with apparent magnitude <code>g_mag</code> yields <strong>absolute magnitude</strong> <code>M_G = g_mag - 5 * log10(d_pc / 10)</code>—the magnitude the star would have at 10 parsecs:"
+        html: "<strong>Step 1 — From parallax to true luminosity:</strong> As Earth orbits the Sun, nearby stars appear to shift slightly against distant background stars. One <strong>parsec</strong> (pc) is defined as the distance at which that parallax angle equals 1 arcsecond. Because the Gaia spacecraft reports parallax in milliarcseconds (<code>mas</code>), distance is simply <code>d_pc = 1000 / parallax_mas</code>."
+      },
+      {
+        type: "p",
+        html: "Apparent magnitude <code>g_mag</code> depends on both luminosity and distance; converting to <strong>absolute magnitude</strong> at a standard 10 pc (<code>M_G = g_mag - 5 * log10(d_pc / 10)</code>) strips out distance so stars can be compared directly:"
       },
       {
         type: "code",
@@ -1089,7 +1113,7 @@ export const S3_SCIENCE_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Step 2 — Reading a CSV catalog:</strong> If you jumped straight here from Stage 1, reading a CSV file takes just 4 lines using Python's built-in <code>csv.DictReader</code>. Each row becomes a dictionary keyed by its header name (remember to convert numeric columns with <code>float(...)</code>):"
+        html: "<strong>Step 2 — Pipeline from CSV to NumPy arrays:</strong> Combining Stage 2 file parsing with Stage 3 vectorization is the standard data-analysis workflow: stream rows from a CSV with <code>csv.DictReader</code>, discard invalid negative parallaxes (measurement noise on very distant stars), and pack clean columns into NumPy arrays for vectorized math:"
       },
       {
         type: "code",

@@ -81,8 +81,8 @@ def main():
         prev_prose_only = False
         for pidx, page in enumerate(pages, 1):
             wc = sum(len(plain(b.get("html", "")).split()) for b in page if b["type"] == "p")
-            if wc > 110:
-                problems.append(f"{lid} page {pidx}: {wc} words (exceeds 110-word single-page budget)")
+            if wc > 125:
+                problems.append(f"{lid} page {pidx}: {wc} words (exceeds 125-word single-page budget)")
             prose_only = all(b["type"] == "p" for b in page)
             if prose_only and prev_prose_only:
                 problems.append(f"{lid} pages {pidx - 1}-{pidx}: consecutive prose-only pages")

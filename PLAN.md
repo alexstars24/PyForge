@@ -50,9 +50,10 @@ This document is the source of truth for PyForge's curriculum, pedagogy, UI prin
 - **Stage 2 · Intermediate Python**: cleaner Python idioms, practical OOP, data formats, debugging/efficiency, and engineering habits (in-browser first, moving to local tools for modules, `venv`, and Git).
 - **Stage 3 · Projects**: applying Python across four tracks — browser-first whenever Pyodide handles the libraries cleanly, and local in `my-projects/` only where local tooling (`pygame`, web requests, local filesystem) is genuinely needed.
 
-**Progression (flexible, browser-first)**:
-- **After Stage 1**: the learner can start **Stage 3 Track 1** (Math, Physics & Astrophysics) and **Track 3** (Data Analysis) right away in the browser (using Pyodide auto-package loading and the `Plot` tab), while working through **Stage 2 Ch 1–3** in parallel to sharpen code quality.
-- **After Stage 2 Ch 4** (Modules, Terminal & `venv`): unlocks **Stage 3 Track 2** (Games) and **Track 4** (Web Scraping & Automation) locally.
+**Progression (clean order, browser-first)**:
+- **Stage 1 → Stage 2 Ch 1–3 (all in-browser)**: build core syntax first, then intermediate Python idioms, files/CSV/JSON, OOP, and error handling so there are zero syntax jumps later.
+- **After Stage 2 Ch 3**: unlocks **Stage 3 Track 1** (Math, Physics & Astrophysics) and **Track 3** (Data Analysis) right here in the browser (using Pyodide auto-package loading and the `Plot` tab) without needing local setup first.
+- **After Stage 2 Ch 4–5** (Modules, Terminal, `venv` & Git): unlocks **Stage 3 Track 2** (Games) and **Track 4** (Web Scraping & Automation) locally in `my-projects/`.
 
 **Local projects** (Stage 2 Ch 4–5 labs, Track 2, Track 4, and optional larger Track 1/3 projects): the learner writes real `.py` files in VS Code and runs them from the terminal. The site guides each step (what to build, why, hints) and supplies a test file per step that the learner runs locally in place of `Check`. The learner's project code lives in `my-projects/` inside this folder, which is git-ignored so it is never published.
 

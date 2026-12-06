@@ -113,9 +113,9 @@ export const ROADMAP = {
     {
       id: "track-science",
       label: "Track 1",
-      unlock: "After Stage 1 · in the browser",
+      unlock: "After Stage 2 Ch 3 · in the browser",
       title: "Math, Physics & Astrophysics",
-      summary: "NumPy vectorization & linear algebra, Matplotlib error-bar plots, SciPy integration, curve fitting & ODEs (drag projectile, orbits), Astropy units, and Gaia H-R diagrams & exoplanet transits.",
+      summary: "NumPy memory model & linear algebra, Matplotlib error-bar plots, SciPy integration, curve fitting & ODEs (drag projectile, orbits), Astropy units, and Gaia H-R diagrams & exoplanet transits.",
       available: true,
     },
     {
@@ -129,7 +129,7 @@ export const ROADMAP = {
     {
       id: "track-data",
       label: "Track 3",
-      unlock: "After Stage 1 · in the browser",
+      unlock: "After Stage 2 Ch 3 · in the browser",
       title: "Data Analysis & Visualization",
       summary: "pandas cleaning, filtering, grouping, and multi-chart exploratory analysis on real-format non-physics datasets.",
       available: false,

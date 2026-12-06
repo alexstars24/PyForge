@@ -10,29 +10,42 @@ export const S2_CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why another way to build lists?</strong> Data code turns one list into another all the time: convert every temperature, square every measurement, or keep only bright stars. With Stage 1 tools, that takes an empty list, a loop, and <code>.append()</code>:"
+        html: "<strong>Why do comprehensions exist?</strong> In real programs, one loop pattern shows up everywhere: take an existing collection, optionally keep only items that satisfy a condition, transform each kept item, and build a new list. Using Stage 1 syntax, that takes four lines of scaffolding (creating an empty list, writing a <code>for</code> loop, and calling <code>.append()</code>):"
       },
       {
         type: "code",
-        code: "celsius = [-10, 0, 25]\nkelvin = []\nfor c in celsius:\n    kelvin.append(c + 273)   # 273.15, rounded to keep the output short\nprint(kelvin)"
+        code: "celsius = [-10, 0, 25]\nkelvin = []\nfor c in celsius:\n    kelvin.append(c + 273)   # 273.15 rounded for short output\nprint(kelvin)"
       },
       { type: "break" },
       {
         type: "p",
-        html: "A <strong>list comprehension</strong> writes the same loop in one line: <code>[c + 273 for c in celsius]</code>. Read it from left to right: the value <code>c + 273</code>, for each <code>c</code> in <code>celsius</code>."
+        html: "A <strong>list comprehension</strong> compresses that exact loop into a single expression: <code>[c + 273 for c in celsius]</code>. There is nothing new happening underneath—Python executes the exact same loop in the exact same order, evaluating the left-hand expression once per item and collecting every result into a brand-new list."
       },
       {
         type: "p",
-        html: "Python runs the loop for you and collects every result into a new list. The original list is left unchanged:"
+        html: "Notice the key mental model: a comprehension is an <strong>expression that evaluates to a new list</strong>. It never modifies the input sequence, and it builds the entire list in memory immediately:"
       },
       {
         type: "code",
-        code: "celsius = [-10, 0, 25]\nkelvin = [c + 273 for c in celsius]\nsquares = [n ** 2 for n in range(1, 6)]\nprint(kelvin)\nprint(squares)\nprint(celsius)"
+        code: "celsius = [-10, 0, 25]\nkelvin = [c + 273 for c in celsius]\nsquares = [n ** 2 for n in range(1, 6)]\nprint(kelvin)\nprint(squares)\nprint(\"original unchanged:\", celsius)"
       },
       { type: "break" },
       {
         type: "p",
-        html: "To keep only some items, add <code>if</code> at the end: <code>[x for x in values if x &gt; 0]</code>. For each item, Python tests the condition first. Only items that pass go through the expression and into the new list. Keep comprehensions short: if a loop needs multiple steps or nested branches, a regular <code>for</code> loop is easier to read."
+        html: "<strong>Adding a filter:</strong> Append <code>if condition</code> at the end: <code>[expr for x in items if condition]</code>. Python executes this in three strict steps for each item: (1) pull the next <code>x</code> from <code>items</code>, (2) test <code>condition</code>—if <code>False</code>, skip <code>x</code> completely, (3) if <code>True</code>, evaluate <code>expr</code> and append it."
+      },
+      {
+        type: "p",
+        html: "<strong>When NOT to use a comprehension:</strong> Use one when the goal is producing a new list in one clean line. If you need side effects (printing, writing files), multi-step logic, or deeply nested loops, a plain <code>for</code> loop is clearer and easier to debug."
+      },
+      {
+        type: "code",
+        code: "readings = [-4.0, 0.0, 12.5, 25.0]\n# Safe division: condition runs BEFORE 100 / x, so 0.0 never causes ZeroDivisionError\ninverses = [round(100 / x, 2) for x in readings if x > 0]\nprint(inverses)"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Trace the three-step order (iterate → filter → transform) on this snippet:"
       },
       {
         type: "predict",
@@ -45,7 +58,7 @@ export const S2_CH1_LESSONS = [
           "[1, 9]"
         ],
         correctIndex: 0,
-        explanation: "<code>range(5)</code> gives 0 to 4. The condition keeps the even numbers 0, 2, and 4, and the expression squares them: 0, 4, 16."
+        explanation: "<code>range(5)</code> produces 0, 1, 2, 3, 4. First the condition keeps only even values (0, 2, 4); then <code>n * n</code> squares each kept value to give <code>[0, 4, 16]</code>."
       }
     ],
     task: {
@@ -244,20 +257,24 @@ export const S2_CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<code>sorted()</code> puts numbers and strings in their natural order. A list of <code>(name, distance)</code> tuples, though, gets sorted by name, because Python compares tuples starting from their first element."
+        html: "<strong>First, a foundational Python idea — functions are ordinary objects:</strong> Just like an integer or a string, a function lives in memory and can be assigned to another variable or passed as an argument into another function. Writing <code>distance(star)</code> <em>calls</em> the function; writing <code>distance</code> <em>without parentheses</em> hands over the function object itself."
       },
       {
         type: "p",
-        html: "To sort by distance instead, give <code>sorted()</code> a <code>key</code>: a function that receives one item and returns the value to compare. Write <code>key=distance</code> without parentheses so <code>sorted()</code> calls it once per item."
+        html: "That is how <code>sorted(items, key=distance)</code> works underneath: Python calls your key function once on every item to compute a sort score, sorts by those scores, and returns the original items in that order:"
       },
       {
         type: "code",
-        code: "stars = [(\"Vega\", 25.0), (\"Sirius\", 8.6), (\"Altair\", 16.7)]\n\ndef distance(star):\n    return star[1]\n\nprint(sorted(stars))\nprint(sorted(stars, key=distance))"
+        code: "stars = [(\"Vega\", 25.0), (\"Sirius\", 8.6), (\"Altair\", 16.7)]\n\ndef distance(star):\n    return star[1]\n\nfn = distance          # no parentheses: fn points to the function object\nprint(fn(stars[0]))\nprint(sorted(stars))                  # compares tuple[0] (name)\nprint(sorted(stars, key=distance))    # compares distance(star) (tuple[1])"
       },
       { type: "break" },
       {
         type: "p",
-        html: "Writing a full <code>def</code> for a one-line key is bulky, so Python provides <code>lambda</code>. <code>lambda star: star[1]</code> builds the same unnamed function inline; the expression after the colon is returned automatically. <code>reverse=True</code> sorts largest first, and <code>max()</code>/<code>min()</code> accept a <code>key</code> too:"
+        html: "<strong>Why <code>lambda</code> exists:</strong> When a key function is just a single expression used once, giving it a full <code>def</code> block clutters the file. <code>lambda parameters: expression</code> creates the exact same function object inline without binding a name—the expression after the colon is automatically returned (no <code>return</code> keyword allowed)."
+      },
+      {
+        type: "p",
+        html: "Both <code>sorted()</code> (with optional <code>reverse=True</code>) and <code>max()</code> / <code>min()</code> accept any key function, whether built-in (<code>len</code>), named (<code>def</code>), or inline (<code>lambda</code>):"
       },
       {
         type: "code",
@@ -266,16 +283,16 @@ export const S2_CH1_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Breaking ties with a tuple key:</strong> What if you want highest score first, and alphabetical order on ties? Return a <em>tuple</em> from your key, negating numeric fields that should go descending: <code>key=lambda row: (-row[1], row[0])</code>. Python compares the first element first, and uses the second only when tied:"
+        html: "<strong>Multi-criteria sorting with tuple keys:</strong> Python compares tuples left to right: it compares index 0 first, and checks index 1 only when index 0 is tied. Returning a tuple from <code>key</code> lets you rank by multiple rules at once—and negating a numeric value flips just that criterion to descending while keeping strings ascending:"
       },
       {
         type: "code",
-        code: "scores = [(\"Kai\", 90), (\"Ada\", 90), (\"Lin\", 95)]\nprint(sorted(scores, key=lambda row: (-row[1], row[0])))"
+        code: "scores = [(\"Kai\", 90), (\"Ada\", 90), (\"Lin\", 95)]\n# Primary: highest score first (-row[1]). Tie-breaker: A-Z by name (row[0]).\nprint(sorted(scores, key=lambda row: (-row[1], row[0])))"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<code>key</code> can also be a built-in function like <code>len</code>:"
+        html: "Check how a built-in function object works as a <code>key</code>:"
       },
       {
         type: "predict",
@@ -288,7 +305,7 @@ export const S2_CH1_LESSONS = [
           "Error"
         ],
         correctIndex: 0,
-        explanation: "The lengths are 4, 3, and 6, so the order is fig, kiwi, banana. Without <code>key</code>, alphabetical order gives the second option."
+        explanation: "<code>sorted</code> calls <code>len(w)</code> on each word (4, 3, 6) and orders the original strings by those lengths: fig, kiwi, banana."
       }
     ],
     task: {
@@ -501,38 +518,55 @@ export const S2_CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why generator expressions?</strong> Writing <code>sum([x * x for x in range(100000)])</code> builds a 100,000-element list in memory just to add it up and throw it away. Drop the square brackets—<code>sum(x * x for x in range(100000))</code>—and Python creates a <strong>generator expression</strong> that computes one value at a time on demand."
+        html: "<strong>Eager vs. lazy evaluation — why generators exist:</strong> A list comprehension <code>[x * x for x in range(1_000_000)]</code> is <strong>eager</strong>: it immediately computes all one million numbers and stores the entire list in RAM. If you only want their sum, allocating that giant list is pure waste."
+      },
+      {
+        type: "p",
+        html: "Replace brackets with parentheses—<code>(x * x for x in range(1_000_000))</code>—and Python creates a <strong>generator</strong>: a tiny stateful object that computes <em>one</em> value at a time only when requested (by <code>next()</code> or a <code>for</code> loop), keeping memory usage constant:"
       },
       {
         type: "code",
-        code: "nums = [2, 4, 6, 8]\nprint(\"Sum of squares:\", sum(x * x for x in nums))\nprint(\"Max halved:\", max(x / 2 for x in nums))"
+        code: "gen = (x * x for x in range(1, 5))\nprint(\"Type:\", type(gen).__name__)\nprint(\"First:\", next(gen), \"Second:\", next(gen))\nprint(\"Remaining:\", list(gen))\nprint(\"Second pass:\", list(gen))   # exhausted! Cursor is at the end"
       },
       { type: "break" },
       {
         type: "p",
-        html: "Two built-in functions pair naturally with generators: <strong><code>any(...)</code></strong> returns <code>True</code> if at least one item is truthy, and <strong><code>all(...)</code></strong> returns <code>True</code> only if every item is truthy. Both <strong>short-circuit</strong>—stopping the instant the answer is decided:"
+        html: "<strong>Notice that last line:</strong> Because a generator computes values on the fly instead of storing them, it is <strong>single-pass</strong>—once exhausted, looping over it again yields nothing. Use a list when you need indexing (<code>a[0]</code>), <code>len()</code>, or multiple passes; use a generator when feeding a consumer like <code>sum()</code>, <code>max()</code>, <code>any()</code>, or <code>all()</code> (parentheses can be omitted when it is the sole argument)."
+      },
+      {
+        type: "p",
+        html: "<code>any(...)</code> returns <code>True</code> if at least one item is truthy; <code>all(...)</code> returns <code>True</code> only if every item is truthy. Paired with a generator, both <strong>short-circuit</strong>—stopping immediately without even computing remaining elements:"
       },
       {
         type: "code",
-        code: "readings = [18.5, 21.0, 24.2, 19.8]\nprint(\"All positive:\", all(x > 0 for x in readings))\nprint(\"Any over 23:\", any(x > 23 for x in readings))"
+        code: "readings = [18.5, 21.0, 24.2, 19.8]\nprint(\"Sum of squares:\", sum(x * x for x in readings))\nprint(\"All positive:\", all(x > 0 for x in readings))\nprint(\"Any over 23:\", any(x > 23 for x in readings))"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Why <code>*args</code> and <code>**kwargs</code>?</strong> Libraries like Matplotlib accept flexible numbers of arguments (for instance <code>print(a, b, c)</code> or <code>ax.plot(x, y, color=\"red\", alpha=0.5)</code>). In a function header, <code>*args</code> collects extra positional arguments into a <code>tuple</code>, and <code>**kwargs</code> collects extra keyword arguments into a <code>dict</code>."
+        html: "<strong>How <code>*args</code> and <code>**kwargs</code> actually work:</strong> Functions like <code>print(a, b, c)</code> or Matplotlib's <code>ax.plot(x, y, color=\"red\", alpha=0.5)</code> accept arbitrary numbers of arguments. The secret is the <code>*</code> and <code>**</code> <strong>packing operators</strong> (<code>args</code> and <code>kwargs</code> are just conventional names—the asterisks do all the work):"
       },
       {
         type: "p",
-        html: "In a function <em>call</em>, <code>*seq</code> and <code>**mapping</code> work in reverse—unpacking items out into separate arguments:"
+        html: "In a <code>def</code> header, <code>*args</code> packs any extra <em>positional</em> arguments into a <code>tuple</code>, and <code>**kwargs</code> packs any extra <em>named (keyword)</em> arguments into a <code>dict</code>:"
       },
       {
         type: "code",
-        code: "def summarize(*values, unit=\"m\"):\n    return f\"{len(values)} values, total={sum(values)} {unit}\"\n\nprint(summarize(3, 5, 7))\nopts = {\"unit\": \"km\"}\nprint(summarize(*[10, 20], **opts))"
+        code: "def inspect_call(first, *args, **kwargs):\n    print(\"first:\", first)\n    print(\"extra positional (tuple):\", args)\n    print(\"extra keyword (dict):\", kwargs)\n\ninspect_call(\"A\", 10, 20, 30, unit=\"km\", active=True)"
       },
       { type: "break" },
       {
         type: "p",
-        html: "Check how <code>all()</code> behaves on an empty sequence (there are zero counterexamples):"
+        html: "<strong>Symmetric unpacking in calls:</strong> Using <code>*</code> and <code>**</code> inside a function <em>call</em> reverses the operation—<code>*seq</code> unpacks a list/tuple into separate positional arguments, and <code>**d</code> unpacks a dictionary into keyword arguments. That is why you will later write <code>model(x, *popt)</code> in SciPy to feed an array of fitted parameters into a function!"
+      },
+      {
+        type: "code",
+        code: "def volume(w, h, d):\n    return w * h * d\n\ndims = [2, 3, 4]\nkw = {\"w\": 2, \"h\": 5, \"d\": 10}\nprint(volume(*dims), volume(**kw))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "Check how short-circuiting <code>all()</code> and <code>any()</code> behave together:"
       },
       {
         type: "predict",
@@ -540,7 +574,7 @@ export const S2_CH1_LESSONS = [
         code: "nums = [2, 4, 5, 8]\nprint(all(n % 2 == 0 for n in nums), any(n % 2 == 1 for n in nums))",
         options: ["False True", "True False", "True True", "False False"],
         correctIndex: 0,
-        explanation: "<code>5</code> is odd, so <code>all(... == 0)</code> stops at 5 and returns <code>False</code>, while <code>any(... == 1)</code> returns <code>True</code>."
+        explanation: "At <code>5</code>, <code>5 % 2 == 0</code> is <code>False</code> so <code>all()</code> short-circuits immediately to <code>False</code>, while <code>any()</code> finds 5 is odd and short-circuits to <code>True</code>."
       }
     ],
     task: {
@@ -629,20 +663,33 @@ export const S2_CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do readable interfaces matter as programs grow?</strong> Once a file passes 50 lines, you cannot keep every function's internals in your head. Two lightweight habits make functions self-documenting: a <strong>docstring</strong> (triple-quoted summary right under <code>def</code>) and <strong>type hints</strong> (<code>def speed(d: float, t: float) -&gt; float:</code>). Python does not enforce type hints at runtime, yet editors and readers use them immediately:"
+        html: "<strong>Why do readable interfaces matter as programs grow?</strong> Once a file exceeds 50 lines, you cannot keep every function's internals in memory. Two lightweight tools make functions self-documenting: a <strong>docstring</strong> (a triple-quoted string on line 1 of a function, stored in <code>fn.__doc__</code>) and <strong>type hints</strong> (<code>mass_kg: float</code>, <code>-&gt; float</code>)."
+      },
+      {
+        type: "p",
+        html: "Python does not reject wrong types at runtime—type hints are stored as metadata (<code>fn.__annotations__</code>) for humans, editors, and tools like <code>@dataclass</code>:"
       },
       {
         type: "code",
-        code: "def kinetic_energy(mass_kg: float, speed_ms: float) -> float:\n    \"\"\"Return translational kinetic energy in joules.\"\"\"\n    return 0.5 * mass_kg * speed_ms ** 2\n\nprint(kinetic_energy(2.0, 3.0))\nprint(kinetic_energy.__doc__)"
+        code: "def kinetic_energy(mass_kg: float, speed_ms: float) -> float:\n    \"\"\"Return translational kinetic energy in joules.\"\"\"\n    return 0.5 * mass_kg * speed_ms ** 2\n\nprint(kinetic_energy(2.0, 3.0))\nprint(\"Doc:\", kinetic_energy.__doc__)\nprint(\"Annotations:\", kinetic_energy.__annotations__)"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Gotcha 1: Mutable default arguments.</strong> Python evaluates default parameter values <em>once</em>, when <code>def</code> runs—not on every call. If you write <code>def add(x, items=[]):</code>, every call that omits <code>items</code> mutates the exact same list object!"
+        html: "<strong>Mechanism behind Gotcha 1 (mutable default arguments):</strong> In Python, <code>def</code> is an <em>executable statement</em> that runs once when the module loads. It evaluates every default expression right then and stores the resulting objects inside <code>func.__defaults__</code>."
       },
       {
         type: "p",
-        html: "Always default mutable parameters to <code>None</code> and build a fresh list inside the function body: <code>if items is None: items = []</code>."
+        html: "If a default is an immutable value like <code>0</code> or <code>None</code>, reusing it is harmless. If it is a mutable list (<code>history=[]</code>), every call that omits it appends to that exact stored list in <code>__defaults__</code>! Watch it mutate live:"
+      },
+      {
+        type: "code",
+        code: "def buggy_log(event, history=[]):\n    history.append(event)\n    return history\n\nprint(\"Before calls:\", buggy_log.__defaults__)\nbuggy_log(\"start\")\nprint(\"After 1 call:\", buggy_log.__defaults__)\nprint(\"2nd call returns:\", buggy_log(\"stop\"))"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>The fix:</strong> Always use immutable <code>None</code> as the default sentinel and allocate a fresh list inside the body (<code>if history is None: history = []</code>) so every call gets its own object. Test your understanding of the trap:"
       },
       {
         type: "predict",
@@ -655,20 +702,20 @@ export const S2_CH1_LESSONS = [
           "Error"
         ],
         correctIndex: 0,
-        explanation: "Because <code>[]</code> was created once at <code>def</code> time, both calls append to the exact same list, so the second call returns <code>['start', 'stop']</code>."
+        explanation: "The single list created at <code>def</code> time persists inside <code>log_event.__defaults__</code> across calls, so the second call appends to it and returns <code>['start', 'stop']</code>."
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Gotcha 2: Shallow vs. deep copy.</strong> In Stage 1 you learned <code>nums.copy()</code> avoids aliasing on a flat list. On a <em>nested</em> list (a list of lists) or nested dict, <code>.copy()</code> only copies the outer container—both outer lists still point to the exact same inner lists!"
+        html: "<strong>Mechanism behind Gotcha 2 (shallow vs. deep copy):</strong> In Python, a list does not hold numbers or sub-lists directly inside its cells—it holds <strong>object references</strong> (memory pointers). Calling <code>orig.copy()</code> allocates a new outer list, then copies those pointers verbatim."
       },
       {
         type: "p",
-        html: "When nested data must be edited independently, use <code>copy.deepcopy(data)</code> to duplicate every level:"
+        html: "For a 2D list <code>[[1, 2], [3, 4]]</code>, both outer lists still point to the <em>same two inner lists</em>! Editing <code>shallow[0][0]</code> mutates <code>orig[0][0]</code>. Calling <code>copy.deepcopy(orig)</code> walks the entire object graph recursively and allocates independent copies at every depth:"
       },
       {
         type: "code",
-        code: "import copy\n\norig = [[1, 2], [3, 4]]\nshallow = orig.copy()\ndeep = copy.deepcopy(orig)\nshallow[0][0] = 99\ndeep[1][1] = -1\nprint(\"orig:\", orig)\nprint(\"deep:\", deep)"
+        code: "import copy\n\norig = [[1, 2], [3, 4]]\nshallow = orig.copy()\ndeep = copy.deepcopy(orig)\nprint(\"Same inner row? shallow:\", shallow[0] is orig[0], \"| deep:\", deep[0] is orig[0])\nshallow[0][0] = 99\ndeep[1][1] = -1\nprint(\"orig:\", orig, \"| deep:\", deep)"
       }
     ],
     task: {

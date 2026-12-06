@@ -10,16 +10,16 @@ export const S2_CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do basic Stage 1 classes feel clumsy in larger programs?</strong> Create two <code>PlainStar(\"Vega\", 25.0)</code> objects and compare them with <code>==</code>: Python returns <code>False</code>, because by default <code>==</code> checks whether two variables point to the exact same object in memory, not whether their fields match. Printing a list of them also shows cryptic addresses like <code>&lt;PlainStar object at 0x...&gt;</code>:"
+        html: "<strong>Why plain Stage 1 classes break down in real programs:</strong> Every custom class inherits two defaults from Python's base <code>object</code>: <code>==</code> compares <strong>object identity</strong> (whether two variables point to the same memory address, like <code>is</code>) rather than field values, and printing a list of instances displays unreadable addresses like <code>&lt;PlainStar object at 0x...&gt;</code>:"
       },
       {
         type: "code",
-        code: "class PlainStar:\n    def __init__(self, name, dist):\n        self.name = name\n        self.dist = dist\n\na = PlainStar(\"Vega\", 25.0)\nb = PlainStar(\"Vega\", 25.0)\nprint(a == b)\nprint([a])"
+        code: "class PlainStar:\n    def __init__(self, name, dist):\n        self.name = name\n        self.dist = dist\n\na = PlainStar(\"Vega\", 25.0)\nb = PlainStar(\"Vega\", 25.0)\nprint(\"a == b:\", a == b, \"| list display:\", [a])"
       },
       { type: "break" },
       {
         type: "p",
-        html: "Python lets classes customize built-in operations through <strong>dunder methods</strong> (double underscores): <code>__repr__(self)</code> controls how an object displays inside lists, tracebacks, and debuggers (distinct from <code>__str__</code>, which is for end users), while <code>__eq__(self, other)</code> defines what <code>==</code> compares:"
+        html: "<strong>Customizing Python's protocols with dunder methods:</strong> Python delegates operators and built-ins to double-underscore methods on your class. <code>__repr__(self)</code> defines the unambiguous developer display used inside lists, debuggers, and tracebacks (whereas <code>__str__</code> is for end users). <code>__eq__(self, other)</code> defines what <code>a == b</code> evaluates:"
       },
       {
         type: "code",
@@ -28,7 +28,20 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Writing <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code> by hand for every data record gets repetitive. Putting <strong><code>@dataclass</code></strong> on the line above a class—a <strong>decorator</strong>, which wraps and transforms the class right after it is defined—reads your field type hints and generates all three methods automatically:"
+        html: "<strong>Demystifying decorators (<code>@name</code>) from first principles:</strong> Earlier you learned that functions—and classes—are ordinary objects you can pass into a function and get back. Writing <code>@wrap</code> directly above <code>class C:</code> or <code>def f():</code> is NOT magic syntax: it literally tells Python to run <strong><code>C = wrap(C)</code></strong> right after creating <code>C</code>!"
+      },
+      {
+        type: "p",
+        html: "Run this tiny example to see <code>@</code> do the exact same thing as calling a function on a class:"
+      },
+      {
+        type: "code",
+        code: "def tag_class(cls):\n    cls.origin = \"PyForge\"   # attach an attribute onto the class object\n    return cls\n\n@tag_class                   # exact shorthand for: Probe = tag_class(Probe)\nclass Probe:\n    pass\n\nprint(Probe.origin)"
+      },
+      { type: "break" },
+      {
+        type: "p",
+        html: "<strong>Now <code>@dataclass</code> is completely transparent:</strong> <code>dataclass</code> is a built-in function that takes your class, reads its field type annotations (<code>Star.__annotations__</code>), and automatically attaches generated <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code> methods onto the class before returning it:"
       },
       {
         type: "code",
@@ -144,20 +157,20 @@ export const S2_CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why inheritance?</strong> Suppose a lab station has temperature, pressure, and CO2 sensors. All three share an ID, a list of readings, and a summary method, while each adds specialized behavior. Copy-pasting the shared code into three classes means every bug fix must be repeated three times."
+        html: "<strong>How Python actually executes inheritance (attribute lookup chain):</strong> When you call <code>obj.summary()</code>, Python searches in a fixed chain—called the <strong>Method Resolution Order (MRO)</strong>: first the instance's own attributes, then its class, then its parent class, all the way up to <code>object</code>, stopping at the first match."
       },
       {
         type: "p",
-        html: "Writing <code>class TempSensor(Sensor):</code> creates a <strong>subclass</strong> that inherits every method of <code>Sensor</code>. Inside <code>__init__</code>, call <code>super().__init__(...)</code> to run the parent setup before adding child-specific attributes:"
+        html: "Writing <code>class TempSensor(Sensor):</code> links <code>TempSensor</code> to <code>Sensor</code> in that lookup chain, so every method on <code>Sensor</code> works automatically without copy-pasting. Call <code>super().__init__(...)</code> to run the parent's initializer before adding child fields:"
       },
       {
         type: "code",
-        code: "class Sensor:\n    def __init__(self, sid):\n        self.sid = sid\n        self.values = []\n\n    def record(self, val):\n        self.values.append(val)\n\n    def summary(self):\n        return f\"{self.sid}: {len(self.values)} readings\"\n\nclass TempSensor(Sensor):\n    def __init__(self, sid, unit=\"C\"):\n        super().__init__(sid)\n        self.unit = unit\n\n    def latest(self):\n        return f\"{self.values[-1]} {self.unit}\"\n\nt = TempSensor(\"T1\")\nt.record(22.5)\nprint(t.summary(), \"|\", t.latest(), \"|\", isinstance(t, Sensor))"
+        code: "class Sensor:\n    def __init__(self, sid):\n        self.sid = sid\n        self.values = []\n\n    def record(self, val):\n        self.values.append(val)\n\n    def summary(self):\n        return f\"{self.sid}: {len(self.values)} readings\"\n\nclass TempSensor(Sensor):\n    def __init__(self, sid, unit=\"C\"):\n        super().__init__(sid)\n        self.unit = unit\n\n    def latest(self):\n        return f\"{self.values[-1]} {self.unit}\"\n\nt = TempSensor(\"T1\")\nt.record(22.5)\nprint(t.summary(), \"|\", t.latest(), \"| MRO:\", [c.__name__ for c in TempSensor.__mro__])"
       },
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Overriding methods:</strong> A subclass can define a method with the same name as its parent to customize behavior, and still call <code>super().method()</code> when it wants to extend—rather than completely replace—the parent's result:"
+        html: "<strong>Method overriding &amp; <code>super()</code>:</strong> Because Python checks the child class <em>before</em> the parent in the MRO, defining a method with the same name on the child replaces (<strong>overrides</strong>) the parent's version. Inside the child, <code>super().label()</code> explicitly skips the child and invokes the parent's version so you can extend it cleanly:"
       },
       {
         type: "code",
@@ -166,7 +179,11 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>When to choose composition instead:</strong> Use inheritance only when the child truly <em>is a</em> specialized version of the parent (<code>TempSensor</code> is a <code>Sensor</code>). When one object <em>contains</em> others—like a <code>Station</code> holding a list of <code>Sensor</code> objects—store them as attributes (<strong>composition</strong>). Deep inheritance chains get tangled quickly; composition stays modular:"
+        html: "<strong>The design rule — inheritance vs. composition:</strong> Inheritance couples child and parent tightly: changing the parent can break every subclass. Use inheritance only for genuine <strong>is-a</strong> specialization (<code>TempSensor</code> is a <code>Sensor</code>, so any function expecting a <code>Sensor</code> works on a <code>TempSensor</code>)."
+      },
+      {
+        type: "p",
+        html: "When one object <strong>has</strong> other objects—like a <code>Station</code> containing several <code>Sensor</code>s—store them in an attribute instead (<strong>composition</strong>). Composition keeps parts independent and easy to swap:"
       },
       {
         type: "code",
@@ -175,7 +192,7 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Check which version of an overridden method runs when a parent method calls <code>self.tag()</code>:"
+        html: "Apply the MRO lookup rule: when <code>Sub().show()</code> runs <code>Base.show</code>, what class does <code>self</code> belong to?"
       },
       {
         type: "predict",
@@ -183,7 +200,7 @@ export const S2_CH3_LESSONS = [
         code: "class Base:\n    def tag(self):\n        return \"base\"\n    def show(self):\n        return \"[\" + self.tag() + \"]\"\n\nclass Sub(Base):\n    def tag(self):\n        return \"sub\"\n\nprint(Sub().show())",
         options: ["[sub]", "[base]", "sub", "Error"],
         correctIndex: 0,
-        explanation: "<code>Sub</code> inherits <code>show()</code> from <code>Base</code>. Inside <code>show()</code>, <code>self</code> is a <code>Sub</code> instance, so Python looks up <code>self.tag()</code> on <code>Sub</code> first and gets <code>\"sub\"</code>."
+        explanation: "<code>Sub</code> inherits <code>show()</code> from <code>Base</code>, yet <code>self</code> is still a <code>Sub</code> instance. Python starts the MRO lookup for <code>self.tag()</code> on <code>Sub</code> first and finds <code>\"sub\"</code>."
       }
     ],
     task: {
@@ -433,7 +450,7 @@ export const S2_CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "<strong>Why do two correct programs run at wildly different speeds?</strong> Big-O notation describes how work grows as input size <em>n</em> scales up. Small differences barely matter at <em>n</em> = 20, yet at <em>n</em> = 100,000 they separate instant code from code that freezes:"
+        html: "<strong>What Big-O notation actually measures:</strong> Execution time in milliseconds depends on your laptop's CPU. <strong>Big-O notation</strong> ignores hardware constants and measures how the <em>number of operations scales</em> as input size <em>n</em> grows large. Double <em>n</em>: an O(n) algorithm takes 2x as long, an O(n²) algorithm takes 4x as long, and an O(log n) algorithm takes just 1 extra step:"
       },
       {
         type: "table",
@@ -449,7 +466,7 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Checking <code>x in my_list</code> scans from index 0 until it finds a match—<strong>O(n)</strong>. Converting to a <code>set</code> lets Python hash <code>x</code> and jump straight to its slot—<strong>O(1)</strong>. Run this live timing comparison:"
+        html: "<strong>Why <code>set</code> / <code>dict</code> lookup is O(1) while <code>list</code> lookup is O(n):</strong> A <code>list</code> stores elements in order with no index of values, so <code>x in my_list</code> must compare against index 0, 1, 2, … until it finds <code>x</code>. A <code>set</code> or <code>dict</code> passes <code>x</code> through a <strong>hash function</strong> to compute its memory bucket directly—jumping straight to the answer in ~1 step regardless of size:"
       },
       {
         type: "code",
@@ -458,7 +475,11 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>Searching a sorted list in O(log n):</strong> Sets cannot answer range questions like \"find the first timestamp &gt;= 200\". On a <em>sorted</em> list, <strong>binary search</strong> checks the midpoint <code>mid = (lo + hi) // 2</code> and discards half the remaining elements every iteration. (Python's standard <code>bisect</code> module implements the same idea for production code.)"
+        html: "<strong>How binary search achieves O(log n) on sorted data:</strong> Hash tables cannot answer order or range questions like \"find the first timestamp &gt;= 200\". On a <em>sorted</em> list, keep two boundary indices <code>lo</code> and <code>hi</code> bracketing every possible location of <code>target</code>. Inspect the midpoint <code>mid = (lo + hi) // 2</code>: because the list is sorted, one comparison rules out half the entire remaining interval immediately."
+      },
+      {
+        type: "p",
+        html: "Repeating until the interval empties takes at most log₂(n) checks—20 comparisons cover over a million sorted items. (Python's built-in <code>bisect</code> module provides ready-made C-speed binary search.)"
       },
       {
         type: "code",
@@ -467,7 +488,7 @@ export const S2_CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Think about how quickly halving shrinks a large dataset:"
+        html: "Verify how fast halving shrinks a 1,024-item range:"
       },
       {
         type: "predict",
@@ -475,7 +496,7 @@ export const S2_CH3_LESSONS = [
         code: "n = 1024\nsteps = 0\nwhile n > 0:\n    n //= 2\n    steps += 1\nprint(steps)",
         options: ["11", "512", "1024", "100"],
         correctIndex: 0,
-        explanation: "Because 2<sup>10</sup> = 1024, repeated halving hits 0 in just 11 steps—far fewer than scanning 1,024 elements linearly."
+        explanation: "Because 2<sup>10</sup> = 1024, repeated halving reaches 0 in just 11 steps—compared to scanning up to 1,024 items linearly."
       }
     ],
     task: {
