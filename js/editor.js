@@ -176,7 +176,6 @@ export class PyEditor {
     this.fallback = null;
     this.autocompleteEnabled = true;
     this.themeName = "light";
-    this._suppressChange = false;
     this._cm = null;
   }
 
@@ -360,8 +359,9 @@ export class PyEditor {
       });
       this.autoExtOff = [];
 
-      const state = EditorState.create({
-        doc: initialCode,
+      // Navigation loads a new document. Its undo history must never contain a different exercise.
+      this.createState = (doc) => EditorState.create({
+        doc,
         extensions: [
           lineNumbers(),
           highlightActiveLineGutter(),
@@ -381,7 +381,7 @@ export class PyEditor {
           highlightSelectionMatches(),
           python(),
           placeholder("Write your Python code here…"),
-          this.themeCompartment.of(themeName === "dark" ? this.darkThemeExt : this.lightThemeExt),
+          this.themeCompartment.of(this.themeName === "dark" ? this.darkThemeExt : this.lightThemeExt),
           this.autoCompartment.of(this.autocompleteEnabled ? this.autoExtOn : this.autoExtOff),
           lineMarkerField,
           pyLinter,
@@ -395,7 +395,7 @@ export class PyEditor {
             indentWithTab,
           ]),
           EditorView.updateListener.of((update) => {
-            if (update.docChanged && !this._suppressChange) {
+            if (update.docChanged) {
               this.onChange(update.state.doc.toString());
             }
           }),
@@ -403,7 +403,7 @@ export class PyEditor {
       });
 
       this.container.innerHTML = "";
-      this.view = new EditorView({ state, parent: this.container });
+      this.view = new EditorView({ state: this.createState(initialCode), parent: this.container });
 
       // Clicking empty space below the last line focuses the editor cleanly
       this.container.addEventListener("mousedown", (e) => {
@@ -427,7 +427,7 @@ export class PyEditor {
     ta.placeholder = "Write your Python code here…";
     ta.value = initialCode;
     ta.addEventListener("input", () => {
-      if (!this._suppressChange) this.onChange(ta.value);
+      this.onChange(ta.value);
     });
     ta.addEventListener("keydown", (e) => {
       if (e.key === "Tab") {
@@ -450,20 +450,18 @@ export class PyEditor {
 
   setValue(text, { silent = false } = {}) {
     if (this.view) {
-      this._suppressChange = silent;
-      try {
-        const effects = [];
-        if (this.setErrorLineEffect) effects.push(this.setErrorLineEffect.of(null));
-        if (this.setStepLineEffect) effects.push(this.setStepLineEffect.of(null));
+      if (silent) {
+        this.view.setState(this.createState(text));
+      } else {
+        // A user-initiated Clear or Reset remains undoable within this document.
         this.view.dispatch({
           changes: { from: 0, to: this.view.state.doc.length, insert: text },
-          effects,
+          annotations: this._cm.cmdMod.isolateHistory.of("full"),
         });
-      } finally {
-        this._suppressChange = false;
       }
     } else if (this.fallback) {
       this.fallback.value = text;
+      if (!silent) this.onChange(text);
     }
   }
 

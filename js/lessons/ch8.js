@@ -12,12 +12,10 @@ export const CH8_LESSONS = [
     task: {
       title: "Compress consecutive characters",
       prompt:
-        "Write a function <code>compress(text)</code> that compresses consecutive runs of identical characters into each character followed by its run length.",
+        "Shorten a string by describing each group of identical neighbors once.",
       specs: [
-        "Define <code>compress(text)</code> taking one string and returning a compressed string.",
-        "Each maximal run of identical characters becomes <code>&lt;char&gt;&lt;count&gt;</code> (for example, <code>\"aaabbc\"</code> becomes <code>\"a3b2c1\"</code>).",
-        "An empty string returns <code>\"\"</code>; a single character like <code>\"x\"</code> returns <code>\"x1\"</code>.",
-        "Case matters: <code>\"AAa\"</code> becomes <code>\"A2a1\"</code>.",
+        "<code>compress(text)</code> returns the character followed by the number of consecutive copies, in order. Include counts of 1. A character that reappears later starts a new group.",
+        "Case matters. Empty text gives <code>\"\"</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -36,11 +34,9 @@ export const CH8_LESSONS = [
         { label: "Long run", call: "compress", args: ["zzzzzzzzzz"], expectedReturn: "z10" },
       ],
       astConstraints: [],
-      hints: [
-        "Handle <code>text == \"\"</code> first so you can safely start tracking <code>current = text[0]</code> and <code>count = 1</code>.",
-        "Loop over <code>text[1:]</code>: if <code>ch == current</code>, increment <code>count</code>; otherwise append <code>f\"{current}{count}\"</code> to a list of parts and reset <code>current</code> and <code>count</code>.",
-        "Do not forget to flush the final run after the loop ends, then join the parts with <code>\"\".join(parts)</code>.",
-      ],
+      syntax: "label = \"A\"\nsize = 3\nprint(f\"Box {label}: {size}\")",
+      syntaxNote: "An f-string can include both text and integers. Here it prints <code>Box A: 3</code>.",
+      hints: ["What should separate the two groups of <code>a</code> in <code>aabaa</code>?"],
       solution: {
         code: `def compress(text):
     if not text:
@@ -77,12 +73,10 @@ export const CH8_LESSONS = [
     task: {
       title: "Validate nested brackets",
       prompt:
-        "Write a function <code>is_balanced(text)</code> that checks whether all <code>()</code>, <code>[]</code>, and <code>{}</code> brackets in <code>text</code> are properly matched and nested.",
+        "Are all the brackets properly paired and nested?",
       specs: [
-        "Define <code>is_balanced(text)</code> returning <code>True</code> if brackets are balanced and <code>False</code> otherwise.",
-        "Ignore any characters that are not one of <code>()[]{}</code> (letters, digits, operators, spaces).",
-        "Every closing bracket must match the most recent unmatched opening bracket.",
-        "An empty string or a string with no brackets returns <code>True</code>.",
+        "<code>is_balanced(text)</code> returns <code>True</code> or <code>False</code>. Only <code>()</code>, <code>[]</code> and <code>{}</code> matter. A closing bracket must match the most recent opening bracket that is still open.",
+        "Every opening bracket needs a partner. Text with no brackets is balanced."
       ],
       starterCode: "",
       usesInput: false,
@@ -101,11 +95,9 @@ export const CH8_LESSONS = [
         { label: "Empty string", call: "is_balanced", args: [""], expectedReturn: true },
       ],
       astConstraints: [],
-      hints: [
-        "Use a stack (a Python list with <code>.append()</code> and <code>.pop()</code>): push opening brackets as you see them.",
-        "Store matching pairs in a dict like <code>pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}</code>.",
-        "On a closing bracket, fail if the stack is empty or <code>stack.pop() != pairs[ch]</code>. At the end, return <code>len(stack) == 0</code>.",
-      ],
+      syntax: "letters = [\"x\", \"y\"]\nprint(letters[-1])\nprint(letters.pop())\nprint(letters)",
+      syntaxNote: "<code>[-1]</code> reads the final item. <code>pop()</code> returns it and removes it.",
+      hints: ["<code>([)]</code> has equal numbers of opening and closing brackets. Why is it invalid?"],
       solution: {
         code: `def is_balanced(text):
     pairs = {")": "(", "]": "[", "}": "{"}
@@ -138,11 +130,10 @@ export const CH8_LESSONS = [
     task: {
       title: "Group words by anagram family",
       prompt:
-        "Write a function <code>group_anagrams(words)</code> that groups strings containing the exact same letters (in any order) into sublists.",
+        "Group words that contain exactly the same letters in any order. Repeated letters count: <code>abb</code> and <code>ab</code> belong to different groups.",
       specs: [
-        "Define <code>group_anagrams(words)</code> taking a list of lowercase strings and returning a list of lists.",
-        "Preserve the order in which each group first appears, and preserve each word's relative order within its group.",
-        "An empty input list returns <code>[]</code>.",
+        "<code>group_anagrams(words)</code> takes a list of lowercase words and returns a list of groups. Keep duplicates.",
+        "Groups appear in the order their first words arrived. Within a group, keep the original word order. Empty input gives <code>[]</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -167,11 +158,9 @@ export const CH8_LESSONS = [
         { label: "Single word", call: "group_anagrams", args: [["python"]], expectedReturn: [["python"]] },
       ],
       astConstraints: [],
-      hints: [
-        "Two words are anagrams if and only if their sorted characters match: <code>\"\".join(sorted(word))</code>.",
-        "Use that sorted signature as a dictionary key mapping to a list of matching words.",
-        "Python dicts preserve insertion order, so <code>list(groups.values())</code> returns groups in first-seen order.",
-      ],
+      syntax: "letters = sorted(\"bee\")\nprint(letters)\nprint(\"-\".join(letters))",
+      syntaxNote: "<code>sorted</code> returns a list and retains repeats. <code>join</code> returns a string.",
+      hints: ["What property do <code>eat</code> and <code>tea</code> share that <code>teat</code> does not?"],
       solution: {
         code: `def group_anagrams(words):
     groups = {}
@@ -201,11 +190,10 @@ export const CH8_LESSONS = [
     task: {
       title: "Parse noisy score rows safely",
       prompt:
-        "Write a function <code>summarize_scores(lines)</code> that parses a list of <code>\"name,score\"</code> strings, ignores malformed rows, and returns each student's average score rounded to 2 decimal places.",
+        "Find each student’s average score in a list that includes damaged records.",
       specs: [
-        "Define <code>summarize_scores(lines)</code> taking a list of strings and returning a dict mapping each cleaned student name (stripped of outer whitespace) to their average score (<code>round(avg, 2)</code>).",
-        "Skip blank lines, rows without a single comma, rows with an empty name, or rows whose score cannot be converted with <code>float()</code>.",
-        "If no valid rows exist, return <code>{}</code>.",
+        "<code>summarize_scores(lines)</code> receives strings in the form <code>name,score</code>. Valid rows have exactly one comma, a nonblank name and a numeric score. Ignore invalid rows and spaces around each field.",
+        "Return a dictionary mapping each name to its average rounded to two decimal places. If no rows qualify, return <code>{}</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -239,11 +227,9 @@ export const CH8_LESSONS = [
         { label: "Empty input", call: "summarize_scores", args: [[]], expectedReturn: {} },
       ],
       astConstraints: [],
-      hints: [
-        "Split each line on <code>\",\"</code>; if <code>len(parts) != 2</code>, skip it with <code>continue</code>.",
-        "Strip both parts, skip if <code>name == \"\"</code>, and convert the score inside <code>try: score = float(raw_score)</code> / <code>except ValueError: continue</code>.",
-        "Collect scores in a dict of lists (<code>scores[name].append(score)</code>), then compute <code>round(sum(vals) / len(vals), 2)</code> for each student.",
-      ],
+      syntax: "parts = \" A : 12 \".split(\":\")\nprint(parts[0].strip())\nprint(float(parts[1]))",
+      syntaxNote: "<code>split</code> makes separate fields. <code>strip</code> trims the outside of one field.",
+      hints: ["If one student has two valid scores and one invalid row, how many scores count?"],
       solution: {
         code: `def summarize_scores(lines):
     totals = {}
@@ -285,21 +271,19 @@ export const CH8_LESSONS = [
     task: {
       title: "Track stock levels with a class",
       prompt:
-        "Design an <code>Inventory</code> class that tracks item quantities, prevents removing more stock than is available, flags low-stock items, and formats a summary.",
+        "Keep a shop’s stock records, reject invalid orders and report items running low.",
       specs: [
-        "Define <code>class Inventory</code> whose <code>__init__(self)</code> starts with an empty stock record.",
-        "<code>add(self, item, qty)</code> adds <code>qty</code> units of <code>item</code> if <code>qty &gt; 0</code> (ignore non-positive quantities).",
-        "<code>remove(self, item, qty)</code> subtracts <code>qty</code> and returns <code>True</code> only if <code>qty &gt; 0</code> and current stock of <code>item</code> is at least <code>qty</code>; otherwise leaves stock unchanged and returns <code>False</code>.",
-        "<code>stock(self, item)</code> returns the current quantity of <code>item</code> (<code>0</code> if never added).",
-        "<code>low_stock(self, threshold)</code> returns a sorted list of item names whose stock is strictly greater than <code>0</code> and less than or equal to <code>threshold</code>.",
-        "<code>__str__(self)</code> returns <code>\"Inventory(N items, M total)\"</code> where <code>N</code> is the number of distinct items with stock &gt; 0 and <code>M</code> is the sum of all units.",
+        "<code>Inventory()</code> starts empty. <code>stock(item)</code> returns the current quantity, or zero for an unknown item.",
+        "<code>add(item, qty)</code> accepts only positive quantities. <code>remove(item, qty)</code> succeeds only for a positive quantity in stock. Success reduces stock and returns <code>True</code>. Failure leaves stock unchanged and returns <code>False</code>.",
+        "<code>low_stock(threshold)</code> returns alphabetically sorted names with quantities above zero and at most the threshold.",
+        "<code>str(inventory)</code> returns <code>Inventory(N items, M total)</code>. N counts distinct items with positive stock. M counts all units."
       ],
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
         {
-          input: "inv = Inventory(); inv.add(\"bolt\", 10); inv.remove(\"bolt\", 3); str(inv)",
+          input: "inv = Inventory()\ninv.add(\"bolt\", 10)\ninv.remove(\"bolt\", 3)\nstr(inv)",
           output: "\"Inventory(1 items, 7 total)\"",
         },
       ],
@@ -331,11 +315,9 @@ export const CH8_LESSONS = [
         },
       ],
       astConstraints: [],
-      hints: [
-        "Store counts inside <code>self._counts = {}</code> in <code>__init__</code>, and use <code>self._counts.get(item, 0)</code> for safe lookups.",
-        "In <code>remove</code>, check <code>if qty &lt;= 0 or self.stock(item) &lt; qty: return False</code> before subtracting.",
-        "In <code>low_stock</code> and <code>__str__</code>, ignore items whose count dropped to <code>0</code>.",
-      ],
+      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nprint(Lamp(\"red\").label())",
+      syntaxNote: "The call creates a lamp and asks for its label. Python supplies <code>self</code> automatically.",
+      hints: ["If stock drops to zero, should the item appear in either report?"],
       solution: {
         code: `class Inventory:
     def __init__(self):

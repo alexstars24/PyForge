@@ -27,8 +27,25 @@ export const UI_EN = {
   tabOutput: "Output",
   tabTests: "Tests",
   tabPlot: "Plot",
-  sampleInputPlaceholder: "e.g. 80 | 15 | 4",
-  sampleInputTitle: "Values sent to input() when you click Run (separate multiple inputs with |)",
+  sampleInputPlaceholder: "Optional preset",
+  inputPosition: (n, line) => `Input ${n}${line ? ` · Line ${line}` : ""}`,
+  searchLessons: "Find a lesson or topic…",
+  unfinished: "Unfinished",
+  saveReview: "Save for review",
+  saved: "Saved",
+  noSaved: "Click Save for review in a lesson to keep it here.",
+  noLessons: "No matching lessons. Try another topic or filter.",
+  correctPrediction: "Correct.",
+  wrongPrediction: "Not quite.",
+  retryPrediction: "Try again",
+  copyManually: "Copy manually",
+  saveWarning: "Could not save to this browser. Open Lessons → Export to keep a backup.",
+  useLive: "Use live input",
+  useSample: "Use sample",
+  waitingForInput: "Waiting for input",
+  sampleInputTitle: "Leave blank to type in Output. Paste one line per input or separate values with |. Shift+Enter adds a line. Enter runs the code.",
+  emptyConsoleInput:
+    "Write your code above. Click <strong>Run</strong> and type here when <code>input()</code> asks. <strong>Use sample</strong> prefills the answers. <strong>Check</strong> runs separate tests.",
   emptyConsoleLesson:
     "Click <strong>Run</strong> to test your code, <strong>Step</strong> to trace line by line, or <strong>Check</strong> to verify your solution.",
   emptyConsolePlayground:
@@ -55,8 +72,6 @@ export const UI_EN = {
   localLabFallbackTitle: "Hands-on Practice",
   localLabDone: "Completed locally (counted toward progress)",
   localLabMarkDone: "Mark this local lab completed",
-  openExpTag: "Open Exploration",
-  openExpFallbackTitle: "Go Further (No Single Right Answer)",
   practiceTab: "Practice",
   backBtn: "← Back",
   nextBtn: "Next →",
@@ -72,6 +87,8 @@ export const UI_EN = {
   inputLabel: "Input",
   sampleInputLabel: "Sample input",
   sampleOutputLabel: "Sample output",
+  syntaxExample: "Syntax example",
+  resultLabel: "Result",
   callLabel: "Call",
   returnFormatLabel: "Return format",
   outputFormatLabel: "Output format",
@@ -93,22 +110,20 @@ export const UI_EN = {
   curriculumArrow: "Curriculum →",
   backToLesson: "Back to Lesson",
   stage1Title: "Stage 1 · Python Basics",
-  stage2Title: "Stage 2 · Intermediate Python",
-  stage3Title: "Stage 3 · Projects",
+  stage2Title: "Stage 2 · Intermediate Python (optional)",
   miniTag: "Mini",
-  capstoneTag: "Capstone",
   nextBadge: "Next",
   chapterPrefix: (n) => `Chapter ${n}`,
   doneProgress: (done, total) => `${done} / ${total} done`,
   miniProgramLabel: (name) => `Mini-Program: ${name}`,
-  curriculumSubtitle:
-    "Stage 1 covers basic syntax. Stage 2 builds intermediate Python and engineering habits. Stage 3 applies Python to real projects.",
-  curriculumBranchNote:
-    "<strong>Recommended path:</strong> Follow Stage 1 → Stage 2 → Stage 3 in order. If you want to start browser-based Track 1 or Track 2 early, you can jump in after Stage 2 Chapter 3. Nothing is locked.",
+  curriculumSubtitle: "Learn to write and debug small programs on your own. In Chapter 8, you choose the approach without topic hints.",
   progressTotalTitle: (done, total) => `${done} of ${total} lessons completed`,
   progressGroupTitle: (gd, gt, gname, td, tt) => `${gd}/${gt} in ${gname} · ${td}/${tt} total`,
+  confirmReplacePlayground: "Replace your saved Playground code with this example?",
+  runAgain: "Code changed. Run or step through the new version.",
   confirmResetAll: "Reset all saved code and progress?",
-  importInvalidJson: "Could not import progress: invalid JSON file.",
+  confirmImport: "Replace your current code, progress and settings with this backup?",
+  importInvalidJson: "Could not load this backup. Choose a supported PyForge progress JSON file.",
   interruptedType: "Interrupted",
   interruptedDiagnosis:
     "Execution was stopped. Check for an infinite loop if your program did not finish.",
@@ -122,7 +137,8 @@ export const UI_EN = {
   allTestsPassed: "All tests passed",
   someTestsPassed: (p, t) => `${p} of ${t} tests passed`,
   stepThisCase: "Step this case",
-  stepThisCaseTitle: "Load these inputs and step through your code",
+  stepThisCaseTitle: "Replay this case with the code in the editor",
+  previousCheck: "Previous result · Check again after editing",
   passPill: "PASS",
   failPill: "FAIL",
   emptyVal: "(empty)",
@@ -203,6 +219,7 @@ function mergeTask(task, zhTask) {
     title: zhTask.title ?? task.title,
     prompt: zhTask.prompt ?? task.prompt,
     specs: zhTask.specs ?? task.specs,
+    syntaxNote: zhTask.syntaxNote ?? task.syntaxNote,
     hints: zhTask.hints ?? task.hints,
   };
   if (task.solution && zhTask.explain) {
@@ -212,12 +229,6 @@ function mergeTask(task, zhTask) {
     out.tests = task.tests.map((t, i) =>
       zhTask.testLabels[i] ? { ...t, label: zhTask.testLabels[i] } : t
     );
-  }
-  if (task.openExploration && zhTask.openExploration) {
-    out.openExploration = {
-      ...task.openExploration,
-      ...zhTask.openExploration,
-    };
   }
   return out;
 }
@@ -277,9 +288,6 @@ export function localizeLesson(lesson, lang, zhBundle = zhBundleCache) {
     task: mergeTask(lesson.task, zh.task),
     variant: lesson.variant ? mergeTask(lesson.variant, zh.variant) : lesson.variant,
   };
-  if (lesson.openExploration && zh.openExploration) {
-    localized.openExploration = { ...lesson.openExploration, ...zh.openExploration };
-  }
   return localized;
 }
 
@@ -291,7 +299,6 @@ export function localizeRoadmap(roadmap, lang, zhBundle = zhBundleCache) {
   return {
     stage1: patchList(roadmap.stage1),
     stage2: patchList(roadmap.stage2),
-    stage3: patchList(roadmap.stage3),
   };
 }
 

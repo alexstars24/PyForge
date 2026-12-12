@@ -53,8 +53,8 @@ def html_to_md(text):
         return ""
     s = text
     s = re.sub(r"<br\s*/?>", "\n", s, flags=re.I)
-    s = re.sub(r"<pre>(.*?)</pre>", lambda m: "\n```python\n" + html.unescape(m.group(1)) + "\n```\n", s, flags=re.S | re.I)
-    s = re.sub(r"<code>(.*?)</code>", lambda m: "`" + html.unescape(m.group(1)) + "`", s, flags=re.S | re.I)
+    s = re.sub(r"<pre>(.*?)</pre>", lambda m: "\n```python\n" + m.group(1) + "\n```\n", s, flags=re.S | re.I)
+    s = re.sub(r"<code>(.*?)</code>", lambda m: "`" + m.group(1) + "`", s, flags=re.S | re.I)
     s = re.sub(r"<strong>(.*?)</strong>", r"**\1**", s, flags=re.S | re.I)
     s = re.sub(r"<em>(.*?)</em>", r"*\1*", s, flags=re.S | re.I)
     s = re.sub(r"<sup>(.*?)</sup>", r"^\1", s, flags=re.S | re.I)
@@ -109,6 +109,10 @@ def render_task(label, task, include_solutions):
                 else:
                     out.append(f"- Call: `{inp}`")
                     out.append("```text\n" + exp.rstrip("\n") + "\n```")
+            elif task.get("syntax") and not task.get("usesInput"):
+                out.append("- Call:")
+                out.append("```python\n" + str(inp) + "\n```")
+                out.append(f"- Result: `{exp}`")
             elif inp and "\n" not in str(inp) and "\n" not in exp:
                 out.append(f"- Sample input: `{inp}` -> Sample output: `{exp}`")
             elif not inp and "\n" not in exp:
@@ -120,6 +124,11 @@ def render_task(label, task, include_solutions):
                 out.append("- Sample output:")
                 out.append("```text\n" + exp.rstrip("\n") + "\n```")
         out.append("")
+    if task.get("syntax"):
+        out.append("**Syntax example**")
+        out.append("```python\n" + task["syntax"] + "\n```")
+        out.append(html_to_md(task["syntaxNote"]))
+        out.append("")
     if task.get("hints"):
         out.append("**Hints**")
         for i, h in enumerate(task["hints"], 1):
@@ -130,14 +139,6 @@ def render_task(label, task, include_solutions):
         out.append("```python\n" + task["solution"]["code"].rstrip("\n") + "\n```")
         for note in task["solution"].get("explain", []):
             out.append(f"- {html_to_md(note)}")
-        out.append("")
-    if task.get("openExploration"):
-        oe = task["openExploration"]
-        out.append(f"**Open Exploration: {oe.get('title', 'Go Further')}**")
-        if oe.get("intro"):
-            out.append(html_to_md(oe["intro"]))
-        for prompt in oe.get("prompts", []):
-            out.append(f"- {html_to_md(prompt)}")
         out.append("")
     return "\n".join(out)
 
@@ -207,8 +208,8 @@ def render_lesson(les, include_solutions):
 
 def main():
     parser = argparse.ArgumentParser(description="Export PyForge lessons to readable Markdown.")
-    parser.add_argument("--stage", type=int, choices=[1, 2, 3], help="Export only Stage 1, 2, or 3.")
-    parser.add_argument("--chapter", help="Export only one chapter/track id (e.g., ch1, s2-ch1, track-science).")
+    parser.add_argument("--stage", type=int, choices=[1, 2], help="Export only Stage 1 or 2.")
+    parser.add_argument("--chapter", help="Export only one chapter id (e.g., ch1, s2-ch1).")
     parser.add_argument("--out", help="Output file path, or '-' for stdout.")
     parser.add_argument("--lang", choices=["en", "zh"], default="en", help="Language to export (en or zh).")
     parser.add_argument("--no-solutions", action="store_true", help="Omit reference solutions.")
@@ -220,8 +221,7 @@ def main():
 
     stages = [
         (1, "Stage 1 · Python Basics", roadmap["stage1"]),
-        (2, "Stage 2 · Intermediate Python", roadmap["stage2"]),
-        (3, "Stage 3 · Projects", roadmap["stage3"]),
+        (2, "Stage 2 · Intermediate Python (optional)", roadmap["stage2"]),
     ]
 
     by_chapter = {}

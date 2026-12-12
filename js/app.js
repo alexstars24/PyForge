@@ -9,8 +9,7 @@ import {
   escapeHtml,
   formatInlineBackticks,
   renderSingleBlock,
-  renderOpenExploration,
-  renderMathIn,
+  renderInputForm,
 } from "./renderers.js";
 import {
   getUi,
@@ -23,6 +22,13 @@ import {
 
 const STORAGE_KEY = "pyforge_state_v3";
 const STATE_VERSION = 3;
+const PLAYGROUND_STARTER = "# Playground — experiment freely with Python\n";
+
+function playgroundExample(state) {
+  const ref = state.playgroundExample;
+  const block = LESSON_MAP.get(ref?.lessonId)?.body?.[ref?.idx];
+  return block?.type === "code" ? block : null;
+}
 
 // Ordered, one-shot lesson-ID migrations applied only when saved stateVersion < toVersion.
 const LESSON_ID_MIGRATIONS = [
@@ -80,23 +86,26 @@ function migrateState(parsed) {
 }
 
 const isStage2 = (lesson) => lesson.chapterId.startsWith("s2-");
-const isStage3 = (lesson) => lesson.chapterId.startsWith("track-");
-
-// Stage 2 and Stage 3 lessons reuse numbers (1.1, 2.1, ...), so links outside the sidebar name the stage/track.
-function lessonLabel(lesson) {
-  if (isStage2(lesson)) return `Stage 2 · ${lesson.number}`;
-  if (isStage3(lesson)) {
-    const tr = ROADMAP.stage3.find((t) => t.id === lesson.chapterId);
-    const prefix = tr ? tr.label.split("·")[0].trim() : "Stage 3";
-    return `${prefix} · ${lesson.number}`;
-  }
-  return lesson.number;
-}
 
 function findChapter(lesson) {
   if (isStage2(lesson)) return ROADMAP.stage2.find((c) => c.id === lesson.chapterId);
-  if (isStage3(lesson)) return ROADMAP.stage3.find((t) => t.id === lesson.chapterId);
   return ROADMAP.stage1.find((c) => c.id === lesson.chapterId);
+}
+
+function isProgress(data) {
+  const object = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  if (!object(data) || !object(data.lessons)) return false;
+  if (data.stateVersion != null && (!Number.isInteger(data.stateVersion) ||
+      data.stateVersion < 0 || data.stateVersion > STATE_VERSION)) return false;
+  if (data.playgroundCode != null && typeof data.playgroundCode !== "string") return false;
+  if (data.theme != null && !["light", "dark"].includes(data.theme)) return false;
+  // Validate legacy records too, before replacing any saved drafts or settings.
+  return Object.values(data.lessons).every((rec) => object(rec) &&
+    [rec.code, rec.variantCode].every((v) => v == null || typeof v === "string") &&
+    [rec.lastStyleTips, rec.variantStyleTips].every((v) => v == null || Array.isArray(v)) &&
+    [rec.passed, rec.variantPassed, rec.verified, rec.variantVerified, rec.onExtra,
+      rec.bookmarked, rec.viewAll].every((v) => v == null || typeof v === "boolean") &&
+    (rec.labsDone == null || object(rec.labsDone)));
 }
 
 function loadState() {
@@ -111,7 +120,8 @@ function loadState() {
         lang: parsed.lang === "zh" ? "zh" : "en",
         autocomplete: parsed.autocomplete !== false,
         currentLessonId: LESSON_MAP.has(currentLessonId) ? currentLessonId : "1.1",
-        playgroundCode: parsed.playgroundCode || "# Playground — experiment freely with Python\n",
+        playgroundCode: parsed.playgroundCode ?? PLAYGROUND_STARTER,
+        playgroundExample: parsed.playgroundExample ?? null,
         lessons,
       };
       if (migrated) {
@@ -132,7 +142,7 @@ function loadState() {
     lang: "en",
     autocomplete: true,
     currentLessonId: "1.1",
-    playgroundCode: "# Playground — experiment freely with Python\n",
+    playgroundCode: PLAYGROUND_STARTER,
     lessons: {},
   };
 }
@@ -195,11 +205,12 @@ class PyForgeApp {
     this.isRunning = false;
     this.hintLevel = {};
     this.solutionOpen = {};
-    this.lessonPage = {};     // lessonId -> 0-based page index (0..beats.length-1 = reading, beats.length = Practice)
-    this.lessonViewAll = {};  // lessonId -> boolean (quiet opt-in full-page view)
+    this.lessonFilter = "all";
     this.predictAnswers = {}; // `${lessonId}:${blockIdx}` -> selected option index
     this.snippetOutputs = {}; // `${lessonId}:${blockIdx}` -> { text: string, images?: string[], state: "ok"|"error"|"pending" }
-    this.playgroundFiles = null; // optional virtual files carried over when clicking Try on a file snippet
+    this.sampleInputs = new Map();
+    this.syntaxOpen = new Map(); // Separate scratch inputs for each exercise and Playground.
+    this.bufferRevision = 0; // Discard late UI updates after edits or document switches.
     this.openChapters = new Set(); // chapterIds explicitly expanded in the sidebar
     this.closedChapters = new Set(); // chapterIds explicitly collapsed in the sidebar
     this.cards24State = null; // { cards: number[], expr: string, revealed: boolean, error: string|null, loading?: boolean }
@@ -213,6 +224,9 @@ class PyForgeApp {
       sidebar: document.getElementById("sidebar"),
       sidebarBackdrop: document.getElementById("sidebar-backdrop"),
       sidebarNav: document.getElementById("sidebar-nav"),
+      lessonSearch: document.getElementById("lesson-search"),
+      saveWarning: document.getElementById("save-warning"),
+      inputPosition: document.getElementById("input-position"),
       sidebarTitle: document.getElementById("sidebar-title"),
       refDrawer: document.getElementById("ref-drawer"),
       refBackdrop: document.getElementById("ref-backdrop"),
@@ -250,6 +264,7 @@ class PyForgeApp {
       btnCheck: document.getElementById("btn-check"),
       sampleInputWrap: document.getElementById("sample-input-wrap"),
       sampleInputField: document.getElementById("sample-input-field"),
+      btnSampleInput: document.getElementById("btn-sample-input"),
       tabConsoleLabel: document.getElementById("tab-console-label"),
       tabTestsLabel: document.getElementById("tab-tests-label"),
       tabVisualLabel: document.getElementById("tab-visual-label"),
@@ -283,25 +298,21 @@ class PyForgeApp {
   findLocalizedChapter(lesson) {
     const rm = this.getRoadmap();
     if (isStage2(lesson)) return rm.stage2.find((c) => c.id === lesson.chapterId);
-    if (isStage3(lesson)) return rm.stage3.find((t) => t.id === lesson.chapterId);
     return rm.stage1.find((c) => c.id === lesson.chapterId);
   }
 
   localizedLessonLabel(lesson) {
     if (isStage2(lesson)) return `Stage 2 · ${lesson.number}`;
-    if (isStage3(lesson)) {
-      const tr = this.getRoadmap().stage3.find((t) => t.id === lesson.chapterId);
-      const prefix = tr ? tr.label.split("·")[0].trim() : "Stage 3";
-      return `${prefix} · ${lesson.number}`;
-    }
     return lesson.number;
   }
 
   saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      this.$.saveWarning.classList.add("hidden");
     } catch {
-      // Ignore storage failures
+      this.$.saveWarning.textContent = this.ui.saveWarning;
+      this.$.saveWarning.classList.remove("hidden");
     }
   }
 
@@ -350,9 +361,8 @@ class PyForgeApp {
   }
 
   getCurrentPage(lesson, totalBeats) {
-    const saved = this.lessonPage[lesson.id];
-    if (saved !== undefined) return Math.min(Math.max(0, saved), totalBeats);
     const rec = this.getLessonRecord(lesson.id);
+    if (Number.isInteger(rec.page)) return Math.min(Math.max(0, rec.page), totalBeats);
     if (rec.passed || this.taskMode === "variant") return totalBeats;
     return 0;
   }
@@ -372,7 +382,8 @@ class PyForgeApp {
     this.runner = new PyRunner((kind, label) => {
       this._lastStatus = { kind, label };
       this.$.pyStatus.className = `engine-status ${kind}`;
-      this.$.pyStatus.querySelector(".status-label").textContent = translateRuntimeStatus(label, this.state.lang);
+      this.$.pyStatus.querySelector(".status-label").textContent = this.interactiveSession && kind === "ready"
+        ? this.ui.waitingForInput : translateRuntimeStatus(label, this.state.lang);
     });
 
     // Respect initial URL hash (#1.4, #curriculum, #playground) if present
@@ -381,6 +392,8 @@ class PyForgeApp {
       this.state.currentLessonId = initialRoute.lessonId;
     }
 
+    const current = this.getCurrentLesson();
+    this.taskMode = current.variant && this.getLessonRecord(current.id).onExtra ? "variant" : "main";
     this.editor = new PyEditor(this.$.editorContainer, {
       onChange: (code) => this.handleCodeChange(code),
       lintFn: (code) => this.runner.lint(code),
@@ -427,6 +440,9 @@ class PyForgeApp {
     if (this.$.btnRoadmap) this.$.btnRoadmap.textContent = u.curriculum;
     if (this.$.btnTheme) this.$.btnTheme.title = u.themeTitle;
     if (this.$.sidebarTitle) this.$.sidebarTitle.textContent = u.lessons;
+    this.$.lessonSearch.placeholder = u.searchLessons;
+    this.$.lessonSearch.setAttribute("aria-label", u.searchLessons);
+    this.$.saveWarning.textContent = u.saveWarning;
     if (this.$.refTitle) this.$.refTitle.textContent = u.pythonReference;
     if (this.$.refFilter) this.$.refFilter.placeholder = u.refPlaceholder;
     if (this.$.btnExport) this.$.btnExport.textContent = u.export;
@@ -477,16 +493,24 @@ class PyForgeApp {
     this.state.lang = target;
     this.saveState();
     this.applyStaticLanguage();
+    this.setRunningState(this.isRunning);
+    if (this.interactiveSession) {
+      const live = document.getElementById("console-live-input");
+      if (live) live.placeholder = this.ui.typeInputPlaceholder;
+      const submit = document.querySelector("#console-input-form button");
+      if (submit) submit.textContent = this.ui.send;
+    }
     this.renderReferenceDrawer(this.$.refFilter.value || "");
     if (this.viewMode === "roadmap") {
       this.renderRoadmapView();
       this.renderTopbar();
       this.renderSidebar();
+      this.renderLessonPane();
     } else {
       this.renderAll();
       if (this.traceState) this.renderStepView();
       else if (this.$.panelConsole.querySelector(".empty-output")) {
-        this.$.panelConsole.innerHTML = `<div class="empty-output">${this.viewMode === "playground" ? this.ui.emptyConsolePlayground : this.ui.emptyConsoleLesson}</div>`;
+        this.renderEmptyConsole();
       }
       if (this.$.panelTests.querySelector(".empty-output")) {
         this.$.panelTests.innerHTML = `<div class="empty-output">${this.ui.emptyTests}</div>`;
@@ -523,6 +547,22 @@ class PyForgeApp {
   bindEvents() {
     document.getElementById("btn-sidebar").addEventListener("click", () => this.toggleSidebar());
     document.getElementById("btn-sidebar-close").addEventListener("click", () => this.toggleSidebar(false));
+    this.$.lessonSearch.addEventListener("input", () => {
+      this.renderSidebar();
+      this.$.sidebarNav.scrollTop = 0;
+    });
+    this.$.lessonSearch.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.isComposing) return;
+      e.preventDefault(); // Focus returns to the menu button when the lesson opens.
+      this.$.sidebarNav.querySelector("[data-lesson]")?.click();
+    });
+    this.$.sidebar.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.lessonFilter = btn.dataset.filter;
+        this.renderSidebar();
+        this.$.sidebarNav.scrollTop = 0;
+      });
+    });
     this.$.sidebarBackdrop.addEventListener("click", () => this.toggleSidebar(false));
 
     this.$.btnReference.addEventListener("click", () => this.toggleReference());
@@ -578,6 +618,7 @@ class PyForgeApp {
     this.$.btnResetCode.addEventListener("click", () => {
       this.exitStepMode();
       if (this.viewMode === "playground") {
+        this.state.playgroundExample = null;
         this.editor.setValue("");
       } else {
         const task = this.getActiveTask(this.getCurrentLesson());
@@ -591,10 +632,9 @@ class PyForgeApp {
     this.$.btnRun.addEventListener("click", () => this.runCode());
     this.$.btnCheck.addEventListener("click", () => this.checkCode());
     this.$.btnStop.addEventListener("click", () => {
-      this.interactiveSession = null;
-      this.runner.stop();
+      if (this.isRunning) this.runner.stop();
+      this.clearOutput();
       this.setRunningState(false);
-      this.exitStepMode();
       this.renderConsoleOutput({
         ok: false,
         stdout: "",
@@ -613,18 +653,10 @@ class PyForgeApp {
         if (lineNum > 0) this.editor.goToLine(lineNum);
         return;
       }
-      const stepBtn = e.target.closest("[data-step-inputs]");
-      if (stepBtn) {
-        try {
-          const vals = JSON.parse(stepBtn.dataset.stepInputs);
-          if (Array.isArray(vals)) {
-            this.$.sampleInputField.value = vals.join(" | ");
-            this.$.sampleInputWrap.classList.remove("hidden");
-            this.startStepTrace();
-          }
-        } catch {
-          // Ignore malformed input payload
-        }
+      const stepBtn = e.target.closest("[data-step-case]");
+      if (stepBtn && this.viewMode === "lesson") {
+        const test = this.getActiveTask(this.getCurrentLesson()).tests[Number(stepBtn.dataset.stepCase)];
+        if (test) this.startStepTrace(test, stepBtn.dataset.caseInput);
       }
     });
 
@@ -646,8 +678,8 @@ class PyForgeApp {
         this.taskMode = "main";
         this.hintLevel = {};
         this.solutionOpen = {};
-        this.lessonPage = {};
-        this.lessonViewAll = {};
+        this.sampleInputs.clear();
+        this.resetLessonFilter();
         this.predictAnswers = {};
         this.snippetOutputs = {};
         this.cards24State = null;
@@ -670,8 +702,18 @@ class PyForgeApp {
       if (img) this.openPlotLightbox(img.src);
     });
 
+    this.$.btnSampleInput.addEventListener("click", () => {
+      const field = this.$.sampleInputField;
+      field.value = field.value ? "" : this.sampleForTask();
+      field.dispatchEvent(new Event("input"));
+      field.focus();
+    });
+    this.$.sampleInputField.addEventListener("input", () => {
+      this.sampleInputs.set(this.sampleInputKey(), this.$.sampleInputField.value);
+      this.updateSampleControl();
+    });
     this.$.sampleInputField.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         this.runCode();
       }
@@ -685,7 +727,7 @@ class PyForgeApp {
       } else if (route.mode === "playground") {
         this.setViewMode("playground", { updateHash: false });
       } else if (route.lessonId && route.lessonId !== this.state.currentLessonId) {
-        this.openLesson(route.lessonId, "main", { updateHash: false });
+        this.openLesson(route.lessonId, null, { updateHash: false });
       } else if (this.viewMode !== "lesson") {
         this.setViewMode("lesson", { updateHash: false });
       }
@@ -732,14 +774,15 @@ class PyForgeApp {
 
       if (this.viewMode === "lesson") {
         const lesson = this.getCurrentLesson();
-        if (this.lessonViewAll[lesson.id]) return;
+        if (this.getLessonRecord(lesson.id).viewAll) return;
         const beats = splitBodyIntoBeats(lesson.body || []);
         if (beats.length === 0) return;
         const cur = this.getCurrentPage(lesson, beats.length);
         const next = e.key === "ArrowLeft" ? cur - 1 : cur + 1;
         if (next >= 0 && next <= beats.length) {
           e.preventDefault();
-          this.lessonPage[lesson.id] = next;
+          this.getLessonRecord(lesson.id).page = next;
+          this.saveState();
           this.renderLessonPane();
           this.$.lessonPane.scrollTop = 0;
         }
@@ -829,9 +872,14 @@ class PyForgeApp {
   toggleSidebar(force) {
     const open = typeof force === "boolean" ? force : !this.$.sidebar.classList.contains("open");
     if (open) this.toggleReference(false);
+    const toggle = document.getElementById("btn-sidebar");
+    if (!open && this.$.sidebar.contains(document.activeElement)) toggle.focus();
+    toggle.setAttribute("aria-expanded", String(open));
+    this.$.sidebar.inert = !open;
     this.$.sidebar.classList.toggle("open", open);
     this.$.sidebarBackdrop.classList.toggle("hidden", !open);
     if (open) {
+      this.$.lessonSearch.select();
       const activeBtn = this.$.sidebarNav.querySelector(".nav-lesson-btn.active");
       if (activeBtn) activeBtn.scrollIntoView({ block: "nearest" });
     }
@@ -840,6 +888,9 @@ class PyForgeApp {
   toggleReference(force) {
     const open = typeof force === "boolean" ? force : !this.$.refDrawer.classList.contains("open");
     if (open) this.toggleSidebar(false);
+    if (!open && this.$.refDrawer.contains(document.activeElement)) this.$.btnReference.focus();
+    this.$.btnReference.setAttribute("aria-expanded", String(open));
+    this.$.refDrawer.inert = !open;
     this.$.refDrawer.classList.toggle("open", open);
     this.$.refBackdrop.classList.toggle("hidden", !open);
     this.$.btnReference.classList.toggle("active", open);
@@ -931,8 +982,7 @@ class PyForgeApp {
   }
 
   setViewMode(mode, { updateHash = true } = {}) {
-    this.interactiveSession = null;
-    this.exitStepMode();
+    // Curriculum only hides the workbench; preserve live prompts and Step controls.
     this.viewMode = mode;
 
     this.$.workspace.classList.toggle("hidden", mode === "roadmap");
@@ -951,9 +1001,7 @@ class PyForgeApp {
         this.editor.setValue(this.state.playgroundCode || "", { silent: true });
         this.clearOutput();
       }
-      this.$.sampleInputWrap.classList.remove("hidden");
-      this.$.sampleInputField.value = "";
-      this.$.btnResetCode.textContent = this.ui.clear;
+      this.syncSampleInputBar();
       this.renderTopbar();
       this.editor.focus();
       if (updateHash) this._updateHash("#playground");
@@ -969,12 +1017,15 @@ class PyForgeApp {
     }
   }
 
-  openLesson(lessonId, taskMode = "main", { updateHash = true } = {}) {
+  openLesson(lessonId, taskMode = null, { updateHash = true } = {}) {
     if (!LESSON_MAP.has(lessonId)) return;
     this.interactiveSession = null;
     this.exitStepMode();
     this.state.currentLessonId = lessonId;
-    this.taskMode = taskMode;
+    const rec = this.getLessonRecord(lessonId);
+    const extra = taskMode === null ? rec.onExtra : taskMode === "variant";
+    this.taskMode = extra && LESSON_MAP.get(lessonId).variant ? "variant" : "main";
+    rec.onExtra = this.taskMode === "variant";
     this.cards24State = null;
     const lessonObj = LESSON_MAP.get(lessonId);
     if (lessonObj) {
@@ -983,7 +1034,8 @@ class PyForgeApp {
     }
     if (taskMode === "variant") {
       const beats = splitBodyIntoBeats(lessonObj?.body || []);
-      this.lessonPage[lessonId] = beats.length;
+      rec.page = beats.length;
+      rec.viewAll = false;
     }
     this.saveState();
     this.viewMode = "lesson";
@@ -1002,17 +1054,34 @@ class PyForgeApp {
   }
 
   handleCodeChange(code) {
-    if (this.interactiveSession) this.interactiveSession = null;
-    if (this.traceState) this.exitStepMode();
+    this.bufferRevision++;
+    // CodeMirror already clears line decorations in the edit transaction.
+    if (this.traceState || this.interactiveSession || this.isRunning) {
+      this.traceState = null;
+      this.interactiveSession = null;
+      this.setRunningState(this.isRunning);
+      this.$.panelConsole.innerHTML = `<div class="empty-output">${escapeHtml(this.ui.runAgain)}</div>`;
+    }
     if (this.editorTarget === "playground") {
       this.state.playgroundCode = code;
-      this.saveState();
-      return;
+    } else {
+      const rec = this.getLessonRecord(this.state.currentLessonId);
+      const variant = this.taskMode === "variant";
+      rec[variant ? "variantCode" : "code"] = code;
+      // Keep lifetime completion separate from the verdict on the current draft.
+      rec[variant ? "variantVerified" : "verified"] = false;
+      this.$.lessonContent.querySelector(".passed-box")?.remove();
+      if (!this.$.testBadge.classList.contains("hidden") || this.isRunning) {
+        this.$.testBadge.classList.add("hidden");
+        const failed = this.$.panelTests.querySelector(".tests-summary.fail");
+        if (failed) {
+          // Keep the diagnostic visible while editing; replay uses the new draft.
+          failed.textContent = this.ui.previousCheck;
+        } else {
+          this.$.panelTests.innerHTML = `<div class="empty-output">${this.ui.emptyTests}</div>`;
+        }
+      }
     }
-    const lesson = this.getCurrentLesson();
-    const rec = this.getLessonRecord(lesson.id);
-    if (this.taskMode === "variant") rec.variantCode = code;
-    else rec.code = code;
     this.saveState();
   }
 
@@ -1037,30 +1106,38 @@ class PyForgeApp {
     } else {
       const lesson = this.getCurrentLesson();
       this.$.topbarCrumb.innerHTML = `<strong>${escapeHtml(this.localizedLessonLabel(lesson))} ${escapeHtml(lesson.title)}</strong>`;
-      const groupLessons = isStage3(lesson)
-        ? LESSONS.filter((l) => l.chapterId === lesson.chapterId)
-        : isStage2(lesson)
-        ? LESSONS.filter((l) => isStage2(l))
-        : LESSONS.filter((l) => !isStage2(l) && !isStage3(l));
+      const groupLessons = LESSONS.filter((l) => isStage2(l) === isStage2(lesson));
       const groupDone = groupLessons.filter((l) => this.isLessonDone(l)).length;
-      const ch = this.findLocalizedChapter(lesson);
-      const groupName = isStage3(lesson) ? (ch?.label || "Stage 3") : isStage2(lesson) ? "Stage 2" : "Stage 1";
+      const groupName = isStage2(lesson) ? "Stage 2" : "Stage 1";
       this.$.progressText.textContent = `${groupDone} / ${groupLessons.length}`;
       this.$.progressText.title = u.progressGroupTitle(groupDone, groupLessons.length, groupName, totalDone, LESSONS.length);
     }
+  }
+
+  resetLessonFilter() {
+    this.lessonFilter = "all";
+    this.$.lessonSearch.value = "";
   }
 
   renderSidebar() {
     const u = this.ui;
     const roadmap = this.getRoadmap();
     const currentId = this.state.currentLessonId;
+    const query = this.$.lessonSearch.value.trim().toLowerCase();
+    const filtering = Boolean(query) || this.lessonFilter !== "all";
+    const savedCount = LESSONS.filter((l) => this.getLessonRecord(l.id).bookmarked).length;
+    const filters = { all: u.allBtn, unfinished: u.unfinished, saved: `${u.saved} (${savedCount})` };
+    this.$.sidebar.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.textContent = filters[btn.dataset.filter];
+      btn.setAttribute("aria-pressed", String(btn.dataset.filter === this.lessonFilter));
+    });
     const activeChapterId = LESSON_MAP.get(currentId)?.chapterId;
     const isChapterOpen = (chId) => {
       if (this.closedChapters.has(chId)) return false;
       if (this.openChapters.has(chId)) return true;
       return chId === activeChapterId;
     };
-    const chapterHtml = (ch, titleText, miniLabel = u.miniTag) => {
+    const chapterHtml = (ch, titleText) => {
       const chLessons = getLessonsByChapter(ch.id);
       if (!chLessons.length) {
         return `<div class="nav-chapter">
@@ -1082,7 +1159,7 @@ class PyForgeApp {
           const l = this.localize(rawL);
           const isDone = this.isLessonDone(rawL);
           const activeClass = l.id === currentId && this.viewMode === "lesson" ? "active" : "";
-          const miniTag = l.isMiniProgram ? `<span class="nav-mini-tag">${escapeHtml(miniLabel)}</span>` : "";
+          const miniTag = l.isMiniProgram ? `<span class="nav-mini-tag">${escapeHtml(u.miniTag)}</span>` : "";
           out += `
             <button class="nav-lesson-btn ${activeClass}" data-lesson="${l.id}">
               <span class="status-icon ${isDone ? "done" : ""}">${isDone ? "✓" : ""}</span>
@@ -1095,12 +1172,35 @@ class PyForgeApp {
       return out + `</div>`;
     };
 
-    let html = `<div class="nav-section-label">${escapeHtml(u.stage1Title)}</div>`;
-    html += roadmap.stage1.map((ch) => chapterHtml(ch, `${ch.number}. ${ch.title}`)).join("");
-    html += `<div class="nav-section-label">${escapeHtml(u.stage2Title)}</div>`;
-    html += roadmap.stage2.map((ch) => chapterHtml(ch, `${ch.number}. ${ch.title}`)).join("");
-    html += `<div class="nav-section-label">${escapeHtml(u.stage3Title)}</div>`;
-    html += roadmap.stage3.map((tr) => chapterHtml(tr, tr.title, u.capstoneTag)).join("");
+    let html = "";
+    if (filtering) {
+      const results = LESSONS.filter((raw) => {
+        if (this.lessonFilter === "saved" && !this.getLessonRecord(raw.id).bookmarked) return false;
+        if (this.lessonFilter === "unfinished" && this.isLessonDone(raw)) return false;
+        if (!query) return true;
+        const l = this.localize(raw);
+        const text = [l.id, l.number, l.title, raw.title, l.task.title, raw.task.title, l.variant?.title,
+          raw.variant?.title, l.task.syntax, l.variant?.syntax, l.pin, raw.pin, findChapter(raw)?.title, this.findLocalizedChapter(l)?.title]
+          .join(" ").replace(/<[^>]*>/g, " ").toLowerCase();
+        return query.split(/\s+/).every((word) => text.includes(word));
+      });
+      html = results.map((raw) => {
+        const l = this.localize(raw);
+        const done = this.isLessonDone(raw);
+        return `<button class="nav-lesson-btn nav-result ${currentId === l.id ? "active" : ""}" data-lesson="${l.id}">
+          <span class="status-icon ${done ? "done" : ""}">${done ? "✓" : ""}</span>
+          <span><span class="nav-lesson-num">${escapeHtml(this.localizedLessonLabel(l))}</span> ${escapeHtml(l.title)}</span>
+        </button>`;
+      }).join("") || `<p class="filter-empty">${escapeHtml(!query && this.lessonFilter === "saved" ? u.noSaved : u.noLessons)}</p>`;
+    } else {
+      html = `<div class="nav-section-label">${escapeHtml(u.stage1Title)}</div>`;
+      html += roadmap.stage1.map((ch) => chapterHtml(ch, `${ch.number}. ${ch.title}`)).join("");
+      const expanded = this.$.sidebarNav.querySelector("details")?.open || isStage2(this.getCurrentLesson());
+      html += `<details class="optional-stage" ${expanded ? "open" : ""}>
+        <summary class="nav-section-label">${escapeHtml(u.stage2Title)}</summary>
+        ${roadmap.stage2.map((ch) => chapterHtml(ch, `${ch.number}. ${ch.title}`)).join("")}
+      </details>`;
+    }
 
     this.$.sidebarNav.innerHTML = html;
     this.$.sidebarNav.querySelectorAll("[data-toggle-chapter]").forEach((btn) => {
@@ -1117,25 +1217,39 @@ class PyForgeApp {
       });
     });
     this.$.sidebarNav.querySelectorAll(".nav-lesson-btn").forEach((btn) => {
-      btn.addEventListener("click", () => this.openLesson(btn.dataset.lesson, "main"));
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.lesson;
+        this.openLesson(id);
+      });
     });
   }
 
+  sampleInputKey() {
+    return this.editorTarget === "playground" ? "playground" : `${this.state.currentLessonId}:${this.taskMode}`;
+  }
+
+  sampleForTask() {
+    if (this.editorTarget === "playground") return "";
+    const task = this.getActiveTask(this.getCurrentLesson());
+    const example = task.examples?.find((ex) => !ex.kind && typeof ex.input === "string");
+    return example?.input ?? (task.defaultSampleInputs || []).join(" | ");
+  }
+
+  updateSampleControl() {
+    const field = this.$.sampleInputField;
+    field.rows = Math.min(4, field.value.split("\n").length);
+    const button = this.$.btnSampleInput;
+    button.classList.toggle("hidden", !field.value && !this.sampleForTask());
+    button.textContent = field.value ? this.ui.useLive : this.ui.useSample;
+  }
+
   syncSampleInputBar() {
-    if (this.viewMode === "playground") {
-      this.$.sampleInputWrap.classList.remove("hidden");
-      return;
-    }
-    const lesson = this.getCurrentLesson();
-    const task = this.getActiveTask(lesson);
-    if (task.usesInput) {
-      this.$.sampleInputWrap.classList.remove("hidden");
-      this.$.sampleInputField.value = (task.defaultSampleInputs || []).join(" | ");
-    } else {
-      this.$.sampleInputWrap.classList.add("hidden");
-      this.$.sampleInputField.value = "";
-    }
-    this.$.btnResetCode.textContent = task.starterCode ? this.ui.reset : this.ui.clear;
+    const task = this.editorTarget === "playground" ? null : this.getActiveTask(this.getCurrentLesson());
+    this.$.sampleInputWrap.classList.toggle("hidden", Boolean(task && !task.usesInput));
+    // Live input is the default. Only the learner can opt in to prefilled answers.
+    this.$.sampleInputField.value = this.sampleInputs.get(this.sampleInputKey()) ?? "";
+    this.updateSampleControl();
+    this.$.btnResetCode.textContent = task?.starterCode ? this.ui.reset : this.ui.clear;
   }
 
   renderSingleBlock(lesson, block, idx) {
@@ -1185,13 +1299,20 @@ class PyForgeApp {
     const task = this.getActiveTask(lesson);
     const idx = LESSONS.findIndex((l) => l.id === lesson.id);
     const prevLesson = idx > 0 ? this.localize(LESSONS[idx - 1]) : null;
-    const nextLesson = idx < LESSONS.length - 1 ? this.localize(LESSONS[idx + 1]) : null;
+    // The foundations are a complete course. Further study is a separate choice.
+    const next = LESSONS[idx + 1];
+    const nextLesson = next && isStage2(next) === isStage2(lesson) ? this.localize(next) : null;
 
     const beats = splitBodyIntoBeats(lesson.body || []);
     const practicePageIdx = beats.length;
-    const viewAll = Boolean(this.lessonViewAll[lesson.id]);
+    const viewAll = Boolean(rec.viewAll);
     const currentPage = this.getCurrentPage(lesson, beats.length);
     const onPractice = currentPage === practicePageIdx;
+
+    // Save the actual disclosure state before replacing the pane, even if its
+    // asynchronous toggle event has not fired yet.
+    const previousSyntax = this.$.lessonContent.querySelector("[data-syntax-key]");
+    if (previousSyntax) this.syntaxOpen.set(previousSyntax.dataset.syntaxKey, previousSyntax.open);
 
     const buildPracticeBlock = (withDivider) => {
       const specsHtml = task.specs.map((s) => `<li>${s}</li>`).join("");
@@ -1209,7 +1330,7 @@ class PyForgeApp {
             .join("")
         : "";
       const examplesHtml = (task.examples || [])
-        .map((ex) => {
+        .map((ex, index) => {
           if (ex.kind === "format") {
             return `<div class="io-card single">
               <div><div class="io-col-label">${escapeHtml(u.outputFormatLabel)}</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
@@ -1226,9 +1347,12 @@ class PyForgeApp {
               <div><div class="io-col-label">${escapeHtml(u.outputFormatLabel)}</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
             </div>`;
           }
+          const call = task.syntax && !task.usesInput;
+          const fill = task.syntax && task.usesInput && ex.input !== ""
+            ? `<button type="button" class="use-example" data-use-example="${index}">${escapeHtml(u.useSample)}</button>` : "";
           return `<div class="io-card">
-            <div><div class="io-col-label">${escapeHtml(u.sampleInputLabel)}</div><pre class="io-val">${escapeHtml(ex.input)}</pre></div>
-            <div><div class="io-col-label">${escapeHtml(u.sampleOutputLabel)}</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
+            <div><div class="io-col-label">${escapeHtml(call ? u.callLabel : u.sampleInputLabel)} ${fill}</div><pre class="io-val">${escapeHtml(ex.input)}</pre></div>
+            <div><div class="io-col-label">${escapeHtml(call ? u.resultLabel : u.sampleOutputLabel)}</div><pre class="io-val">${escapeHtml(ex.output)}</pre></div>
           </div>`;
         })
         .join("");
@@ -1238,8 +1362,7 @@ class PyForgeApp {
 
       const hintsHtml = this.buildHintsHtml(lesson, task);
       const widgetHtml = task.widget === "cards24" ? this.buildCards24WidgetHtml() : "";
-      const openExpHtml = renderOpenExploration(task.openExploration || lesson.openExploration, u);
-      const isPassed = this.taskMode === "variant" ? rec.variantPassed : rec.passed;
+      const isPassed = this.taskMode === "variant" ? rec.variantVerified : rec.verified;
       const passedHtml = isPassed ? this.buildPassedHtml(lesson, rec, nextLesson) : "";
 
       const switchLink =
@@ -1249,13 +1372,18 @@ class PyForgeApp {
           ? `<button class="practice-switch-link" id="btn-switch-task">${escapeHtml(rec.variantPassed ? u.extraProblemDone : u.extraProblem)}</button>`
           : "";
 
-      const headingPrefix =
-        lesson.isMiniProgram && this.taskMode === "main"
-          ? isStage3(lesson)
-            ? ""
-            : u.miniProgramPrefix
-          : u.practicePrefix;
+      const headingPrefix = lesson.isMiniProgram && this.taskMode === "main" ? u.miniProgramPrefix : u.practicePrefix;
       const pinHtml = lesson.pin ? `<div class="lesson-pin">${lesson.pin}</div>` : "";
+      // Reviews and projects start with just the problem; syntax remains one click away.
+      const focused = lesson.body.length > 0 && !lesson.isMiniProgram && !task.starterCode;
+      const syntaxKey = `${lesson.id}:${this.taskMode}`;
+      const expanded = this.syntaxOpen.get(syntaxKey) ?? focused;
+      const syntaxHtml = task.syntax ? `
+        <details class="syntax-example" data-syntax-key="${escapeHtml(syntaxKey)}"${expanded ? " open" : ""}>
+          <summary>${escapeHtml(u.syntaxExample)}</summary>
+          <pre>${escapeHtml(task.syntax)}</pre>
+          <div>${task.syntaxNote}</div>
+        </details>` : "";
 
       return `
         ${withDivider ? `<hr class="section-divider">` : ""}
@@ -1267,9 +1395,9 @@ class PyForgeApp {
         <div class="prose"><p>${task.prompt}</p></div>
         <ul class="task-specs">${specsHtml}</ul>
         ${ioBlockHtml}
+        ${syntaxHtml}
         ${widgetHtml}
         ${hintsHtml}
-        ${openExpHtml}
         ${passedHtml}`;
     };
 
@@ -1321,13 +1449,13 @@ class PyForgeApp {
         </div>`;
     }
 
-    const chapterEyebrow = isStage3(lesson)
-      ? `Stage 3 · ${chapter.label}: ${chapter.title} · ${lesson.number}`
-      : `${isStage2(lesson) ? "Stage 2 · " : ""}${u.chapterPrefix(chapter.number)}: ${chapter.title} · ${lesson.number}`;
+    const chapterEyebrow = `${isStage2(lesson) ? "Stage 2 · " : ""}${u.chapterPrefix(chapter.number)}: ${chapter.title} · ${lesson.number}`;
 
     this.$.lessonContent.innerHTML = `
       <div class="lesson-top-row">
-        <div class="lesson-chapter-tag">${escapeHtml(chapterEyebrow)}</div>
+        <div class="lesson-chapter-tag">${escapeHtml(chapterEyebrow)}
+          <button class="bookmark-btn" id="btn-bookmark" aria-pressed="${Boolean(rec.bookmarked)}">${escapeHtml(rec.bookmarked ? u.saved : u.saveReview)}</button>
+        </div>
         ${topControlsHtml}
       </div>
       <h1 class="lesson-title">${escapeHtml(lesson.title)}</h1>
@@ -1340,7 +1468,6 @@ class PyForgeApp {
       </div>
     `;
 
-    renderMathIn(this.$.lessonContent);
     this.bindLessonEvents(lesson, beats.length, prevLesson, nextLesson);
   }
 
@@ -1396,7 +1523,7 @@ class PyForgeApp {
 
   buildPassedHtml(lesson, rec, nextLesson) {
     const u = this.ui;
-    const tips = rec.lastStyleTips || [];
+    const tips = (this.taskMode === "variant" ? rec.variantStyleTips : rec.lastStyleTips) || [];
     const tipHtml = tips.length
       ? tips.map((t) => `<p class="passed-note">${formatInlineBackticks(t)}</p>`).join("")
       : "";
@@ -1432,12 +1559,14 @@ class PyForgeApp {
     }
     this.cards24State = { ...(this.cards24State || {}), loading: true, error: null };
     this.renderLessonPane();
+    const revision = this.bufferRevision;
     this.setRunningState(true);
     try {
       const driver =
         userCode +
         `\n\nimport json as _pf_json\n_pf_cards, _pf_expr = deal_24()\nprint("__PYFORGE_24__" + _pf_json.dumps({"cards": list(_pf_cards), "expr": _pf_expr}))\n`;
       const res = await this.runner.run(driver, []);
+      if (revision !== this.bufferRevision) return;
       if (!res.ok) {
         this.cards24State = {
           cards: null,
@@ -1459,17 +1588,28 @@ class PyForgeApp {
         }
       }
     } catch (err) {
+      if (revision !== this.bufferRevision) return;
       this.cards24State = { cards: null, expr: null, revealed: false, loading: false, error: err.message };
     } finally {
       this.setRunningState(false);
-      this.renderLessonPane();
+      if (this.cards24State?.loading) this.cards24State = null;
+      if (this.state.currentLessonId === "6.5") this.renderLessonPane();
     }
   }
 
   bindLessonEvents(lesson, totalBeats, prevLesson, nextLesson) {
+    const rec = this.getLessonRecord(lesson.id);
+    document.getElementById("btn-bookmark").addEventListener("click", (e) => {
+      rec.bookmarked = !rec.bookmarked;
+      e.currentTarget.textContent = rec.bookmarked ? this.ui.saved : this.ui.saveReview;
+      e.currentTarget.setAttribute("aria-pressed", String(rec.bookmarked));
+      this.saveState();
+      this.renderSidebar();
+    });
     const goToPage = (pageIdx) => {
-      this.lessonViewAll[lesson.id] = false;
-      this.lessonPage[lesson.id] = Math.min(Math.max(0, pageIdx), totalBeats);
+      rec.viewAll = false;
+      rec.page = Math.min(Math.max(0, pageIdx), totalBeats);
+      this.saveState();
       this.renderLessonPane();
       this.$.lessonPane.scrollTop = 0;
     };
@@ -1487,9 +1627,17 @@ class PyForgeApp {
     });
 
     document.getElementById("btn-toggle-view-all")?.addEventListener("click", () => {
-      this.lessonViewAll[lesson.id] = !this.lessonViewAll[lesson.id];
+      rec.viewAll = !rec.viewAll;
+      this.saveState();
       this.renderLessonPane();
       this.$.lessonPane.scrollTop = 0;
+    });
+
+    this.$.lessonContent.querySelectorAll("[data-retry-predict]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        delete this.predictAnswers[`${lesson.id}:${btn.dataset.retryPredict}`];
+        this.renderLessonPane();
+      });
     });
 
     this.$.lessonContent.querySelectorAll("[data-predict-idx]").forEach((btn) => {
@@ -1507,7 +1655,11 @@ class PyForgeApp {
         try {
           await navigator.clipboard.writeText(cmd);
         } catch {
-          // Clipboard may be unavailable in non-secure contexts
+          const code = btn.closest(".lab-cmd-row")?.querySelector("pre");
+          if (code) window.getSelection()?.selectAllChildren(code);
+          btn.textContent = this.ui.copyManually;
+          setTimeout(() => { btn.textContent = this.ui.copy; }, 1800);
+          return;
         }
         const orig = btn.textContent;
         btn.textContent = this.ui.copied;
@@ -1536,8 +1688,13 @@ class PyForgeApp {
         const idx = Number(btn.dataset.tryBlock);
         const block = lesson.body[idx];
         if (!block) return;
+        const draft = this.state.playgroundCode;
+        const previous = playgroundExample(this.state);
+        if (draft.trim() && draft !== PLAYGROUND_STARTER && draft !== previous?.code &&
+            draft !== block.code && !confirm(this.ui.confirmReplacePlayground)) return;
         this.state.playgroundCode = block.code;
-        this.playgroundFiles = block.files ? { ...block.files } : null;
+        this.state.playgroundExample = { lessonId: lesson.id, idx };
+        this.sampleInputs.delete("playground");
         this.saveState();
         this.editorTarget = "lesson"; // force setViewMode("playground") to load the new snippet
         this.setViewMode("playground");
@@ -1545,60 +1702,19 @@ class PyForgeApp {
     });
 
     this.$.lessonContent.querySelectorAll("[data-run-block]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const idx = Number(btn.dataset.runBlock);
-        const block = lesson.body[idx];
-        const outEl = document.getElementById(`code-out-${idx}`);
-        const plotsEl = document.getElementById(`code-plots-${idx}`);
-        if (!block || !outEl) return;
-        const key = `${lesson.id}:${idx}`;
-        btn.disabled = true;
-        outEl.className = "code-block-out pending";
-        outEl.textContent = this.ui.running;
-        if (plotsEl) {
-          plotsEl.className = "code-block-plots hidden";
-          plotsEl.innerHTML = "";
-        }
-        this.snippetOutputs[key] = { text: this.ui.running, images: [], state: "pending" };
-        try {
-          const res = await this.runner.run(block.code, [], block.files || null);
-          const images = res.ok && res.images ? res.images : [];
-          const text = res.ok
-            ? (res.stdout || (images.length ? "" : this.ui.noOutput)).trimEnd()
-            : res.error?.traceback || this.ui.runSnippetError;
-          const state = res.ok ? "ok" : "error";
-          this.snippetOutputs[key] = { text, images, state };
-          const liveOut = document.getElementById(`code-out-${idx}`);
-          const livePlots = document.getElementById(`code-plots-${idx}`);
-          if (liveOut) {
-            if (text) {
-              liveOut.className = `code-block-out${state === "error" ? " error" : ""}`;
-              liveOut.textContent = text;
-            } else {
-              liveOut.className = "code-block-out hidden";
-              liveOut.textContent = "";
-            }
-          }
-          if (livePlots) {
-            if (images.length) {
-              livePlots.className = "code-block-plots";
-              livePlots.innerHTML = images
-                .map((src) => `<img class="code-block-plot-img" src="${src}" alt="Example plot">`)
-                .join("");
-            } else {
-              livePlots.className = "code-block-plots hidden";
-              livePlots.innerHTML = "";
-            }
-          }
-        } catch (err) {
-          this.snippetOutputs[key] = { text: err.message, images: [], state: "error" };
-          const liveOut = document.getElementById(`code-out-${idx}`);
-          if (liveOut) {
-            liveOut.className = "code-block-out error";
-            liveOut.textContent = err.message;
-          }
-        } finally {
-          btn.disabled = false;
+      btn.addEventListener("click", () => this.runSnippet(lesson, Number(btn.dataset.runBlock)));
+    });
+    this.$.lessonContent.querySelectorAll("[data-snippet-form]").forEach((form) => {
+      const input = form.querySelector("input");
+      const waiting = this.snippetOutputs[`${lesson.id}:${form.dataset.snippetForm}`];
+      input.value = waiting.draft || "";
+      input.addEventListener("input", () => { waiting.draft = input.value; });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const idx = Number(form.dataset.snippetForm);
+        const st = this.snippetOutputs[`${lesson.id}:${idx}`];
+        if (st?.state === "waiting") {
+          this.runSnippet(lesson, idx, [...st.inputs, input.value], st.seed);
         }
       });
     });
@@ -1615,10 +1731,21 @@ class PyForgeApp {
       this.openLesson(lesson.id, this.taskMode === "variant" ? "main" : "variant");
     });
 
+    this.$.lessonContent.querySelectorAll("[data-use-example]").forEach((button) => {
+      button.disabled = Boolean(this.interactiveSession || this.isRunning);
+      button.addEventListener("click", () => {
+        const field = this.$.sampleInputField;
+        field.value = this.getActiveTask(lesson).examples[Number(button.dataset.useExample)].input;
+        field.dispatchEvent(new Event("input"));
+        field.focus();
+      });
+    });
+
     document.getElementById("btn-next-hint")?.addEventListener("click", () => {
       const key = `${lesson.id}:${this.taskMode}`;
       this.hintLevel[key] = (this.hintLevel[key] || 0) + 1;
       this.renderLessonPane();
+      this.$.lessonContent.querySelector(".hint-actions")?.scrollIntoView({ block: "nearest" });
     });
 
     document.getElementById("btn-hide-hints")?.addEventListener("click", () => {
@@ -1631,6 +1758,7 @@ class PyForgeApp {
       const key = `${lesson.id}:${this.taskMode}`;
       this.solutionOpen[key] = !this.solutionOpen[key];
       this.renderLessonPane();
+      document.getElementById("btn-collapse-solution")?.closest(".hint-box")?.scrollIntoView({ block: "nearest" });
     });
 
     document.getElementById("btn-collapse-solution")?.addEventListener("click", () => {
@@ -1641,21 +1769,52 @@ class PyForgeApp {
 
     document.getElementById("btn-try-variant")?.addEventListener("click", () => this.openLesson(lesson.id, "variant"));
     document.getElementById("btn-postpass-next")?.addEventListener("click", () => {
-      if (nextLesson) this.openLesson(nextLesson.id, "main");
+      if (nextLesson) this.openLesson(nextLesson.id);
     });
     document.getElementById("btn-postpass-roadmap")?.addEventListener("click", () => this.setViewMode("roadmap"));
     document.getElementById("btn-prev-lesson")?.addEventListener("click", () => {
-      if (prevLesson) this.openLesson(prevLesson.id, "main");
+      if (prevLesson) this.openLesson(prevLesson.id);
     });
     document.getElementById("btn-next-lesson")?.addEventListener("click", () => {
-      if (nextLesson) this.openLesson(nextLesson.id, "main");
+      if (nextLesson) this.openLesson(nextLesson.id);
     });
     document.getElementById("btn-all-curriculum")?.addEventListener("click", () => this.setViewMode("roadmap"));
+  }
+
+  async runSnippet(lesson, idx, inputs = [], seed = Math.floor(Math.random() * 2147483647)) {
+    const block = lesson.body[idx];
+    const key = `${lesson.id}:${idx}`;
+    const pending = { state: "pending", text: this.ui.running };
+    this.snippetOutputs[key] = pending;
+    this.renderLessonPane();
+    let output;
+    try {
+      const res = await this.runner.run(block.code, inputs, block.files || null, { interactive: true, seed });
+      if (res.awaitingInput) {
+        output = { state: "waiting", text: res.stdout, prompt: res.inputPrompt, inputs, seed };
+      } else if (res.ok) {
+        const images = res.images || [];
+        output = { state: "ok", text: (res.stdout || (images.length ? "" : this.ui.noOutput)).trimEnd(), images };
+      } else {
+        output = { state: "error", text: res.error?.traceback || this.ui.runSnippetError };
+      }
+    } catch (err) {
+      output = { state: "error", text: err.message };
+    }
+    if (this.snippetOutputs[key] !== pending) return;
+    this.snippetOutputs[key] = output;
+    if (this.state.currentLessonId !== lesson.id) return;
+    this.renderLessonPane();
+    if (output.state === "waiting" && this.viewMode === "lesson") {
+      document.getElementById(`snippet-input-${idx}`)?.focus();
+    }
   }
 
   parseSampleInputs() {
     const raw = this.$.sampleInputField.value;
     if (raw === "") return [];
+    // Pasted lines are literal inputs, including any embedded pipes or whitespace.
+    if (raw.includes("\n")) return raw.replace(/\n$/, "").split("\n");
     if (!raw.includes("|")) return [raw];
     const parts = raw.split("|");
     return parts.map((part, idx) => {
@@ -1671,7 +1830,18 @@ class PyForgeApp {
     this.$.btnRun.disabled = running;
     this.$.btnStep.disabled = running;
     this.$.btnCheck.disabled = running;
-    this.$.btnStop.classList.toggle("hidden", !running);
+    const waiting = !running && this.interactiveSession;
+    this.$.lessonContent.querySelectorAll("[data-use-example]").forEach((button) => {
+      button.disabled = Boolean(running || waiting);
+    });
+    this.$.sampleInputWrap.classList.toggle("suspended", Boolean(waiting));
+    this.$.inputPosition.classList.toggle("hidden", !waiting);
+    if (waiting) {
+      this.$.inputPosition.textContent = this.ui.inputPosition(waiting.inputs.length + 1, waiting.line);
+    }
+    this.$.btnStop.classList.toggle("hidden", !running && !waiting);
+    this.$.pyStatus.querySelector(".status-label").textContent = this.interactiveSession && !running
+      ? this.ui.waitingForInput : translateRuntimeStatus(this._lastStatus.label, this.state.lang);
   }
 
   switchOutputTab(tabName) {
@@ -1681,20 +1851,35 @@ class PyForgeApp {
     this.$.panelConsole.classList.toggle("active", tabName === "console");
     this.$.panelTests.classList.toggle("active", tabName === "tests");
     this.$.panelVisual.classList.toggle("active", tabName === "visual");
+    const body = this.$.panelConsole.parentElement;
+    body.scrollTop = tabName === "console" && this.interactiveSession ? body.scrollHeight : 0;
+  }
+
+  renderEmptyConsole() {
+    const u = this.ui;
+    const text = this.editorTarget === "playground" ? u.emptyConsolePlayground
+      : this.getActiveTask(this.getCurrentLesson()).usesInput ? u.emptyConsoleInput : u.emptyConsoleLesson;
+    this.$.panelConsole.innerHTML = `<div class="empty-output">${text}</div>`;
   }
 
   clearOutput() {
+    this.bufferRevision++;
     const u = this.ui;
     this.interactiveSession = null;
+    this.setRunningState(this.isRunning);
     this.exitStepMode();
     this.editor.clearErrorLine();
-    this.$.panelConsole.innerHTML = `<div class="empty-output">${this.viewMode === "playground" ? u.emptyConsolePlayground : u.emptyConsoleLesson}</div>`;
+    this.renderEmptyConsole();
     this.$.panelTests.innerHTML = `<div class="empty-output">${u.emptyTests}</div>`;
-    this.$.panelVisual.innerHTML = "";
-    this.$.tabVisual.classList.add("hidden");
     this.$.testBadge.classList.add("hidden");
-    this.$.visualBadge.classList.add("hidden");
+    this.clearPlot();
     this.switchOutputTab("console");
+  }
+
+  clearPlot() {
+    this.$.panelVisual.replaceChildren();
+    this.$.tabVisual.classList.add("hidden");
+    this.$.visualBadge.classList.add("hidden");
   }
 
   /* ---------- Step-by-Step Tracer ---------- */
@@ -1706,8 +1891,11 @@ class PyForgeApp {
     }
   }
 
-  async startStepTrace() {
+  async startStepTrace(test = null, caseInput = "", session = null) {
     if (this.isRunning) return;
+    this.interactiveSession = null;
+    this.setRunningState(false);
+    this.exitStepMode();
     const code = this.editor.getValue();
     this.editor.clearErrorLine();
     this.switchOutputTab("console");
@@ -1717,13 +1905,28 @@ class PyForgeApp {
       return;
     }
 
+    const revision = this.bufferRevision;
     this.setRunningState(true);
     try {
       const files =
         this.viewMode === "lesson"
           ? this.getActiveTask(this.getCurrentLesson()).sampleFiles || null
-          : this.playgroundFiles || null;
-      const res = await this.runner.trace(code, this.parseSampleInputs(), files);
+          : playgroundExample(this.state)?.files || null;
+      const inputs = session?.inputs ?? (test ? test.inputs ?? [] : this.parseSampleInputs());
+      const seed = session?.seed ?? Math.floor(Math.random() * 2147483647);
+      const res = await this.runner.trace(
+        code, inputs, test ? test.files ?? null : files,
+        test ? {
+          mockChoice: test.mockChoice, mockRandint: test.mockRandint, injectVars: test.injectVars,
+          call: test.call, args: test.args, argsPy: test.argsPy, kwargs: test.kwargs,
+        } : { interactive: true, seed }
+      );
+      if (revision !== this.bufferRevision) return;
+      if (res.awaitingInput) {
+        this.interactiveSession = { trace: true, seed, inputs, line: res.inputLine };
+        this.renderConsoleOutput(res);
+        return;
+      }
       if (!res.steps || res.steps.length === 0) {
         this.renderConsoleOutput({ ok: false, stdout: "", error: res.error });
         if (res.error?.line) this.editor.setErrorLine(res.error.line);
@@ -1731,6 +1934,7 @@ class PyForgeApp {
       }
       this.traceState = {
         steps: res.steps,
+        caseInput,
         index: 0,
         truncated: res.truncated,
         onlyDefs: Boolean(res.onlyDefs),
@@ -1738,6 +1942,7 @@ class PyForgeApp {
       };
       this.renderStepView();
     } catch (err) {
+      if (revision !== this.bufferRevision) return;
       this.$.panelConsole.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>${escapeHtml(err.name === "TimeoutError" ? this.ui.timeLimit : this.ui.stepError)}</strong> — ${escapeHtml(err.message)}</div></div>`;
     } finally {
       this.setRunningState(false);
@@ -1747,7 +1952,7 @@ class PyForgeApp {
   renderStepView() {
     if (!this.traceState) return;
     const u = this.ui;
-    const { steps, index, truncated, onlyDefs, error } = this.traceState;
+    const { steps, index, truncated, onlyDefs, error, caseInput } = this.traceState;
     const step = steps[index];
     const prevStep = index > 0 ? steps[index - 1] : null;
     const isLast = index === steps.length - 1;
@@ -1802,6 +2007,7 @@ class PyForgeApp {
           <button class="toolbar-btn" id="btn-step-exit">${escapeHtml(u.stepExit)}</button>
         </div>
       </div>
+      ${caseInput ? `<pre class="step-case">${escapeHtml(caseInput)}</pre>` : ""}
       <div class="step-grid">
         <div class="step-card">
           <div class="step-card-title">${escapeHtml(u.variablesTitle(step.scope))}</div>
@@ -1831,7 +2037,8 @@ class PyForgeApp {
     });
     document.getElementById("btn-step-exit")?.addEventListener("click", () => {
       this.exitStepMode();
-      this.clearOutput();
+      this.renderEmptyConsole();
+      if (caseInput) this.switchOutputTab("tests");
     });
   }
 
@@ -1840,6 +2047,7 @@ class PyForgeApp {
   async runCode() {
     if (this.isRunning) return;
     this.interactiveSession = null;
+    this.setRunningState(false);
     this.exitStepMode();
     const code = this.editor.getValue();
     this.editor.clearErrorLine();
@@ -1853,23 +2061,27 @@ class PyForgeApp {
     const files =
       this.viewMode === "lesson"
         ? this.getActiveTask(this.getCurrentLesson()).sampleFiles || null
-        : this.playgroundFiles || null;
+        : playgroundExample(this.state)?.files || null;
     const initialInputs = this.parseSampleInputs();
     const seed = Math.floor(Math.random() * 2147483647);
 
+    this.clearPlot();
     this.$.panelConsole.innerHTML = `<div class="empty-output">${escapeHtml(this.ui.running)}</div>`;
     await this._executeInteractiveTurn({ code, files, seed, inputs: initialInputs });
   }
 
   async _executeInteractiveTurn(session) {
+    const revision = this.bufferRevision;
+    this.editor.clearStepLine();
     this.setRunningState(true);
     try {
       const res = await this.runner.run(session.code, session.inputs, session.files, {
         interactive: true,
         seed: session.seed,
       });
+      if (revision !== this.bufferRevision) return;
       if (res.awaitingInput) {
-        this.interactiveSession = session;
+        this.interactiveSession = { ...session, line: res.inputLine };
       } else {
         this.interactiveSession = null;
       }
@@ -1880,13 +2092,13 @@ class PyForgeApp {
           this.switchOutputTab("visual");
         }
       } else {
-        this.$.tabVisual.classList.add("hidden");
-        this.$.visualBadge.classList.add("hidden");
+        this.clearPlot();
       }
       if (!res.ok && res.error?.line) {
         this.editor.setErrorLine(res.error.line);
       }
     } catch (err) {
+      if (revision !== this.bufferRevision) return;
       this.interactiveSession = null;
       this.$.panelConsole.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>${escapeHtml(err.name === "TimeoutError" ? this.ui.timeLimit : this.ui.notice)}</strong> — ${escapeHtml(err.message)}</div></div>`;
     } finally {
@@ -1898,19 +2110,27 @@ class PyForgeApp {
     const u = this.ui;
     let html = "";
     if (res.stdout) {
-      html += `<pre class="console-pre">${escapeHtml(res.stdout)}</pre>`;
+      // Python string offsets count code points rather than UTF-16 code units.
+      let output = escapeHtml(res.stdout);
+      if (res.echoes?.length) {
+        const chars = Array.from(res.stdout);
+        let start = 0;
+        output = "";
+        for (const [pos, echo] of res.echoes) {
+          output += escapeHtml(chars.slice(start, pos).join(""));
+          output += `<span class="console-echo">${escapeHtml(echo)}</span>`;
+          start = pos + Array.from(echo).length;
+        }
+        output += escapeHtml(chars.slice(start).join(""));
+      }
+      html += `<pre class="console-pre">${output}</pre>`;
     }
     if (res.stderr) {
       html += `<pre class="console-pre" style="color:var(--red)">${escapeHtml(res.stderr)}</pre>`;
     }
     if (res.awaitingInput && this.interactiveSession) {
-      const promptLabel = res.inputPrompt || "input():";
-      html += `
-        <form id="console-input-form" class="console-input-row">
-          <span class="console-prompt">${escapeHtml(promptLabel)}</span>
-          <input id="console-live-input" type="text" class="console-live-input" autocomplete="off" spellcheck="false" placeholder="${escapeHtml(u.typeInputPlaceholder)}">
-          <button type="submit" class="toolbar-btn">${escapeHtml(u.send)}</button>
-        </form>`;
+      this.editor.setStepLine(res.inputLine);
+      html += renderInputForm(res.inputPrompt, u);
     } else if (!res.ok && res.error) {
       const lineBtn = res.error.line
         ? ` <button class="error-line-btn" data-goto-line="${res.error.line}" title="${escapeHtml(u.jumpToLine(res.error.line))}">${escapeHtml(u.lineParen(res.error.line))}</button>`
@@ -1928,11 +2148,12 @@ class PyForgeApp {
       html += `<div class="empty-output">${plotMsg}</div>`;
     }
     this.$.panelConsole.innerHTML = html;
+    const outputBody = this.$.panelConsole.parentElement;
+    if (outputBody) outputBody.scrollTop = res.echoes?.length ? outputBody.scrollHeight : 0;
 
     const form = document.getElementById("console-input-form");
     const inputEl = document.getElementById("console-live-input");
     if (form && inputEl) {
-      const outputBody = this.$.panelConsole.parentElement;
       if (outputBody) outputBody.scrollTop = outputBody.scrollHeight;
       inputEl.focus();
       form.addEventListener("submit", async (e) => {
@@ -1943,7 +2164,8 @@ class PyForgeApp {
           ...this.interactiveSession,
           inputs: [...this.interactiveSession.inputs, val],
         };
-        await this._executeInteractiveTurn(nextSession);
+        if (nextSession.trace) await this.startStepTrace(null, "", nextSession);
+        else await this._executeInteractiveTurn(nextSession);
       });
     }
   }
@@ -1960,14 +2182,17 @@ class PyForgeApp {
 
   async checkCode() {
     if (this.isRunning || this.viewMode !== "lesson") return;
-    this.exitStepMode();
+    if (this.interactiveSession || this.traceState) this.clearOutput();
     const code = this.editor.getValue();
     const lesson = this.getCurrentLesson();
     const task = this.getActiveTask(lesson);
     const rec = this.getLessonRecord(lesson.id);
+    const variant = this.taskMode === "variant";
 
     this.editor.clearErrorLine();
     this.switchOutputTab("tests");
+    this.$.testBadge.classList.add("hidden");
+    this.clearPlot();
 
     if (!code.trim()) {
       this.$.panelTests.innerHTML = `<div class="empty-output">${escapeHtml(this.ui.writeSolutionFirst)}</div>`;
@@ -1975,6 +2200,7 @@ class PyForgeApp {
     }
 
     this.$.panelTests.innerHTML = `<div class="empty-output">${escapeHtml(this.ui.runningTests)}</div>`;
+    const revision = this.bufferRevision;
     this.setRunningState(true);
     try {
       const res = await this.runner.check(code, {
@@ -1982,6 +2208,22 @@ class PyForgeApp {
         astConstraints: task.astConstraints || [],
       });
 
+      // Credit the submitted exercise, even if the learner switched tabs while Python ran.
+      // Ignore results for replaced records (import/reset) or a draft edited in the meantime.
+      if (this.state.lessons[lesson.id] !== rec) return;
+      const saved = rec[variant ? "variantCode" : "code"] ?? task.starterCode ?? "";
+      if (saved !== code) return;
+      rec[variant ? "variantVerified" : "verified"] = res.allPassed;
+      if (res.allPassed) {
+        rec[variant ? "variantStyleTips" : "lastStyleTips"] = res.styleTips || [];
+        rec[variant ? "variantPassed" : "passed"] = true;
+        if (revision === this.bufferRevision) rec.page = splitBodyIntoBeats(lesson.body || []).length;
+        this.renderTopbar();
+        this.renderSidebar();
+        if (this.viewMode === "roadmap") this.renderRoadmapView();
+      }
+      this.saveState();
+      if (revision !== this.bufferRevision) return;
       this.renderTestResults(res);
       if (res.images && res.images.length) {
         this.renderVisualImages(res.images);
@@ -1995,19 +2237,14 @@ class PyForgeApp {
       }
 
       if (res.allPassed) {
-        rec.lastStyleTips = res.styleTips || [];
-        if (this.taskMode === "variant") rec.variantPassed = true;
-        else rec.passed = true;
-        const beats = splitBodyIntoBeats(lesson.body || []);
-        this.lessonPage[lesson.id] = beats.length;
-        this.saveState();
-        this.renderTopbar();
-        this.renderSidebar();
         this.renderLessonPane();
         const box = this.$.lessonContent.querySelector(".passed-box");
         if (box) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else {
+        this.$.lessonContent.querySelector(".passed-box")?.remove();
       }
     } catch (err) {
+      if (revision !== this.bufferRevision) return;
       this.$.panelTests.innerHTML = `<div class="error-card"><div class="error-diagnosis"><strong>${escapeHtml(err.name === "TimeoutError" ? this.ui.timeLimit : this.ui.checkError)}</strong> — ${escapeHtml(err.message)}</div></div>`;
     } finally {
       this.setRunningState(false);
@@ -2050,10 +2287,10 @@ class PyForgeApp {
     }
 
     html += `<div class="test-case-list">`;
-    for (const r of res.results) {
+    for (const [index, r] of res.results.entries()) {
       const stepCaseBtn =
-        !r.passed && Array.isArray(r.inputs) && r.inputs.length > 0
-          ? `<button class="test-step-btn" data-step-inputs="${escapeHtml(JSON.stringify(r.inputs))}" title="${escapeHtml(u.stepThisCaseTitle)}">${escapeHtml(u.stepThisCase)}</button>`
+        !r.passed && r.canStep
+          ? `<button class="test-step-btn" data-step-case="${index}" data-case-input="${escapeHtml(r.inputDisplay || r.label)}" title="${escapeHtml(u.stepThisCaseTitle)}">${escapeHtml(u.stepThisCase)}</button>`
           : "";
       html += `<div class="test-case ${r.passed ? "pass" : "fail"}">
         <div class="test-case-head">
@@ -2099,82 +2336,26 @@ class PyForgeApp {
   renderRoadmapView() {
     const u = this.ui;
     const roadmap = this.getRoadmap();
-    const stage1Cards = roadmap.stage1
-      .map((ch) => {
-        const chLessons = getLessonsByChapter(ch.id);
-        const done = chLessons.filter((l) => this.isLessonDone(l)).length;
-        const pct = chLessons.length ? Math.round((done / chLessons.length) * 100) : 0;
-        return `
-          <div class="chapter-card available" data-open-chapter="${ch.id}">
-            <div class="chapter-card-top">
-              <span>${escapeHtml(u.chapterPrefix(ch.number))}</span>
-              <span style="color:var(--green)">${escapeHtml(u.doneProgress(done, chLessons.length))}</span>
-            </div>
-            <h3 class="chapter-card-title">${escapeHtml(ch.title)}</h3>
-            <p class="chapter-card-desc">${escapeHtml(ch.summary)}</p>
-            <p class="chapter-card-desc" style="color:var(--accent);font-size:12px;">${escapeHtml(u.miniProgramLabel(ch.miniProgram))}</p>
-            <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
-          </div>`;
-      })
-      .join("");
-
-    const stage3Cards = roadmap.stage3
-      .map((tr) => {
-        const trLessons = getLessonsByChapter(tr.id);
-        if (!trLessons.length) {
-          return `
-          <div class="chapter-card planned">
-            <div class="chapter-card-top">
-              <span>${escapeHtml(tr.label)}</span>
-              <span>${escapeHtml(tr.unlock)}</span>
-            </div>
-            <h3 class="chapter-card-title">${escapeHtml(tr.title)}</h3>
-            <p class="chapter-card-desc">${escapeHtml(tr.summary)}</p>
-          </div>`;
-        }
-        const done = trLessons.filter((l) => this.isLessonDone(l)).length;
-        const pct = Math.round((done / trLessons.length) * 100);
-        return `
-          <div class="chapter-card available" data-open-chapter="${tr.id}">
-            <div class="chapter-card-top">
-              <span>${escapeHtml(tr.label)} · ${escapeHtml(tr.unlock)}</span>
-              <span style="color:var(--green);white-space:nowrap;flex-shrink:0;">${escapeHtml(u.doneProgress(done, trLessons.length))}</span>
-            </div>
-            <h3 class="chapter-card-title">${escapeHtml(tr.title)}</h3>
-            <p class="chapter-card-desc">${escapeHtml(tr.summary)}</p>
-            <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
-          </div>`;
-      })
-      .join("");
-
-    const stage2Cards = roadmap.stage2
-      .map((ch) => {
-        const chLessons = getLessonsByChapter(ch.id);
-        if (!chLessons.length) {
-          return `
-          <div class="chapter-card planned">
-            <div class="chapter-card-top">
-              <span>${escapeHtml(u.chapterPrefix(ch.number))}</span>
-              <span>${escapeHtml(ch.mode)}</span>
-            </div>
-            <h3 class="chapter-card-title">${escapeHtml(ch.title)}</h3>
-            <p class="chapter-card-desc">${escapeHtml(ch.summary)}</p>
-          </div>`;
-        }
-        const done = chLessons.filter((l) => this.isLessonDone(l)).length;
-        const pct = Math.round((done / chLessons.length) * 100);
-        return `
-          <div class="chapter-card available" data-open-chapter="${ch.id}">
-            <div class="chapter-card-top">
-              <span>${escapeHtml(u.chapterPrefix(ch.number))} · ${escapeHtml(ch.mode)}</span>
-              <span style="color:var(--green)">${escapeHtml(u.doneProgress(done, chLessons.length))}</span>
-            </div>
-            <h3 class="chapter-card-title">${escapeHtml(ch.title)}</h3>
-            <p class="chapter-card-desc">${escapeHtml(ch.summary)}</p>
-            <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
-          </div>`;
-      })
-      .join("");
+    const chapterCards = (chapters) => chapters.map((ch) => {
+      const lessons = getLessonsByChapter(ch.id);
+      const done = lessons.filter((l) => this.isLessonDone(l)).length;
+      const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
+      const mode = ch.mode ? ` · ${escapeHtml(ch.mode)}` : "";
+      const project = ch.miniProgram && ch.id !== "ch8"
+        ? `<p class="chapter-card-desc chapter-project">${escapeHtml(u.miniProgramLabel(ch.miniProgram))}</p>` : "";
+      return `
+        <div class="chapter-card available" data-open-chapter="${ch.id}">
+          <div class="chapter-card-top">
+            <span>${escapeHtml(u.chapterPrefix(ch.number))}${mode}</span>
+            <span style="color:var(--green)">${escapeHtml(u.doneProgress(done, lessons.length))}</span>
+          </div>
+          <h3 class="chapter-card-title">${escapeHtml(ch.title)}</h3>
+          <p class="chapter-card-desc">${escapeHtml(ch.summary)}</p>
+          ${project}
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+    }).join("");
+    const expanded = this.$.roadmapView.querySelector("details")?.open || isStage2(this.getCurrentLesson());
 
     this.$.roadmapView.innerHTML = `
       <div class="page-container">
@@ -2187,18 +2368,11 @@ class PyForgeApp {
         </div>
 
         <div class="roadmap-group-title">${escapeHtml(u.stage1Title)}</div>
-        <div class="chapter-grid">${stage1Cards}</div>
-
-        <div class="roadmap-group-title">${escapeHtml(u.stage2Title)}</div>
-        <div class="chapter-grid">${stage2Cards}</div>
-
-        <div class="roadmap-branch-note">
-          ${u.curriculumBranchNote}
-        </div>
-
-        <div class="roadmap-group-title">${escapeHtml(u.stage3Title)}</div>
-        <div class="chapter-grid">${stage3Cards}</div>
-
+        <div class="chapter-grid">${chapterCards(roadmap.stage1)}</div>
+        <details class="optional-stage" ${expanded ? "open" : ""}>
+          <summary class="roadmap-group-title">${escapeHtml(u.stage2Title)}</summary>
+          <div class="chapter-grid">${chapterCards(roadmap.stage2)}</div>
+        </details>
       </div>`;
 
     document.getElementById("btn-back-to-lesson").addEventListener("click", () => this.setViewMode("lesson"));
@@ -2206,7 +2380,7 @@ class PyForgeApp {
       card.addEventListener("click", () => {
         const chLessons = getLessonsByChapter(card.dataset.openChapter);
         const firstIncomplete = chLessons.find((l) => !this.isLessonDone(l));
-        this.openLesson((firstIncomplete || chLessons[0]).id, "main");
+        this.openLesson((firstIncomplete || chLessons[0]).id);
       });
     });
   }
@@ -2228,9 +2402,13 @@ class PyForgeApp {
     reader.onload = async () => {
       try {
         const imported = JSON.parse(String(reader.result));
-        if (imported && typeof imported === "object" && imported.lessons) {
+        if (!isProgress(imported)) {
+          alert(this.ui.importInvalidJson);
+          return;
+        }
+        if (confirm(this.ui.confirmImport)) {
           const { version, lessons, currentLessonId } = migrateState(imported);
-          const nextLang = imported.lang === "zh" ? "zh" : this.state.lang;
+          const nextLang = imported.lang === "zh" || imported.lang === "en" ? imported.lang : this.state.lang;
           if (nextLang === "zh" && !this.zhBundle) {
             this.zhBundle = await loadZhBundle();
           }
@@ -2240,14 +2418,15 @@ class PyForgeApp {
             lang: nextLang,
             autocomplete: imported.autocomplete !== false,
             currentLessonId: LESSON_MAP.has(currentLessonId) ? currentLessonId : "1.1",
-            playgroundCode: imported.playgroundCode || this.state.playgroundCode,
+            playgroundCode: imported.playgroundCode ?? this.state.playgroundCode,
+            playgroundExample: imported.playgroundExample ?? null,
             lessons,
           };
           this.saveState();
           this.hintLevel = {};
           this.solutionOpen = {};
-          this.lessonPage = {};
-          this.lessonViewAll = {};
+          this.sampleInputs.clear();
+          this.resetLessonFilter();
           this.predictAnswers = {};
           this.snippetOutputs = {};
           this.cards24State = null;
@@ -2257,12 +2436,13 @@ class PyForgeApp {
           this.editor.setTheme(this.state.theme);
           this.editor.setAutocomplete(this.state.autocomplete);
           this.updateAutocompleteButton();
-          this.openLesson(this.state.currentLessonId, "main");
+          this.openLesson(this.state.currentLessonId);
         }
       } catch {
         alert(this.ui.importInvalidJson);
       }
     };
+    reader.onerror = () => alert(this.ui.importInvalidJson);
     reader.readAsText(file);
     event.target.value = "";
   }
@@ -2270,4 +2450,3 @@ class PyForgeApp {
 
 const app = new PyForgeApp();
 app.start();
-window.addEventListener("load", () => renderMathIn(app.$.lessonContent));

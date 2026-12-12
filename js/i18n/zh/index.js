@@ -15,10 +15,6 @@ import { ZH_S2_CH3 } from "./s2_ch3.js";
 import { ZH_S2_CH4 } from "./s2_ch4.js";
 import { ZH_S2_CH5 } from "./s2_ch5.js";
 import { ZH_S2_CH6 } from "./s2_ch6.js";
-import { ZH_S3_SCIENCE } from "./s3_science.js";
-import { ZH_S3_DATA } from "./s3_data.js";
-import { ZH_S3_GAMES } from "./s3_games.js";
-import { ZH_S3_AUTOMATION } from "./s3_automation.js";
 
 export const ZH_LESSONS = {
   ...ZH_CH1,
@@ -35,10 +31,6 @@ export const ZH_LESSONS = {
   ...ZH_S2_CH4,
   ...ZH_S2_CH5,
   ...ZH_S2_CH6,
-  ...ZH_S3_SCIENCE,
-  ...ZH_S3_DATA,
-  ...ZH_S3_GAMES,
-  ...ZH_S3_AUTOMATION,
 };
 
 export const ZH_BUNDLE = {

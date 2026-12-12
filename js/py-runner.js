@@ -158,10 +158,10 @@ export class PyRunner {
     });
   }
 
-  async trace(code, inputs = [], files = null) {
+  async trace(code, inputs = [], files = null, replay = null) {
     const label = "Tracing…";
     return this._withStatus(label, async () => {
-      const res = await this._send({ type: "trace", code, inputs, files }, { limitMs: TRACE_LIMIT_MS, label });
+      const res = await this._send({ type: "trace", code, inputs, files, replay }, { limitMs: TRACE_LIMIT_MS, label });
       return res.result;
     });
   }

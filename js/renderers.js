@@ -1,4 +1,4 @@
-/* PyForge — Block Renderers (Prose, Code, Table, Predict, Local Lab, Open Exploration & KaTeX) */
+/* PyForge — Block Renderers (Prose, Code, Table, Predict & Local Lab) */
 
 export function escapeHtml(str) {
   return String(str ?? "")
@@ -10,6 +10,16 @@ export function escapeHtml(str) {
 
 export function formatInlineBackticks(text) {
   return escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+export function renderInputForm(prompt, ui, snippetIdx = null) {
+  const isConsole = snippetIdx === null;
+  const id = isConsole ? "console-live-input" : `snippet-input-${snippetIdx}`;
+  return `<form ${isConsole ? 'id="console-input-form"' : `data-snippet-form="${snippetIdx}"`} class="console-input-row">
+    <label class="console-prompt" for="${id}">${escapeHtml(prompt || "input():")}</label>
+    <input id="${id}" type="text" class="console-live-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${escapeHtml(ui.typeInputPlaceholder)}">
+    <button type="submit" class="toolbar-btn">${escapeHtml(ui.send)}</button>
+  </form>`;
 }
 
 export function renderSingleBlock(lesson, block, idx, ctx) {
@@ -37,9 +47,10 @@ export function renderSingleBlock(lesson, block, idx, ctx) {
         <pre class="code-block-pre">${escapeHtml(block.code)}</pre>
         <div class="code-block-actions">
           <button class="code-try-btn" data-try-block="${idx}" title="${escapeHtml(ui.tryTitle || "Open this example in Playground")}">${escapeHtml(ui.tryBtn || "Try")}</button>
-          <button class="code-run-btn" data-run-block="${idx}">${escapeHtml(ui.run || "Run")}</button>
+          <button class="code-run-btn" ${savedOut?.state === "pending" ? "disabled" : ""} data-run-block="${idx}">${escapeHtml(ui.run || "Run")}</button>
         </div>
         <pre id="code-out-${idx}" class="${outClass}">${outText}</pre>
+        ${savedOut?.state === "waiting" ? renderInputForm(savedOut.prompt, ui, idx) : ""}
         ${plotsHtml}
       </div>`;
   }
@@ -72,7 +83,12 @@ export function renderSingleBlock(lesson, block, idx, ctx) {
         return `<button class="${cls}" data-predict-idx="${idx}" data-opt-idx="${oi}" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
       })
       .join("");
-    const feedbackHtml = answered ? `<p class="predict-feedback">${block.explanation}</p>` : "";
+    const feedbackHtml = answered ? `
+      <p class="predict-feedback" role="status">
+        <strong>${escapeHtml(chosen === block.correctIndex ? ui.correctPrediction : ui.wrongPrediction)}</strong>
+        ${block.explanation}
+      </p>
+      <button class="lesson-expand-btn" data-retry-predict="${idx}">${escapeHtml(ui.retryPrediction)}</button>` : "";
     return `
       <div class="predict-block">
         <div class="predict-question">${formatInlineBackticks(block.question)}</div>
@@ -127,35 +143,4 @@ export function renderSingleBlock(lesson, block, idx, ctx) {
   }
 
   return "";
-}
-
-export function renderOpenExploration(openExp, ui = {}) {
-  if (!openExp || !openExp.prompts || !openExp.prompts.length) return "";
-  const itemsHtml = openExp.prompts.map((p) => `<li>${p}</li>`).join("");
-  return `
-    <div class="open-exp-card">
-      <div class="open-exp-head">
-        <span class="open-exp-tag">${escapeHtml(ui.openExpTag || "Open Exploration")}</span>
-        <span class="open-exp-title">${escapeHtml(openExp.title || ui.openExpFallbackTitle || "Go Further (No Single Right Answer)")}</span>
-      </div>
-      ${openExp.intro ? `<p class="open-exp-intro">${openExp.intro}</p>` : ""}
-      <ul class="open-exp-list">${itemsHtml}</ul>
-    </div>`;
-}
-
-export function renderMathIn(element) {
-  if (!element || typeof window.renderMathInElement !== "function") return;
-  try {
-    window.renderMathInElement(element, {
-      delimiters: [
-        { left: "$$", right: "$$", display: true },
-        { left: "\\[", right: "\\]", display: true },
-        { left: "\\(", right: "\\)", display: false },
-      ],
-      throwOnError: false,
-      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"],
-    });
-  } catch {
-    // Graceful no-op if KaTeX fails
-  }
 }

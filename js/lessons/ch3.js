@@ -6,7 +6,6 @@ export const CH3_LESSONS = [
     chapterId: "ch3",
     number: "3.1",
     title: "while Loops & Loop State",
-    pin: "<code>while cond:</code> · initialize state before loop → update inside",
     body: [
       {
         type: "p",
@@ -19,11 +18,11 @@ export const CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Every safe <code>while</code> loop has three parts: (1) an <strong>initial state</strong> set before the loop, (2) a <strong>stopping condition</strong> in the header, and (3) an <strong>update</strong> inside the loop that moves closer to stopping."
+        html: "Follow the first pass below. <code>n</code> starts at 20, so <code>n &gt;= 1</code> is true. After the two indented lines, <code>n</code> is 10 and <code>steps</code> is 1. Python checks the condition again using 10."
       },
       {
         type: "p",
-        html: "If you forget the update, the condition stays <code>True</code> forever (an <strong>infinite loop</strong> — click <strong>Stop</strong> in the toolbar if that happens). If the condition is already <code>False</code> before pass 1, the body runs zero times:"
+        html: "What happens if <code>n</code> starts at <code>0.5</code>? A loop can run zero times. If a loop never stops because its condition stays true, click Stop."
       },
       {
         type: "code",
@@ -32,11 +31,10 @@ export const CH3_LESSONS = [
     ],
     task: {
       title: "Rocket Countdown",
-      prompt: "Read a positive integer <code>n</code>, count down to <code>1</code> with a <code>while</code> loop, and finish with <code>Liftoff!</code>.",
+      prompt: "Count down to a rocket launch.",
       specs: [
-        "Read a positive integer <code>n</code>.",
-        "While <code>n &gt; 0</code>, print <code>n</code> and decrease <code>n</code> by <code>1</code>.",
-        "After the loop finishes, print <code>Liftoff!</code>."
+        "Input: one positive integer <code>n</code>.",
+        "Print the numbers from <code>n</code> down to 1, one per line, followed by <code>Liftoff!</code> on its own line."
       ],
       examples: [
         { input: "3", output: "3\n2\n1\nLiftoff!" },
@@ -49,13 +47,10 @@ export const CH3_LESSONS = [
         { label: "n = 1", inputs: ["1"], expected: "1\nLiftoff!" },
         { label: "n = 5", inputs: ["5"], expected: "5\n4\n3\n2\n1\nLiftoff!" }
       ],
-      astConstraints: [
-        { kind: "require_node", node: "While", message: "Use a while loop to count down." }
-      ],
-      hints: [
-        "Inside <code>while n &gt; 0:</code>, print <code>n</code> then run <code>n -= 1</code>.",
-        "Unindent <code>print(\"Liftoff!\")</code> so it executes once after the loop ends."
-      ],
+      astConstraints: [],
+      syntax: "lap = 1\nwhile lap <= 3:\n    print(lap)\n    lap += 1",
+      syntaxNote: "The indented lines repeat for laps 1, 2 and 3. At 4 the condition becomes false.",
+      hints: ["Which line should appear just once, even for a long countdown?"],
       solution: {
         code: "n = int(input())\n\nwhile n > 0:\n    print(n)\n    n -= 1\n\nprint(\"Liftoff!\")",
         explain: [
@@ -65,11 +60,10 @@ export const CH3_LESSONS = [
     },
     variant: {
       title: "Doubling Until Target",
-      prompt: "Count how many doublings it takes for <code>value</code> to become at least <code>target</code>.",
+      prompt: "How many times must a value double to reach or exceed a target?",
       specs: [
-        "Read two positive floats: <code>value</code> and <code>target</code>.",
-        "While <code>value &lt; target</code>, multiply <code>value</code> by <code>2</code> and increment <code>count</code>.",
-        "Print <code>count</code>."
+        "Two input lines: the starting value and target, both positive and possibly decimal.",
+        "Print the smallest number of doublings. If the starting value already meets the target, print <code>0</code>."
       ],
       examples: [
         { input: "1\n10", output: "4" },
@@ -83,8 +77,10 @@ export const CH3_LESSONS = [
         { label: "2.5 -> 20 takes 3 doublings", inputs: ["2.5", "20"], expected: "3" }
       ],
       astConstraints: [],
+      syntax: "lap = 1\nwhile lap <= 3:\n    print(lap)\n    lap += 1",
+      syntaxNote: "The indented lines repeat for laps 1, 2 and 3. At 4 the condition becomes false.",
       hints: [
-        "Initialize <code>count = 0</code> and loop <code>while value &lt; target:</code>."
+        "If the initial value is below the target, should it count as a doubling?"
       ],
       solution: {
         code: "value = float(input())\ntarget = float(input())\ncount = 0\n\nwhile value < target:\n    value *= 2\n    count += 1\n\nprint(count)",
@@ -100,17 +96,21 @@ export const CH3_LESSONS = [
     chapterId: "ch3",
     number: "3.2",
     title: "Sentinel Loops, break & continue",
-    pin: "<code>while True:</code> · <code>break</code> (exit) · <code>continue</code> (skip to next pass)",
     body: [
       {
         type: "p",
-        html: "Often you do not know whether a loop should stop <em>until after you read the next input</em> — for instance, reading numbers until the user types a stop marker (a <strong>sentinel value</strong>, such as <code>\"done\"</code> or <code>0</code>)."
+        html: "A special value can mark the end of an input sequence of unknown length. This is called a sentinel. Try <code>3</code> and then <code>end</code> below. <code>end</code> is text, so <code>float(\"end\")</code> would fail."
       },
       {
         type: "p",
         html: "<code>while True:</code> means \"keep repeating until I explicitly exit inside the loop.\" Two keywords control that flow: <strong><code>break</code></strong> leaves the loop immediately, while <strong><code>continue</code></strong> skips the rest of the <em>current</em> pass and jumps straight to the next pass."
       },
-      { type: "break" },
+      {
+        type: "code",
+        code: "while True:\n    line = input()\n    if line == \"end\":\n        break\n    print(float(line) * 2)",
+        inputs: ["3", "end"]
+      },
+      {type: "break"},
       {
         type: "p",
         html: "To compute a sum or count across passes, use the <strong>accumulator pattern</strong>: create a starting variable such as <code>total = 0</code> <em>before</em> the loop and update it inside. Putting <code>total = 0</code> inside the loop would reset it on every pass."
@@ -126,12 +126,10 @@ export const CH3_LESSONS = [
     ],
     task: {
       title: "Running Average with Noise Filter",
-      prompt: "Read sensor readings until <code>\"done\"</code>, ignore negative readings, and print the average.",
+      prompt: "A sensor produces occasional negative readings. What is the average of the valid readings?",
       specs: [
-        "Repeatedly read <code>raw = input().strip().lower()</code>.",
-        "If <code>raw == \"done\"</code>, exit with <code>break</code>.",
-        "Convert to <code>float</code>; if <code>&lt; 0</code>, skip with <code>continue</code>.",
-        "After the loop, print <code>No data</code> if count is 0, else the average to 2 decimal places."
+        "Each line contains a number or the end marker <code>done</code>. Ignore case and surrounding spaces in the marker.",
+        "Only readings of zero or more count. Print the average with exactly two decimal places, or <code>No data</code> if none qualify."
       ],
       examples: [
         { input: "10\n20\n-5\n30\ndone", output: "20.00" },
@@ -146,9 +144,11 @@ export const CH3_LESSONS = [
         { label: "Immediate done -> No data", inputs: ["done"], expected: "No data" }
       ],
       astConstraints: [],
+      syntax: "while True:\n    word = input()\n    if word == \"end\":\n        break\n    if word == \"skip\":\n        continue\n    print(word)",
+      syntaxNote: "<code>break</code> exits the loop. <code>continue</code> jumps to the next pass.",
+      syntaxInputs: ["skip", "blue", "end"],
       hints: [
-        "Check <code>if raw == \"done\": break</code> before calling <code>float(raw)</code>.",
-        "Guard against division by zero with <code>if count == 0:</code> after the loop."
+        "For <code>-4</code>, <code>0</code>, <code>8</code>, <code>done</code>, how many values belong in the average?"
       ],
       solution: {
         code: "total = 0.0\ncount = 0\n\nwhile True:\n    raw = input().strip().lower()\n    if raw == \"done\":\n        break\n    val = float(raw)\n    if val < 0:\n        continue\n    total += val\n    count += 1\n\nif count == 0:\n    print(\"No data\")\nelse:\n    print(f\"{total / count:.2f}\")",
@@ -159,10 +159,10 @@ export const CH3_LESSONS = [
     },
     variant: {
       title: "Sum of Evens Until Zero",
-      prompt: "Read integers until <code>0</code>, skip odd numbers, and print the sum of even numbers seen.",
+      prompt: "Find the sum of the even integers before the first zero.",
       specs: [
-        "Loop with <code>while True:</code> reading <code>n = int(input())</code>.",
-        "Stop on <code>n == 0</code>, skip when <code>n % 2 != 0</code>, otherwise add to <code>total</code>."
+        "Input: one integer per line, ending with <code>0</code>. Negative values are allowed.",
+        "Print one integer. If there are no even numbers before the zero, print <code>0</code>."
       ],
       examples: [
         { input: "3\n4\n7\n10\n0", output: "14" }
@@ -175,8 +175,11 @@ export const CH3_LESSONS = [
         { label: "Negative evens included", inputs: ["-4", "6", "5", "0"], expected: "2" }
       ],
       astConstraints: [],
+      syntax: "while True:\n    word = input()\n    if word == \"end\":\n        break\n    if word == \"skip\":\n        continue\n    print(word)",
+      syntaxNote: "<code>break</code> exits the loop. <code>continue</code> jumps to the next pass.",
+      syntaxInputs: ["skip", "blue", "end"],
       hints: [
-        "Check <code>if n == 0: break</code> first, then <code>if n % 2 != 0: continue</code>."
+        "Which value ends the entire series, and which values only drop out of the sum?"
       ],
       solution: {
         code: "total = 0\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    if n % 2 != 0:\n        continue\n    total += n\nprint(total)",
@@ -192,15 +195,14 @@ export const CH3_LESSONS = [
     chapterId: "ch3",
     number: "3.3",
     title: "for Loops & range()",
-    pin: "<code>for x in sequence:</code> · <code>range(start, stop, step)</code>",
     body: [
       {
         type: "p",
-        html: "With a <code>while</code> loop, you have to create a counter, check it, and remember to increment it yourself. When you already have a known sequence of items — a range of numbers, characters in text, or items in a list — a <strong><code>for</code> loop</strong> steps through them automatically, one item per pass."
+        html: "A <code>for</code> loop takes one item at a time from a sequence. In <code>for i in range(3):</code>, Python sets <code>i</code> to 0, runs the indented lines, then repeats with 1 and 2."
       },
       {
         type: "p",
-        html: "To loop over numbers, pair <code>for</code> with <code>range(...)</code>. Notice that <code>range(5)</code> starts at <code>0</code> and stops <em>before</em> <code>5</code>, giving exactly 5 numbers (<code>0, 1, 2, 3, 4</code>) — matching how Python numbers positions starting from 0:"
+        html: "<code>range(start, stop, step)</code> starts at <code>start</code> and adds <code>step</code> each time. The stopping value is excluded. A negative step counts down. With just one argument, the start is 0 and the step is 1."
       },
       {
         type: "table",
@@ -215,7 +217,7 @@ export const CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Because <code>range()</code> stops one before the end value, it is easy to be off by one. Test your intuition below:"
+        html: "An endpoint can be easy to misread. Which numbers are actually visited here?"
       },
       {
         type: "predict",
@@ -223,7 +225,7 @@ export const CH3_LESSONS = [
         code: "for i in range(1, 5):\n    print(i)",
         options: ["3", "4", "5", "6"],
         correctIndex: 1,
-        explanation: "<code>range(start, stop)</code> includes <code>start</code> (1) and stops one before <code>stop</code> (4). To include <code>n</code>, always write <code>range(1, n + 1)</code>."
+        explanation: "<code>range(1, 5)</code> gives 1, 2, 3 and 4. The next value would be 5, which is excluded."
       },
       {
         type: "p",
@@ -236,11 +238,10 @@ export const CH3_LESSONS = [
     ],
     task: {
       title: "Sum of Multiples",
-      prompt: "Find the sum of all integers from <code>1</code> to <code>n</code> (inclusive) divisible by <code>3</code> or <code>5</code>.",
+      prompt: "Find the sum of the integers from 1 through <code>n</code> that are divisible by 3 or 5.",
       specs: [
-        "Read a positive integer <code>n</code>.",
-        "Loop over <code>range(1, n + 1)</code>.",
-        "Add each number divisible by <code>3</code> or <code>5</code> once to <code>total</code>, then print <code>total</code>."
+        "Input: a positive integer <code>n</code>. Include <code>n</code> if it qualifies.",
+        "Print one sum. A number divisible by both counts only once."
       ],
       examples: [
         { input: "10", output: "33" },
@@ -254,13 +255,10 @@ export const CH3_LESSONS = [
         { label: "n = 2 -> 0", inputs: ["2"], expected: "0" },
         { label: "n = 100 -> 2418", inputs: ["100"], expected: "2418" }
       ],
-      astConstraints: [
-        { kind: "require_node", node: "For", message: "Use a for loop with range()." }
-      ],
-      hints: [
-        "Use <code>range(1, n + 1)</code> to include <code>n</code>.",
-        "One <code>if i % 3 == 0 or i % 5 == 0:</code> avoids double-counting multiples of 15."
-      ],
+      astConstraints: [],
+      syntax: "for n in range(2, 8, 2):\n    print(n)",
+      syntaxNote: "<code>range(start, stop, step)</code> gives <code>2</code>, <code>4</code>, <code>6</code> here. The stop value is excluded.",
+      hints: ["How many times does 15 contribute when <code>n</code> is 15?"],
       solution: {
         code: "n = int(input())\ntotal = 0\n\nfor i in range(1, n + 1):\n    if i % 3 == 0 or i % 5 == 0:\n        total += i\n\nprint(total)",
         explain: [
@@ -270,9 +268,10 @@ export const CH3_LESSONS = [
     },
     variant: {
       title: "Character Counter",
-      prompt: "Count how many times a target letter appears in a string, ignoring capitalization.",
+      prompt: "How many times does a letter occur in a line of text?",
       specs: [
-        "Read <code>text</code> and <code>target</code>, lowercase both, loop <code>for ch in text:</code>, and print the count."
+        "Input: the text on the first line and a single letter on the second.",
+        "Print the count. Uppercase and lowercase forms of the letter count together."
       ],
       examples: [
         { input: "Astronomy\no", output: "2" }
@@ -284,11 +283,11 @@ export const CH3_LESSONS = [
         { label: "Mississippi, 'S' -> 4", inputs: ["Mississippi", "S"], expected: "4" },
         { label: "Python, 'z' -> 0", inputs: ["Python", "z"], expected: "0" }
       ],
-      astConstraints: [
-        { kind: "require_node", node: "For", message: "Use a for loop to scan each character." }
-      ],
+      astConstraints: [],
+      syntax: "for letter in \"AbC\":\n    print(letter.lower())",
+      syntaxNote: "A loop over text visits one character at a time. This prints <code>a</code>, <code>b</code>, <code>c</code>.",
       hints: [
-        "Lowercase both strings once before looping <code>for ch in text:</code>."
+        "Try searching for an uppercase letter in lowercase text."
       ],
       solution: {
         code: "text = input().lower()\ntarget = input().lower()\ncount = 0\n\nfor ch in text:\n    if ch == target:\n        count += 1\n\nprint(count)",
@@ -304,7 +303,6 @@ export const CH3_LESSONS = [
     chapterId: "ch3",
     number: "3.4",
     title: "Tracking Extremes with None",
-    pin: "<code>best = None</code> · <code>if best is None or x &gt; best:</code>",
     body: [
       {
         type: "p",
@@ -317,7 +315,7 @@ export const CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "On the very first reading, <code>high is None</code> is <code>True</code>, so short-circuit <code>or</code> accepts that first value immediately without trying to compare <code>temp &gt; None</code>. Every later reading compares normally against <code>high</code>:"
+        html: "Python checks <code>or</code> from left to right. If the first part is true, the second part cannot change the result, so Python skips it. On the first reading this avoids comparing a number with <code>None</code>. The square brackets below hold three readings."
       },
       {
         type: "code",
@@ -326,11 +324,10 @@ export const CH3_LESSONS = [
     ],
     task: {
       title: "Temperature High & Low",
-      prompt: "Read <code>n</code> temperatures and report both the minimum and maximum.",
+      prompt: "Report the lowest and highest temperatures recorded.",
       specs: [
-        "Read an integer <code>n</code> (at least 1), followed by <code>n</code> floats.",
-        "Start <code>low = None</code> and <code>high = None</code> so negative-only data works.",
-        "Print <code>Min: &lt;low&gt; | Max: &lt;high&gt;</code> with 1 decimal place each."
+        "The first line is the number of readings, at least one. Each following line contains one temperature, possibly negative or decimal.",
+        "Print <code>Min: &lt;low&gt; | Max: &lt;high&gt;</code> with exactly one decimal place for each value."
       ],
       examples: [
         { input: "4\n-12.5\n-3.0\n-8.2\n-1.4", output: "Min: -12.5 | Max: -1.4" }
@@ -343,10 +340,9 @@ export const CH3_LESSONS = [
         { label: "Single measurement", inputs: ["1", "-40.0"], expected: "Min: -40.0 | Max: -40.0" }
       ],
       astConstraints: [],
-      hints: [
-        "Use two separate <code>if</code> statements (not <code>elif</code>) so the first reading sets both <code>low</code> and <code>high</code>.",
-        "<pre>if low is None or temp &lt; low:\n    low = temp\nif high is None or temp &gt; high:\n    high = temp</pre>"
-      ],
+      syntax: "seat = None\nif seat is None:\n    seat = 0\nprint(seat)",
+      syntaxNote: "<code>None</code> means no value yet. The number <code>0</code> is a real value.",
+      hints: ["If every temperature is negative, could zero be the highest reading?"],
       solution: {
         code: "n = int(input())\nlow = None\nhigh = None\n\nfor _ in range(n):\n    temp = float(input())\n    if low is None or temp < low:\n        low = temp\n    if high is None or temp > high:\n        high = temp\n\nprint(f\"Min: {low:.1f} | Max: {high:.1f}\")",
         explain: [
@@ -357,10 +353,10 @@ export const CH3_LESSONS = [
     },
     variant: {
       title: "First Negative Position",
-      prompt: "Scan <code>n</code> integers and print the 1-based position of the first negative number, or <code>None</code> if none appear.",
+      prompt: "Where does the first negative number occur?",
       specs: [
-        "Read <code>n</code>, then <code>n</code> integers.",
-        "Track <code>first_pos = None</code> and record <code>pos</code> only when <code>val &lt; 0 and first_pos is None</code>."
+        "Input: the count <code>n</code>, then <code>n</code> integers on separate lines. Positions start at 1.",
+        "Print the first negative position, or <code>None</code> if all numbers are nonnegative."
       ],
       examples: [
         { input: "4\n5\n0\n-3\n-8", output: "3" },
@@ -374,8 +370,10 @@ export const CH3_LESSONS = [
         { label: "Negative at position 1", inputs: ["2", "-5", "10"], expected: "1" }
       ],
       astConstraints: [],
+      syntax: "seat = None\nif seat is None:\n    seat = 0\nprint(seat)",
+      syntaxNote: "<code>None</code> means no value yet. The number <code>0</code> is a real value.",
       hints: [
-        "Loop <code>for pos in range(1, n + 1):</code> and guard assignment with <code>first_pos is None</code>."
+        "If two negatives occur in a row, which position survives?"
       ],
       solution: {
         code: "n = int(input())\nfirst_pos = None\n\nfor pos in range(1, n + 1):\n    val = int(input())\n    if val < 0 and first_pos is None:\n        first_pos = pos\n\nprint(first_pos)",
@@ -391,11 +389,10 @@ export const CH3_LESSONS = [
     chapterId: "ch3",
     number: "3.5",
     title: "Nested Loops & Patterns",
-    pin: "Outer loop = rows · inner loop runs start-to-finish on every row",
     body: [
       {
         type: "p",
-        html: "Whenever a problem has two dimensions — rows and columns of a table, coordinates on a grid, or comparing every pair of items — a single loop can only walk one direction at a time."
+        html: "A table has a row number and a column number for each cell. To visit it row by row, what should stay fixed while you cross the first row?"
       },
       {
         type: "p",
@@ -408,16 +405,15 @@ export const CH3_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Notice two details: <code>line = \"\"</code> is reset at the start of each outer row so rows do not pile onto each other, and <code>print(line)</code> is indented inside the outer loop (after the inner loop finishes). You can also repeat a character with <code>*</code> (<code>\"#\" * 4</code> is <code>\"####\"</code>)."
+        html: "<code>line = \"\"</code> starts a fresh row. <code>print(line)</code> lines up with the inner <code>for</code>, so it runs after the columns are complete. Try moving it one indentation level to the right. You can also repeat text: <code>\"#\" * 4</code> gives <code>\"####\"</code>."
       }
     ],
     task: {
       title: "Multiplication Grid",
-      prompt: "Print an <code>n × n</code> multiplication table with space-separated values on each row using nested <code>for</code> loops.",
+      prompt: "Display a square multiplication table of size <code>n</code>.",
       specs: [
-        "Read a positive integer <code>n</code>.",
-        "Loop rows <code>r</code> from <code>1</code> to <code>n</code> (outer loop) and columns <code>c</code> from <code>1</code> to <code>n</code> (inner loop).",
-        "Build each row with single spaces between products (no trailing space), then print the row."
+        "Input: a positive integer <code>n</code>. Row and column numbers run from 1 through <code>n</code>. Each entry is its row number times its column number.",
+        "Print one row per line. Separate numbers with a single space, with no spaces at either end."
       ],
       examples: [
         { input: "3", output: "1 2 3\n2 4 6\n3 6 9" }
@@ -429,13 +425,10 @@ export const CH3_LESSONS = [
         { label: "n = 3", inputs: ["3"], expected: "1 2 3\n2 4 6\n3 6 9" },
         { label: "n = 4", inputs: ["4"], expected: "1 2 3 4\n2 4 6 8\n3 6 9 12\n4 8 12 16" }
       ],
-      astConstraints: [
-        { kind: "require_node", node: "For", message: "Use nested for loops to build each row." }
-      ],
-      hints: [
-        "Reset <code>line = \"\"</code> at the start of each outer row loop.",
-        "Inside the inner loop over <code>c</code>, add a space before <code>str(r * c)</code> only when <code>c &gt; 1</code>."
-      ],
+      astConstraints: [],
+      syntax: "for row in range(2):\n    line = \"\"\n    for col in range(3):\n        line += \"*\"\n    print(line)",
+      syntaxNote: "The inner loop runs three times per row. The last line prints once per row.",
+      hints: ["On a one-cell table, where should a space appear?"],
       solution: {
         code: "n = int(input())\n\nfor r in range(1, n + 1):\n    line = \"\"\n    for c in range(1, n + 1):\n        if c > 1:\n            line += \" \"\n        line += str(r * c)\n    print(line)",
         explain: [
@@ -445,10 +438,10 @@ export const CH3_LESSONS = [
     },
     variant: {
       title: "Right-Aligned Staircase",
-      prompt: "Draw a right-aligned staircase of <code>#</code> blocks with the given height.",
+      prompt: "Draw a staircase whose right edge is straight.",
       specs: [
-        "Read a positive integer <code>height</code>.",
-        "For each row <code>r</code> from <code>1</code> to <code>height</code>, print <code>height - r</code> spaces followed by <code>r</code> hashes (<code>#</code>)."
+        "Input: a positive integer height. The top row has one <code>#</code>. Each row adds one more, ending with a full bottom row.",
+        "Each line is as wide as the bottom row. Fill unused positions with spaces."
       ],
       examples: [
         { input: "3", output: "  #\n ##\n###" }
@@ -460,13 +453,10 @@ export const CH3_LESSONS = [
         { label: "height = 3", inputs: ["3"], expected: "  #\n ##\n###" },
         { label: "height = 4", inputs: ["4"], expected: "   #\n  ##\n ###\n####" }
       ],
-      astConstraints: [
-        { kind: "require_node", node: "For", message: "Use a for loop to print each row." }
-      ],
-      hints: [
-        "Loop <code>for r in range(1, height + 1):</code>.",
-        "Print <code>\" \" * (height - r) + \"#\" * r</code>."
-      ],
+      astConstraints: [],
+      syntax: "print(\".\" * 3 + \"X\" * 2)",
+      syntaxNote: "<code>*</code> repeats text. <code>+</code> joins the pieces into <code>...XX</code>.",
+      hints: ["Which quantity stays constant across all rows?"],
       solution: {
         code: "height = int(input())\n\nfor r in range(1, height + 1):\n    print(\" \" * (height - r) + \"#\" * r)",
         explain: [
@@ -482,26 +472,24 @@ export const CH3_LESSONS = [
     number: "3.6",
     title: "Smart Number Guessing Game",
     isMiniProgram: true,
-    pin: "<code>random.randint(1, 100)</code> (both 1 and 100 inclusive)",
     body: [
       {
         type: "p",
-        html: "Combine <code>random.randint(1, 100)</code> (unlike <code>range(1, 100)</code>, <code>randint</code> includes both endpoints 1 and 100), a <code>while True:</code> loop, and counters to build a <strong>Smart Number Guessing Game</strong>."
+        html: "<code>random.randint(1, 6)</code> can return either endpoint, just like a six-sided die. Each call draws again. Printing the same saved roll twice is different from rolling twice."
       },
+      {type: "code", code: "import random\nroll = random.randint(1, 6)\nprint(roll, roll)"},
       {
         type: "p",
-        html: "On <strong>Run</strong>, clear the <code>input():</code> box to play live turn-by-turn against a fresh random secret number right in the Output panel (or pre-fill guesses like <code>50 | 75 | 63</code>). On <strong>Check</strong>, PyForge verifies your feedback, counter, and ratings."
+        html: "Click Run to play. Enter guesses in Output as the game asks for them. Check uses a known secret for each test so that it can verify the feedback. A fresh game can give different feedback for the sample guesses."
       }
     ],
     task: {
       title: "Smart Number Guessing Game",
-      prompt: "Pick a secret integer from 1 to 100, guide the player with hints until they guess it, and rate their score.",
+      prompt: "A player guesses a secret integer from 1 to 100. Report each guess and rate the player at the end.",
       specs: [
-        "Import <code>random</code> and pick <code>secret = random.randint(1, 100)</code>.",
-        "Initialize <code>tries = 0</code> and loop reading integer guesses with <code>int(input())</code>, incrementing <code>tries</code> on each guess.",
-        "If <code>guess &lt; secret</code>, print <code>Too low</code>; if <code>guess &gt; secret</code>, print <code>Too high</code>.",
-        "When <code>guess == secret</code>, print <code>Correct in &lt;tries&gt; tries!</code> on one line.",
-        "On the next line, print <code>Rating: Sharp</code> (<code>tries &lt;= 5</code>), <code>Rating: Solid</code> (<code>tries &lt;= 8</code>), or <code>Rating: Keep practicing</code> (<code>&gt; 8</code>), then <code>break</code>."
+        "The game draws one secret with <code>random.randint(1, 100)</code>. Each input line is one integer guess. The example assumes 63; Run draws a fresh number.",
+        "For each miss, print <code>Too low</code> or <code>Too high</code>. On a match, print <code>Correct in &lt;tries&gt; tries!</code>, counting the correct guess.",
+        "Finish with <code>Rating: Sharp</code> for 1–5 guesses, <code>Rating: Solid</code> for 6–8, or <code>Rating: Keep practicing</code> for 9 or more."
       ],
       examples: [
         { input: "50\n75\n63", output: "Too low\nToo high\nCorrect in 3 tries!\nRating: Sharp" }
@@ -522,10 +510,22 @@ export const CH3_LESSONS = [
           expected: "Correct in 1 tries!\nRating: Sharp"
         },
         {
+          label: "Found on the fifth try",
+          inputs: ["1", "2", "3", "4", "5"],
+          mockRandint: [5],
+          expected: "Too low\n".repeat(4) + "Correct in 5 tries!\nRating: Sharp"
+        },
+        {
           label: "Found in 6 tries -> Solid",
           inputs: ["50", "25", "12", "18", "21", "20"],
           mockRandint: [20],
           expected: "Too high\nToo high\nToo low\nToo low\nToo high\nCorrect in 6 tries!\nRating: Solid"
+        },
+        {
+          label: "Found on the eighth try",
+          inputs: ["8", "7", "6", "5", "4", "3", "2", "1"],
+          mockRandint: [1],
+          expected: "Too high\n".repeat(7) + "Correct in 8 tries!\nRating: Solid"
         },
         {
           label: "Found in 9 tries -> Keep practicing",
@@ -535,13 +535,17 @@ export const CH3_LESSONS = [
         }
       ],
       astConstraints: [
-        { kind: "require_call", name: "randint", message: "Use random.randint(1, 100) to choose the secret number." },
-        { kind: "require_node", node: "While", message: "Use a while loop to read guesses until the player wins." }
+        {
+          kind: "require_call",
+          name: "randint",
+          message: "Use random.randint(1, 100) to choose the secret number."
+        }
       ],
+      syntax: "import random\nroll = random.randint(1, 6)\nprint(roll)",
+      syntaxNote: "Both endpoints are possible. Reading <code>roll</code> again gives the same stored number.",
       hints: [
-        "Set <code>secret = random.randint(1, 100)</code> and <code>tries = 0</code> before the loop.",
-        "Inside <code>while True:</code>, read <code>guess = int(input())</code> and increment <code>tries += 1</code> right away.",
-        "Use <code>if guess &lt; secret:</code> / <code>elif guess &gt; secret:</code> / <code>else:</code> (print win + rating, then <code>break</code>)."
+        "What should stay the same across guesses, and what should change?",
+        "Check the difference between winning on guess 5 and guess 6."
       ],
       solution: {
         code: "import random\n\nsecret = random.randint(1, 100)\ntries = 0\n\nwhile True:\n    guess = int(input())\n    tries += 1\n    if guess < secret:\n        print(\"Too low\")\n    elif guess > secret:\n        print(\"Too high\")\n    else:\n        print(f\"Correct in {tries} tries!\")\n        if tries <= 5:\n            print(\"Rating: Sharp\")\n        elif tries <= 8:\n            print(\"Rating: Solid\")\n        else:\n            print(\"Rating: Keep practicing\")\n        break",
@@ -562,11 +566,10 @@ export const CH3_LESSONS = [
     body: [],
     task: {
       title: "Collatz Steps",
-      prompt: "Start from a positive whole number and repeat one rule until the number reaches 1. Count the steps.",
+      prompt: "How many changes does a positive integer need to reach 1?",
       specs: [
-        "Read one positive whole number <code>n</code> with <code>input()</code>.",
-        "Rule: if <code>n</code> is even, replace it with <code>n // 2</code>; if it is odd, replace it with <code>3 * n + 1</code>.",
-        "Print how many times the rule was applied before <code>n</code> became 1. For <code>n = 1</code> the answer is <code>0</code>."
+        "Input: a positive integer. Each change halves an even number or replaces an odd number with three times its value plus one.",
+        "Print the number of changes before the first <code>1</code>. Starting at <code>1</code> takes zero changes."
       ],
       starterCode: "",
       usesInput: true,
@@ -610,10 +613,9 @@ export const CH3_LESSONS = [
         }
       ],
       astConstraints: [],
-      hints: [
-        "You do not know in advance how many steps there will be, so a <code>while</code> loop fits better than <code>for</code>.",
-        "Loop while <code>n != 1</code>. Inside, apply the rule once and add 1 to a counter."
-      ],
+      syntax: "n = 16\nwhile n > 2:\n    n //= 2\n    print(n)",
+      syntaxNote: "<code>n //= 2</code> stores the whole-number quotient back in <code>n</code>.",
+      hints: ["In <code>4 → 2 → 1</code>, are you counting numbers or arrows?"],
       solution: {
         code: "n = int(input())\nsteps = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\nprint(steps)",
         explain: [
@@ -623,11 +625,10 @@ export const CH3_LESSONS = [
     },
     variant: {
       title: "Numbers Until done",
-      prompt: "Keep reading numbers until the user types <code>done</code>, then report on them.",
+      prompt: "Summarize a series of numbers with its count, mean and maximum.",
       specs: [
-        "Read lines with <code>input()</code> until a line equals <code>done</code>, ignoring surrounding spaces and letter case (so <code> Done </code> also stops).",
-        "Every other line is a number; convert it with <code>float()</code>.",
-        "Then print three lines: <code>Count: &lt;n&gt;</code>, <code>Average: &lt;value&gt;</code> and <code>Max: &lt;value&gt;</code>, with both values to 2 decimal places.",
+        "Each line is a number or <code>done</code>. The end marker ignores case and surrounding whitespace.",
+        "Print three lines: <code>Count: &lt;n&gt;</code>, <code>Average: &lt;mean&gt;</code> and <code>Max: &lt;maximum&gt;</code>. Show the mean and maximum to two decimal places.",
         "If no numbers were entered, print only <code>No numbers</code>."
       ],
       starterCode: "",
@@ -681,10 +682,10 @@ export const CH3_LESSONS = [
         }
       ],
       astConstraints: [],
-      hints: [
-        "Use <code>while True:</code> and <code>break</code> when the cleaned line is <code>done</code>.",
-        "Keep a running <code>total</code> and <code>count</code>. Start <code>largest</code> at <code>None</code>, so the first number always replaces it; starting at 0 fails when every number is negative."
-      ],
+      syntax: "raw = input().strip()\nif raw != \"stop\":\n    print(f\"{float(raw):.2f}\")",
+      syntaxNote: "The conversion happens only when the condition is true.",
+      syntaxInputs: ["2"],
+      hints: ["Try a series containing only negative values."],
       solution: {
         code: "total = 0\ncount = 0\nlargest = None\nwhile True:\n    line = input()\n    if line.strip().lower() == \"done\":\n        break\n    x = float(line)\n    total += x\n    count += 1\n    if largest is None or x > largest:\n        largest = x\nif count == 0:\n    print(\"No numbers\")\nelse:\n    print(f\"Count: {count}\")\n    print(f\"Average: {total / count:.2f}\")\n    print(f\"Max: {largest:.2f}\")",
         explain: [

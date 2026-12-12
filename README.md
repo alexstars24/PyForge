@@ -2,20 +2,29 @@
 
 A minimalist browser-based Python learning site: static ES modules with no build step, a CodeMirror 6 editor, and real Python 3.12 (Pyodide) running in a Web Worker.
 
-**Live site**: https://alexstars24.github.io/PyForge/
+**[Open PyForge on GitHub Pages](https://alexstars24.github.io/PyForge/)**
 
-## What it has
+## Learning Python
 
-- **Stage 1 · Python Basics**: short single-page lessons, runnable snippets, predict-the-output checks, a Practice task and an extra problem per lesson, a mini-program and unlabeled review per chapter, and a blank-canvas mixed-practice chapter.
-- **Stage 2 · Intermediate Python**: 6 chapters covering concise idioms (`collections`, recursion, gotchas), files/`pathlib`/`csv`/`json`/`re`, `@dataclass`/OOP/`raise`/`assert`/Big-O, multi-file modules/Terminal/`venv`/debugger/`pytest`, Git & GitHub (with interactive copyable local Terminal labs), and Stage 2 Mixed Practice.
-- **Stage 3 · Projects**: all 4 tracks are live—**Track 1** (Math, Physics & Astrophysics: NumPy, Matplotlib, SciPy, Astropy + 3 open-ended projects with KaTeX math), **Track 2** (Data Analysis & Visualization with `pandas` + Matplotlib in-browser), **Track 3** (Games: 2048, Game of Life, delta-time/AABB, Space Shooter + local labs), and **Track 4** (Web Scraping & Automation: HTTP/JSON, HTML DOM parsing, batch file automation, Fetch-Clean-Report pipeline + local labs). See [PLAN.md](./PLAN.md).
-- **Workbench**: Run with interactive `input()`, Check against tests with plain-English diagnostics, Step through code line by line, off-screen Matplotlib plots, KaTeX equations, Playground, and a 3-stage Reference syntax sheet.
+**Stage 1 · Python Basics** is a complete course. Start with input, output and variables, then work through decisions, loops, functions, collections, error handling and basic classes. Chapter 8 asks you to solve problems from a blank editor. Its final lesson returns to Curriculum.
 
-## Running locally
+**Stage 2 · Intermediate Python** is optional. Expand it in Lessons or Curriculum to explore Python idioms, files, testing, efficiency, modules, environments and version control. [PLAN.md](./PLAN.md) lists the chapters.
 
-- macOS: double-click `Open PyForge.command`.
-- Any OS: `python3 -m http.server 8765 --bind 127.0.0.1`, then open `http://127.0.0.1:8765/`.
-- Verify lessons: `python3 tools/verify.py`.
+- **Practice** states the problem and expected behavior. Each Stage 1 exercise has a **Syntax example** with different data. It starts collapsed on reviews, bug fixes and projects. **Show hint** offers one or two optional prompts; **Show solution** is available independently. Function exercises show a call and its result.
+- In lesson 1.4, click **Run** under the first example, enter `007` and press Enter. Compare it with the conversion example on page 3.
+- In the editor, **Run** and **Step** wait in Output at each `input()`. **Use sample** beside a Stage 1 input example fills that specific example. The editor button loads the first example or the exercise preset. You can paste one answer per line or separate values with `|`. **Check** uses its own tests. For supported failures, **Step this case** shows how the submitted example runs against your current code.
+- Use **Save for review** and the **Saved** filter to revisit lessons. The browser stores reading positions, drafts and progress locally. Use **Lessons → Export** before switching browsers or devices. **Import** replaces local progress after confirmation.
+
+## Development checks and exports
+
+- Verify lessons and worker regressions: `python3 tools/verify.py --strict-style` (Python and Node.js).
+- Export the curriculum: `python3 tools/export_book.py` or `python3 tools/export_book.py --lang zh`.
+
+## Where to edit
+
+- `js/lessons/` contains the exercises and their tests; `index.js` registers the lessons. `js/roadmap.js` and `js/reference.js` supply Curriculum and Reference.
+- `js/i18n/zh/` holds Simplified Chinese translations. Both languages share Python code and tests. Stage 1 examples live on each task and variant (`syntax`, optional `syntaxInputs` for verification, and localized `syntaxNote`).
+- `js/app.js` manages navigation, progress and practice. `js/renderers.js` renders lesson blocks. `js/editor.js`, `js/py-runner.js` and `js/py-worker.js` handle editing and execution.
 
 ## Deploying
 

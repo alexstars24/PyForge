@@ -6,7 +6,6 @@ export const CH5_LESSONS = [
     chapterId: "ch5",
     number: "5.1",
     title: "Indexing & Slicing",
-    pin: "<code>s[0]</code> first · <code>s[-1]</code> last · <code>s[start:stop:step]</code> · <code>s[::-1]</code> reversed",
     body: [
       {
         type: "p",
@@ -16,7 +15,7 @@ export const CH5_LESSONS = [
         type: "p",
         html: "Built-in <code>len(s)</code> (short for <em>length</em>) returns the number of characters in <code>s</code>. Negative indices count backward from the end, so <code>s[-1]</code> is always the last character without writing <code>s[len(s) - 1]</code>."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "To grab a range of characters, use a <strong>slice</strong>: <code>s[start:stop:step]</code> copies from <code>start</code> up to (excluding) <code>stop</code>. Excluding <code>stop</code> makes splits fit cleanly: <code>word[:2] + word[2:]</code> always rebuilds <code>word</code> with no duplicate character. Setting <code>step = -1</code> walks backward (<code>s[::-1]</code> reverses <code>s</code>):"
@@ -25,19 +24,19 @@ export const CH5_LESSONS = [
         type: "code",
         code: "word = \"ORBIT\"\nprint(word[0], word[-1])    # O T\nprint(word[1:4])            # RBI\nprint(word[:2] + word[2:])  # ORBIT\nprint(word[::-1])           # TIBRO"
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
-        html: "Watch one difference: asking for a single out-of-range index (<code>word[10]</code>) crashes with <code>IndexError</code>, whereas slicing stops safely at the ends (<code>word[2:99]</code> returns <code>\"BIT\"</code>). Another handy string method is <code>s.replace(old, new)</code>, which returns a copy with every match of <code>old</code> replaced by <code>new</code>."
-      }
+        html: "For <code>word = \"ORBIT\"</code>, <code>word[10]</code> raises <code>IndexError</code> because there is no character there. A slice can stop at the end: <code>word[2:99]</code> is <code>\"BIT\"</code>. Another way to edit text is <code>replace</code>. An empty replacement removes every match."
+      },
+      {type: "code", code: "name = \"A-B-C\"\nprint(name.replace(\"-\", \"\"))\nprint(name)"}
     ],
     task: {
       title: "Palindrome Checker",
-      prompt: "Write <code>is_palindrome(text)</code> returning <code>True</code> if <code>text</code> reads the same forward and backward (ignoring spaces and case).",
+      prompt: "Does the text read the same forwards and backwards?",
       specs: [
-        "Define <code>def is_palindrome(text):</code>.",
-        "Ignore spaces and uppercase/lowercase differences (treat an empty string as a palindrome).",
-        "Return <code>True</code> or <code>False</code>."
+        "<code>is_palindrome(text)</code> returns <code>True</code> or <code>False</code>. Ignore spaces and letter case. Punctuation counts.",
+        "An empty string or a string of spaces counts as a palindrome."
       ],
       examples: [
         { input: "is_palindrome('Race car')", output: "True" },
@@ -53,10 +52,9 @@ export const CH5_LESSONS = [
         { label: "Empty string -> True", call: "is_palindrome", args: [""], expectedReturn: true }
       ],
       astConstraints: [],
-      hints: [
-        "Clean first: <code>cleaned = text.lower().replace(\" \", \"\")</code>.",
-        "Return <code>cleaned == cleaned[::-1]</code>."
-      ],
+      syntax: "word = \"Ab Cd\"\nprint(word.replace(\" \", \"\"))\nprint(word[::-1])",
+      syntaxNote: "The first line of output is <code>AbCd</code>. The second reverses the original text, including the space.",
+      hints: ["Should a comma disappear along with a space?"],
       solution: {
         code: "def is_palindrome(text):\n    cleaned = text.lower().replace(\" \", \"\")\n    return cleaned == cleaned[::-1]",
         explain: [
@@ -66,10 +64,10 @@ export const CH5_LESSONS = [
     },
     variant: {
       title: "Mask Card Digits",
-      prompt: "Write <code>mask_card(number)</code> replacing every character except the last 4 with <code>*</code>.",
+      prompt: "Hide all but the last four digits of a card number.",
       specs: [
-        "Define <code>def mask_card(number):</code>.",
-        "If <code>len(number) &lt;= 4</code>, return <code>number</code> unchanged; else mask the prefix and append <code>number[-4:]</code>."
+        "<code>mask_card(number)</code> takes a string and returns one of the same length. Each hidden digit appears as <code>*</code>.",
+        "A number with four or fewer digits stays unchanged."
       ],
       examples: [
         { input: "mask_card('4111222233334444')", output: "'************4444'" }
@@ -83,8 +81,10 @@ export const CH5_LESSONS = [
         { label: "2 chars unchanged", call: "mask_card", args: ["42"], expectedReturn: "42" }
       ],
       astConstraints: [],
+      syntax: "tag = \"ABCDEF\"\nprint(tag[-2:])\nprint(\"?\" * 3)",
+      syntaxNote: "<code>[-2:]</code> gives the last two characters, <code>EF</code>. Repetition gives <code>???</code>.",
       hints: [
-        "Return <code>\"*\" * (len(number) - 4) + number[-4:]</code> when length exceeds 4."
+        "How many characters should the result contain for a five-digit number?"
       ],
       solution: {
         code: "def mask_card(number):\n    if len(number) <= 4:\n        return number\n    return \"*\" * (len(number) - 4) + number[-4:]",
@@ -100,7 +100,6 @@ export const CH5_LESSONS = [
     chapterId: "ch5",
     number: "5.2",
     title: "String Immutability, split() & join()",
-    pin: "Strings are immutable (<code>s = s.upper()</code>) · <code>s.split()</code> · <code>sep.join(words)</code>",
     body: [
       {
         type: "p",
@@ -108,12 +107,13 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "Instead, every string method creates and returns a <em>brand-new</em> string. If you forget to save that returned string back into a variable (<code>s = s.upper()</code>), the original <code>s</code> stays unchanged."
+        html: "<code>s.upper()</code> returns uppercase text. <code>s.title()</code> capitalizes the start of each word. To keep a result, assign it to a name. Other methods can return different types: <code>s.split()</code> returns a list, a sequence of values written in square brackets."
       },
-      { type: "break" },
+      {type: "code", code: "word = \"aDa\"\nprint(word.title())\nprint(word)"},
+      {type: "break"},
       {
         type: "p",
-        html: "To break text into words or columns, use <code>.split()</code>: with no argument it collapses runs of spaces and trims the ends; with a delimiter like <code>.split(\",\")</code> it splits on every exact comma (preserving empty fields like <code>\"a,,b\"</code>). To glue a list of strings back together, call <code>sep.join(words)</code>:"
+        html: "<code>split()</code> treats consecutive spaces or tabs as one separator. With an explicit separator, <code>\"a,,b\".split(\",\")</code> keeps the empty middle field. <code>\"-\".join(words)</code> puts a hyphen between neighboring strings."
       },
       {
         type: "code",
@@ -122,10 +122,10 @@ export const CH5_LESSONS = [
     ],
     task: {
       title: "Normalize Full Name",
-      prompt: "Write <code>normalize_name(raw)</code> removing extra whitespace and capitalizing each word.",
+      prompt: "Clean up a name for a mailing label.",
       specs: [
-        "Define <code>def normalize_name(raw):</code>.",
-        "Collapse runs of spaces or tabs into single spaces, remove outer whitespace, and capitalize the first letter of each word (return <code>\"\"</code> for blank input)."
+        "<code>normalize_name(raw)</code> returns the words separated by one space, with no extra spaces at either end. Spaces and tabs separate words.",
+        "Capitalize the first letter of each word and lowercase the rest. Blank input gives <code>\"\"</code>."
       ],
       examples: [
         { input: "normalize_name('  ada   LOVELACE ')", output: "'Ada Lovelace'" }
@@ -139,8 +139,10 @@ export const CH5_LESSONS = [
         { label: "Blank input -> ''", call: "normalize_name", args: ["   "], expectedReturn: "" }
       ],
       astConstraints: [],
+      syntax: "parts = \" red   fox \".split()\nprint(\"-\".join(parts))\nprint(\"bLUE\".title())",
+      syntaxNote: "<code>split()</code> gives a list of words. <code>join</code> puts a separator between them. <code>title()</code> gives <code>Blue</code>.",
       hints: [
-        "<code>\" \".join(raw.split()).title()</code> handles tabs, extra spaces, and blank input cleanly."
+        "What should be left between two words originally separated by three tabs?"
       ],
       solution: {
         code: "def normalize_name(raw):\n    return \" \".join(raw.split()).title()",
@@ -151,9 +153,10 @@ export const CH5_LESSONS = [
     },
     variant: {
       title: "Initials Extractor",
-      prompt: "Write <code>initials(full_name)</code> returning dot-separated uppercase initials (e.g., <code>'Albert Einstein'</code> → <code>'A.E.'</code>).",
+      prompt: "Turn a full name into initials.",
       specs: [
-        "Define <code>def initials(full_name):</code> returning <code>\"\"</code> on blank input."
+        "<code>initials(full_name)</code> returns the first letter of each word in uppercase, each followed by a period. Keep the original word order.",
+        "Extra spaces have no effect. A blank name gives <code>\"\"</code>."
       ],
       examples: [
         { input: "initials('Albert Einstein')", output: "'A.E.'" }
@@ -166,8 +169,10 @@ export const CH5_LESSONS = [
         { label: "Blank -> ''", call: "initials", args: ["   "], expectedReturn: "" }
       ],
       astConstraints: [],
+      syntax: "word = \"river\"\nprint(word[0].upper())\nprint(\" \".join([\"A\", \"B\"]))",
+      syntaxNote: "Index <code>0</code> selects the first character. The two lines print <code>R</code> and <code>A B</code>.",
       hints: [
-        "Loop over <code>full_name.split()</code> and append <code>word[0].upper() + \".\"</code>."
+        "Does the final initial need a period too?"
       ],
       solution: {
         code: "def initials(full_name):\n    result = \"\"\n    for word in full_name.split():\n        result += word[0].upper() + \".\"\n    return result",
@@ -183,7 +188,6 @@ export const CH5_LESSONS = [
     chapterId: "ch5",
     number: "5.3",
     title: "Lists & Transforming Collections",
-    pin: "<code>lst.append(x)</code> (returns <code>None</code>) · <code>len()</code> <code>sum()</code> <code>min()</code> <code>max()</code>",
     body: [
       {
         type: "p",
@@ -191,7 +195,7 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "Everything you learned about indexing and slicing works on lists too, plus built-ins like <code>len()</code>, <code>sum()</code>, <code>min()</code>, and <code>max()</code>."
+        html: "<code>scores[0]</code> reads the first score. <code>len(scores)</code> counts the scores, <code>sum(scores)</code> adds them, and <code>min</code> and <code>max</code> give the smallest and largest values. Slices work just as they did for strings."
       },
       { type: "break" },
       {
@@ -200,7 +204,7 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "<strong>Common beginner bug:</strong> because <code>.append()</code> edits the list in place, it returns <code>None</code>. Writing <code>scores = scores.append(100)</code> accidentally overwrites <code>scores</code> with <code>None</code> — just write <code>scores.append(100)</code> on its own line."
+        html: "Changing a list and returning a value are separate actions. What does the assignment below store in <code>nums</code>?"
       },
       {
         type: "predict",
@@ -222,11 +226,10 @@ export const CH5_LESSONS = [
     ],
     task: {
       title: "Filter Above Average",
-      prompt: "Write <code>above_average(nums)</code> returning a new list of all numbers strictly greater than the list's mean.",
+      prompt: "Which values are strictly above the average?",
       specs: [
-        "Define <code>def above_average(nums):</code>.",
-        "Return <code>[]</code> if <code>nums</code> is empty (avoid division by zero).",
-        "Otherwise return elements strictly greater than <code>sum(nums) / len(nums)</code> in original order."
+        "<code>above_average(nums)</code> returns a new list in the original order. Keep repeated values if they qualify.",
+        "For an empty input, return <code>[]</code>."
       ],
       examples: [
         { input: "above_average([10, 20, 30, 40])", output: "[30, 40]" },
@@ -241,10 +244,9 @@ export const CH5_LESSONS = [
         { label: "Empty -> []", call: "above_average", args: [[]], expectedReturn: [] }
       ],
       astConstraints: [],
-      hints: [
-        "Guard empty input with <code>if not nums: return []</code> before dividing by <code>len(nums)</code>.",
-        "Compute <code>mean = sum(nums) / len(nums)</code>, then loop over <code>nums</code> and append each <code>x &gt; mean</code> to a new list."
-      ],
+      syntax: "data = [2, 4, 6]\nprint(sum(data), len(data))\ndata.append(8)",
+      syntaxNote: "The first two calls give the total and the number of entries. <code>append</code> adds one item to the end.",
+      hints: ["With three identical numbers, how many exceed the average?"],
       solution: {
         code: "def above_average(nums):\n    if not nums:\n        return []\n    mean = sum(nums) / len(nums)\n    result = []\n    for x in nums:\n        if x > mean:\n            result.append(x)\n    return result",
         explain: [
@@ -254,9 +256,10 @@ export const CH5_LESSONS = [
     },
     variant: {
       title: "Running Cumulative Sum",
-      prompt: "Write <code>running_sum(nums)</code> returning the prefix sums of <code>nums</code>.",
+      prompt: "What is the total so far after each number arrives?",
       specs: [
-        "Define <code>def running_sum(nums):</code> (<code>[2, 5, -1, 4]</code> → <code>[2, 7, 6, 10]</code>)."
+        "<code>running_sum(nums)</code> returns one value per input number. Each result is the sum from the beginning through that position.",
+        "An empty list gives <code>[]</code>."
       ],
       examples: [
         { input: "running_sum([2, 5, -1, 4])", output: "[2, 7, 6, 10]" }
@@ -269,8 +272,10 @@ export const CH5_LESSONS = [
         { label: "Empty", call: "running_sum", args: [[]], expectedReturn: [] }
       ],
       astConstraints: [],
+      syntax: "squares = []\nfor x in [2, 3]:\n    squares.append(x ** 2)\nprint(squares)",
+      syntaxNote: "Each call adds one value. The final list is <code>[4, 9]</code>.",
       hints: [
-        "Update <code>total += x</code> on each pass and append <code>total</code> to <code>out</code>."
+        "Can the running total ever decrease?"
       ],
       solution: {
         code: "def running_sum(nums):\n    total = 0\n    out = []\n    for x in nums:\n        total += x\n        out.append(total)\n    return out",
@@ -286,7 +291,6 @@ export const CH5_LESSONS = [
     chapterId: "ch5",
     number: "5.4",
     title: "Mutability, Aliasing & Safe Copying",
-    pin: "Copy lists with <code>a.copy()</code> / <code>list(a)</code> · build a new list when filtering",
     body: [
       {
         type: "p",
@@ -302,7 +306,7 @@ export const CH5_LESSONS = [
         code: "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
         options: ["[1, 2]", "[1, 2, 3]", "[3]", "Error"],
         correctIndex: 1,
-        explanation: "<code>b = a</code> makes both names point to the exact same list object in memory, so <code>b.append(3)</code> mutates <code>a</code> too. Make an independent <strong>shallow copy</strong> (copying only the outer list) with <code>a.copy()</code> or <code>list(a)</code>; nested lists need deep copying, covered in Stage 2."
+        explanation: "Both names refer to one list, so both see the added item. <code>b = a.copy()</code> makes a new outer list. If a list contains other lists, the inner ones are still shared."
       },
       { type: "break" },
       {
@@ -320,11 +324,9 @@ export const CH5_LESSONS = [
     ],
     task: {
       title: "Remove Negatives Without Mutating",
-      prompt: "Write <code>remove_negatives(nums)</code> returning a new list containing only elements <code>&gt;= 0</code>, without mutating <code>nums</code>.",
+      prompt: "Return the readings that are zero or positive.",
       specs: [
-        "Define <code>def remove_negatives(nums):</code>.",
-        "Preserve order and handle consecutive negatives like <code>[-1, -2, -3]</code>.",
-        "Leave the caller's original list untouched."
+        "<code>remove_negatives(nums)</code> returns a new list in the original order. The input list must remain unchanged."
       ],
       examples: [
         { input: "remove_negatives([1, -1, -2, 0, 3])", output: "[1, 0, 3]" }
@@ -338,10 +340,9 @@ export const CH5_LESSONS = [
         { label: "Empty", call: "remove_negatives", args: [[]], expectedReturn: [], checkUnmutated: true }
       ],
       astConstraints: [],
-      hints: [
-        "Create an empty list <code>kept = []</code> instead of calling <code>.remove()</code> on <code>nums</code>.",
-        "Loop <code>for x in nums:</code>, append every <code>x &gt;= 0</code> to <code>kept</code>, and return <code>kept</code>."
-      ],
+      syntax: "a = [4, 5]\nb = a.copy()\nb.append(6)\nprint(a)",
+      syntaxNote: "<code>copy()</code> creates a separate list. <code>a</code> is still <code>[4, 5]</code>.",
+      hints: ["Try two negative values next to each other. Do both disappear?"],
       solution: {
         code: "def remove_negatives(nums):\n    kept = []\n    for x in nums:\n        if x >= 0:\n            kept.append(x)\n    return kept",
         explain: [
@@ -351,9 +352,9 @@ export const CH5_LESSONS = [
     },
     variant: {
       title: "Deduplicate Preserving Order",
-      prompt: "Write <code>unique_in_order(items)</code> returning a new list keeping only the first occurrence of each item.",
+      prompt: "Keep the first appearance of each item and discard later repeats.",
       specs: [
-        "Define <code>def unique_in_order(items):</code> without mutating <code>items</code>."
+        "<code>unique_in_order(items)</code> returns a new list in order of first appearance. Leave the input list unchanged."
       ],
       examples: [
         { input: "unique_in_order([3, 1, 3, 2, 1])", output: "[3, 1, 2]" }
@@ -366,8 +367,10 @@ export const CH5_LESSONS = [
         { label: "Empty", call: "unique_in_order", args: [[]], expectedReturn: [], checkUnmutated: true }
       ],
       astConstraints: [],
+      syntax: "seen = [1, 4]\nprint(4 in seen)\nprint(2 not in seen)",
+      syntaxNote: "Both membership tests print <code>True</code>.",
       hints: [
-        "Append <code>item</code> only when <code>item not in result</code>."
+        "In <code>[3, 1, 3]</code>, which copy of 3 sets its position?"
       ],
       solution: {
         code: "def unique_in_order(items):\n    result = []\n    for item in items:\n        if item not in result:\n            result.append(item)\n    return result",
@@ -390,16 +393,15 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "The starter code in the editor hits two common list bugs: accessing <code>nums[i + 1]</code> on the last index (<code>IndexError</code>), and mutating the caller's list with <code>nums.sort()</code>. Click <strong>Check</strong> or <strong>Step</strong> to inspect the failure, then fix both bugs."
+        html: "Press Check to see the first failing case. If you want to follow a call with Step, put <code>print(sorted_gaps([9, 2, 5]))</code> below the function. A definition alone does not run the loop."
       }
     ],
     task: {
       title: "Fix sorted_gaps(nums)",
-      prompt: "Return the gaps between consecutive values in ascending order without mutating <code>nums</code>.",
+      prompt: "Repair <code>sorted_gaps(nums)</code>. How far apart are neighboring values when arranged from smallest to largest?",
       specs: [
-        "Sort a copy with <code>s = sorted(nums)</code>.",
-        "Loop safely up to <code>range(len(s) - 1)</code> and append <code>s[i + 1] - s[i]</code>.",
-        "Return <code>[]</code> when <code>nums</code> has fewer than 2 items."
+        "Return a list of gaps in that order. Equal neighbors have a gap of zero. Leave the original list unchanged.",
+        "Fewer than two values give <code>[]</code>."
       ],
       starterCode: "def sorted_gaps(nums):\n    nums.sort()\n    gaps = []\n    for i in range(len(nums)):\n        gaps.append(nums[i + 1] - nums[i])\n    return gaps\n",
       examples: [
@@ -414,9 +416,11 @@ export const CH5_LESSONS = [
         { label: "Empty -> []", call: "sorted_gaps", args: [[]], expectedReturn: [], checkUnmutated: true }
       ],
       astConstraints: [],
+      syntax: "a = [8, 3, 5]\nprint(sorted(a))\nprint(a)",
+      syntaxNote: "The two lines print <code>[3, 5, 8]</code> and <code>[8, 3, 5]</code>.",
       hints: [
-        "Replace <code>nums.sort()</code> with <code>s = sorted(nums)</code>.",
-        "Stop the index loop one step earlier: <code>range(len(s) - 1)</code>."
+        "How many gaps are there between three numbers?",
+        "Which list must still have its original order after the call?"
       ],
       solution: {
         code: "def sorted_gaps(nums):\n    s = sorted(nums)\n    gaps = []\n    for i in range(len(s) - 1):\n        gaps.append(s[i + 1] - s[i])\n    return gaps",
@@ -434,11 +438,10 @@ export const CH5_LESSONS = [
     number: "5.6",
     title: "Word Guessing Core (Hangman)",
     isMiniProgram: true,
-    pin: "<code>ch in guessed</code> · <code>\" \".join(pieces)</code> · count unique wrong letters",
     body: [
       {
         type: "p",
-        html: "Build the core logic engine behind a <strong>Hangman / Word Guessing</strong> game using strings, lists, and helper functions."
+        html: "If the word is <code>moon</code> and the player guesses <code>o</code> once, both middle positions become visible. Guessing <code>z</code> twice still costs just one wrong guess. Positions in the word and distinct guesses measure different things."
       },
       {
         type: "p",
@@ -455,13 +458,11 @@ export const CH5_LESSONS = [
     ],
     task: {
       title: "Hangman Engine",
-      prompt: "Implement the display mask and win/loss status functions for a word guessing game.",
+      prompt: "In a word game, which letters are visible and is the game over? The secret word and guessed letters are lowercase. Both functions receive the guessed letters as a list.",
       specs: [
-        "Define <code>def mask_word(secret, guessed):</code> where <code>secret</code> is a lowercase word and <code>guessed</code> is a list of lowercase guessed letters.",
-        "For each character in <code>secret</code>, show the character if it is in <code>guessed</code>, otherwise <code>\"_\"</code>, and join them with single spaces (e.g., <code>\"p _ t h _ n\"</code>).",
-        "Define <code>def game_status(secret, guessed, max_wrong=6):</code>.",
-        "Return <code>\"won\"</code> if every letter of <code>secret</code> appears in <code>guessed</code>.",
-        "Otherwise count how many unique letters in <code>guessed</code> do <em>not</em> appear in <code>secret</code>; return <code>\"lost\"</code> if that count is <code>&gt;= max_wrong</code>, else <code>\"playing\"</code>."
+        "<code>mask_word(secret, guessed)</code> returns one character per position, separated by spaces. Show guessed letters everywhere they occur and <code>_</code> elsewhere.",
+        "<code>game_status(secret, guessed, max_wrong=6)</code> returns <code>\"won\"</code> if every letter is visible.",
+        "Otherwise return <code>\"lost\"</code> for at least <code>max_wrong</code> distinct incorrect letters, or <code>\"playing\"</code> if guesses remain. Repeats cost nothing."
       ],
       examples: [
         { input: "mask_word('python', ['p', 't', 'h', 'n'])", output: "'p _ t h _ n'" },
@@ -480,10 +481,11 @@ export const CH5_LESSONS = [
         { label: "Still in progress -> playing", call: "game_status", args: ["mars", ["m", "x"]], expectedReturn: "playing" }
       ],
       astConstraints: [],
+      syntax: "letters = [\"b\", \"a\", \"b\"]\nprint(\"a\" in letters)\nprint(\"-\".join(letters))",
+      syntaxNote: "The first line of output is <code>True</code>. The second is <code>b-a-b</code>.",
       hints: [
-        "In <code>mask_word</code>, build a list <code>pieces = []</code> appending <code>ch</code> if <code>ch in guessed</code> else <code>\"_\"</code>, then return <code>\" \".join(pieces)</code>.",
-        "In <code>game_status</code>, first check if every <code>ch</code> in <code>secret</code> is in <code>guessed</code> — if so, return <code>\"won\"</code>.",
-        "To count unique wrong guesses, collect each <code>g</code> in <code>guessed</code> where <code>g not in secret</code> and <code>g not in wrong</code>, then compare <code>len(wrong) &gt;= max_wrong</code>."
+        "For the word <code>moon</code>, what should one guess of <code>o</code> reveal?",
+        "What changes after the same wrong letter is guessed twice?"
       ],
       solution: {
         code: "def mask_word(secret, guessed):\n    pieces = []\n    for ch in secret:\n        if ch in guessed:\n            pieces.append(ch)\n        else:\n            pieces.append(\"_\")\n    return \" \".join(pieces)\n\ndef game_status(secret, guessed, max_wrong=6):\n    all_found = True\n    for ch in secret:\n        if ch not in guessed:\n            all_found = False\n            break\n    if all_found:\n        return \"won\"\n\n    wrong = []\n    for g in guessed:\n        if g not in secret and g not in wrong:\n            wrong.append(g)\n    if len(wrong) >= max_wrong:\n        return \"lost\"\n    return \"playing\"",
@@ -504,11 +506,10 @@ export const CH5_LESSONS = [
     body: [],
     task: {
       title: "Initials",
-      prompt: "Write a function that turns a full name into its initials.",
+      prompt: "Turn a full name into initials.",
       specs: [
-        "Define <code>initials(name)</code> that returns a string such as <code>\"A.L.\"</code> for <code>\"Ada Lovelace\"</code>.",
-        "Each word contributes its first letter in upper case, followed by a dot.",
-        "Extra spaces at the ends or between words must not create empty initials."
+        "<code>initials(name)</code> returns the first letter of each word in uppercase, each followed by a period. Keep the original word order.",
+        "Extra spaces have no effect. A blank name gives <code>\"\"</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -546,10 +547,9 @@ export const CH5_LESSONS = [
         }
       ],
       astConstraints: [],
-      hints: [
-        "<code>name.split()</code> with no argument splits on any run of spaces and ignores spaces at the ends.",
-        "Build a list of pieces like <code>\"A.\"</code> and join them with <code>\"\".join(...)</code>."
-      ],
+      syntax: "word = \"river\"\nprint(word[0].upper())\nprint(\" \".join([\"A\", \"B\"]))",
+      syntaxNote: "Index <code>0</code> selects the first character. The two lines print <code>R</code> and <code>A B</code>.",
+      hints: ["Does the final initial need a period too?"],
       solution: {
         code: "def initials(name):\n    parts = []\n    for word in name.split():\n        parts.append(word[0].upper() + \".\")\n    return \"\".join(parts)",
         explain: [
@@ -559,12 +559,10 @@ export const CH5_LESSONS = [
     },
     variant: {
       title: "Trim the Extremes",
-      prompt: "Write a function that removes the smallest and the largest value from a list of measurements, without changing the original list.",
+      prompt: "Discard one lowest and one highest measurement.",
       specs: [
-        "Define <code>trimmed(values)</code> that returns a <strong>new</strong> list.",
-        "Remove one copy of the smallest value and one copy of the largest value (the first occurrence of each). Keep the rest in their original order.",
-        "If the list has fewer than 3 values, return an empty list.",
-        "The caller's list must be unchanged afterwards."
+        "<code>trimmed(values)</code> returns a new list of the remaining values in their original order. Remove only the first occurrence of each extreme. If all values tie, remove two copies.",
+        "Leave the input unchanged. For fewer than three values return <code>[]</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -639,10 +637,9 @@ export const CH5_LESSONS = [
         }
       ],
       astConstraints: [],
-      hints: [
-        "Make a copy first with <code>values.copy()</code> or <code>values[:]</code>, and only change the copy.",
-        "<code>min()</code> and <code>max()</code> find the values; <code>.remove(x)</code> deletes the first occurrence of <code>x</code>."
-      ],
+      syntax: "a = [2, 3, 2]\nb = a.copy()\nb.remove(2)\nprint(b)",
+      syntaxNote: "<code>remove</code> deletes the first matching value. This prints <code>[3, 2]</code>.",
+      hints: ["What should remain of <code>[7, 7, 7]</code>?"],
       solution: {
         code: "def trimmed(values):\n    if len(values) < 3:\n        return []\n    result = values.copy()\n    result.remove(min(result))\n    result.remove(max(result))\n    return result",
         explain: [

@@ -6,15 +6,14 @@ export const CH7_LESSONS = [
     chapterId: "ch7",
     number: "7.1",
     title: "Reading Tracebacks & Debugging",
-    pin: "Read tracebacks bottom-up: exception type + message → failing source line",
     body: [
       {
         type: "p",
-        html: "Every programmer hits errors — an error message is Python handing you a diagnostic map. When a crash happens at <strong>runtime</strong> (while your program is executing, after syntax checking passes), Python prints a <strong>traceback</strong> listing which calls led up to the failing line."
+        html: "A traceback is the list of calls that led to a runtime error. For example, <code>int(\"blue\")</code> is valid Python syntax, but the conversion fails when Python runs it. The error type is <code>ValueError</code>."
       },
       {
         type: "p",
-        html: "<strong>How to read a traceback fast:</strong> start at the <strong>bottom</strong>. The bottom line names the exact exception type and reason, and the line right above it points to the line of your code that triggered it:"
+        html: "Read from the bottom. The last line names the exception and explains what went wrong. Look just above for the file and line number inside your own code. These are common exceptions:"
       },
       {
         type: "table",
@@ -30,16 +29,15 @@ export const CH7_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "The editor starts with a broken <code>average_scores(entries)</code> function containing <strong>three realistic bugs</strong>. Click <strong>Check</strong> to read the first traceback, fix one bug at a time, and re-run until every test passes."
+        html: "Suppose the last line says <code>IndexError: list index out of range</code>. If the failing line reads <code>colors[2]</code>, Python wanted a third item. How many items did the list contain at that moment? Check the starter function to see which error happens first."
       }
     ],
     task: {
       title: "Fix Three Bugs in average_scores",
-      prompt: "Fix the starter function so it computes the rounded average score from a list of <code>\"name:score\"</code> strings.",
+      prompt: "Repair the starter function so it reports the class average.",
       specs: [
-        "<code>entries</code> is a list of strings like <code>[\"Ada:92\", \"Bob:80\"]</code>.",
-        "Return <code>0.0</code> if <code>entries</code> is empty.",
-        "Otherwise parse each integer score after <code>\":\"</code> and return <code>round(total / len(entries), 2)</code>."
+        "<code>average_scores(entries)</code> receives strings in the form <code>name:score</code>. Each score is an integer.",
+        "Return the average rounded to two decimal places, or <code>0.0</code> if the list is empty."
       ],
       starterCode: "def average_scores(entries):\n    total = 0\n    for entry in entries:\n        parts = entry.split(\":\")\n        score = parts[2]\n        total += score\n    return round(total / len(entries), 2)\n",
       examples: [
@@ -54,11 +52,9 @@ export const CH7_LESSONS = [
         { label: "Empty list -> 0.0", call: "average_scores", args: [[]], expectedReturn: 0.0 }
       ],
       astConstraints: [],
-      hints: [
-        "Bug 1 (IndexError): <code>parts</code> has two elements at indices <code>0</code> and <code>1</code>, not <code>2</code>.",
-        "Bug 2 (TypeError): <code>parts[1]</code> is a string — convert it with <code>int(parts[1])</code> before adding to <code>total</code>.",
-        "Bug 3 (ZeroDivisionError): Guard empty input with <code>if not entries: return 0.0</code>."
-      ],
+      syntax: "parts = \"room:12\".split(\":\")\nprint(parts, type(parts[0]))",
+      syntaxNote: "<code>split</code> returns a list of strings. The first index is zero.",
+      hints: ["How many parts does one entry contain?", "Which type does the score have immediately after splitting?"],
       solution: {
         code: "def average_scores(entries):\n    if not entries:\n        return 0.0\n    total = 0\n    for entry in entries:\n        parts = entry.split(\":\")\n        score = int(parts[1])\n        total += score\n    return round(total / len(entries), 2)",
         explain: [
@@ -74,7 +70,6 @@ export const CH7_LESSONS = [
     chapterId: "ch7",
     number: "7.2",
     title: "Catching Exceptions with try / except",
-    pin: "<code>try:</code> ... <code>except SpecificError:</code> (never bare <code>except:</code>)",
     body: [
       {
         type: "p",
@@ -87,7 +82,7 @@ export const CH7_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Always name the <strong>specific exception type</strong> (such as <code>except ValueError:</code> or <code>except ZeroDivisionError:</code>) and keep the <code>try</code> block as small as possible. A bare <code>except:</code> catches everything — silently hiding typos and unrelated bugs:"
+        html: "Trace the three values below. <code>42</code> converts successfully. For <code>oops</code>, <code>int</code> raises <code>ValueError</code>, so Python skips the rest of <code>try</code> and enters the matching <code>except</code>. The loop still reaches <code>7</code>. A different error would need its own handler."
       },
       {
         type: "code",
@@ -96,12 +91,10 @@ export const CH7_LESSONS = [
     ],
     task: {
       title: "Safe String Division",
-      prompt: "Write <code>safe_divide(a_str, b_str)</code> converting two strings to floats and dividing them safely.",
+      prompt: "A calculator receives two numbers as text. Return the first divided by the second, or a clear error message.",
       specs: [
-        "Define <code>def safe_divide(a_str, b_str):</code>.",
-        "Convert both strings with <code>float()</code> and return <code>round(a / b, 4)</code>.",
-        "Catch <code>ValueError</code> and return <code>\"invalid number\"</code>.",
-        "Catch <code>ZeroDivisionError</code> and return <code>\"division by zero\"</code>."
+        "<code>safe_divide(a_str, b_str)</code> returns the quotient rounded to four decimal places when both strings are valid numbers and the divisor is nonzero.",
+        "If either string is not numeric, return <code>\"invalid number\"</code>. Otherwise, a zero divisor gives <code>\"division by zero\"</code>."
       ],
       examples: [
         { input: "safe_divide('10', '4')", output: "2.5" },
@@ -117,13 +110,10 @@ export const CH7_LESSONS = [
         { label: "Bad numerator", call: "safe_divide", args: ["abc", "2"], expectedReturn: "invalid number" },
         { label: "Bad denominator", call: "safe_divide", args: ["10", "five"], expectedReturn: "invalid number" }
       ],
-      astConstraints: [
-        { kind: "require_node", node: "Try", message: "Use a try / except block to handle invalid inputs." }
-      ],
-      hints: [
-        "Put <code>a = float(a_str)</code>, <code>b = float(b_str)</code>, and <code>return round(a / b, 4)</code> inside <code>try:</code>.",
-        "Add two specific handlers: <code>except ValueError:</code> and <code>except ZeroDivisionError:</code>."
-      ],
+      astConstraints: [],
+      syntax: "try:\n    age = int(\"unknown\")\n    print(age)\nexcept ValueError:\n    print(\"Missing age\")",
+      syntaxNote: "A failed conversion skips the rest of <code>try</code> and runs the matching <code>except</code> block.",
+      hints: ["Should <code>\"bad\"</code> divided by <code>\"0\"</code> report a number error or a division error?"],
       solution: {
         code: "def safe_divide(a_str, b_str):\n    try:\n        a = float(a_str)\n        b = float(b_str)\n        return round(a / b, 4)\n    except ValueError:\n        return \"invalid number\"\n    except ZeroDivisionError:\n        return \"division by zero\"",
         explain: [
@@ -133,9 +123,10 @@ export const CH7_LESSONS = [
     },
     variant: {
       title: "Parse Valid Integers",
-      prompt: "Write <code>parse_ints(items)</code> returning a list of every string in <code>items</code> that cleanly converts to an <code>int</code>, skipping invalid entries.",
+      prompt: "Which entries represent whole numbers?",
       specs: [
-        "Define <code>def parse_ints(items):</code> using <code>try / except ValueError</code>."
+        "<code>parse_ints(items)</code> receives a list of strings. Return the valid integers as numbers in their original order, including repeats.",
+        "Signed integers and surrounding spaces are fine. Skip empty text, words and decimal forms like <code>\"4.0\"</code>."
       ],
       examples: [
         { input: "parse_ints(['10', 'bad', '-3', '4.5'])", output: "[10, -3]" }
@@ -146,11 +137,11 @@ export const CH7_LESSONS = [
         { label: "Mixed valid and invalid", call: "parse_ints", args: [["10", "bad", "-3", "4.5", "0"]], expectedReturn: [10, -3, 0] },
         { label: "All invalid -> []", call: "parse_ints", args: [["a", "b"]], expectedReturn: [] }
       ],
-      astConstraints: [
-        { kind: "require_node", node: "Try", message: "Use try / except ValueError." }
-      ],
+      astConstraints: [],
+      syntax: "try:\n    age = int(\"unknown\")\n    print(age)\nexcept ValueError:\n    print(\"Missing age\")",
+      syntaxNote: "A failed conversion skips the rest of <code>try</code> and runs the matching <code>except</code> block.",
       hints: [
-        "Inside the loop, put <code>nums.append(int(item))</code> in <code>try:</code> and <code>continue</code> on <code>except ValueError:</code>."
+        "After a bad entry, should later valid entries still appear?"
       ],
       solution: {
         code: "def parse_ints(items):\n    nums = []\n    for item in items:\n        try:\n            nums.append(int(item))\n        except ValueError:\n            continue\n    return nums",
@@ -166,7 +157,6 @@ export const CH7_LESSONS = [
     chapterId: "ch7",
     number: "7.3",
     title: "Classes, __init__ & self",
-    pin: "<code>class Name:</code> · <code>def __init__(self, ...): self.attr = ...</code>",
     body: [
       {
         type: "p",
@@ -179,7 +169,7 @@ export const CH7_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "<strong>How <code>__init__</code> and <code>self</code> work:</strong> Calling <code>Probe(\"Voyager\", 80)</code> creates a new empty object and automatically runs <strong><code>__init__(self, ...)</code></strong> (short for <em>initialize</em>) with that new object passed in as <code>self</code>. Every method likewise receives its owning object as <code>self</code> automatically (<code>p1.burn(10)</code> passes <code>p1</code> as <code>self</code>):"
+        html: "Calling <code>Probe(\"Voyager\", 80)</code> creates an object. Python passes it to <code>__init__</code> as <code>self</code>, followed by <code>\"Voyager\"</code> and <code>80</code>. In <code>self.fuel = fuel</code>, the right side is the argument. The left side stores it on this particular probe."
       },
       {
         type: "code",
@@ -189,8 +179,7 @@ export const CH7_LESSONS = [
       {
         type: "predict",
         question: "If we now run p1.fuel -= 30, what is p2.fuel?",
-        code: "p1 = Probe(\"Voyager\", 80)\np2 = Probe(\"Pioneer\", 50)\np1.fuel -= 30\nprint(p2.fuel)",
-        verify: false,
+        code: "class Probe:\n    def __init__(self, name, fuel):\n        self.name = name\n        self.fuel = fuel\n\np1 = Probe(\"Voyager\", 80)\np2 = Probe(\"Pioneer\", 50)\np1.fuel -= 30\nprint(p2.fuel)",
         options: ["20", "50", "80", "Error"],
         correctIndex: 1,
         explanation: "Each instance has its own separate attributes attached to <code>self</code>. Changing <code>p1.fuel</code> leaves <code>p2.fuel</code> untouched at <code>50</code>."
@@ -198,15 +187,15 @@ export const CH7_LESSONS = [
     ],
     task: {
       title: "BankAccount Class",
-      prompt: "Build a <code>BankAccount</code> class that tracks an owner and balance safely.",
+      prompt: "Model a bank account that accepts deposits and prevents overdrafts.",
       specs: [
-        "Define <code>class BankAccount:</code> with <code>def __init__(self, owner, balance=0):</code> storing <code>self.owner</code> and <code>self.balance</code>.",
-        "Add <code>deposit(self, amount)</code>: if <code>amount &gt; 0</code>, add it to <code>self.balance</code> and return <code>True</code>; otherwise return <code>False</code>.",
-        "Add <code>withdraw(self, amount)</code>: if <code>0 &lt; amount &lt;= self.balance</code>, subtract it and return <code>True</code>; otherwise leave <code>self.balance</code> unchanged and return <code>False</code>."
+        "<code>BankAccount(owner, balance=0)</code> creates an account with readable <code>owner</code> and <code>balance</code> attributes.",
+        "<code>deposit(amount)</code> accepts positive amounts. <code>withdraw(amount)</code> accepts positive amounts up to and including the current balance.",
+        "A successful transaction updates the balance and returns <code>True</code>. A rejected one returns <code>False</code> and leaves the balance unchanged."
       ],
       examples: [
-        { input: "a = BankAccount('Ada', 100); a.withdraw(40); a.balance", output: "60" },
-        { input: "a.withdraw(999)", output: "False" }
+        { input: "a = BankAccount('Ada', 100)\na.withdraw(40)\na.balance", output: "60" },
+        { input: "a = BankAccount('Ada', 100)\na.withdraw(999)", output: "False" }
       ],
       usesInput: false,
       defaultSampleInputs: [],
@@ -230,10 +219,9 @@ export const CH7_LESSONS = [
       astConstraints: [
         { kind: "require_node", node: "ClassDef", message: "Define BankAccount using class." }
       ],
-      hints: [
-        "Every method takes <code>self</code> as its first parameter and accesses attributes via <code>self.balance</code>.",
-        "<pre>def deposit(self, amount):\n    if amount &lt;= 0:\n        return False\n    self.balance += amount\n    return True</pre>"
-      ],
+      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nprint(Lamp(\"red\").label())",
+      syntaxNote: "The call creates a lamp and asks for its label. Python supplies <code>self</code> automatically.",
+      hints: ["What should the balance be after a failed withdrawal?"],
       solution: {
         code: "class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return False\n        self.balance += amount\n        return True\n\n    def withdraw(self, amount):\n        if amount <= 0 or amount > self.balance:\n            return False\n        self.balance -= amount\n        return True",
         explain: [
@@ -243,12 +231,13 @@ export const CH7_LESSONS = [
     },
     variant: {
       title: "Rectangle Class",
-      prompt: "Define <code>class Rectangle:</code> storing <code>width</code> and <code>height</code> with <code>area()</code> and <code>perimeter()</code> methods.",
+      prompt: "Model a rectangle so its area and perimeter can be queried independently.",
       specs: [
-        "Define <code>__init__(self, width, height)</code>, <code>area(self)</code>, and <code>perimeter(self)</code>."
+        "<code>Rectangle(width, height)</code> stores the two side lengths as <code>width</code> and <code>height</code>.",
+        "<code>area()</code> returns the area. <code>perimeter()</code> returns the total length of all four sides."
       ],
       examples: [
-        { input: "r = Rectangle(3, 4); (r.area(), r.perimeter())", output: "(12, 14)" }
+        { input: "r = Rectangle(3, 4)\n(r.area(), r.perimeter())", output: "(12, 14)" }
       ],
       usesInput: false,
       defaultSampleInputs: [],
@@ -259,8 +248,10 @@ export const CH7_LESSONS = [
       astConstraints: [
         { kind: "require_node", node: "ClassDef", message: "Define Rectangle using class." }
       ],
+      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nprint(Lamp(\"red\").label())",
+      syntaxNote: "The call creates a lamp and asks for its label. Python supplies <code>self</code> automatically.",
       hints: [
-        "Return <code>self.width * self.height</code> in <code>area(self)</code> and <code>2 * (self.width + self.height)</code> in <code>perimeter(self)</code>."
+        "Should two rectangles created with different sizes share their dimensions?"
       ],
       solution: {
         code: "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def perimeter(self):\n        return 2 * (self.width + self.height)",
@@ -276,16 +267,15 @@ export const CH7_LESSONS = [
     chapterId: "ch7",
     number: "7.4",
     title: "Methods, Object Interaction & __str__",
-    pin: "<code>def __str__(self): return \"...\"</code> · methods can accept <code>other</code> instances",
     body: [
       {
         type: "p",
-        html: "If you pass a custom object to <code>print()</code> without customizing its display, Python prints a memory address like <code>&lt;__main__.Battery object at 0x...&gt;</code>. Defining <strong><code>__str__(self)</code></strong> — a special \"dunder\" (double-underscore) method like <code>__init__</code> — tells Python what readable text to return for <code>print()</code> and <code>str()</code>."
+        html: "What should <code>print(battery)</code> show? By default you might see a type name and an identifier. Define <code>__str__(self)</code> to return readable text instead. Both <code>str(battery)</code> and <code>print(battery)</code> use that text."
       },
       { type: "break" },
       {
         type: "p",
-        html: "Methods can also accept <strong>another object</strong> as a parameter (conventionally named <code>other</code>) so two instances can interact cleanly without external code reaching into their internals:"
+        html: "When you call <code>a.transfer_to(b, 30)</code>, Python supplies <code>a</code> as <code>self</code>. The next two parameters receive <code>b</code> and <code>30</code>. That is why the method can change both batteries in one call."
       },
       {
         type: "code",
@@ -307,15 +297,14 @@ export const CH7_LESSONS = [
     ],
     task: {
       title: "Orbital Probe Class",
-      prompt: "Build a <code>SpaceProbe</code> class with fuel burns, recharging, and a clean <code>__str__</code> display.",
+      prompt: "Track a probe’s fuel supply and display its current status.",
       specs: [
-        "Define <code>class SpaceProbe:</code> with <code>__init__(self, name, fuel, max_fuel=100)</code>.",
-        "Add <code>burn(self, amount)</code>: if <code>amount &gt; self.fuel</code>, return <code>False</code> without changing fuel; else subtract <code>amount</code> and return <code>True</code>.",
-        "Add <code>refuel(self, amount)</code>: add <code>amount</code> to <code>self.fuel</code>, capping at <code>self.max_fuel</code>.",
-        "Add <code>__str__(self)</code> returning <code>f\"{self.name} ({self.fuel}/{self.max_fuel} fuel)\"</code>."
+        "<code>SpaceProbe(name, fuel, max_fuel=100)</code> stores those three attributes. Fuel requests are nonnegative.",
+        "<code>burn(amount)</code> consumes fuel and returns <code>True</code> if enough is available. Otherwise it returns <code>False</code> without changing the fuel level.",
+        "<code>refuel(amount)</code> adds fuel up to capacity. <code>str(probe)</code> shows <code>&lt;name&gt; (&lt;fuel&gt;/&lt;max_fuel&gt; fuel)</code>."
       ],
       examples: [
-        { input: "p = SpaceProbe('Cassini', 60); p.burn(25); str(p)", output: "'Cassini (35/100 fuel)'" }
+        { input: "p = SpaceProbe('Cassini', 60)\np.burn(25)\nstr(p)", output: "'Cassini (35/100 fuel)'" }
       ],
       usesInput: false,
       defaultSampleInputs: [],
@@ -339,10 +328,9 @@ export const CH7_LESSONS = [
       astConstraints: [
         { kind: "require_node", node: "ClassDef", message: "Define SpaceProbe using class." }
       ],
-      hints: [
-        "In <code>refuel</code>, cap fuel cleanly with <code>self.fuel = min(self.max_fuel, self.fuel + amount)</code>.",
-        "Make sure <code>__str__(self)</code> uses <code>return</code>, not <code>print</code>."
-      ],
+      syntax: "class Ticket:\n    def __init__(self, seat):\n        self.seat = seat\n\n    def __str__(self):\n        return f\"Seat {self.seat}\"\n\nprint(Ticket(8))",
+      syntaxNote: "<code>print</code> uses the string returned by <code>__str__</code>. Here it displays <code>Seat 8</code>.",
+      hints: ["What should the display show immediately after an unsuccessful burn?"],
       solution: {
         code: "class SpaceProbe:\n    def __init__(self, name, fuel, max_fuel=100):\n        self.name = name\n        self.fuel = fuel\n        self.max_fuel = max_fuel\n\n    def burn(self, amount):\n        if amount > self.fuel:\n            return False\n        self.fuel -= amount\n        return True\n\n    def refuel(self, amount):\n        self.fuel = min(self.max_fuel, self.fuel + amount)\n\n    def __str__(self):\n        return f\"{self.name} ({self.fuel}/{self.max_fuel} fuel)\"",
         explain: [
@@ -359,15 +347,14 @@ export const CH7_LESSONS = [
     number: "7.5",
     title: "Turn-Based Battle Simulator",
     isMiniProgram: true,
-    pin: "Clamp HP with <code>max(0, ...)</code> and <code>min(self.max_hp, ...)</code>",
     body: [
       {
         type: "p",
-        html: "Finish Chapter 7 by building a <strong>Turn-Based Battle Simulator</strong> powered by a <code>Fighter</code> class. Each fighter tracks its name, health points (<code>hp</code>, clamped to <code>[0, max_hp]</code>), attack power, and heal power."
+        html: "A turn is one participant’s action. A round starts when the first participant acts. The second participant gets a turn only if still in the game. That distinction matters when you count rounds."
       },
       {
         type: "p",
-        html: "Next, write <code>run_battle(f1, f2)</code> to alternate turns until one fighter reaches 0 HP. For example, Knight (50 HP, 15 atk) vs. Goblin (30 HP, 10 atk) ends in round 2 as soon as Goblin falls:"
+        html: "In this example neither participant heals. Knight starts with 50 health and deals 15 damage. Goblin starts with 30 and deals 10. Why does the second round contain only one action?"
       },
       {
         type: "table",
@@ -380,15 +367,12 @@ export const CH7_LESSONS = [
     ],
     task: {
       title: "Fighter Class & Battle Simulator",
-      prompt: "Implement the <code>Fighter</code> class and the <code>run_battle(f1, f2)</code> simulator.",
+      prompt: "Simulate a turn-based duel and report the winner and number of rounds.",
       specs: [
-        "Define <code>class Fighter:</code> with <code>__init__(self, name, max_hp, attack, heal_amount)</code> setting <code>self.hp = max_hp</code> along with <code>self.name</code>, <code>self.max_hp</code>, <code>self.attack</code>, and <code>self.heal_amount</code>.",
-        "Add <code>is_alive(self)</code> returning <code>self.hp &gt; 0</code>.",
-        "Add <code>hit(self, other)</code>: reduces <code>other.hp</code> by <code>self.attack</code>, clamped at <code>0</code> (<code>other.hp = max(0, other.hp - self.attack)</code>).",
-        "Add <code>heal(self)</code>: increases <code>self.hp</code> by <code>self.heal_amount</code>, capped at <code>self.max_hp</code>.",
-        "Define <code>def run_battle(f1, f2):</code> alternating turns with <code>f1</code> acting first, then <code>f2</code> if still alive.",
-        "On a fighter's turn: if <code>hp &lt;= max_hp * 0.25</code> and <code>heal_amount &gt; 0</code>, call <code>heal()</code>; otherwise call <code>hit()</code> on the opponent.",
-        "Count 1 round when <code>f1</code> starts a turn; stop immediately when either fighter falls and return <code>(winner_name, rounds)</code>, or return <code>(\"Draw\", 100)</code> if both survive 100 rounds."
+        "<code>Fighter(name, max_hp, attack, heal_amount)</code> stores these attributes. Health <code>hp</code> starts at <code>max_hp</code>. <code>is_alive()</code> reports whether health is positive.",
+        "<code>hit(other)</code> reduces the opponent’s health by <code>attack</code>, down to zero. <code>heal()</code> restores <code>heal_amount</code> without exceeding maximum health.",
+        "In <code>run_battle(f1, f2)</code>, each round starts with <code>f1</code>. Only a surviving <code>f2</code> gets a turn. A fighter at or below 25% health heals if healing is positive. Otherwise the fighter attacks.",
+        "At the first knockout return <code>(winner_name, rounds)</code>, counting the current round. If both survive 100 rounds, return <code>(\"Draw\", 100)</code>."
       ],
       examples: [
         { input: "run_battle(Fighter('Knight', 50, 15, 0), Fighter('Goblin', 30, 10, 0))", output: "('Knight', 2)" }
@@ -425,10 +409,11 @@ export const CH7_LESSONS = [
       astConstraints: [
         { kind: "require_node", node: "ClassDef", message: "Define Fighter using class." }
       ],
+      syntax: "class Player:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self, other):\n        return f\"Hi {other.name}!\"",
+      syntaxNote: "In <code>a.greet(b)</code>, <code>self</code> is <code>a</code> and <code>other</code> is <code>b</code>.",
       hints: [
-        "In <code>run_battle</code>, write a tiny helper <code>take_turn(actor, target)</code> so both fighters share the exact same heal-vs-hit decision.",
-        "Each loop iteration increments <code>rounds += 1</code>, runs <code>f1</code>'s turn, checks <code>if not f2.is_alive(): return (f1.name, rounds)</code>, then runs <code>f2</code>'s turn and checks <code>if not f1.is_alive(): return (f2.name, rounds)</code>.",
-        "Loop while <code>rounds &lt; 100</code>; if the loop exits with both alive, return <code>(\"Draw\", rounds)</code>."
+        "What happens if the first action of a round ends the duel?",
+        "At exactly one quarter health, which action is permitted?"
       ],
       solution: {
         code: "class Fighter:\n    def __init__(self, name, max_hp, attack, heal_amount):\n        self.name = name\n        self.max_hp = max_hp\n        self.hp = max_hp\n        self.attack = attack\n        self.heal_amount = heal_amount\n\n    def is_alive(self):\n        return self.hp > 0\n\n    def hit(self, other):\n        other.hp = max(0, other.hp - self.attack)\n\n    def heal(self):\n        self.hp = min(self.max_hp, self.hp + self.heal_amount)\n\ndef run_battle(f1, f2):\n    def take_turn(actor, target):\n        if actor.hp <= actor.max_hp * 0.25 and actor.heal_amount > 0:\n            actor.heal()\n        else:\n            actor.hit(target)\n\n    rounds = 0\n    while rounds < 100 and f1.is_alive() and f2.is_alive():\n        rounds += 1\n        take_turn(f1, f2)\n        if not f2.is_alive():\n            return (f1.name, rounds)\n        take_turn(f2, f1)\n        if not f1.is_alive():\n            return (f2.name, rounds)\n    return (\"Draw\", rounds)",
@@ -450,11 +435,10 @@ export const CH7_LESSONS = [
     body: [],
     task: {
       title: "Average of the Valid Entries",
-      prompt: "A sensor log arrives as one line of comma-separated entries, and some entries are broken. Average the ones that are real numbers.",
+      prompt: "A sensor log contains numbers and damaged entries. What is the mean of the valid numbers?",
       specs: [
-        "Define <code>parse_average(text)</code>.",
-        "Split <code>text</code> on commas. Try to convert each entry with <code>float()</code>; skip any entry that raises <code>ValueError</code> (including empty entries).",
-        "Return the average of the valid numbers, or <code>None</code> if there are none."
+        "<code>parse_average(text)</code> receives a comma-separated string. Ignore empty entries and entries that are not valid numbers.",
+        "Return the average without rounding, or <code>None</code> if no numbers remain."
       ],
       starterCode: "",
       usesInput: false,
@@ -500,10 +484,9 @@ export const CH7_LESSONS = [
         }
       ],
       astConstraints: [],
-      hints: [
-        "<code>float(\" 7\")</code> works: <code>float()</code> ignores spaces around a number, so you do not need to strip each entry.",
-        "Put only the conversion inside <code>try</code>, and use <code>except ValueError:</code> with <code>continue</code> to skip the entry."
-      ],
+      syntax: "try:\n    age = int(\"unknown\")\n    print(age)\nexcept ValueError:\n    print(\"Missing age\")",
+      syntaxNote: "A failed conversion skips the rest of <code>try</code> and runs the matching <code>except</code> block.",
+      hints: ["For <code>4,,8</code>, how many measurements contribute to the average?"],
       solution: {
         code: "def parse_average(text):\n    numbers = []\n    for entry in text.split(\",\"):\n        try:\n            numbers.append(float(entry))\n        except ValueError:\n            continue\n    if not numbers:\n        return None\n    return sum(numbers) / len(numbers)",
         explain: [
@@ -513,12 +496,11 @@ export const CH7_LESSONS = [
     },
     variant: {
       title: "Vector2 Class",
-      prompt: "Write a class for 2D vectors, like the velocity or displacement vectors in mechanics.",
+      prompt: "Represent a two-dimensional vector and support length and addition.",
       specs: [
-        "Define <code>class Vector2</code> whose <code>__init__(self, x, y)</code> stores <code>x</code> and <code>y</code>.",
-        "<code>length()</code> returns the magnitude √(x<sup>2</sup> + y<sup>2</sup>).",
-        "<code>add(other)</code> returns a <strong>new</strong> <code>Vector2</code> that is the sum, leaving both original vectors unchanged.",
-        "<code>__str__</code> returns text like <code>(3, 4)</code>."
+        "<code>Vector2(x, y)</code> stores coordinates <code>x</code> and <code>y</code>. <code>length()</code> returns √(x² + y²).",
+        "<code>add(other)</code> returns a new vector whose coordinates are the sums of the corresponding coordinates. Leave both inputs unchanged.",
+        "<code>str(v)</code> displays <code>(x, y)</code>, including the space after the comma."
       ],
       starterCode: "",
       usesInput: false,
@@ -529,8 +511,8 @@ export const CH7_LESSONS = [
           output: "5.0"
         },
         {
-          input: "print(Vector2(1, 2).add(Vector2(3, -1)))",
-          output: "(4, 1)"
+          input: "str(Vector2(1, 2).add(Vector2(3, -1)))",
+          output: "'(4, 1)'"
         }
       ],
       tests: [
@@ -551,10 +533,9 @@ export const CH7_LESSONS = [
         }
       ],
       astConstraints: [],
-      hints: [
-        "<code>add</code> should end with <code>return Vector2(..., ...)</code>, built from <code>self.x + other.x</code> and <code>self.y + other.y</code>.",
-        "For the square root, use <code>math.sqrt()</code> (with <code>import math</code>) or <code>** 0.5</code>."
-      ],
+      syntax: "class Ticket:\n    def __init__(self, seat):\n        self.seat = seat\n\n    def __str__(self):\n        return f\"Seat {self.seat}\"\n\nprint(Ticket(8))",
+      syntaxNote: "<code>print</code> uses the string returned by <code>__str__</code>. Here it displays <code>Seat 8</code>.",
+      hints: ["What should happen to the coordinates of the original vectors after addition?"],
       solution: {
         code: "import math\n\n\nclass Vector2:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def length(self):\n        return math.sqrt(self.x ** 2 + self.y ** 2)\n\n    def add(self, other):\n        return Vector2(self.x + other.x, self.y + other.y)\n\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"",
         explain: [

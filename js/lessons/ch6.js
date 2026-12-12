@@ -37,7 +37,6 @@ export const CH6_LESSONS = [
     chapterId: "ch6",
     number: "6.1",
     title: "Dictionaries & Hash Lookup",
-    pin: "<code>d = {key: val}</code> · <code>d[key]</code> · <code>d.get(key, default)</code>",
     body: [
       {
         type: "p",
@@ -46,7 +45,7 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "A <strong>dictionary</strong> (<code>dict</code>) pairs each <strong>key</strong> with a <strong>value</strong> in insertion order: <code>masses = {\"Earth\": 1.0, \"Mars\": 0.107}</code>. Python computes a numeric fingerprint (a <strong>hash</strong>) from the key to jump straight to its memory slot. Because a changeable key would change its fingerprint after insertion, keys must be immutable (<strong>hashable</strong>: <code>str</code>, <code>int</code>, or fixed tuples from 6.3, never a mutable <code>list</code>)."
+        html: "A dictionary pairs each key with a value. In <code>{\"Mars\": 0.107}</code>, the name is the key and <code>0.107</code> is its value. Python uses a number called a hash to narrow down where to look. Strings and numbers work as keys. Lists do not."
       },
       {
         type: "code",
@@ -55,21 +54,15 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "One common surprise is looking up a key that does not exist yet:"
+        html: "Reading <code>d[\"z\"]</code> when <code>\"z\"</code> is missing raises <code>KeyError</code>. <code>d.get(\"z\", 0)</code> gives you a fallback value instead. Does that change the dictionary?"
       },
       {
         type: "predict",
-        question: "What happens when you look up a missing key with d['z'] vs d.get('z', 0)?",
-        code: "d = {\"a\": 2, \"b\": 1}\nd.get(\"z\", 0)\nd[\"z\"]",
-        verify: false,
-        options: [
-          "Both return 0",
-          "d['z'] raises KeyError; d.get('z', 0) returns 0",
-          "d['z'] returns None; d.get('z', 0) returns 0",
-          "Both raise KeyError"
-        ],
+        question: "What does the second line of output show?",
+        code: "d = {\"a\": 2}\nprint(d.get(\"z\", 0))\nprint(\"z\" in d)",
+        options: ["True", "False", "0", "KeyError"],
         correctIndex: 1,
-        explanation: "Direct bracket lookup <code>d[key]</code> raises <code>KeyError</code> if the key is absent. Use <code>d.get(key, default)</code> whenever a key might not exist yet."
+        explanation: "<code>get</code> returns 0 without adding a key. Only <code>\"a\"</code> is present, so the membership test is false."
       },
       { type: "break" },
       {
@@ -83,11 +76,10 @@ export const CH6_LESSONS = [
     ],
     task: {
       title: "Word Frequency Counter",
-      prompt: "Write <code>word_counts(text)</code> returning a dictionary mapping each lowercase word to its count.",
+      prompt: "How often does each word appear?",
       specs: [
-        "Define <code>def word_counts(text):</code>.",
-        "Split lowercase words with <code>text.lower().split()</code>.",
-        "Return <code>{}</code> for blank text."
+        "<code>word_counts(text)</code> returns a dictionary with lowercase words as keys and counts as values. Whitespace separates words. Punctuation stays attached.",
+        "Blank text gives <code>{}</code>."
       ],
       examples: [
         { input: "word_counts('To be or not to be')", output: "{'to': 2, 'be': 2, 'or': 1, 'not': 1}" }
@@ -100,10 +92,9 @@ export const CH6_LESSONS = [
         { label: "Blank input -> {}", call: "word_counts", args: ["   "], expectedReturn: {} }
       ],
       astConstraints: [],
-      hints: [
-        "Start with an empty dict <code>counts = {}</code> and split lowercase words with <code>text.lower().split()</code>.",
-        "Inside the loop, update each entry with <code>counts[word] = counts.get(word, 0) + 1</code>."
-      ],
+      syntax: "scores = {\"red\": 3}\nprint(scores.get(\"blue\", 0))\nscores[\"blue\"] = 5",
+      syntaxNote: "<code>get</code> returns the fallback <code>0</code> for a missing key. Assignment adds the new entry.",
+      hints: ["How should <code>Sun sun SUN</code> be counted?"],
       solution: {
         code: "def word_counts(text):\n    counts = {}\n    for word in text.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts",
         explain: [
@@ -113,10 +104,10 @@ export const CH6_LESSONS = [
     },
     variant: {
       title: "Most Frequent Word",
-      prompt: "Write <code>most_common_word(text)</code> returning the most frequent lowercase word (<code>None</code> if blank; first-seen wins ties).",
+      prompt: "Which word occurs most often?",
       specs: [
-        "Define <code>def most_common_word(text):</code>.",
-        "Count words in a dictionary, then pick the word with the strictly largest count."
+        "<code>most_common_word(text)</code> returns the winning word in lowercase. Whitespace separates words. Ignore case and keep punctuation.",
+        "In a tie, return the word that appeared first. For blank text return <code>None</code>."
       ],
       examples: [
         { input: "most_common_word('red blue red green red')", output: "'red'" }
@@ -129,8 +120,10 @@ export const CH6_LESSONS = [
         { label: "Blank -> None", call: "most_common_word", args: ["   "], expectedReturn: null }
       ],
       astConstraints: [],
+      syntax: "scores = {\"red\": 3}\nprint(scores.get(\"blue\", 0))\nscores[\"blue\"] = 5",
+      syntaxNote: "<code>get</code> returns the fallback <code>0</code> for a missing key. Assignment adds the new entry.",
       hints: [
-        "Track <code>best_word = None</code> and <code>best_count = 0</code>; update only on strict <code>count &gt; best_count</code>."
+        "In <code>z a a z</code>, which tied word appeared first?"
       ],
       solution: {
         code: "def most_common_word(text):\n    counts = {}\n    for word in text.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    best_word = None\n    best_count = 0\n    for word, count in counts.items():\n        if count > best_count:\n            best_word = word\n            best_count = count\n    return best_word",
@@ -146,7 +139,6 @@ export const CH6_LESSONS = [
     chapterId: "ch6",
     number: "6.2",
     title: "Looping & Grouping with Dicts",
-    pin: "<code>for k, v in d.items():</code> · group with <code>if k not in g: g[k] = []</code>",
     body: [
       {
         type: "p",
@@ -159,7 +151,7 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Dictionaries also let you <strong>group</strong> items into categories by storing a <em>list</em> as each value: the first time a category key appears, initialize <code>groups[key] = []</code>, then call <code>groups[key].append(item)</code>. Never add or delete keys while looping directly over a dictionary:"
+        html: "The value associated with a key can itself be a list. In the example, <code>cat</code> creates the first group, <code>\"c\"</code>. When <code>car</code> arrives, the group already exists. <code>groups[\"c\"]</code> is now the list that receives <code>car</code>."
       },
       {
         type: "code",
@@ -168,10 +160,10 @@ export const CH6_LESSONS = [
     ],
     task: {
       title: "Group Words by First Letter",
-      prompt: "Write <code>group_by_letter(words)</code> grouping non-empty words into a dictionary keyed by lowercase first letter.",
+      prompt: "Group words by their first letter.",
       specs: [
-        "Define <code>def group_by_letter(words):</code>.",
-        "Skip empty strings and map <code>word[0].lower()</code> to a list of original words in order."
+        "<code>group_by_letter(words)</code> returns a dictionary. Each lowercase initial maps to a list of the original words in input order.",
+        "Skip empty strings. Preserve spelling, case and repetitions in each group."
       ],
       examples: [
         { input: "group_by_letter(['Mars', 'moon', 'Venus'])", output: "{'m': ['Mars', 'moon'], 'v': ['Venus']}" }
@@ -184,10 +176,9 @@ export const CH6_LESSONS = [
         { label: "Empty list -> {}", call: "group_by_letter", args: [[]], expectedReturn: {} }
       ],
       astConstraints: [],
-      hints: [
-        "Skip blank strings first with <code>if not word: continue</code> so <code>word[0]</code> never raises <code>IndexError</code>.",
-        "Compute <code>first = word[0].lower()</code>; if <code>first not in groups:</code> set <code>groups[first] = []</code>, then append <code>word</code>."
-      ],
+      syntax: "teams = {\"red\": [\"A\"]}\nteams[\"red\"].append(\"B\")\nprint(teams[\"red\"])",
+      syntaxNote: "The value under <code>\"red\"</code> is a list. It becomes <code>[\"A\", \"B\"]</code>.",
+      hints: ["What group should an empty word belong to?"],
       solution: {
         code: "def group_by_letter(words):\n    groups = {}\n    for word in words:\n        if not word:\n            continue\n        first = word[0].lower()\n        if first not in groups:\n            groups[first] = []\n        groups[first].append(word)\n    return groups",
         explain: [
@@ -197,9 +188,10 @@ export const CH6_LESSONS = [
     },
     variant: {
       title: "Filter Dictionary by Threshold",
-      prompt: "Write <code>passing_scores(scores, cutoff=60)</code> returning a new dict keeping only entries with <code>score &gt;= cutoff</code>.",
+      prompt: "Who met the passing score?",
       specs: [
-        "Define <code>def passing_scores(scores, cutoff=60):</code> without mutating <code>scores</code>."
+        "<code>passing_scores(scores, cutoff=60)</code> receives a dictionary of names and scores. Return a new dictionary containing the names and scores at or above the cutoff.",
+        "Leave the original scores unchanged."
       ],
       examples: [
         { input: "passing_scores({'Ada': 95, 'Bob': 52, 'Cy': 60})", output: "{'Ada': 95, 'Cy': 60}" }
@@ -212,8 +204,10 @@ export const CH6_LESSONS = [
         { label: "None passing -> {}", call: "passing_scores", args: [{ A: 10, B: 20 }], expectedReturn: {}, checkUnmutated: true }
       ],
       astConstraints: [],
+      syntax: "sizes = {\"S\": 2, \"M\": 4}\nfor label, size in sizes.items():\n    print(label, size)",
+      syntaxNote: "<code>items()</code> supplies a key and its value together on each pass.",
       hints: [
-        "Iterate over <code>scores.items()</code> and insert passing entries into a fresh dict."
+        "Is a score equal to the cutoff a pass?"
       ],
       solution: {
         code: "def passing_scores(scores, cutoff=60):\n    passed = {}\n    for name, score in scores.items():\n        if score >= cutoff:\n            passed[name] = score\n    return passed",
@@ -229,11 +223,10 @@ export const CH6_LESSONS = [
     chapterId: "ch6",
     number: "6.3",
     title: "Tuples & Unpacking",
-    pin: "<code>x, y = pair</code> (unpacking) · comma builds tuples · 1-item tuple: <code>(5,)</code>",
     body: [
       {
         type: "p",
-        html: "Use a list for a collection that grows or changes, and use a <strong>tuple</strong> such as <code>point = (3, 4)</code> for a fixed bundle of values (coordinates, or multiple return values from a function). Because tuples are <strong>immutable</strong>, they cannot be modified by accident and can serve as dictionary keys."
+        html: "A tuple such as <code>(3, 4)</code> keeps related values together in fixed positions. You cannot replace a tuple entry. A tuple can serve as a dictionary key only when all its entries can also serve as keys. For example, <code>(3, 4)</code> works, but <code>([3], 4)</code> contains a list."
       },
       {
         type: "p",
@@ -251,9 +244,9 @@ export const CH6_LESSONS = [
     ],
     task: {
       title: "Summary Statistics Tuple",
-      prompt: "Write <code>stats(nums)</code> taking a non-empty list of numbers and returning <code>(min_val, max_val, round(avg, 2))</code>.",
+      prompt: "Report the lowest value, highest value and average of a nonempty list of numbers.",
       specs: [
-        "Define <code>def stats(nums):</code> returning a 3-tuple of minimum, maximum, and average rounded to 2 decimals."
+        "<code>stats(nums)</code> returns a tuple in that order. Round only the average to two decimal places."
       ],
       examples: [
         { input: "stats([10, 20, 30])", output: "(10, 30, 20.0)" },
@@ -268,8 +261,10 @@ export const CH6_LESSONS = [
         { label: "Single element [4]", call: "stats", args: [[4]], expectedReturnPy: "(4, 4, 4.0)" }
       ],
       astConstraints: [],
+      syntax: "values = [8, 2, 5]\npair = (len(values), sum(values))\nprint(pair)",
+      syntaxNote: "A comma separates the two tuple entries. Here the result is <code>(3, 15)</code>.",
       hints: [
-        "Return <code>(min(nums), max(nums), round(sum(nums) / len(nums), 2))</code>."
+        "For a one-item list, how do the three results compare?"
       ],
       solution: {
         code: "def stats(nums):\n    avg = sum(nums) / len(nums)\n    return (min(nums), max(nums), round(avg, 2))",
@@ -280,9 +275,9 @@ export const CH6_LESSONS = [
     },
     variant: {
       title: "2D Midpoint",
-      prompt: "Write <code>midpoint(p1, p2)</code> taking two <code>(x, y)</code> tuples and returning their midpoint tuple.",
+      prompt: "Find the point halfway between two points in the plane.",
       specs: [
-        "Unpack <code>x1, y1 = p1</code> and <code>x2, y2 = p2</code> and return <code>((x1 + x2) / 2, (y1 + y2) / 2)</code>."
+        "<code>midpoint(p1, p2)</code> receives two <code>(x, y)</code> tuples and returns the midpoint in the same format, without rounding."
       ],
       examples: [
         { input: "midpoint((0, 0), (4, 6))", output: "(2.0, 3.0)" }
@@ -294,8 +289,10 @@ export const CH6_LESSONS = [
         { label: "(-2, 5) & (6, -1)", call: "midpoint", argsPy: "[(-2, 5), (6, -1)]", expectedReturnPy: "(2.0, 2.0)" }
       ],
       astConstraints: [],
+      syntax: "point = (4, 7)\nx, y = point\nprint((y, x))",
+      syntaxNote: "Unpacking assigns <code>4</code> to x and <code>7</code> to y. The output is <code>(7, 4)</code>.",
       hints: [
-        "Unpack both tuples first so the formula reads clearly."
+        "If both endpoints have the same x coordinate, what must the midpoint’s x be?"
       ],
       solution: {
         code: "def midpoint(p1, p2):\n    x1, y1 = p1\n    x2, y2 = p2\n    return ((x1 + x2) / 2, (y1 + y2) / 2)",
@@ -311,11 +308,10 @@ export const CH6_LESSONS = [
     chapterId: "ch6",
     number: "6.4",
     title: "Sets & Fast Membership",
-    pin: "<code>set()</code> empty · <code>A | B</code> union · <code>A &amp; B</code> intersection · <code>A - B</code> difference",
     body: [
       {
         type: "p",
-        html: "Two common jobs are slow or clunky with a list: removing duplicates and checking whether an item has appeared before (which has to scan a list item by item). A <strong>set</strong> stores only unique hashable items in a hash table, so duplicates vanish automatically and <code>x in my_set</code> is instant."
+        html: "A set keeps each distinct item once. <code>set(\"book\")</code> contains three letters: b, o and k. Like dictionary keys, set members support fast lookups. A set has no guaranteed display order."
       },
       {
         type: "p",
@@ -324,7 +320,7 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Sets also support mathematical comparisons between two groups in a single operator:"
+        html: "<code>A &lt;= B</code> asks whether every member of A also belongs to B. The operators in the table below produce new sets. <code>sorted(A)</code> gives a list in ascending order."
       },
       {
         type: "table",
@@ -343,11 +339,11 @@ export const CH6_LESSONS = [
       }
     ],
     task: {
-      title: "Compare Two Lists with Sets",
-      prompt: "Write <code>compare_lists(list_a, list_b)</code> returning <code>(common_sorted, only_in_a_sorted)</code>.",
+      title: "Compare Two Lists",
+      prompt: "Which values appear in both lists, and which appear only in the first?",
       specs: [
-        "Define <code>def compare_lists(list_a, list_b):</code>.",
-        "Return <code>(common, only_in_a)</code> where both elements are sorted lists of unique values."
+        "<code>compare_lists(list_a, list_b)</code> returns two lists in a tuple: shared values first, then values found only in <code>list_a</code>.",
+        "Each list is in ascending order and contains no duplicates."
       ],
       examples: [
         { input: "compare_lists([1, 2, 2, 3], [2, 3, 4])", output: "([2, 3], [1])" }
@@ -361,8 +357,10 @@ export const CH6_LESSONS = [
         { label: "Empty", call: "compare_lists", args: [[], [1, 2]], expectedReturnPy: "([], [])" }
       ],
       astConstraints: [],
+      syntax: "a = {2, 4}\nb = {4, 6}\nprint(a & b, b - a)",
+      syntaxNote: "<code>&amp;</code> finds shared values. <code>b - a</code> keeps values in b but not a.",
       hints: [
-        "Wrap <code>a &amp; b</code> and <code>a - b</code> with <code>sorted(...)</code> because sets are unordered."
+        "Which of the two output lists changes if you exchange the inputs?"
       ],
       solution: {
         code: "def compare_lists(list_a, list_b):\n    a = set(list_a)\n    b = set(list_b)\n    return (sorted(a & b), sorted(a - b))",
@@ -373,9 +371,9 @@ export const CH6_LESSONS = [
     },
     variant: {
       title: "Pangram Checker",
-      prompt: "Write <code>is_pangram(text)</code> returning <code>True</code> if <code>text</code> contains all 26 letters <code>a</code>–<code>z</code>.",
+      prompt: "Does the text contain every English letter at least once?",
       specs: [
-        "Define <code>def is_pangram(text):</code> ignoring uppercase/lowercase differences, spaces, digits, and punctuation."
+        "<code>is_pangram(text)</code> returns <code>True</code> or <code>False</code>. The required letters are a–z. Ignore case and all other characters."
       ],
       examples: [
         { input: "is_pangram('The quick brown fox jumps over the lazy dog!')", output: "True" }
@@ -388,8 +386,10 @@ export const CH6_LESSONS = [
         { label: "Uppercase alphabet -> True", call: "is_pangram", args: ["ABCDEFGHIJKLMNOPQRSTUVWXYZ"], expectedReturn: true }
       ],
       astConstraints: [],
+      syntax: "letters = set(\"book\")\nprint({\"b\", \"k\"} <= letters)",
+      syntaxNote: "<code>set</code> keeps distinct characters. <code>&lt;=</code> tests whether every item on the left occurs on the right.",
       hints: [
-        "For sets, <code>A &lt;= B</code> tests whether <code>A</code> is a subset of <code>B</code>."
+        "Can a digit make up for a missing letter?"
       ],
       solution: {
         code: "def is_pangram(text):\n    return set(\"abcdefghijklmnopqrstuvwxyz\") <= set(text.lower())",
@@ -406,24 +406,23 @@ export const CH6_LESSONS = [
     number: "6.5",
     title: "24-Point Generator & Solver",
     isMiniProgram: true,
-    pin: "<code>set(permutations(nums))</code> · 5 bracket shapes · <code>abs(val - 24) &lt; 1e-6</code>",
     body: [
       {
         type: "p",
-        html: "Build a real <strong>24-Point</strong> program that deals 4 cards (<code>1</code>–<code>13</code>) guaranteed to have a valid solution using <code>+ - * /</code> and parentheses, and reveals an exact formula on demand."
+        html: "Start with two cards, 2 and 5. Subtraction gives −3 in one order and 3 in the other. A permutation is one possible ordering. With four cards, changing the order can change whether an expression reaches 24."
       },
       {
         type: "p",
-        html: "<code>from module import name</code> loads one specific tool directly so you can call it without typing the module prefix. Here, <code>from itertools import permutations</code> generates every ordering of 4 cards (and <code>set(permutations(nums))</code> drops duplicate orderings when two cards match):"
+        html: "<code>from itertools import permutations</code> makes the function available by name. Each ordering is a tuple. With two equal cards, swapping them gives the same values, so a set removes repeated orderings."
       },
       {
         type: "code",
-        code: "from itertools import permutations\nprint(list(set(permutations([3, 3, 8, 8]))))"
+        code: "from itertools import permutations\nfor a, b in permutations([2, 5]):\n    print(a, b, \"difference:\", a - b)\nprint(sorted(set(permutations([3, 3, 8, 8]))))"
       },
       { type: "break" },
       {
         type: "p",
-        html: "Every 4-card expression on <code>(a, b, c, d)</code> fits one of only <strong>5 parenthesization shapes</strong>:"
+        html: "Four numbers need three operators. In the table, <code>o1</code>, <code>o2</code> and <code>o3</code> each stand for an arithmetic sign. Parentheses decide what happens first. For example, <code>(2 + 3) * 4</code> gives 20, while <code>2 + (3 * 4)</code> gives 14. Four numbers have five possible groupings."
       },
       {
         type: "table",
@@ -439,7 +438,7 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Watch one float detail: <code>8 / (3 - 8 / 3)</code> evaluates to <code>23.999999999999996</code> in binary floating point. Compare with <code>abs(val - 24) &lt; 1e-6</code> instead of <code>val == 24</code>:"
+        html: "A float stores an approximation of many fractions. Mathematically, <code>8 / (3 - 8 / 3)</code> is 24, but Python can produce a value just below 24. <code>abs</code> measures the size of the difference. <code>1e-6</code> means one millionth."
       },
       {
         type: "code",
@@ -448,7 +447,7 @@ export const CH6_LESSONS = [
       { type: "break" },
       {
         type: "p",
-        html: "Build the solver in three small pieces: a safe math helper <code>apply_op(x, op, y)</code>, the search function <code>solve_24(nums)</code>, and the dealer <code>deal_24()</code>. Making <code>apply_op</code> return <code>None</code> whenever an input is <code>None</code> or a divisor is near zero lets nested calls fail cleanly without crashing:"
+        html: "What happens in <code>8 / (3 - 3)</code>? The inner subtraction produces zero, so this particular division is undefined. A helper can return <code>None</code> to mark an invalid result. If a later operation receives that marker, it has no number to work with either."
       },
       {
         type: "code",
@@ -458,11 +457,11 @@ export const CH6_LESSONS = [
     task: {
       title: "24-Point Solver & Guaranteed Dealer",
       widget: "cards24",
-      prompt: "Implement <code>solve_24(nums)</code> and <code>deal_24()</code>, then test your program live on the Interactive 24-Point Table below.",
+      prompt: "Can four cards make 24? Also deal a random hand that you know is solvable.",
       specs: [
-        "Define <code>def solve_24(nums):</code> taking a list of 4 integers (<code>1</code>–<code>13</code>). Try all unique permutations, all operator triples from <code>('+', '-', '*', '/')</code>, and all 5 parenthesization shapes.",
-        "Return a valid expression string using each of the 4 integers once that evaluates to <code>24</code> (within <code>1e-6</code>), or <code>None</code> if no solution exists.",
-        "Define <code>def deal_24():</code> that repeatedly draws 4 random integers from <code>1</code> to <code>13</code> until <code>solve_24(cards)</code> finds a solution, then returns the tuple <code>(cards, solution)</code>."
+        "<code>solve_24(nums)</code> takes four integers from 1 to 13. Return one expression as text, or <code>None</code> if impossible. Each card must appear exactly once, including duplicates.",
+        "Only <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> and parentheses are allowed. The result must differ from 24 by less than <code>0.000001</code>. Division by zero is invalid.",
+        "<code>deal_24()</code> returns <code>(cards, expression)</code>: a list of four random card values and a valid solution for those cards. Different correct expressions are accepted."
       ],
       examples: [
         { input: "solve_24([3, 3, 8, 8])", output: "'8 / (3 - (8 / 3))'" },
@@ -534,11 +533,11 @@ _result = ok
         }
       ],
       astConstraints: [],
+      syntax: "from itertools import permutations\nfor a, b in permutations([2, 5]):\n    print(f\"{a} - {b}\", a - b)",
+      syntaxNote: "The two orders give different results. The f-string displays the operation; the arithmetic produces its value.",
       hints: [
-        "Step 1 — Write <code>apply_op(x, op, y)</code>: return <code>None</code> if <code>x is None or y is None</code> or if <code>op == '/' and abs(y) &lt; 1e-9</code>; otherwise apply <code>+</code>, <code>-</code>, <code>*</code>, or <code>/</code>.",
-        "Step 2 — In <code>solve_24(nums)</code>, loop over <code>a, b, c, d</code> in <code>set(permutations(nums))</code> and nested loops over <code>o1, o2, o3</code> in <code>('+', '-', '*', '/')</code>.",
-        "Step 3 — For each combination, store the 5 shapes as <code>(value, expr_string)</code> pairs — for example shape 1 is <code>(apply_op(apply_op(apply_op(a, o1, b), o2, c), o3, d), f\"(({a} {o1} {b}) {o2} {c}) {o3} {d}\")</code> — and return <code>expr</code> as soon as <code>val is not None and abs(val - 24) &lt; 1e-6</code>.",
-        "Step 4 — In <code>deal_24()</code>, loop <code>while True:</code>, build 4 calls to <code>random.randint(1, 13)</code>, call <code>sol = solve_24(cards)</code>, and return <code>(cards, sol)</code> when <code>sol is not None</code>."
+        "Can changing just the parentheses change the answer?",
+        "If a divisor becomes zero, does that rule out the whole hand?"
       ],
       solution: {
         code: "import random\nfrom itertools import permutations\n\ndef apply_op(x, op, y):\n    if x is None or y is None:\n        return None\n    if op == \"+\":\n        return x + y\n    if op == \"-\":\n        return x - y\n    if op == \"*\":\n        return x * y\n    if abs(y) < 1e-9:\n        return None\n    return x / y\n\ndef solve_24(nums):\n    ops = (\"+\", \"-\", \"*\", \"/\")\n    for a, b, c, d in set(permutations(nums)):\n        for o1 in ops:\n            for o2 in ops:\n                for o3 in ops:\n                    shapes = [\n                        (apply_op(apply_op(apply_op(a, o1, b), o2, c), o3, d), f\"(({a} {o1} {b}) {o2} {c}) {o3} {d}\"),\n                        (apply_op(apply_op(a, o1, apply_op(b, o2, c)), o3, d), f\"({a} {o1} ({b} {o2} {c})) {o3} {d}\"),\n                        (apply_op(apply_op(a, o1, b), o2, apply_op(c, o3, d)), f\"({a} {o1} {b}) {o2} ({c} {o3} {d})\"),\n                        (apply_op(a, o1, apply_op(apply_op(b, o2, c), o3, d)), f\"{a} {o1} (({b} {o2} {c}) {o3} {d})\"),\n                        (apply_op(a, o1, apply_op(b, o2, apply_op(c, o3, d))), f\"{a} {o1} ({b} {o2} ({c} {o3} {d}))\"),\n                    ]\n                    for val, expr in shapes:\n                        if val is not None and abs(val - 24) < 1e-6:\n                            return expr\n    return None\n\ndef deal_24():\n    while True:\n        cards = []\n        for _ in range(4):\n            cards.append(random.randint(1, 13))\n        sol = solve_24(cards)\n        if sol is not None:\n            return (cards, sol)",
@@ -560,11 +559,10 @@ _result = ok
     body: [],
     task: {
       title: "Most Common Word",
-      prompt: "Write a function that finds the most frequent word in a piece of text.",
+      prompt: "Which word occurs most often, and how many times?",
       specs: [
-        "Define <code>most_common_word(text)</code> that returns a tuple <code>(word, count)</code>.",
-        "Treat words case-insensitively and remove the punctuation characters <code>.,!?</code> from the ends of each word.",
-        "If several words share the highest count, return the one that comes first alphabetically."
+        "<code>most_common_word(text)</code> returns <code>(word, count)</code>. Words are separated by whitespace. Ignore case and discard <code>.,!?</code> at either end of each word. Skip empty results.",
+        "Return the lowercase winner, breaking ties alphabetically. If no words remain, return <code>None</code>."
       ],
       starterCode: "",
       usesInput: false,
@@ -579,43 +577,36 @@ _result = ok
         {
           label: "Simple sentence",
           call: "most_common_word",
-          args: [
-            "the cat and the hat"
-          ],
+          args: ["the cat and the hat"],
           expectedReturnPy: "('the', 2)"
         },
         {
           label: "Case and punctuation",
           call: "most_common_word",
-          args: [
-            "Hello, hello! HELLO."
-          ],
+          args: ["Hello, hello! HELLO."],
           expectedReturnPy: "('hello', 3)"
         },
         {
           label: "Tie goes to alphabetical order",
           call: "most_common_word",
-          args: [
-            "b a b a"
-          ],
+          args: ["b a b a"],
           expectedReturnPy: "('a', 2)"
         },
+        {label: "One word", call: "most_common_word", args: ["Mars"], expectedReturnPy: "('mars', 1)"},
+        {label: "No words left", call: "most_common_word", args: [" ... ? "], expectedReturn: null},
         {
-          label: "One word",
+          label: "Ignore punctuation-only tokens",
           call: "most_common_word",
-          args: [
-            "Mars"
-          ],
-          expectedReturnPy: "('mars', 1)"
+          args: ["! ! Fox"],
+          expectedReturnPy: "('fox', 1)"
         }
       ],
       astConstraints: [],
-      hints: [
-        "Clean each word with <code>word.lower().strip(\".,!?\")</code> and count it in a dict.",
-        "To handle ties, loop over <code>sorted(counts)</code>: the keys arrive in alphabetical order, so only replace your best word when a count is strictly greater."
-      ],
+      syntax: "scores = {\"red\": 3}\nprint(scores.get(\"blue\", 0))\nscores[\"blue\"] = 5",
+      syntaxNote: "<code>get</code> returns the fallback <code>0</code> for a missing key. Assignment adds the new entry.",
+      hints: ["Compare <code>Zoo! ant zoo ANT.</code> with the first-seen tie rule from the earlier exercise."],
       solution: {
-        code: "def most_common_word(text):\n    counts = {}\n    for word in text.split():\n        word = word.lower().strip(\".,!?\")\n        counts[word] = counts.get(word, 0) + 1\n    best = None\n    for word in sorted(counts):\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return (best, counts[best])",
+        code: "def most_common_word(text):\n    counts = {}\n    for word in text.split():\n        word = word.lower().strip(\".,!?\")\n        if not word:\n            continue\n        counts[word] = counts.get(word, 0) + 1\n    if not counts:\n        return None\n    best = None\n    for word in sorted(counts):\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return (best, counts[best])",
         explain: [
           "Using <code>&gt;</code> instead of <code>&gt;=</code> keeps the alphabetically first word when counts are equal."
         ]
@@ -623,11 +614,10 @@ _result = ok
     },
     variant: {
       title: "Shared and Unique",
-      prompt: "Two clubs keep lists of member names, possibly with repeats. Compare them.",
+      prompt: "Two clubs want to know who belongs to both clubs and who belongs to just one.",
       specs: [
-        "Define <code>compare(a, b)</code> that takes two lists of names.",
-        "Return a tuple of two lists: the names that appear in both lists, and the names that appear in exactly one of them.",
-        "Each list in the result is sorted alphabetically and has no repeats."
+        "<code>compare(a, b)</code> receives two lists of names. Return a tuple of two lists: shared members first, then members of exactly one club.",
+        "Sort both lists alphabetically and include each name only once."
       ],
       starterCode: "",
       usesInput: false,
@@ -684,10 +674,9 @@ _result = ok
         }
       ],
       astConstraints: [],
-      hints: [
-        "Turn each list into a set; that also removes the repeats.",
-        "Sets have operators for exactly these two questions: <code>&amp;</code> (in both) and <code>^</code> (in exactly one). <code>sorted()</code> turns a set into a sorted list."
-      ],
+      syntax: "a = {1, 2}\nb = {2, 3}\nprint(sorted(a ^ b))",
+      syntaxNote: "<code>^</code> keeps values in exactly one set. This prints <code>[1, 3]</code>.",
+      hints: ["If a name appears twice in one club and never in the other, where does it belong?"],
       solution: {
         code: "def compare(a, b):\n    set_a = set(a)\n    set_b = set(b)\n    return (sorted(set_a & set_b), sorted(set_a ^ set_b))",
         explain: [

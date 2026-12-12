@@ -6,54 +6,68 @@ export const CH2_LESSONS = [
     chapterId: "ch2",
     number: "2.1",
     title: "Comparisons & if / else",
-    pin: "<code>==</code> <code>!=</code> <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code> · <code>if cond:</code> / <code>else:</code> (4 spaces)",
     body: [
       {
         type: "p",
-        html: "In Chapter 1, every line in your file ran every single time. Real programs have to react to data — warning you only when a battery is low, or rejecting an invalid password."
+        html: "A battery warning appears below 20%. Should you see it at exactly 20%? First ask Python the question without displaying a warning."
       },
+      {type: "code", code: "battery = 20\nprint(battery < 20)\nprint(battery == 20)"},
       {
         type: "p",
-        html: "To make a decision, Python first evaluates a <strong>comparison</strong>, which produces either <code>True</code> or <code>False</code> (a <code>bool</code>). Python has six comparison operators: <code>==</code> (equal), <code>!=</code> (not equal), <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, and <code>&gt;=</code>."
+        html: "<code>=</code> assigns a value. <code>==</code> compares two values. Each comparison gives a Boolean value, <code>True</code> or <code>False</code>. In <strong>Try</strong>, change 20 to 19 on the first line only."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
-        html: "<strong>Common confusion — why <code>==</code> instead of <code>=</code>?</strong> Single <code>=</code> already means \"assign a variable\" (<code>x = 5</code>). Double <code>==</code> asks a yes/no question: \"are these two values equal?\" (<code>x == 5</code>)."
+        html: "A boundary is the value where a rule can change. In “at least 20%”, the word “at” includes 20 itself."
       },
       {
+        type: "table",
+        headers: ["One test", "Another test", "Read them as"],
+        rows: [
+          ["x == 20", "x != 20", "equal / not equal"],
+          ["x < 20", "x <= 20", "below / at most"],
+          ["x > 20", "x >= 20", "above / at least"]
+        ]
+      },
+      {type: "break"},
+      {
         type: "p",
-        html: "Also watch exact boundaries: when <code>temp = 0</code>, <code>temp &gt; 0</code> is <code>False</code> while <code>temp &gt;= 0</code> is <code>True</code>."
+        html: "For each comparison, decide whether equality counts. Read the two results from left to right."
       },
       {
         type: "predict",
-        question: "What does this snippet print?",
+        question: "What does the program print at zero?",
         code: "temp = 0\nprint(temp > 0, temp >= 0)",
         options: ["True True", "False False", "False True", "True False"],
         correctIndex: 2,
-        explanation: "<code>0 &gt; 0</code> is <code>False</code> (strictly greater), whereas <code>0 &gt;= 0</code> is <code>True</code> (greater than or equal)."
+        explanation: "Zero is not above zero, but it is equal to zero. Only the second test accepts equality."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
-        html: "An <code>if</code> statement runs its <strong>block</strong> (a group of indented lines belonging together) only when the condition is <code>True</code>; an optional <code>else</code> block runs when it is <code>False</code>. End both headers with a colon <code>:</code> and indent lines inside each branch by <strong>4 spaces</strong>."
+        html: "An <code>if</code> uses the result to choose what runs. A colon starts a block of instructions. Indent the lines inside it by four spaces."
       },
       {
         type: "p",
-        html: "Indentation is how Python knows which lines belong <em>inside</em> the branch and where the branch ends. Notice below that <code>print(\"Check complete\")</code> is unindented, so it runs no matter what <code>battery</code> is:"
+        html: "The optional <code>else</code> runs when the condition is false. Run this with 19, then 20. Which line appears both times?"
       },
       {
         type: "code",
-        code: "battery = 15\nif battery < 20:\n    print(\"Low battery\")\nelse:\n    print(\"Battery OK\")\nprint(\"Check complete\")"
+        code: "battery = int(input(\"Battery (%): \"))\nif battery < 20:\n    print(\"Low battery\")\nelse:\n    print(\"Battery OK\")\nprint(\"Check complete\")",
+        inputs: ["20"]
+      },
+      {
+        type: "p",
+        html: "The last statement starts directly under <code>if</code>. It belongs to neither branch, so both paths reach it."
       }
     ],
     task: {
       title: "Speed Limit Checker",
-      prompt: "Read a car's speed and the road's speed limit, then report whether the driver is within the limit.",
+      prompt: "Is the driver over the speed limit? If so, by how much?",
       specs: [
-        "Read two integers in order: <code>speed</code> and <code>limit</code>.",
-        "If <code>speed &lt;= limit</code>, print <code>OK</code>.",
-        "Otherwise print <code>Over by &lt;diff&gt; km/h</code>, where <code>diff</code> is <code>speed - limit</code>."
+        "Two input lines: speed and limit, both integers in km/h.",
+        "Print <code>OK</code> at or below the limit. Otherwise print <code>Over by &lt;difference&gt; km/h</code>."
       ],
       examples: [
         { input: "60\n60", output: "OK" },
@@ -62,17 +76,16 @@ export const CH2_LESSONS = [
       usesInput: true,
       defaultSampleInputs: ["74", "60"],
       tests: [
-        { label: "Below limit (55 in 60)", inputs: ["55", "60"], expected: "OK" },
-        { label: "At exact limit (60 in 60)", inputs: ["60", "60"], expected: "OK" },
-        { label: "Over limit (74 in 60)", inputs: ["74", "60"], expected: "Over by 14 km/h" }
+        {label: "Below limit (55 in 60)", inputs: ["55", "60"], expected: "OK"},
+        {label: "At exact limit (60 in 60)", inputs: ["60", "60"], expected: "OK"},
+        {label: "Over limit (74 in 60)", inputs: ["74", "60"], expected: "Over by 14 km/h"},
+        {label: "Different digit counts", inputs: ["100", "90"], expected: "Over by 10 km/h"}
       ],
-      astConstraints: [
-        { kind: "require_node", node: "If", message: "Use an if/else statement." }
-      ],
-      hints: [
-        "Read both numbers with <code>int(input())</code> and test <code>if speed &lt;= limit:</code>.",
-        "<pre>if speed &lt;= limit:\n    print(\"OK\")\nelse:\n    print(f\"Over by {speed - limit} km/h\")</pre>"
-      ],
+      astConstraints: [],
+      syntax: "age = int(input())\nif age < 12:\n    print(\"Child\")\nelse:\n    print(\"Standard\")",
+      syntaxNote: "The colon starts a block. Indentation marks the lines that belong to it.",
+      syntaxInputs: ["14"],
+      hints: ["Try a speed exactly equal to the limit."],
       solution: {
         code: "speed = int(input())\nlimit = int(input())\n\nif speed <= limit:\n    print(\"OK\")\nelse:\n    print(f\"Over by {speed - limit} km/h\")",
         explain: [
@@ -82,10 +95,10 @@ export const CH2_LESSONS = [
     },
     variant: {
       title: "Freezing Point Alert",
-      prompt: "Read a water temperature in Celsius (float) and print <code>Freezing</code> if <code>&lt;= 0</code>, otherwise <code>Above freezing</code>.",
+      prompt: "Classify a water temperature relative to its freezing point.",
       specs: [
-        "Read <code>temp_c = float(input())</code>.",
-        "Print <code>Freezing</code> for <code>temp_c &lt;= 0</code> and <code>Above freezing</code> otherwise."
+        "Read one Celsius temperature. It may have a decimal part.",
+        "Print <code>Freezing</code> at or below zero and <code>Above freezing</code> above zero."
       ],
       examples: [
         { input: "0", output: "Freezing" },
@@ -94,13 +107,17 @@ export const CH2_LESSONS = [
       usesInput: true,
       defaultSampleInputs: ["-1.5"],
       tests: [
-        { label: "-1.5 C -> Freezing", inputs: ["-1.5"], expected: "Freezing" },
-        { label: "0 C -> Freezing", inputs: ["0"], expected: "Freezing" },
-        { label: "4.2 C -> Above freezing", inputs: ["4.2"], expected: "Above freezing" }
+        {label: "-1.5 C -> Freezing", inputs: ["-1.5"], expected: "Freezing"},
+        {label: "0 C -> Freezing", inputs: ["0"], expected: "Freezing"},
+        {label: "4.2 C -> Above freezing", inputs: ["4.2"], expected: "Above freezing"},
+        {label: "Just above zero", inputs: ["0.1"], expected: "Above freezing"}
       ],
       astConstraints: [],
+      syntax: "age = int(input())\nif age < 12:\n    print(\"Child\")\nelse:\n    print(\"Standard\")",
+      syntaxNote: "The colon starts a block. Indentation marks the lines that belong to it.",
+      syntaxInputs: ["14"],
       hints: [
-        "Use <code>&lt;= 0</code> so the boundary <code>0.0</code> counts as freezing."
+        "Which label includes zero?"
       ],
       solution: {
         code: "temp_c = float(input())\nif temp_c <= 0:\n    print(\"Freezing\")\nelse:\n    print(\"Above freezing\")",
@@ -116,41 +133,48 @@ export const CH2_LESSONS = [
     chapterId: "ch2",
     number: "2.2",
     title: "Multi-Way Decisions with elif",
-    pin: "<code>if</code> / <code>elif</code> / <code>else</code> · runs only the first <code>True</code> branch",
     body: [
       {
         type: "p",
-        html: "Suppose a score of <code>95</code> should earn only an <code>A</code>. If you wrote separate <code>if score &gt;= 90:</code> and <code>if score &gt;= 80:</code> statements, <em>both</em> conditions would be True and Python would print both <code>A</code> and <code>B</code>."
+        html: "A student should receive one grade. Run the code for a score of 95. Why does it print two letters?"
       },
+      {type: "code", code: "score = 95\nif score >= 90:\n    print(\"A\")\nif score >= 80:\n    print(\"B\")"},
       {
         type: "p",
-        html: "Putting <code>elif</code> (short for <em>else if</em>) between <code>if</code> and <code>else</code> links the choices into one chain: Python tests top to bottom, runs <strong>only the first <code>True</code> branch</strong>, and skips all remaining branches."
+        html: "Each <code>if</code> starts a new decision. Python checks the second condition even when the first one succeeds."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Use <code>elif</code> (short for “else if”) when only one outcome should apply. Python checks it only if the earlier test failed."
       },
       {
         type: "code",
-        code: "score = 84\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelse:\n    print(\"Below C\")"
+        code: "score = int(input(\"Score: \"))\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelse:\n    print(\"Below B\")",
+        inputs: ["84"]
       },
-      { type: "break" },
       {
         type: "p",
-        html: "Because Python stops at the first match, <strong>the order of your branches matters</strong>. Putting a broad condition above a narrow one will swallow cases meant for the branch below:"
+        html: "Try 95, then 84. When Python reaches <code>elif</code>, you already know the score is below 90. That is why the B test needs only a lower bound."
       },
+      {type: "break"},
+      {type: "p", html: "Trace the following chain from the top. Stop as soon as you find a match."},
       {
         type: "predict",
-        question: "What does this buggy chain print when score is 95?",
+        question: "Which message will a score of 95 produce?",
         code: "score = 95\nif score >= 60:\n    print(\"Pass\")\nelif score >= 90:\n    print(\"Honors\")",
-        options: ["Honors", "Pass", "Pass then Honors", "Nothing"],
+        options: ["Honors", "Pass", "Pass Honors", "Error"],
         correctIndex: 1,
-        explanation: "Because <code>95 &gt;= 60</code> is checked first and is <code>True</code>, Python prints <code>Pass</code> and skips the <code>elif</code>. Always put stricter thresholds (and invalid-input checks) at the top."
+        explanation: "The first test already accepts 95. Only scores below 60 reach <code>elif</code>, so nobody can get <code>Honors</code>. Which comparison should come first?"
       }
     ],
     task: {
       title: "Letter Grade Checker",
-      prompt: "Convert a numeric score into a letter grade, rejecting values outside 0–100.",
+      prompt: "An integer score arrives on one line. Print its letter grade, or flag an invalid score.",
       specs: [
-        "Read an integer <code>score</code>.",
-        "If <code>score &lt; 0</code> or <code>score &gt; 100</code>, print <code>Invalid</code>.",
-        "Otherwise print <code>A</code> (90–100), <code>B</code> (80–89), <code>C</code> (70–79), <code>D</code> (60–69), or <code>F</code> (0–59)."
+        "Scores below 0 or above 100: <code>Invalid</code>.",
+        "90–100: <code>A</code> · 80–89: <code>B</code> · 70–79: <code>C</code>.",
+        "60–69: <code>D</code> · 0–59: <code>F</code>. Both endpoints of each range count."
       ],
       examples: [
         { input: "90", output: "A" },
@@ -160,19 +184,25 @@ export const CH2_LESSONS = [
       usesInput: true,
       defaultSampleInputs: ["84"],
       tests: [
-        { label: "90 -> A", inputs: ["90"], expected: "A" },
-        { label: "84 -> B", inputs: ["84"], expected: "B" },
-        { label: "70 -> C", inputs: ["70"], expected: "C" },
-        { label: "61 -> D", inputs: ["61"], expected: "D" },
-        { label: "42 -> F", inputs: ["42"], expected: "F" },
-        { label: "-5 -> Invalid", inputs: ["-5"], expected: "Invalid" },
-        { label: "105 -> Invalid", inputs: ["105"], expected: "Invalid" }
+        {label: "A cutoff", inputs: ["90"], expected: "A"},
+        {label: "Inside B", inputs: ["84"], expected: "B"},
+        {label: "C cutoff", inputs: ["70"], expected: "C"},
+        {label: "Inside D", inputs: ["61"], expected: "D"},
+        {label: "Below passing", inputs: ["42"], expected: "F"},
+        {label: "Below scale", inputs: ["-5"], expected: "Invalid"},
+        {label: "Above scale", inputs: ["105"], expected: "Invalid"},
+        {label: "Score: 0", inputs: ["0"], expected: "F"},
+        {label: "Score: 59", inputs: ["59"], expected: "F"},
+        {label: "Score: 60", inputs: ["60"], expected: "D"},
+        {label: "Score: 80", inputs: ["80"], expected: "B"},
+        {label: "Score: 89", inputs: ["89"], expected: "B"},
+        {label: "Score: 100", inputs: ["100"], expected: "A"}
       ],
       astConstraints: [],
-      hints: [
-        "Filter invalid scores first with two top branches: <code>if score &lt; 0:</code> and <code>elif score &gt; 100:</code>.",
-        "Order thresholds downward: 90, 80, 70, 60, then <code>else</code> for F."
-      ],
+      syntax: "n = int(input())\nif n < 0:\n    print(\"negative\")\nelif n == 0:\n    print(\"zero\")\nelse:\n    print(\"positive\")",
+      syntaxNote: "Only the first matching branch runs. <code>==</code> compares values.",
+      syntaxInputs: ["0"],
+      hints: ["Compare <code>89</code>, <code>90</code> and <code>101</code>. Should they all receive a letter?"],
       solution: {
         code: "score = int(input())\n\nif score < 0:\n    print(\"Invalid\")\nelif score > 100:\n    print(\"Invalid\")\nelif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelif score >= 60:\n    print(\"D\")\nelse:\n    print(\"F\")",
         explain: [
@@ -182,10 +212,11 @@ export const CH2_LESSONS = [
     },
     variant: {
       title: "Star Spectral Class",
-      prompt: "Classify a star into its spectral type (O, B, A, F, G, K, M) from its surface temperature in Kelvin.",
+      prompt: "Use this simplified temperature scale to assign a star one spectral class.",
       specs: [
-        "Read an integer <code>temp_k</code>.",
-        "Print <code>O</code> (&gt;= 30000), <code>B</code> (&gt;= 10000), <code>A</code> (&gt;= 7500), <code>F</code> (&gt;= 6000), <code>G</code> (&gt;= 5200), <code>K</code> (&gt;= 3700), or <code>M</code> (&lt; 3700)."
+        "Read one positive integer temperature in kelvin. Print one capital letter.",
+        "30,000 and above: <code>O</code> · 10,000–29,999: <code>B</code> · 7,500–9,999: <code>A</code>.",
+        "6,000–7,499: <code>F</code> · 5,200–5,999: <code>G</code> · 3,700–5,199: <code>K</code> · below 3,700: <code>M</code>."
       ],
       examples: [
         { input: "5778", output: "G" },
@@ -194,14 +225,23 @@ export const CH2_LESSONS = [
       usesInput: true,
       defaultSampleInputs: ["5778"],
       tests: [
-        { label: "The Sun (5778 K) -> G", inputs: ["5778"], expected: "G" },
-        { label: "Sirius (9940 K) -> A", inputs: ["9940"], expected: "A" },
-        { label: "Betelgeuse (3500 K) -> M", inputs: ["3500"], expected: "M" },
-        { label: "Blue giant (35000 K) -> O", inputs: ["35000"], expected: "O" }
+        {label: "5,778 K", inputs: ["5778"], expected: "G"},
+        {label: "9,940 K", inputs: ["9940"], expected: "A"},
+        {label: "3,500 K", inputs: ["3500"], expected: "M"},
+        {label: "35,000 K", inputs: ["35000"], expected: "O"},
+        {label: "30000 K", inputs: ["30000"], expected: "O"},
+        {label: "10000 K", inputs: ["10000"], expected: "B"},
+        {label: "7500 K", inputs: ["7500"], expected: "A"},
+        {label: "6000 K", inputs: ["6000"], expected: "F"},
+        {label: "5200 K", inputs: ["5200"], expected: "G"},
+        {label: "3700 K", inputs: ["3700"], expected: "K"}
       ],
       astConstraints: [],
+      syntax: "n = int(input())\nif n < 0:\n    print(\"negative\")\nelif n == 0:\n    print(\"zero\")\nelse:\n    print(\"positive\")",
+      syntaxNote: "Only the first matching branch runs. <code>==</code> compares values.",
+      syntaxInputs: ["0"],
       hints: [
-        "Walk downward from 30000 to 3700 and put <code>M</code> in <code>else</code>."
+        "Try one degree below a boundary and exactly on it."
       ],
       solution: {
         code: "temp_k = int(input())\n\nif temp_k >= 30000:\n    print(\"O\")\nelif temp_k >= 10000:\n    print(\"B\")\nelif temp_k >= 7500:\n    print(\"A\")\nelif temp_k >= 6000:\n    print(\"F\")\nelif temp_k >= 5200:\n    print(\"G\")\nelif temp_k >= 3700:\n    print(\"K\")\nelse:\n    print(\"M\")",
@@ -217,36 +257,55 @@ export const CH2_LESSONS = [
     chapterId: "ch2",
     number: "2.3",
     title: "Combining Conditions (and, or, not)",
-    pin: "<code>not</code> → <code>and</code> → <code>or</code> · chained: <code>0 &lt;= x &lt;= 100</code>",
     body: [
       {
         type: "p",
-        html: "Often a single comparison is not enough — for example, checking whether a number falls inside a range, or whether a user is logged in <em>and</em> has permission. Python combines boolean checks using three words: <code>and</code> (both must be True), <code>or</code> (at least one must be True), and <code>not</code> (flips True/False)."
+        html: "An observatory accepts visits from 18:00 through 21:00. A visit must satisfy <em>both</em> time limits. <code>and</code> requires both tests to pass."
       },
+      {type: "code", code: "hour = 19\nprint(hour >= 18 and hour <= 21)\nprint(18 <= hour <= 21)"},
       {
         type: "p",
-        html: "Just like multiplication runs before addition in math, Python evaluates <code>not</code> first, then <code>and</code>, then <code>or</code>. Whenever you mix <code>and</code> with <code>or</code>, add parentheses so your intent is unmistakable."
+        html: "The second line of output uses a chained comparison. Both forms include 18 and 21. Try 22."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
-        html: "For range checks, Python lets you chain comparisons just like in math: <code>0 &lt;= x &lt;= 100</code> is clean shorthand for <code>0 &lt;= x and x &lt;= 100</code>."
-      },
-      {
-        type: "p",
-        html: "Both <code>and</code> and <code>or</code> also use <strong>short-circuit evaluation</strong>: Python reads left to right and stops the moment the outcome is already guaranteed. Below, because <code>x != 0</code> is <code>False</code>, Python never even runs <code>10 / x</code> — preventing a crash:"
+        html: "A visitor needs a ticket <em>or</em> a pass. <code>or</code> accepts either one, including both. <code>not</code> reverses a truth value."
       },
       {
         type: "code",
-        code: "x = 0\nprint(x != 0 and 10 / x > 1)\n\nage = 17\nprint(13 <= age <= 19)"
+        code: "ticket = False\nmember_pass = True\nallowed = ticket or member_pass\nprint(allowed)\nprint(not allowed)"
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "The observatory is closed. A pass should not let anyone in. <code>and</code> binds more tightly than <code>or</code>, so the two lines test different rules."
+      },
+      {
+        type: "predict",
+        question: "Which line follows the opening-hours rule? Predict both results.",
+        code: "open_now = False\nticket = False\nmember_pass = True\na = open_now and ticket or member_pass\nb = open_now and (ticket or member_pass)\nprint(a, b)",
+        options: ["False False", "True False", "False True", "True True"],
+        correctIndex: 1,
+        explanation: "In <code>a</code>, a pass alone is enough. In <code>b</code>, the group in parentheses is one requirement and <code>open_now</code> is another. Both must hold."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "What if the second test would cause an error? Python evaluates the left side first. For <code>and</code>, a false left side already settles the result."
+      },
+      {type: "code", code: "count = 0\nprint(count != 0 and 10 / count > 1)"},
+      {
+        type: "p",
+        html: "The division never runs. This is called <strong>short-circuiting</strong>. With <code>or</code>, Python skips the right side when the left side is true."
       }
     ],
     task: {
       title: "Leap Year Checker",
-      prompt: "Check whether a calendar year is a leap year.",
+      prompt: "Decide whether February has an extra day in the given year.",
       specs: [
-        "Read an integer <code>year</code>.",
-        "A leap year is divisible by <code>4</code> AND (not divisible by <code>100</code> OR divisible by <code>400</code>).",
+        "Read one positive integer year.",
+        "Years divisible by 4 are leap years, except that a year ending in 00 must also be divisible by 400.",
         "Print <code>Leap year</code> or <code>Common year</code>."
       ],
       examples: [
@@ -263,10 +322,9 @@ export const CH2_LESSONS = [
         { label: "2026 -> Common year", inputs: ["2026"], expected: "Common year" }
       ],
       astConstraints: [],
-      hints: [
-        "Divisible by <code>n</code> means <code>year % n == 0</code>.",
-        "Group the century check: <code>year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)</code>."
-      ],
+      syntax: "n = 12\nprint(n % 3 == 0 and n % 5 != 0)",
+      syntaxNote: "<code>and</code> needs both conditions to be true. <code>!=</code> means “not equal”.",
+      hints: ["What distinguishes 1900 from 2000?"],
       solution: {
         code: "year = int(input())\n\nif year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):\n    print(\"Leap year\")\nelse:\n    print(\"Common year\")",
         explain: [
@@ -276,10 +334,10 @@ export const CH2_LESSONS = [
     },
     variant: {
       title: "Valid Triangle Check",
-      prompt: "Read three side lengths <code>a</code>, <code>b</code>, <code>c</code> (floats) and print <code>Valid</code> if all sides are positive and satisfy the triangle inequality, otherwise <code>Invalid</code>.",
+      prompt: "Could three lengths form a triangle with nonzero area?",
       specs: [
-        "Read three floats: <code>a</code>, <code>b</code>, <code>c</code>.",
-        "Require all sides <code>&gt; 0</code> and <code>a + b &gt; c</code>, <code>a + c &gt; b</code>, <code>b + c &gt; a</code>."
+        "Read three side lengths, one per line. Decimals are allowed.",
+        "Each side must be positive and shorter than the sum of the other two. Print <code>Valid</code> or <code>Invalid</code>."
       ],
       examples: [
         { input: "3\n4\n5", output: "Valid" },
@@ -288,13 +346,17 @@ export const CH2_LESSONS = [
       usesInput: true,
       defaultSampleInputs: ["3", "4", "5"],
       tests: [
-        { label: "3, 4, 5 -> Valid", inputs: ["3", "4", "5"], expected: "Valid" },
-        { label: "1, 2, 3 -> Invalid", inputs: ["1", "2", "3"], expected: "Invalid" },
-        { label: "-2, 4, 4 -> Invalid", inputs: ["-2", "4", "4"], expected: "Invalid" }
+        {label: "3, 4, 5 -> Valid", inputs: ["3", "4", "5"], expected: "Valid"},
+        {label: "1, 2, 3 -> Invalid", inputs: ["1", "2", "3"], expected: "Invalid"},
+        {label: "-2, 4, 4 -> Invalid", inputs: ["-2", "4", "4"], expected: "Invalid"},
+        {label: "Longest side first", inputs: ["8", "2", "3"], expected: "Invalid"},
+        {label: "Longest side second", inputs: ["2", "8", "3"], expected: "Invalid"}
       ],
       astConstraints: [],
+      syntax: "a = 7\nb = 5\nprint(a > 0 and b > 0)",
+      syntaxNote: "The result is <code>True</code> only when both comparisons hold.",
       hints: [
-        "Store the combined <code>and</code> expression in a boolean variable <code>ok</code> for readability."
+        "Would your answer change if the longest side came first?"
       ],
       solution: {
         code: "a = float(input())\nb = float(input())\nc = float(input())\n\nok = a > 0 and b > 0 and c > 0 and a + b > c and a + c > b and b + c > a\nif ok:\n    print(\"Valid\")\nelse:\n    print(\"Invalid\")",
@@ -310,49 +372,55 @@ export const CH2_LESSONS = [
     chapterId: "ch2",
     number: "2.4",
     title: "Cleaning Text & Truthiness",
-    pin: "<code>input().strip().lower()</code> · <code>cmd in (\"a\", \"b\")</code>",
     body: [
       {
         type: "p",
-        html: "To Python, <code>\"YES\"</code>, <code>\"yes \"</code>, and <code>\"yes\"</code> are three different strings. Real users add accidental spaces or capital letters all the time, so programs clean text before comparing."
-      },
-      {
-        type: "p",
-        html: "Strings come with built-in actions called <strong>methods</strong>, written with a dot: <code>.strip()</code> trims outer spaces and <code>.lower()</code> returns a lowercase copy. Chaining <code>input().strip().lower()</code> cleans messy input in one step, and <code>in (\"yes\", \"y\")</code> checks if a value matches any item in a group:"
+        html: "Try typing <code>  YES  </code> with spaces. A <strong>method</strong> is a function you call on a value using a dot. <code>strip()</code> removes whitespace at the ends. <code>lower()</code> converts letters to lowercase."
       },
       {
         type: "code",
-        code: "raw = \"  YES  \"\ncmd = raw.strip().lower()\nprint(cmd, cmd in (\"yes\", \"y\"))"
-      },
-      { type: "break" },
-      {
-        type: "p",
-        html: "You do not always need <code>==</code> inside an <code>if</code> because Python evaluates every value for <strong>truthiness</strong>. Empty or zero values act as <code>False</code> (<strong>falsy</strong>): <code>False</code>, <code>0</code>, <code>0.0</code>, <code>\"\"</code>, <code>None</code> (\"no value\", Ch 3), and empty collections (<code>[]</code>, <code>{}</code>, Ch 5–6)."
+        code: "raw = input(\"Reply: \")\ntrimmed = raw.strip()\nreply = trimmed.lower()\nprint(f\"[{raw}] → [{trimmed}] → [{reply}]\")",
+        inputs: ["  YES  "]
       },
       {
         type: "p",
-        html: "Every non-empty string — even <code>\"no\"</code> or <code>\"0\"</code> — acts as <code>True</code> (<strong>truthy</strong>). That is why <code>if not cmd:</code> tests cleanly for an empty string."
+        html: "The brackets make spaces visible. Each method returns text you can use in the next step. <code>raw.strip().lower()</code> does the same two steps from left to right."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
-        html: "Watch out for a common trap: writing <code>if cmd == \"start\" or \"s\":</code> does <em>not</em> check whether <code>cmd</code> equals either word. Python groups it as <code>(cmd == \"start\") or \"s\"</code>, and because <code>\"s\"</code> is truthy, the condition is always True. Write <code>cmd in (\"start\", \"s\")</code> instead."
+        html: "An <code>if</code> can test a string directly. An empty string counts as false. Any nonempty string counts as true, even <code>\"0\"</code> or <code>\"no\"</code>. This is called <strong>truthiness</strong>."
+      },
+      {
+        type: "code",
+        code: "reply = input(\"Reply: \").strip().lower()\nif not reply:\n    print(\"Blank\")\nelif reply in (\"yes\", \"y\"):\n    print(\"Accepted\")\nelse:\n    print(\"Other\")",
+        inputs: ["y"]
+      },
+      {
+        type: "p",
+        html: "<code>in</code> tests whether the value matches one of the choices. Try a blank line, <code>Y</code>, then <code>no</code>."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Read the two sides of <code>or</code> separately. Which side actually compares a value with <code>cmd</code>?"
       },
       {
         type: "predict",
-        question: "What does this buggy check print when cmd is \"quit\"?",
+        question: "What happens when you type quit?",
         code: "cmd = \"quit\"\nif cmd == \"start\" or \"s\":\n    print(\"Starting\")\nelse:\n    print(\"Other\")",
-        options: ["Other", "Starting", "Error", "Nothing"],
+        options: ["Other", "Starting", "Error"],
         correctIndex: 1,
-        explanation: "<code>cmd == \"start\"</code> is <code>False</code>, so Python evaluates the right side <code>\"s\"</code> — which is a non-empty (truthy) string — and enters the <code>if</code> branch anyway."
+        explanation: "The right side is just <code>\"s\"</code>, a nonempty string. To test two exact spellings, use <code>cmd in (\"start\", \"s\")</code>."
       }
     ],
     task: {
       title: "Simple Command Menu",
-      prompt: "Clean a user command and respond to empty, start, quit, and unknown commands.",
+      prompt: "A menu receives one line of text. What response should it display? Ignore case and surrounding whitespace.",
       specs: [
-        "Read and clean one line with <code>input().strip().lower()</code>.",
-        "Print <code>Empty</code> for <code>\"\"</code>, <code>Starting</code> for <code>\"start\"</code>/<code>\"s\"</code>, <code>Stopping</code> for <code>\"quit\"</code>/<code>\"q\"</code>, or <code>Unknown</code> otherwise."
+        "An empty line or only spaces: <code>Empty</code>.",
+        "<code>start</code> or <code>s</code>: <code>Starting</code>. <code>quit</code> or <code>q</code>: <code>Stopping</code>.",
+        "Anything else: <code>Unknown</code>. Only whole commands count."
       ],
       examples: [
         { input: "  START ", output: "Starting" },
@@ -361,17 +429,20 @@ export const CH2_LESSONS = [
       usesInput: true,
       defaultSampleInputs: ["  START "],
       tests: [
-        { label: "'  START ' -> Starting", inputs: ["  START "], expected: "Starting" },
-        { label: "'s' -> Starting", inputs: ["s"], expected: "Starting" },
-        { label: "'Q' -> Stopping", inputs: ["Q"], expected: "Stopping" },
-        { label: "'   ' -> Empty", inputs: ["   "], expected: "Empty" },
-        { label: "'help' -> Unknown", inputs: ["help"], expected: "Unknown" }
+        {label: "'  START ' -> Starting", inputs: ["  START "], expected: "Starting"},
+        {label: "'s' -> Starting", inputs: ["s"], expected: "Starting"},
+        {label: "Mixed-case quit with surrounding spaces", inputs: ["  QuIt "], expected: "Stopping"},
+        {label: "'Q' -> Stopping", inputs: ["Q"], expected: "Stopping"},
+        {label: "'   ' -> Empty", inputs: ["   "], expected: "Empty"},
+        {label: "'help' -> Unknown", inputs: ["help"], expected: "Unknown"},
+        {label: "Partial command", inputs: ["sta"], expected: "Unknown"},
+        {label: "Zero as text", inputs: ["0"], expected: "Unknown"}
       ],
       astConstraints: [],
-      hints: [
-        "Clean first: <code>cmd = input().strip().lower()</code>.",
-        "Use <code>if not cmd:</code> and <code>cmd in (\"start\", \"s\")</code>."
-      ],
+      syntax: "word = input().strip().lower()\nprint(word in (\"yes\", \"y\"))",
+      syntaxNote: "For <code> Y </code>, the methods remove outer spaces and convert <code>Y</code> to <code>y</code>. The comparison prints <code>True</code>.",
+      syntaxInputs: [" Y "],
+      hints: ["After trimming, what remains of a line of spaces?"],
       solution: {
         code: "cmd = input().strip().lower()\n\nif not cmd:\n    print(\"Empty\")\nelif cmd in (\"start\", \"s\"):\n    print(\"Starting\")\nelif cmd in (\"quit\", \"q\"):\n    print(\"Stopping\")\nelse:\n    print(\"Unknown\")",
         explain: [
@@ -381,10 +452,10 @@ export const CH2_LESSONS = [
     },
     variant: {
       title: "File Extension Check",
-      prompt: "Read a filename, strip spaces and lowercase it, and print <code>Text file</code> if it ends with <code>.py</code> or <code>.txt</code>, otherwise <code>Other</code>.",
+      prompt: "Identify filenames ending in one of two text formats.",
       specs: [
-        "Read <code>name = input().strip().lower()</code>.",
-        "Test <code>name.endswith((\".py\", \".txt\"))</code>."
+        "Read one filename. Ignore surrounding whitespace and letter case.",
+        "Print <code>Text file</code> for <code>.py</code> or <code>.txt</code> at the end. Print <code>Other</code> otherwise."
       ],
       examples: [
         { input: "  NOTES.TXT ", output: "Text file" },
@@ -393,13 +464,17 @@ export const CH2_LESSONS = [
       usesInput: true,
       defaultSampleInputs: ["NOTES.TXT"],
       tests: [
-        { label: "script.py -> Text file", inputs: ["script.py"], expected: "Text file" },
-        { label: "NOTES.TXT -> Text file", inputs: ["  NOTES.TXT "], expected: "Text file" },
-        { label: "photo.png -> Other", inputs: ["photo.png"], expected: "Other" }
+        {label: "script.py -> Text file", inputs: ["script.py"], expected: "Text file"},
+        {label: "NOTES.TXT -> Text file", inputs: ["  NOTES.TXT "], expected: "Text file"},
+        {label: "photo.png -> Other", inputs: ["photo.png"], expected: "Other"},
+        {label: "Extension in the middle", inputs: ["notes.txt.bak"], expected: "Other"}
       ],
       astConstraints: [],
+      syntax: "name = input().strip().lower()\nprint(name.endswith(\".png\"))",
+      syntaxNote: "<code>endswith</code> tests the end of the string. <code>a.png.old</code> gives <code>False</code>.",
+      syntaxInputs: ["a.png.old"],
       hints: [
-        "<code>.endswith()</code> accepts a parenthesized group of suffixes: <code>(\".py\", \".txt\")</code>."
+        "Should <code>notes.txt.bak</code> count?"
       ],
       solution: {
         code: "name = input().strip().lower()\nif name.endswith((\".py\", \".txt\")):\n    print(\"Text file\")\nelse:\n    print(\"Other\")",
@@ -418,39 +493,49 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "The editor already contains a short discount calculator with <strong>two classic conditional bugs</strong> from this chapter."
+        html: "The starter program gives two wrong discounts. To isolate one bug at a time, change just one part of an order."
+      },
+      {
+        type: "table",
+        headers: ["Amount", "Customer", "Base + bonus"],
+        rows: [["40", "guest", "0% + 0%"], ["120", "guest", "20% + 0%"], ["120", "member", "20% + 5%"]]
       },
       {
         type: "p",
-        html: "Click <strong>Step</strong> with the default input <code>120 | member</code> to watch which branch Python actually takes, then fix both bugs."
+        html: "In Practice, use the sample for 40 and <code>guest</code>, then press <strong>Step</strong>. Watch <code>discount</code>. Which line changes it? Repeat with 120 and <code>guest</code> to test the price rule."
       }
     ],
     task: {
       title: "Fix the Discount Calculator",
-      prompt: "Fix the starter script so the store's discount tiers and member bonus calculate accurately.",
+      prompt: "Repair the starter program. A customer gets one base discount and may also qualify for a bonus.",
       specs: [
-        "Read <code>amount</code> (float) and <code>tier</code> (cleaned with <code>.strip().lower()</code>).",
-        "Base discount: <code>20%</code> for <code>amount &gt;= 100</code>, <code>10%</code> for <code>amount &gt;= 50</code>, else <code>0%</code>.",
-        "Add <code>5%</code> to the discount rate if <code>tier</code> is <code>\"member\"</code> or <code>\"vip\"</code>.",
-        "Print <code>f\"${amount * (1 - discount / 100):.2f}\"</code>."
+        "Read the amount, then the customer category. Ignore case and surrounding spaces in the category.",
+        "Base discount: 20% for 100 or more, 10% from 50 up to but not including 100, otherwise 0%.",
+        "<code>member</code> and <code>vip</code> add five percentage points. A 20% discount becomes 25%.",
+        "Print the final price with a dollar sign and two decimal places."
       ],
       starterCode: "amount = float(input())\ntier = input().strip().lower()\n\nif amount >= 50:\n    discount = 10\nelif amount >= 100:\n    discount = 20\nelse:\n    discount = 0\n\nif tier == \"member\" or \"vip\":\n    discount += 5\n\nfinal = amount * (1 - discount / 100)\nprint(f\"${final:.2f}\")\n",
       examples: [
-        { input: "120\nmember", output: "$90.00" },
-        { input: "40\nguest", output: "$40.00" }
+        {input: "120\nmember", output: "$90.00"},
+        {input: "120\nguest", output: "$96.00"},
+        {input: "40\nguest", output: "$40.00"}
       ],
       usesInput: true,
       defaultSampleInputs: ["120", "member"],
       tests: [
-        { label: "$120 member -> 25% off ($90.00)", inputs: ["120", "member"], expected: "$90.00" },
-        { label: "$120 guest -> 20% off ($96.00)", inputs: ["120", "guest"], expected: "$96.00" },
-        { label: "$60 vip -> 15% off ($51.00)", inputs: ["60", "VIP"], expected: "$51.00" },
-        { label: "$40 guest -> 0% off ($40.00)", inputs: ["40", "guest"], expected: "$40.00" }
+        {label: "$120 member -> 25% off ($90.00)", inputs: ["120", "member"], expected: "$90.00"},
+        {label: "$120 guest -> 20% off ($96.00)", inputs: ["120", "guest"], expected: "$96.00"},
+        {label: "$60 vip -> 15% off ($51.00)", inputs: ["60", "VIP"], expected: "$51.00"},
+        {label: "$40 guest -> 0% off ($40.00)", inputs: ["40", "guest"], expected: "$40.00"},
+        {label: "First discount boundary", inputs: ["50", "guest"], expected: "$45.00"},
+        {label: "Upper boundary and category cleanup", inputs: ["100", "  ViP  "], expected: "$75.00"}
       ],
       astConstraints: [],
+      syntax: "points = 8\nif points >= 5:\n    points += 2\nprint(points)",
+      syntaxNote: "<code>+= 2</code> adds two to the current value. The last line prints <code>10</code>.",
       hints: [
-        "Bug 1: <code>amount &gt;= 50</code> is checked before <code>amount &gt;= 100</code>, catching 120 too early.",
-        "Bug 2: <code>tier == \"member\" or \"vip\"</code> is always True because <code>\"vip\"</code> is truthy."
+        "Which discount does a guest get on exactly 100?",
+        "Compare a guest and a member buying the same item for 40."
       ],
       solution: {
         code: "amount = float(input())\ntier = input().strip().lower()\n\nif amount >= 100:\n    discount = 20\nelif amount >= 50:\n    discount = 10\nelse:\n    discount = 0\n\nif tier in (\"member\", \"vip\"):\n    discount += 5\n\nfinal = amount * (1 - discount / 100)\nprint(f\"${final:.2f}\")",
@@ -468,30 +553,42 @@ export const CH2_LESSONS = [
     number: "2.6",
     title: "Rock, Paper, Scissors",
     isMiniProgram: true,
-    pin: "<code>import random</code> · <code>random.choice([\"rock\", \"paper\", \"scissors\"])</code>",
     body: [
       {
         type: "p",
-        html: "You do not have to build everything from scratch. Python ships with built-in <strong>modules</strong> of ready-made tools. Writing <code>import random</code> loads the <code>random</code> module so <code>random.choice([...])</code> picks one random item from a <strong>list</strong> in square brackets (explored fully in Chapter 5):"
+        html: "A round needs a computer move. The <code>random</code> module comes with Python. <code>import random</code> makes its functions available in this program."
       },
       {
         type: "code",
-        code: "import random\nmove = random.choice([\"rock\", \"paper\", \"scissors\"])\nprint(\"Computer picked:\", move)"
+        code: "import random\nmoves = [\"rock\", \"paper\", \"scissors\"]\nprint(random.choice(moves))"
       },
-      { type: "break" },
       {
         type: "p",
-        html: "Click <strong>Run</strong> above a few times to watch the move change. Now combine input cleaning, <code>if/elif/else</code>, and <code>random.choice</code> to build a full round of <strong>Rock, Paper, Scissors</strong>."
+        html: "Square brackets hold the choices in a list. <code>random.choice</code> returns one item. Run it a few times. The same move can appear twice in a row."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Sometimes a second decision only makes sense after the first. Indent an <code>if</code> inside another branch to make a <strong>nested</strong> decision."
+      },
+      {
+        type: "code",
+        code: "reply = input(\"Play? \").strip().lower()\nif reply not in (\"yes\", \"no\"):\n    print(\"Try again\")\nelse:\n    if reply == \"yes\":\n        print(\"Ready\")\n    else:\n        print(\"Later\")",
+        inputs: ["yes"]
+      },
+      {
+        type: "p",
+        html: "<code>not in</code> means none of the choices match. The inner <code>else</code> lines up with the inner <code>if</code>. Which inputs can reach it?"
       }
     ],
     task: {
       title: "Rock, Paper, Scissors",
-      prompt: "Read the player's move, pick a computer move with <code>random.choice</code>, and decide the winner.",
+      prompt: "Play one round against the computer. Run picks a random move. Check fixes the computer’s move for each test, so your run can differ from the samples.",
       specs: [
-        "Import <code>random</code> and read <code>player = input().strip().lower()</code>.",
-        "If <code>player</code> is not in <code>(\"rock\", \"paper\", \"scissors\")</code>, print <code>Invalid move</code> and stop.",
-        "Otherwise pick <code>cpu = random.choice([\"rock\", \"paper\", \"scissors\"])</code> and print <code>Computer: &lt;cpu&gt;</code>.",
-        "On line 2, print <code>Tie</code>, <code>You win</code>, or <code>You lose</code> (rock beats scissors, scissors beats paper, paper beats rock)."
+        "Read one move: <code>rock</code>, <code>paper</code> or <code>scissors</code>. Ignore letter case and surrounding spaces.",
+        "For any other input, print only <code>Invalid move</code>.",
+        "For valid moves, print `Computer: <move>` first. Check uses `random.choice` to control which of the three moves the computer plays.",
+        "Then print <code>Tie</code>, <code>You win</code> or <code>You lose</code>. Rock beats scissors, scissors beats paper, and paper beats rock."
       ],
       examples: [
         { input: "Rock", output: "Computer: scissors\nYou win" },
@@ -501,19 +598,66 @@ export const CH2_LESSONS = [
       usesInput: true,
       defaultSampleInputs: ["rock"],
       tests: [
-        { label: "rock vs scissors -> You win", inputs: ["Rock"], mockChoice: ["scissors"], expected: "Computer: scissors\nYou win" },
-        { label: "paper vs paper -> Tie", inputs: ["  paper "], mockChoice: ["paper"], expected: "Computer: paper\nTie" },
-        { label: "scissors vs rock -> You lose", inputs: ["scissors"], mockChoice: ["rock"], expected: "Computer: rock\nYou lose" },
-        { label: "paper vs rock -> You win", inputs: ["paper"], mockChoice: ["rock"], expected: "Computer: rock\nYou win" },
-        { label: "Invalid move rejected", inputs: ["laser"], mockChoice: ["rock"], expected: "Invalid move" }
+        {
+          label: "rock vs scissors -> You win",
+          inputs: ["Rock"],
+          mockChoice: ["scissors"],
+          expected: "Computer: scissors\nYou win"
+        },
+        {
+          label: "paper vs paper -> Tie",
+          inputs: ["  paper "],
+          mockChoice: ["paper"],
+          expected: "Computer: paper\nTie"
+        },
+        {
+          label: "scissors vs rock -> You lose",
+          inputs: ["scissors"],
+          mockChoice: ["rock"],
+          expected: "Computer: rock\nYou lose"
+        },
+        {
+          label: "paper vs rock -> You win",
+          inputs: ["paper"],
+          mockChoice: ["rock"],
+          expected: "Computer: rock\nYou win"
+        },
+        {label: "Invalid move rejected", inputs: ["laser"], mockChoice: ["rock"], expected: "Invalid move"},
+        {label: "rock vs rock", inputs: ["rock"], mockChoice: ["rock"], expected: "Computer: rock\nTie"},
+        {
+          label: "scissors vs scissors",
+          inputs: ["scissors"],
+          mockChoice: ["scissors"],
+          expected: "Computer: scissors\nTie"
+        },
+        {
+          label: "scissors vs paper",
+          inputs: ["scissors"],
+          mockChoice: ["paper"],
+          expected: "Computer: paper\nYou win"
+        },
+        {
+          label: "rock vs paper",
+          inputs: ["rock"],
+          mockChoice: ["paper"],
+          expected: "Computer: paper\nYou lose"
+        },
+        {
+          label: "paper vs scissors",
+          inputs: ["paper"],
+          mockChoice: ["scissors"],
+          expected: "Computer: scissors\nYou lose"
+        },
+        {label: "Blank move", inputs: ["   "], mockChoice: ["paper"], expected: "Invalid move"}
       ],
       astConstraints: [
         { kind: "require_call", name: "choice", message: "Use random.choice(...) to pick the computer's move." }
       ],
+      syntax: "import random\ncolor = random.choice([\"red\", \"blue\"])\nprint(color)",
+      syntaxNote: "<code>choice</code> picks one value from the list each time it runs.",
       hints: [
-        "Validate <code>player</code> first with <code>if player not in (\"rock\", \"paper\", \"scissors\"):</code>.",
-        "Group the three winning pairs in one condition: <code>(player == \"rock\" and cpu == \"scissors\") or (player == \"scissors\" and cpu == \"paper\") or (player == \"paper\" and cpu == \"rock\")</code>.",
-        "<pre>import random\nplayer = input().strip().lower()\nif player not in (\"rock\", \"paper\", \"scissors\"):\n    print(\"Invalid move\")\nelse:\n    cpu = random.choice([\"rock\", \"paper\", \"scissors\"])\n    print(f\"Computer: {cpu}\")</pre>"
+        "Of the nine possible pairs, how many are ties?",
+        "Reverse the two moves in a winning round. What changes?"
       ],
       solution: {
         code: "import random\n\nplayer = input().strip().lower()\nif player not in (\"rock\", \"paper\", \"scissors\"):\n    print(\"Invalid move\")\nelse:\n    cpu = random.choice([\"rock\", \"paper\", \"scissors\"])\n    print(f\"Computer: {cpu}\")\n    if player == cpu:\n        print(\"Tie\")\n    elif (\n        (player == \"rock\" and cpu == \"scissors\")\n        or (player == \"scissors\" and cpu == \"paper\")\n        or (player == \"paper\" and cpu == \"rock\")\n    ):\n        print(\"You win\")\n    else:\n        print(\"You lose\")",
@@ -535,11 +679,10 @@ export const CH2_LESSONS = [
     body: [],
     task: {
       title: "Leap Year",
-      prompt: "Read a year and say whether it is a leap year in the Gregorian calendar.",
+      prompt: "Does the given year have 366 days?",
       specs: [
-        "Read one whole number with <code>input()</code>.",
-        "A year is a leap year if it is divisible by 4, except years divisible by 100, which are leap years only if they are also divisible by 400.",
-        "Print exactly <code>Leap year</code> or <code>Not a leap year</code>."
+        "Input: a positive integer year. Years divisible by 4 are leap years, except century years, which must be divisible by 400.",
+        "Print <code>Leap year</code> or <code>Not a leap year</code>."
       ],
       starterCode: "",
       usesInput: true,
@@ -587,24 +730,23 @@ export const CH2_LESSONS = [
         }
       ],
       astConstraints: [],
-      hints: [
-        "Divisible by 4 means <code>year % 4 == 0</code>.",
-        "Write the rule as one condition: divisible by 4 <code>and</code> (not divisible by 100 <code>or</code> divisible by 400). The parentheses matter."
-      ],
+      syntax: "print(18 % 6 == 0)\nprint(18 % 4 == 0)",
+      syntaxNote: "A zero remainder means exact divisibility. These lines print <code>True</code> and <code>False</code>.",
+      hints: ["Only one of 1900, 2000 and 2100 is a leap year. Which one?"],
       solution: {
         code: "year = int(input())\nif year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):\n    print(\"Leap year\")\nelse:\n    print(\"Not a leap year\")",
         explain: [
-          "Without the parentheses, <code>and</code> would be evaluated before <code>or</code>, which changes the rule."
+          "A multiple of 400 is always a multiple of 4. Here the parentheses make the century exception easier to read. Removing them happens to give the same verdict for these years."
         ]
       }
     },
     variant: {
       title: "Triangle Classifier",
-      prompt: "Read three side lengths and classify the triangle they make.",
+      prompt: "Classify a triangle by its side lengths, or report that no triangle exists.",
       specs: [
-        "Read three numbers, one per <code>input()</code> call, as <code>float</code>s.",
-        "If any side is 0 or negative, or the two shorter sides together are not longer than the longest side, print <code>Not a triangle</code>.",
-        "Otherwise print <code>Equilateral</code> (all three equal), <code>Isosceles</code> (exactly two equal) or <code>Scalene</code> (all different)."
+        "Three input lines, one length per line. Decimals are allowed.",
+        "Print <code>Not a triangle</code> if any length is nonpositive or the two shorter lengths sum to at most the longest.",
+        "Otherwise print <code>Equilateral</code> (three equal), <code>Isosceles</code> (exactly two equal) or <code>Scalene</code> (all different)."
       ],
       starterCode: "",
       usesInput: true,
@@ -624,76 +766,19 @@ export const CH2_LESSONS = [
         }
       ],
       tests: [
-        {
-          label: "3, 3, 3",
-          inputs: [
-            "3",
-            "3",
-            "3"
-          ],
-          expected: "Equilateral"
-        },
-        {
-          label: "3, 3, 5",
-          inputs: [
-            "3",
-            "3",
-            "5"
-          ],
-          expected: "Isosceles"
-        },
-        {
-          label: "5, 3, 3 (equal sides last)",
-          inputs: [
-            "5",
-            "3",
-            "3"
-          ],
-          expected: "Isosceles"
-        },
-        {
-          label: "3, 4, 5",
-          inputs: [
-            "3",
-            "4",
-            "5"
-          ],
-          expected: "Scalene"
-        },
-        {
-          label: "1, 2, 3 (flat)",
-          inputs: [
-            "1",
-            "2",
-            "3"
-          ],
-          expected: "Not a triangle"
-        },
-        {
-          label: "0, 1, 1",
-          inputs: [
-            "0",
-            "1",
-            "1"
-          ],
-          expected: "Not a triangle"
-        },
-        {
-          label: "10, 2, 3",
-          inputs: [
-            "10",
-            "2",
-            "3"
-          ],
-          expected: "Not a triangle"
-        }
+        {label: "3, 3, 3", inputs: ["3", "3", "3"], expected: "Equilateral"},
+        {label: "3, 3, 5", inputs: ["3", "3", "5"], expected: "Isosceles"},
+        {label: "5, 3, 3 (equal sides last)", inputs: ["5", "3", "3"], expected: "Isosceles"},
+        {label: "3, 4, 5", inputs: ["3", "4", "5"], expected: "Scalene"},
+        {label: "1, 2, 3 (flat)", inputs: ["1", "2", "3"], expected: "Not a triangle"},
+        {label: "0, 1, 1", inputs: ["0", "1", "1"], expected: "Not a triangle"},
+        {label: "10, 2, 3", inputs: ["10", "2", "3"], expected: "Not a triangle"},
+        {label: "Equal outer sides", inputs: ["4", "5", "4"], expected: "Isosceles"}
       ],
       astConstraints: [],
-      hints: [
-        "Handle the invalid case first, so the later branches only run for real triangles.",
-        "You do not need to know which side is longest: a triangle is valid only if <code>a + b &gt; c</code>, <code>a + c &gt; b</code> and <code>b + c &gt; a</code> are all true.",
-        "For the type, test the most specific case first: all three equal, then any two equal."
-      ],
+      syntax: "x = 2\ny = 3\nz = 2\nprint(x == y == z)\nprint(x == y or x == z)",
+      syntaxNote: "The first comparison requires three equal values. The second asks whether x matches either neighbor.",
+      hints: ["What should <code>1, 1, 2</code> produce despite the two equal lengths?"],
       solution: {
         code: "a = float(input())\nb = float(input())\nc = float(input())\nif a <= 0 or b <= 0 or c <= 0 or a + b <= c or a + c <= b or b + c <= a:\n    print(\"Not a triangle\")\nelif a == b == c:\n    print(\"Equilateral\")\nelif a == b or b == c or a == c:\n    print(\"Isosceles\")\nelse:\n    print(\"Scalene\")",
         explain: [

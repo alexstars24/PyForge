@@ -7,18 +7,13 @@ export const ZH_CH8 = {
     task: {
       title: "压缩连续重复字符",
       prompt:
-        "编写函数 <code>compress(text)</code>，将连续重复出现的相同字符压缩成“该字符 + 连续出现次数”的形式。",
+        "把相邻且相同的字符合并，记录每一组的长度。",
       specs: [
-        "定义 <code>compress(text)</code>，接收一个字符串并返回压缩后的字符串。",
-        "每一段连续相同的字符压缩为 <code>&lt;char&gt;&lt;count&gt;</code>（例如 <code>\"aaabbc\"</code> 变为 <code>\"a3b2c1\"</code>）。",
-        "空字符串返回 <code>\"\"</code>；单个字符（如 <code>\"x\"</code>）返回 <code>\"x1\"</code>。",
-        "区分大小写：<code>\"AAa\"</code> 变为 <code>\"A2a1\"</code>。"
+        "<code>compress(text)</code> 按原顺序返回每组的字符和连续出现次数。只出现一次也要写 1。相同字符隔开后再次出现时算新的一组。",
+        "区分大小写。空字符串返回 <code>\"\"</code>。"
       ],
-      hints: [
-        "先处理 <code>text == \"\"</code>，这样之后就能安全地初始化 <code>current = text[0]</code> 和 <code>count = 1</code>。",
-        "遍历 <code>text[1:]</code>：若 <code>ch == current</code>，将 <code>count</code> 加 1；否则把 <code>f\"{current}{count}\"</code> 追加到片段列表，并重置 <code>current</code> 和 <code>count</code>。",
-        "循环结束后别忘了把最后一段字符也追加进列表，最后用 <code>\"\".join(parts)</code> 拼成结果。"
-      ],
+      syntaxNote: "同一个 f 字符串里可以放文字和整数。这里输出 <code>Box A: 3</code>。",
+      hints: ["<code>aabaa</code> 中的两组 <code>a</code> 是被什么分开的？"],
       explain: [
         "从左到右扫描时，始终记录当前连续段的字符以及它已连续出现的次数。",
         "每当字符发生变化，就把刚结束的那一段输出并开启新的一段；循环结束后补上最后一段。"
@@ -40,18 +35,13 @@ export const ZH_CH8 = {
     task: {
       title: "校验嵌套括号是否匹配",
       prompt:
-        "编写函数 <code>is_balanced(text)</code>，检查 <code>text</code> 中所有的 <code>()</code>、<code>[]</code> 和 <code>{}</code> 是否都正确配对且合法嵌套。",
+        "所有括号是否配对且嵌套正确？",
       specs: [
-        "定义 <code>is_balanced(text)</code>：括号全部正确配对时返回 <code>True</code>，否则返回 <code>False</code>。",
-        "忽略所有不属于 <code>()[]{}</code> 的字符（字母、数字、运算符、空格）。",
-        "每个右括号必须与最近一个尚未闭合的左括号相匹配。",
-        "空字符串或不含任何括号的字符串返回 <code>True</code>。"
+        "<code>is_balanced(text)</code> 返回 <code>True</code> 或 <code>False</code>。只考虑 <code>()</code>、<code>[]</code> 和 <code>{}</code>。每个右括号都要匹配最近一个尚未闭合的左括号。",
+        "所有左括号最后都要闭合。没有括号的文字也算配对正确。"
       ],
-      hints: [
-        "用栈（借助 Python 列表的 <code>.append()</code> 和 <code>.pop()</code>）：遇到左括号就压入栈。",
-        "用字典记录配对关系：<code>pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}</code>。",
-        "遇到右括号时，如果栈为空或 <code>stack.pop() != pairs[ch]</code> 就立刻返回 <code>False</code>；遍历结束后返回 <code>len(stack) == 0</code>。"
-      ],
+      syntaxNote: "<code>[-1]</code> 读取最后一项，<code>pop()</code> 返回这一项并将它移除。",
+      hints: ["<code>([)]</code> 的左右括号数量相等，为什么仍然不合法？"],
       explain: [
         "把列表当作栈来用，可以按“后进先出”的顺序保存所有尚未闭合的左括号。",
         "只要出现括号不匹配、提前多出右括号，或遍历结束时还有未闭合的左括号，就返回 False。"
@@ -73,17 +63,13 @@ export const ZH_CH8 = {
     task: {
       title: "按字母异位词分组单词",
       prompt:
-        "编写函数 <code>group_anagrams(words)</code>，将由完全相同字母（顺序不限）组成的字符串归入同一个子列表。",
+        "把字母种类和每种字母的数量都相同的单词分到一起，字母顺序不限。<code>abb</code> 和 <code>ab</code> 属于不同组。",
       specs: [
-        "定义 <code>group_anagrams(words)</code>，接收小写字符串列表，返回由分组子列表构成的列表。",
-        "保持各个分组首次出现的顺序，同时保持每个分组内部单词的相对顺序。",
-        "输入为空列表时返回 <code>[]</code>。"
+        "<code>group_anagrams(words)</code> 接收小写单词列表，返回由多个列表组成的列表，保留重复单词。",
+        "按每组第一个单词的出现顺序排列各组。组内单词保持原顺序。空输入返回 <code>[]</code>。"
       ],
-      hints: [
-        "两个单词互为字母异位词，当且仅当它们按字母排序后的结果完全一致：<code>\"\".join(sorted(word))</code>。",
-        "用这个排序后的签名作为字典键，对应的值是属于同一组的单词列表。",
-        "Python 字典会保留插入顺序，所以 <code>list(groups.values())</code> 会按各组首次出现的顺序返回结果。"
-      ],
+      syntaxNote: "<code>sorted</code> 返回列表并保留重复项，<code>join</code> 返回字符串。",
+      hints: ["<code>eat</code> 和 <code>tea</code> 有什么共同点，而 <code>teat</code> 不满足？"],
       explain: [
         "把单词里的字符排序后，所有互为异位词的单词都会映射到同一个标准键。",
         "用字典分组能同时保留各组首次出现的顺序以及每组内部的单词顺序。"
@@ -104,17 +90,13 @@ export const ZH_CH8 = {
     task: {
       title: "安全解析含脏数据的成绩行",
       prompt:
-        "编写函数 <code>summarize_scores(lines)</code>，解析一组 <code>\"name,score\"</code> 格式的字符串，跳过格式异常的行，并返回每位学生四舍五入保留 2 位小数的平均分。",
+        "成绩记录中有些行已损坏。求每个学生的平均分。",
       specs: [
-        "定义 <code>summarize_scores(lines)</code>，接收字符串列表，返回字典：键为去掉首尾空白的学生姓名，值为平均分（<code>round(avg, 2)</code>）。",
-        "跳过空行、不含唯一一个逗号的行、姓名为空的行，以及分数无法用 <code>float()</code> 转换的行。",
-        "如果没有任何有效行，返回 <code>{}</code>。"
+        "<code>summarize_scores(lines)</code> 接收格式为 <code>姓名,分数</code> 的字符串列表。有效行恰有一个逗号，姓名非空，分数是数字。忽略字段两端的空白和无效行。",
+        "返回字典，键为姓名，值为舍入到小数点后两位的平均分。没有有效记录时返回 <code>{}</code>。"
       ],
-      hints: [
-        "按逗号 <code>\",\"</code> 切分每一行；若 <code>len(parts) != 2</code>，用 <code>continue</code> 跳过。",
-        "分别对两部分调用 <code>.strip()</code>，若 <code>name == \"\"</code> 就跳过；分数转换放进 <code>try: score = float(raw_score)</code> / <code>except ValueError: continue</code>。",
-        "用“姓名 → 分数列表”的字典收集成绩（<code>scores[name].append(score)</code>），再为每位学生计算 <code>round(sum(vals) / len(vals), 2)</code>。"
-      ],
+      syntaxNote: "<code>split</code> 拆出各个字段，<code>strip</code> 去掉一个字段两端的空白。",
+      hints: ["一名学生有两条有效成绩和一条无效记录，平均分的分母是多少？"],
       explain: [
         "先校验行结构（恰好由一个逗号分成两部分，且姓名非空），再用 try/except ValueError 保护浮点数转换。",
         "把每位学生的有效成绩按姓名归类后，再统一计算保留两位小数的平均值。"
@@ -135,20 +117,15 @@ export const ZH_CH8 = {
     task: {
       title: "用类管理商品库存",
       prompt:
-        "设计一个 <code>Inventory</code> 类，用来记录商品数量、防止出库数量超出当前库存、筛选低库存商品，并格式化输出库存摘要。",
+        "管理商店库存，拒绝无效订单，并列出库存偏低的商品。",
       specs: [
-        "定义 <code>class Inventory</code>，其 <code>__init__(self)</code> 初始化为空的库存记录。",
-        "<code>add(self, item, qty)</code>：当 <code>qty &gt; 0</code> 时为 <code>item</code> 增加 <code>qty</code> 件库存（忽略非正数）。",
-        "<code>remove(self, item, qty)</code>：仅当 <code>qty &gt; 0</code> 且 <code>item</code> 当前库存不少于 <code>qty</code> 时，扣减 <code>qty</code> 并返回 <code>True</code>；否则保持库存不变并返回 <code>False</code>。",
-        "<code>stock(self, item)</code> 返回 <code>item</code> 的当前库存数量（从未入库则返回 <code>0</code>）。",
-        "<code>low_stock(self, threshold)</code> 返回按名称升序排列的列表，包含所有当前库存严格大于 <code>0</code> 且小于等于 <code>threshold</code> 的商品名。",
-        "<code>__str__(self)</code> 返回 <code>\"Inventory(N items, M total)\"</code>，其中 <code>N</code> 是库存大于 0 的商品种类数，<code>M</code> 是所有商品的总件数。"
+        "<code>Inventory()</code> 初始为空。<code>stock(item)</code> 返回当前数量，未知商品的数量为零。",
+        "<code>add(item, qty)</code> 只接受正数。<code>remove(item, qty)</code> 在数量为正且库存足够时扣减库存并返回 <code>True</code>，否则库存不变并返回 <code>False</code>。",
+        "<code>low_stock(threshold)</code> 按字母顺序返回库存大于零且不超过阈值的商品名列表。",
+        "<code>str(inventory)</code> 返回 <code>Inventory(N items, M total)</code>。N 是有库存的商品种类数，M 是总件数。"
       ],
-      hints: [
-        "在 <code>__init__</code> 中用 <code>self._counts = {}</code> 保存各商品数量，并用 <code>self._counts.get(item, 0)</code> 安全查询库存。",
-        "在 <code>remove</code> 中，扣减前先判断 <code>if qty &lt;= 0 or self.stock(item) &lt; qty: return False</code>。",
-        "在 <code>low_stock</code> 和 <code>__str__</code> 中，跳过库存已经降为 <code>0</code> 的商品。"
-      ],
+      syntaxNote: "调用时先创建一盏灯，再读取它的标签。Python 会自动传入 <code>self</code>。",
+      hints: ["库存降到零的商品，还要出现在两种报告中吗？"],
       explain: [
         "把库存字典封装在 <code>Inventory</code> 类内部，可以确保任何商品的库存都不会变成负数。",
         "过滤 <code>count &gt; 0</code> 可以把已经出清的商品排除在 <code>low_stock()</code> 和 <code>__str__()</code> 的有效商品种类计数之外。"

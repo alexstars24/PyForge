@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-11 (Codex): Reworked bilingual Stage 1 problems, explanations and grading; added task-specific syntax examples and limited optional hints to keep solutions independent.
+- 2026-12-11 (Codex): Separated local assistant notes from the public site files.
+- 2026-12-11 (Codex): Retired the local launcher in favor of GitHub Pages.
+- 2026-12-11 (Codex): Made Stage 1 self-contained, retained optional Stage 2, removed Stage 3, revised Chapter 1 and added live input, lesson resume and test replay.
 - 2026-12-06 (Antigravity): Added collapse controls for both Hints (`Hide hint(s)` / `收起提示`) and Solution (`Hide solution` / `收起参考解法` plus a top-right `Hide` / `收起` header button on the solution box); verified live in headless Chrome across EN/ZH and light/dark themes.
 - 2026-12-06 (Antigravity): Removed answer-spoiling `Expected output` cards across Stages 1–3 (`1.1`–`1.7`, Stage 2 fixed-data/file/physics tasks, all 12 Track 1 Science lessons, all 6 Track 2 `pandas` lessons, and `s3-4.4`): replaced fixed-input/discovery spoilers with empty `examples`, `kind: "format"` (`Output format` / `输出格式`), or `kind: "contract"` (`Call` / `Return format`), relabeled general I/O cards to `Sample input` / `Sample output`, stripped answer numbers from test labels, added a fixed-input anti-spoiler check in `tools/verify.py`, updated `tools/export_book.py`, and verified live in headless Chrome.
 - 2026-12-05 (Antigravity): Moved the language control to the far top-right corner (after the theme button) as a `Language` / `语言` dropdown menu offering `English` and `简体中文`, removing literal `中文` from the default English topbar; verified live in headless Chrome across light and dark themes.

@@ -6,6 +6,7 @@ let pyodide = null;
 
 const HARNESS_CODE = `
 import ast
+import builtins
 import copy
 import importlib
 import io
@@ -55,8 +56,10 @@ def _diagnose_error(exc_type, msg, code_line=""):
             return "You tried to use an unhashable object (like a list or dict) as a dictionary key or set element. Only hashable objects (such as str, int, or a tuple of immutables) can be hashed."
         return f"An operation received a value of the wrong type ({m}). Check the types of each value involved."
     if t == "ValueError":
-        if "invalid literal for int()" in m or "could not convert string to float" in m:
-            return "int() or float() received text that is not a valid number. Check your input or guard conversion with try/except ValueError."
+        if "invalid literal for int()" in m:
+            return 'int() needs one whole number. For example, "12" works, but "12.5" and "12 15" do not. Use float() for decimals or split() to separate multiple values.'
+        if "could not convert string to float" in m:
+            return 'float() needs a number such as "12.5". Check for an empty line, a comma, or units such as "km" in the text.'
         return f"A function received the right type but an invalid value ({m})."
     if t == "ZeroDivisionError":
         return "Division or modulo by zero is undefined. Guard the denominator (such as b != 0) or catch ZeroDivisionError."
@@ -71,7 +74,7 @@ def _diagnose_error(exc_type, msg, code_line=""):
     if t == "UnboundLocalError":
         return "You read a local variable inside a function before assigning to it. Remember assigning anywhere in a function makes that name local."
     if t == "EOFError":
-        return "Your program called input() more times than inputs were provided. Check how many input() calls your code makes, or add values in the input(): box below (separate multiple inputs with |)."
+        return "Your program asked for another line after reading all the test inputs. Check the number of input() calls and the condition that ends your loop. Check uses its own inputs, not your preset."
     if t == "RecursionError":
         return "A function called itself too many times without reaching a base case."
     if t == "AssertionError":
@@ -176,9 +179,13 @@ class _NeedInput(BaseException):
     def __init__(self, prompt=""):
         self.prompt = prompt
 
-def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec=None, mock_choice=None, mock_randint=None, interactive=False, seed=None):
+class _StepLimit(BaseException):
+    pass
+
+def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec=None, mock_choice=None, mock_randint=None, interactive=False, seed=None, tracer=None):
     inputs_list = list(inputs or [])
     input_idx = [0]
+    echoes = []
 
     def fake_input(prompt=""):
         if input_idx[0] >= len(inputs_list):
@@ -188,7 +195,9 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
         val = str(inputs_list[input_idx[0]])
         input_idx[0] += 1
         if interactive:
-            stdout_buf.write(f"{prompt}{val}\\n")
+            echo = f"{prompt}{val}\\n"
+            echoes.append((stdout_buf.tell(), echo))
+            stdout_buf.write(echo)
         return val
 
     old_cwd = os.getcwd()
@@ -197,6 +206,7 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
     stdout_buf = io.StringIO()
     stderr_buf = io.StringIO()
     old_out, old_err = sys.stdout, sys.stderr
+    old_input = builtins.input
     orig_choice = random.choice
     orig_randint = random.randint
     orig_random_state = random.getstate() if seed is not None else None
@@ -208,6 +218,7 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
     after_result = None
     awaiting_input = False
     input_prompt = ""
+    input_line = None
     try:
         if seed is not None:
             random.seed(seed)
@@ -218,6 +229,8 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
                 if choice_idx[0] < len(choice_queue):
                     val = choice_queue[choice_idx[0]]
                     choice_idx[0] += 1
+                    if val not in seq:
+                        raise ValueError("The required test move is missing from the choices.")
                     return val
                 return orig_choice(seq)
             random.choice = _fake_choice
@@ -228,6 +241,8 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
                 if ri_idx[0] < len(ri_queue):
                     val = ri_queue[ri_idx[0]]
                     ri_idx[0] += 1
+                    if not a <= val <= b:
+                        raise ValueError("The test number is outside the supplied randint bounds.")
                     return val
                 return orig_randint(a, b)
             random.randint = _fake_randint
@@ -244,13 +259,25 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
         importlib.invalidate_caches()
 
         sys.stdout, sys.stderr = stdout_buf, stderr_buf
+        builtins.input = fake_input  # Also cover input() inside an imported module.
         compiled = compile(code, "<main.py>", "exec")
-        exec(compiled, ns, ns)
-        if after_exec is not None:
-            after_result = after_exec(ns, tmpdir)
+        if tracer is not None:
+            previous_trace = sys.gettrace()
+            sys.settrace(tracer)
+        try:
+            exec(compiled, ns, ns)
+            if after_exec is not None:
+                after_result = after_exec(ns, tmpdir)
+        except _StepLimit:
+            pass
+        finally:
+            if tracer is not None:
+                sys.settrace(previous_trace)
     except _NeedInput as ni:
         awaiting_input = True
         input_prompt = ni.prompt
+        input_line = next((f.lineno for f in reversed(traceback.extract_tb(ni.__traceback__))
+                           if f.filename == "<main.py>"), None)
     except Exception as exc:
         error = _extract_error_info(exc, code)
     finally:
@@ -258,6 +285,7 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
             random.setstate(orig_random_state)
         random.choice = orig_choice
         random.randint = orig_randint
+        builtins.input = old_input
         sys.stdout, sys.stderr = old_out, old_err
         sys.path[:] = old_sys_path
         for mod_name in list(sys.modules.keys()):
@@ -272,7 +300,13 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
         os.chdir(old_cwd)
         shutil.rmtree(tmpdir, ignore_errors=True)
 
-    images = _capture_matplotlib()
+    if tracer is None:
+        images = _capture_matplotlib()
+    else:
+        # Never leak figures from a trace into the next Run or Check.
+        images = []
+        if "matplotlib.pyplot" in sys.modules:
+            sys.modules["matplotlib.pyplot"].close("all")
     stderr_text = "".join(
         line for line in stderr_buf.getvalue().splitlines(keepends=True)
         if not line.startswith("Matplotlib is building the font cache")
@@ -287,6 +321,8 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
         "after": after_result,
         "awaitingInput": awaiting_input,
         "inputPrompt": input_prompt,
+        "inputLine": input_line,
+        "echoes": echoes,
     }
 
 def pyforge_run(code, inputs_json="[]", files_json="null", interactive=False, seed=None):
@@ -301,6 +337,8 @@ def pyforge_run(code, inputs_json="[]", files_json="null", interactive=False, se
         "images": res["images"],
         "awaitingInput": res["awaitingInput"],
         "inputPrompt": res["inputPrompt"],
+        "inputLine": res["inputLine"],
+        "echoes": res["echoes"],
     })
 
 def _safe_repr(val):
@@ -326,7 +364,12 @@ def _snapshot_vars(frame_locals):
         out.append({"name": k, "type": tname, "value": _safe_repr(v)})
     return out
 
-def pyforge_trace(code, inputs_json="[]", files_json="null", max_steps=250):
+def _call_arguments(test):
+    # JSON represents lists directly. A few lessons need Python tuple literals.
+    args = ast.literal_eval(test["argsPy"]) if "argsPy" in test else test.get("args", [])
+    return args, test.get("kwargs", {})
+
+def pyforge_trace(code, inputs_json="[]", files_json="null", max_steps=250, replay_json="null"):
     inputs = json.loads(inputs_json)
     files = json.loads(files_json) if files_json else None
     try:
@@ -345,33 +388,28 @@ def pyforge_trace(code, inputs_json="[]", files_json="null", max_steps=250):
         for node in tree.body
     )
 
-    inputs_list = list(inputs or [])
-    input_idx = [0]
-    def fake_input(prompt=""):
-        if input_idx[0] >= len(inputs_list):
-            raise EOFError("No more input values available.")
-        val = str(inputs_list[input_idx[0]])
-        input_idx[0] += 1
-        return val
+    replay = json.loads(replay_json) or {}
+    fn_name = replay.get("call")
 
-    old_cwd = os.getcwd()
-    tmpdir = tempfile.mkdtemp(prefix="pf_tr_")
-    stdout_buf = io.StringIO()
-    old_out = sys.stdout
-    ns = {"__name__": "__main__", "input": fake_input}
+    def run_case(ns, tmpdir):
+        fn = ns.get(fn_name)
+        if not callable(fn):
+            raise NameError(f"Function {fn_name!r} was not defined.")
+        args, kwargs = _call_arguments(replay)
+        fn(*args, **kwargs)
+
     steps = []
-    truncated = [False]
-    error = None
-
-    class _StepLimit(Exception):
-        pass
+    truncated = False
 
     def tracer(frame, event, arg):
+        nonlocal truncated
         if frame.f_code.co_filename != "<main.py>":
             return None
+        if fn_name and event == "return" and frame.f_code.co_name == "<module>":
+            return tracer  # The test call follows module initialization.
         if event in ("line", "return"):
             if len(steps) >= max_steps:
-                truncated[0] = True
+                truncated = True
                 raise _StepLimit()
             func_name = frame.f_code.co_name
             steps.append({
@@ -379,40 +417,29 @@ def pyforge_trace(code, inputs_json="[]", files_json="null", max_steps=250):
                 "event": event,
                 "scope": "main" if func_name == "<module>" else func_name + "()",
                 "vars": _snapshot_vars(frame.f_locals),
-                "stdout": stdout_buf.getvalue(),
+                "stdout": sys.stdout.getvalue() if hasattr(sys.stdout, "getvalue") else "",
                 "returnVal": _safe_repr(arg) if event == "return" and func_name != "<module>" else None,
             })
         return tracer
 
-    try:
-        os.chdir(tmpdir)
-        if files:
-            for fname, content in files.items():
-                parent = os.path.dirname(fname)
-                if parent:
-                    os.makedirs(parent, exist_ok=True)
-                with open(fname, "w", encoding="utf-8") as fh:
-                    fh.write(content)
-        sys.stdout = stdout_buf
-        compiled = compile(code, "<main.py>", "exec")
-        sys.settrace(tracer)
-        exec(compiled, ns, ns)
-    except _StepLimit:
-        pass
-    except Exception as exc:
-        error = _extract_error_info(exc, code)
-    finally:
-        sys.settrace(None)
-        sys.stdout = old_out
-        os.chdir(old_cwd)
-        shutil.rmtree(tmpdir, ignore_errors=True)
-
+    # Run and Step must see identical module paths, files and deterministic test inputs.
+    result = _exec_in_sandbox(
+        code, inputs=inputs, files=files, tracer=tracer,
+        interactive=bool(replay.get("interactive")), seed=replay.get("seed"),
+        mock_choice=replay.get("mockChoice"), mock_randint=replay.get("mockRandint"),
+        inject_vars=replay.get("injectVars"), after_exec=run_case if fn_name else None,
+    )
     return json.dumps({
-        "ok": error is None,
+        "ok": result["ok"],
+        "awaitingInput": result["awaitingInput"],
+        "inputPrompt": result["inputPrompt"],
+        "inputLine": result["inputLine"],
+        "stdout": result["stdout"],
+        "echoes": result["echoes"],
         "steps": steps,
-        "truncated": truncated[0],
-        "onlyDefs": only_defs,
-        "error": error,
+        "truncated": truncated,
+        "onlyDefs": only_defs and not fn_name,
+        "error": result["error"],
     })
 
 def _check_style(code):
@@ -554,9 +581,7 @@ def pyforge_check(code, spec_json):
         # Mode B: Function Call Test
         if "call" in t:
             fn_name = t["call"]
-            args_src = t.get("argsPy", None)
-            args = eval(args_src, {"__builtins__": __builtins__}, {}) if args_src is not None else t.get("args", [])
-            kwargs = t.get("kwargs", {})
+            args, kwargs = _call_arguments(t)
             if input_display is None:
                 parts = [repr(a) for a in args] + [f"{k}={v!r}" for k, v in kwargs.items()]
                 input_display = f"{fn_name}({', '.join(parts)})"
@@ -713,7 +738,13 @@ def pyforge_check(code, spec_json):
                 passed = False
                 fail_reason = res["error"]["diagnosis"]
             else:
-                if expected_display is not None and actual_display != expected_display:
+                matches = actual_display == expected_display
+                if t.get("numericOutput") and not matches:
+                    try:
+                        matches = float(actual_display) == float(expected_display)
+                    except ValueError:
+                        pass
+                if expected_display is not None and not matches:
                     passed = False
                     if not actual_display:
                         fail_reason = "Your code printed nothing. Make sure you call \`print(...)\`."
@@ -772,6 +803,7 @@ def pyforge_check(code, spec_json):
             "passed": passed,
             "inputs": inputs,
             "inputDisplay": input_display,
+            "canStep": "call" in t or (bool(inputs) and "testCode" not in t),
             "actual": actual_display,
             "expected": expected_display,
             "error": res["error"],
@@ -825,7 +857,7 @@ async function ensurePackages(id, source) {
 }
 
 self.onmessage = async (event) => {
-  const { id, type, code, inputs, files, spec, interactive, seed } = event.data;
+  const { id, type, code, inputs, files, spec, interactive, seed, replay } = event.data;
   if (!pyodide) {
     self.postMessage({ id, type: "error", message: "Python runtime is still loading." });
     return;
@@ -854,7 +886,8 @@ self.onmessage = async (event) => {
       pyodide.globals.set("_pf_code", code);
       pyodide.globals.set("_pf_inputs", JSON.stringify(inputs || []));
       pyodide.globals.set("_pf_files", JSON.stringify(files || null));
-      const out = pyodide.runPython("pyforge_trace(_pf_code, _pf_inputs, _pf_files)");
+      pyodide.globals.set("_pf_replay", JSON.stringify(replay || null));
+      const out = pyodide.runPython("pyforge_trace(_pf_code, _pf_inputs, _pf_files, replay_json=_pf_replay)");
       self.postMessage({ id, type: "trace-result", result: JSON.parse(out) });
     } else if (type === "check") {
       pyodide.globals.set("_pf_code", code);

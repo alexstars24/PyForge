@@ -165,6 +165,13 @@ button:active:not(:disabled) {
   gap: 10px;
 }
 
+.save-warning {
+  padding: 7px 16px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 13px;
+}
+
 .brand {
   display: inline-flex;
   align-items: baseline;
@@ -407,6 +414,43 @@ button:active:not(:disabled) {
   font-size: 15px;
   font-weight: 600;
 }
+
+.lesson-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.lesson-filters button, .bookmark-btn {
+  border: 0;
+  border-bottom: 1px solid transparent;
+  padding: 3px 0;
+  background: transparent;
+  font: 12px var(--font-sans);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.lesson-filters button[aria-pressed="true"], .bookmark-btn[aria-pressed="true"],
+.lesson-filters button:hover, .bookmark-btn:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.bookmark-btn {
+  margin-left: 8px;
+  border-bottom-color: var(--border-strong);
+}
+
+.filter-empty {
+  margin: 6px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.nav-result { line-height: 1.45; overflow-wrap: anywhere; }
 
 .sidebar-nav {
   flex: 1;
@@ -804,7 +848,37 @@ button:active:not(:disabled) {
   color: var(--accent);
 }
 
-/* Practice-Only 1-Line Key Syntax Reminder */
+/* Stage 1: a short, independent example beside the exercise. */
+.syntax-example {
+  margin: 16px 0;
+  border-left: 2px solid var(--accent-border);
+  background: var(--surface);
+  padding: 10px 14px;
+  color: var(--text-secondary);
+  font: 13px/1.55 var(--font-sans);
+}
+.syntax-example summary { cursor: pointer; color: var(--text); font-weight: 600; }
+.syntax-example pre {
+  margin: 8px 0;
+  overflow-x: auto;
+  font: 13px/1.55 var(--font-mono);
+  color: var(--text);
+}
+.syntax-example code { font-family: var(--font-mono); color: var(--text); }
+.use-example {
+  color: var(--accent);
+  background: none;
+  border: 0;
+  margin-left: 5px;
+  padding: 0 3px;
+  font: inherit;
+  cursor: pointer;
+}
+.use-example:hover { text-decoration: underline; }
+.use-example:disabled { opacity: 0.5; cursor: default; }
+.io-card > div { min-width: 0; overflow-wrap: anywhere; }
+
+/* Compact reminders in the optional intermediate lessons. */
 .lesson-pin {
   margin: 4px 0 18px;
   padding: 8px 13px;
@@ -1033,16 +1107,12 @@ button:active:not(:disabled) {
   flex-shrink: 0;
 }
 
-.roadmap-branch-note {
-  margin: 26px 0 8px;
-  padding: 12px 15px;
-  border-left: 2px solid var(--accent-border);
-  background: var(--surface);
-  font-family: var(--font-serif);
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--text-secondary);
+.optional-stage > summary {
+  cursor: pointer;
+  user-select: none;
 }
+
+.optional-stage > summary:hover { color: var(--accent); }
 
 .lesson-title {
   margin: 0 0 22px;
@@ -1781,6 +1851,15 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
   font-size: 12.5px;
 }
 
+.step-case {
+  margin: 0 0 10px;
+  max-height: 4.5em;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.5 var(--font-mono);
+}
+
 .step-bar-info {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1997,6 +2076,9 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
   gap: 6px;
 }
 
+.sample-input-wrap.suspended { display: none; }
+#input-position { color: var(--accent); }
+
 .sample-label {
   font-family: var(--font-mono);
   font-size: 11.5px;
@@ -2005,7 +2087,10 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
 }
 
 .sample-input {
-  width: 190px;
+  resize: none;
+  line-height: 16px;
+  margin: 3px 0;
+  width: clamp(120px, 13vw, 190px);
   padding: 3px 8px;
   border: 1px solid var(--border-strong);
   border-radius: 4px;
@@ -2266,11 +2351,6 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
   box-shadow: var(--shadow-sm);
 }
 
-.chapter-card.planned {
-  opacity: 0.72;
-  background: var(--bg-subtle);
-}
-
 .chapter-card-top {
   display: flex;
   align-items: center;
@@ -2295,6 +2375,8 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
   line-height: 1.5;
   color: var(--text-secondary);
 }
+
+.chapter-project { color: var(--accent); font-size: 12px; }
 
 .progress-bar-track {
   height: 4px;
@@ -2398,8 +2480,11 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
 }
 
 /* Interactive Terminal Input Row */
+.console-echo { color: var(--accent); }
+
 .console-input-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 8px;
@@ -2414,7 +2499,8 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
   font-size: 13px;
   color: var(--accent);
   white-space: pre-wrap;
-  flex-shrink: 0;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .console-live-input {
@@ -2651,77 +2737,6 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
   height: 16px;
   accent-color: var(--green);
   cursor: pointer;
-}
-
-/* Open Exploration Card (Stage 3 Multi-Step Projects) */
-.open-exp-card {
-  margin-top: 18px;
-  padding: 15px 17px;
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-md);
-  background: var(--accent-soft);
-}
-
-.open-exp-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.open-exp-tag {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--accent);
-  border: 1px solid var(--accent-border);
-}
-
-.open-exp-title {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.open-exp-intro {
-  margin: 0 0 8px;
-  font-family: var(--font-sans);
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
-.open-exp-list {
-  margin: 0;
-  padding-left: 18px;
-  font-family: var(--font-sans);
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--text);
-}
-
-.open-exp-list li {
-  margin: 5px 0;
-}
-
-/* KaTeX typography harmony in Paper (light) & Obsidian (dark) */
-.katex {
-  font-size: 1.03em;
-  color: var(--text);
-}
-
-.katex-display {
-  margin: 12px 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 4px 0;
 }
 
 @media (max-width: 900px) {

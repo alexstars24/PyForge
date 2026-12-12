@@ -7,6 +7,8 @@ Checks:
   3. every inline runnable snippet runs without an error
   4. reading rhythm: formula-aware single-page word budget and zero consecutive prose-only pages
   5. style diagnostics: flags overly long sentences (use --all-style to print all, --strict-style to fail)
+  6. Step replay and grading regressions, including deliberately incorrect attempts
+  7. Stage 1 syntax examples, localized notes and optional hint limits
 
 Tests or snippets requiring optional scientific packages (numpy, matplotlib, scipy,
 astropy, pandas) that are not installed in the active Python environment are reported
@@ -103,7 +105,7 @@ def verify_zh_bundle(lessons, roadmap, reference, zh_bundle, problems):
         problems.append("i18n/zh: ZH_BUNDLE missing")
         return 0
     zh_rm = zh_bundle.get("roadmap") or {}
-    for group in ("stage1", "stage2", "stage3"):
+    for group in ("stage1", "stage2"):
         for ch in roadmap.get(group, []):
             cid = ch["id"]
             entry = zh_rm.get(cid)
@@ -176,6 +178,8 @@ def verify_zh_bundle(lessons, roadmap, reference, zh_bundle, problems):
             if not isinstance(t_zh, dict):
                 problems.append(f"i18n/zh {lid}: missing {kind} translation")
                 continue
+            if t_en.get("syntax") and not CJK_RE.search(t_zh.get("syntaxNote", "")):
+                problems.append(f"i18n/zh {lid} {kind}: missing syntax note")
             for field in ("title", "prompt"):
                 if not t_zh.get(field) or not CJK_RE.search(t_zh[field]):
                     problems.append(f"i18n/zh {lid} {kind}: {field} missing Chinese text")
@@ -190,13 +194,77 @@ def verify_zh_bundle(lessons, roadmap, reference, zh_bundle, problems):
                     problems.append(
                         f"i18n/zh {lid} {kind}: {arr_zh_name} length {len(arr_zh)} != {len(arr_en)}"
                     )
-            oe_en = t_en.get("openExploration")
-            if oe_en:
-                oe_zh = t_zh.get("openExploration") or {}
-                if len(oe_zh.get("prompts") or []) != len(oe_en.get("prompts") or []):
-                    problems.append(f"i18n/zh {lid} {kind}: openExploration prompts length mismatch")
 
     return checked_lessons
+
+
+def verify_input(harness, problems):
+    """Run and Step should wait at the same input lines and echo each answer exactly once."""
+    source = 'a = input("First: ")\nb = input("Second: ")\nprint(repr((a, b)))'
+    options = {"interactive": True, "seed": 42}
+    for name in ("pyforge_run", "pyforge_trace"):
+        kwargs = options if name == "pyforge_run" else {"replay_json": json.dumps(options)}
+        for inputs, line, prompt in [([], 1, "First: "), ([""], 2, "Second: "), (["", " α "], None, "")]:
+            result = json.loads(harness[name](source, json.dumps(inputs), **kwargs))
+            if (not result["ok"] or result["awaitingInput"] != (line is not None)
+                    or result["inputLine"] != line or result["inputPrompt"] != prompt
+                    or len(result["echoes"]) != len(inputs)):
+                problems.append(f"{name}: incorrect live prompt after {len(inputs)} answers")
+        if result["stdout"] != "First: \nSecond:  α \n('', ' α ')\n":
+            problems.append(f"{name}: live input changed whitespace or duplicated output")
+
+
+def verify_replay(trace, problems):
+    """Exercise the worker without a browser, including reuse of a module name across runs."""
+    source = "import sample_module\ndef scale(point, factor=1):\n    return point[0] * factor + sample_module.offset"
+    case = {"call": "scale", "argsPy": "[(2, 3)]", "kwargs": {"factor": 4}}
+    for offset in (1, 9):
+        files = {"sample_module.py": f"offset = {offset}"}
+        result = json.loads(trace(source, files_json=json.dumps(files), replay_json=json.dumps(case)))
+        step = result["steps"][-1] if result["steps"] else {}
+        if (not result["ok"] or result["onlyDefs"] or step.get("scope") != "scale()"
+                or step.get("returnVal") != str(8 + offset) or step.get("line") != 3):
+            problems.append(f"Step: failed to replay function with preloaded module (offset {offset})")
+    limit = json.loads(trace("for i in range(50):\n    print(i)", max_steps=5))
+    if not limit["ok"] or not limit["truncated"] or len(limit["steps"]) != 5:
+        problems.append("Step: trace limit failed")
+
+
+def verify_grading(lid, task, harness, problems):
+    """Run counterexamples only when the reference answer passed with available packages."""
+    source = task["solution"]["code"]
+    spec = json.dumps({"tests": task["tests"], "astConstraints": task.get("astConstraints", [])})
+
+    def expect(code, should_pass, description):
+        result = json.loads(harness["pyforge_check"](code, spec))
+        if result["allPassed"] != should_pass:
+            problems.append(f"{lid}: incorrect verdict for {description}")
+
+    if lid in ("2.6", "3.6"):
+        for test in task["tests"]:
+            result = json.loads(harness["pyforge_trace"](
+                source, json.dumps(test["inputs"]), replay_json=json.dumps(test)))
+            if (not result["ok"] or not result["steps"]
+                    or result["steps"][-1]["stdout"].rstrip() != test["expected"]):
+                problems.append(f"{lid}: Step diverged from Check for {test['label']}")
+
+    if lid == "1.4":
+        expect(source.replace("print(round(share, 2))", 'print(f"{share:.2f}")'), True, "trailing zero")
+        expect(source.replace("print(round(share, 2))", "print(share + 1)"), False, "incorrect amount")
+    elif lid == "2.2":
+        expect(source.replace("score >= 90", "score > 90"), False, "missing grade boundary")
+    elif lid == "2.6":
+        expect(source.replace('random.choice(["rock", "paper", "scissors"])', 'random.choice(["rock"])'),
+               False, "move missing from the computer's choices")
+        expect(source.replace('player == "scissors" and cpu == "paper"', 'False'), False, "missing winning pair")
+    elif lid == "2.4":
+        expect('cmd = input().strip().lower()\n'
+               'print({"": "Empty", "start": "Starting", "s": "Starting", "q": "Stopping"}.get(cmd, "Unknown"))',
+               False, "missing quit command")
+    elif lid == "3.6":
+        for boundary in (5, 8):
+            wrong = source.replace(f"tries <= {boundary}", f"tries < {boundary}")
+            expect(wrong, False, f"wrong rating at {boundary} tries")
 
 
 def main():
@@ -216,7 +284,9 @@ def main():
     skipped = []
     missing_pkgs = set()
     long_sentences = []
-    n_tasks = n_tests = n_predict = n_snippets = 0
+    n_tasks = n_tests = n_predict = n_snippets = n_syntax = 0
+    verify_input(harness_ns, problems)
+    verify_replay(harness_ns["pyforge_trace"], problems)
 
     for les in lessons:
         lid = les["id"]
@@ -225,6 +295,16 @@ def main():
             if not task:
                 continue
             n_tasks += 1
+            if les["chapterId"].startswith("ch"):
+                if not 1 <= len(task.get("hints", [])) <= 2:
+                    problems.append(f"{lid} {kind}: expected one or two optional hints")
+                if not task.get("syntax") or not task.get("syntaxNote"):
+                    problems.append(f"{lid} {kind}: missing syntax example or note")
+                else:
+                    n_syntax += 1
+                    example = json.loads(run(task["syntax"], json.dumps(task.get("syntaxInputs", []))))
+                    if not example["ok"]:
+                        problems.append(f"{lid} {kind}: syntax example failed: {example['error']}")
             n_tests += len(task["tests"])
             for ex_i, ex in enumerate(task.get("examples") or []):
                 ex_kind = ex.get("kind")
@@ -250,6 +330,9 @@ def main():
                 else:
                     failed = [r["label"] for r in failed_rows]
                     problems.append(f"{lid} {kind}: solution fails {failed or res.get('constraintError')}")
+
+            elif kind == "task":
+                verify_grading(lid, task, harness_ns, problems)
 
         # Check reading rhythm: formula-aware page word budget, zero consecutive prose-only pages, long sentences
         pages = [[]]
@@ -284,7 +367,7 @@ def main():
                 n_predict += 1
                 if block.get("verify") is False:
                     continue
-                res = json.loads(run(block["code"]))
+                res = json.loads(run(block["code"], json.dumps(block.get("inputs", []))))
                 if not res["ok"]:
                     err = res.get("error") or {}
                     pkg = extract_missing_optional_pkg(err.get("message", ""))
@@ -316,7 +399,7 @@ def main():
 
     print(
         f"{len(lessons)} lessons · {n_tasks} tasks · {n_tests} tests · "
-        f"{n_predict} predict checks · {n_snippets} snippets · {zh_checked} zh-CN lessons"
+        f"{n_predict} predict checks · {n_snippets} snippets · {n_syntax} syntax examples · {zh_checked} zh-CN lessons"
     )
     if skipped:
         pkgs_str = ", ".join(sorted(missing_pkgs))

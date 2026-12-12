@@ -117,38 +117,4 @@ export const ROADMAP = {
       available: true,
     },
   ],
-  stage3: [
-    {
-      id: "track-science",
-      label: "Track 1",
-      unlock: "In-browser",
-      title: "Math, Physics & Astrophysics",
-      summary: "NumPy, Matplotlib, SciPy (integration, curve fitting, ODEs, FFT), and Astropy tools, followed by three multi-step open projects: Cooling Curve Pipeline, Acoustic FFT Spectrum, and Stellar Fusion Gamow Window.",
-      available: true,
-    },
-    {
-      id: "track-data",
-      label: "Track 2",
-      unlock: "In-browser",
-      title: "Data Analysis & Visualization",
-      summary: "pandas Series and DataFrames, filtering and missing-value cleaning, derived columns, groupby aggregations, table merges and pivot tables, and an Urban Transit & Weather capstone.",
-      available: true,
-    },
-    {
-      id: "track-games",
-      label: "Track 3",
-      unlock: "Browser + Lab",
-      title: "Games",
-      summary: "Pure-Python game engines tested in the browser with local terminal and pygame labs: 2048 grid engine, Conway's Game of Life, delta-time & AABB collisions, and a 2D Space Shooter.",
-      available: true,
-    },
-    {
-      id: "track-automation",
-      label: "Track 4",
-      unlock: "Browser + Lab",
-      title: "Web Scraping & Automation",
-      summary: "HTTP status codes and JSON APIs, ethical HTML DOM parsing, dry-run batch file organization, Markdown reporting, and an end-to-end Fetch-Clean-Report pipeline.",
-      available: true,
-    },
-  ],
 };
