@@ -9,6 +9,7 @@ Checks:
   5. style diagnostics: flags overly long sentences (use --all-style to print all, --strict-style to fail)
   6. Step replay and grading regressions, including deliberately incorrect attempts
   7. Stage 1 syntax examples, localized notes and optional hint limits
+  8. Practice calls, trace frames, runtime feedback and linked Reference examples
 
 Tests or snippets requiring optional scientific packages (numpy, matplotlib, scipy,
 astropy, pandas) that are not installed in the active Python environment are reported
@@ -21,6 +22,7 @@ single source for lesson/test numbers; docs should not repeat them.
 """
 
 import argparse
+import ast
 import html
 import json
 import re
@@ -39,6 +41,7 @@ import fs from "fs";
 import { pathToFileURL } from "url";
 const root = process.argv[1];
 const { LESSONS } = await import(pathToFileURL(root + "/js/lessons/index.js").href);
+const { UI_EN } = await import(pathToFileURL(root + "/js/i18n/index.js").href);
 const { ROADMAP } = await import(pathToFileURL(root + "/js/roadmap.js").href);
 const { REFERENCE_SECTIONS } = await import(pathToFileURL(root + "/js/reference.js").href);
 let zhBundle = null;
@@ -50,7 +53,7 @@ if (fs.existsSync(zhIndex)) {
 const src = fs.readFileSync(root + "/js/py-worker.js", "utf8");
 const m = src.match(/const HARNESS_CODE = (`[\s\S]*?\n`);/);
 const harness = (0, eval)(m[1]);
-process.stdout.write(JSON.stringify({ lessons: LESSONS, roadmap: ROADMAP, reference: REFERENCE_SECTIONS, zhBundle, harness }));
+process.stdout.write(JSON.stringify({ lessons: LESSONS, roadmap: ROADMAP, reference: REFERENCE_SECTIONS, notes: UI_EN.referenceNotes, zhBundle, harness }));
 """
 
 MATH_RE = re.compile(r"\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\\)\$[^$\n]+?(?<!\\)\$")
@@ -230,6 +233,69 @@ def verify_replay(trace, problems):
         problems.append("Step: trace limit failed")
 
 
+def verify_workbench(data, harness, problems):
+    run, trace = harness["pyforge_run"], harness["pyforge_trace"]
+    code = "def show(x):\n    print(x)"
+    result = json.loads(run(code, example="show(5)"))
+    if result["stdout"] != "5\n" or result["exampleResult"] != "None":
+        problems.append("Run example: printed output and return value must be separate")
+    code = "def depth(n):\n    if not n: return 0\n    return 1 + depth(n - 1)"
+    result = json.loads(trace(code, replay_json=json.dumps({"example": "depth(2)"})))
+    entries = [s for s in result["steps"] if s.get("entering")]
+    if result.get("exampleResult") != "2" or len({s["frameId"] for s in entries}) != 3:
+        problems.append("Step example: recursive calls must have independent frames")
+    broken = json.loads(trace("def f():\n    return 1 / 0\nf()"))
+    if broken["ok"] or any(s["event"] == "return" for s in broken["steps"]):
+        problems.append("Step: exception unwinding must not be shown as a normal return")
+    for source, key in [("print(input() + 1)", "textPlusNumber"),
+                        ("print([].append(3) + 1)", "noneOperand"),
+                        ("x, y = [2]", "unpackMismatch")]:
+        error = json.loads(run(source, '["5"]'))["error"] or {}
+        if error.get("diagnosisKey") != key:
+            problems.append(f"Run: missing specific explanation for {key}")
+
+    lessons = {lesson["id"]: lesson for lesson in data["lessons"]}
+    zh_notes = (data.get("zhBundle") or {}).get("ui", {}).get("referenceNotes", {})
+    for section in data["reference"]:
+        for item in section["items"]:
+            ex = item.get("example")
+            if not ex:
+                continue
+            key = ex["key"]
+            if not data["notes"].get(key) or not CJK_RE.search(zh_notes.get(key, "")):
+                problems.append(f"Reference: missing bilingual note for {key}")
+            body = lessons.get(ex["lesson"], {}).get("body", [])
+            if not body or not 0 <= ex["page"] <= sum(b["type"] == "break" for b in body):
+                problems.append(f"Reference: bad lesson link for {key}")
+            actual = json.loads(run(ex["code"], json.dumps(ex.get("inputs", []))))
+            if not actual["ok"] or actual["stdout"].rstrip() != ex["output"]:
+                problems.append(f"Reference: incorrect output for {key}")
+
+
+def verify_example(lid, task, ex, harness, problems):
+    """Exercise the same built-in example path as the Run example button."""
+    source = task["solution"]["code"]
+    if task["usesInput"]:
+        case = {"label": "Sample", "inputs": ex["input"].split("\n"), "expected": ex["output"]}
+        if lid == "2.6" and ex["output"].startswith("Computer:"):
+            case["mockChoice"] = [ex["output"].splitlines()[0].split(": ")[1]]
+        if lid == "3.6":
+            case["mockRandint"] = [63]
+        result = json.loads(harness["pyforge_check"](source, json.dumps({"tests": [case]})))
+        valid = result["allPassed"]
+    else:
+        result = json.loads(harness["pyforge_run"](source, example=ex["input"]))
+        valid = result["ok"]
+        # Valid 24-point expressions are non-unique and checked by the exercise grader.
+        if valid and lid != "6.5":
+            try:
+                valid = ast.literal_eval(result["exampleResult"]) == ast.literal_eval(ex["output"])
+            except (ValueError, SyntaxError):
+                valid = False
+    if not valid:
+        problems.append(f"{lid}: displayed example disagrees with reference solution: {ex['input']!r}")
+
+
 def verify_grading(lid, task, harness, problems):
     """Run counterexamples only when the reference answer passed with available packages."""
     source = task["solution"]["code"]
@@ -261,6 +327,10 @@ def verify_grading(lid, task, harness, problems):
         expect('cmd = input().strip().lower()\n'
                'print({"": "Empty", "start": "Starting", "s": "Starting", "q": "Stopping"}.get(cmd, "Unknown"))',
                False, "missing quit command")
+    elif lid == "2.7":
+        expect(source.replace("hour >= 22", "hour > 22"), False, "missed night boundary")
+    elif lid == "5.7":
+        expect(source.replace("line.split()", 'line.split(" ")'), False, "literal-space parsing")
     elif lid == "3.6":
         for boundary in (5, 8):
             wrong = source.replace(f"tries <= {boundary}", f"tries < {boundary}")
@@ -286,6 +356,7 @@ def main():
     long_sentences = []
     n_tasks = n_tests = n_predict = n_snippets = n_syntax = 0
     verify_input(harness_ns, problems)
+    verify_workbench(data, harness_ns, problems)
     verify_replay(harness_ns["pyforge_trace"], problems)
 
     for les in lessons:
@@ -308,6 +379,8 @@ def main():
             n_tests += len(task["tests"])
             for ex_i, ex in enumerate(task.get("examples") or []):
                 ex_kind = ex.get("kind")
+                if task.get("syntax") and not ex_kind and isinstance(ex.get("input"), str):
+                    verify_example(lid, task, ex, harness_ns, problems)
                 if ex_kind not in (None, "format", "contract"):
                     problems.append(f"{lid} {kind} example #{ex_i}: invalid kind {ex_kind!r}")
                 if ex.get("input") is None and ex_kind != "format":

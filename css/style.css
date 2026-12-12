@@ -720,6 +720,25 @@ button:active:not(:disabled) {
   word-break: break-word;
 }
 
+.ref-table .ref-with-example td { border-bottom: none; padding-bottom: 2px; }
+.ref-table td.ref-worked { padding: 0 6px 8px; }
+.ref-example code { white-space: pre-wrap; }
+.ref-example pre { margin: 6px 0; }
+.ref-example summary, .previous-draft summary { cursor: pointer; color: var(--accent); }
+.ref-example pre, .previous-draft pre, .example-result {
+  padding: 8px 10px;
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: 12.5px/1.55 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ref-example p { margin: 5px 0; }
+.ref-example .use-example { margin-left: 0; }
+.previous-draft { margin: 16px 0; font: 13px/1.5 var(--font-sans); }
+.step-before { color: var(--text-muted); }
+
 .ref-desc {
   font-family: var(--font-sans);
   font-size: 12.5px;
@@ -1902,6 +1921,7 @@ html[data-theme="dark"] .editor-container .cm-activeLine {
 }
 
 .step-vars-table td {
+  overflow-wrap: anywhere;
   padding: 3px 6px 3px 0;
   border-bottom: 1px solid var(--border);
 }

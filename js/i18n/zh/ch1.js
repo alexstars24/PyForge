@@ -24,8 +24,8 @@ export const ZH_CH1 = {
       syntaxNote: "引号内的文字原样输出。第二行输出 <code>24</code>。",
       hints: ["消息中哪一部分需要 Python 计算？"],
       explain: [
-        "解释器会从上到下依次执行每个 <code>print()</code> 调用。",
-        "<code>60 * 60</code> 会先算出 <code>3600</code>，再打印出来。"
+        "每次 <code>print</code> 都先结束本行，才执行下一次调用。",
+        "前两行的消息有引号，最后的 <code>60 * 60</code> 没有引号，所以 Python 会算出 3600。"
       ],
       testLabels: [
         "精确输出三行内容"
@@ -39,9 +39,7 @@ export const ZH_CH1 = {
       ],
       syntaxNote: "外面的单引号标出字符串的范围，里面的双引号会显示出来。",
       hints: ["检查逗号和句号的位置。"],
-      explain: [
-        "外层用单引号时，里面的双引号会被当作普通文本字符处理。"
-      ],
+      explain: ["Python 从开头的单引号一直读到结尾的单引号。", "中间的双引号属于消息本身。外层的单引号只界定文本范围。"],
       testLabels: [
         "输出结果包含双引号"
       ]
@@ -71,7 +69,9 @@ export const ZH_CH1 = {
           ["str", "string（字符串）", "\"hello\", 'A-01'", "文本（用引号包起来的一“串”字符）"],
           ["bool", "boolean（布尔值，以 George Boole 命名）", "True, False", "表示是/否的逻辑值（首字母 T 和 F 必须大写）"]
         ]
-      }
+      },
+      15: "要交换两个变量的值，<code>left, right = right, left</code> 会先读完右侧的两个值，再给左侧的两个名字赋值。分两行赋值会有什么不同？",
+      17: "交换后输出 <code>7 2</code>。接着第一行赋值就把 7 换成了 2。等执行到 <code>right = left</code>，两个变量的值已经都是 2 了。"
     },
     task: {
       title: "自由落体距离",
@@ -83,7 +83,8 @@ export const ZH_CH1 = {
       syntaxNote: "<code>** 2</code> 表示平方。这里 <code>area</code> 的值是 <code>9</code>。",
       hints: ["一个变量的值变化后，之前的算式会自动重新计算吗？"],
       explain: [
-        "每条赋值语句都会在执行到该行时按当前变量值重新算一次结果。"
+        "当 <code>t = 2</code> 时，乘积为 <code>0.5 * 9.8 * 4</code>，得到 19.6。只改变 <code>t</code>，<code>d</code> 仍是 19.6。",
+        "再次计算公式时，<code>2 * 2</code> 变为 <code>4 * 4</code>。时间加倍，距离变为原来的四倍，即 78.4。"
       ],
       testLabels: [
         "t=2 与 t=4 时的自由落体距离"
@@ -99,7 +100,8 @@ export const ZH_CH1 = {
       syntaxNote: "给 <code>a</code> 重新赋值后，<code>b</code> 仍是 <code>4</code>。",
       hints: ["第一次覆盖变量时，哪个原来的值会丢失？"],
       explain: [
-        "同步赋值会先求值右边的 <code>second</code> 和 <code>first</code>，然后再一并更新左边的两个名字。"
+        "右侧先读出 <code>\"Mars\"</code> 和 <code>\"Earth\"</code>，此时两个名字都还没变。",
+        "如果单独执行 <code>first = second</code>，第二次赋值前就已经丢失了 <code>first</code> 原来的值。"
       ],
       testLabels: [
         "交换后先输出 Mars，再输出 Earth"
@@ -136,7 +138,8 @@ export const ZH_CH1 = {
       syntaxNote: "每包 5 张，<code>//</code> 得到 3 整包，<code>%</code> 得到剩下的 2 张。",
       hints: ["把两个答案换成同一种单位再相加，能还原原来的总时长吗？"],
       explain: [
-        "<code>195 // 60</code> 得 <code>3</code>，<code>195 % 60</code> 得 <code>15</code>。"
+        "195 分钟里，三个完整小时用掉 180 分钟。剩下的 15 分钟不够一小时。",
+        "<code>//</code> 给出完整的组数，<code>%</code> 给出余数。用 <code>3 * 60 + 15</code> 可以还原总分钟数。"
       ],
       testLabels: [
         "195 分钟拆分为整小时与剩余分钟"
@@ -148,9 +151,7 @@ export const ZH_CH1 = {
       specs: ["每天有 24 小时。分两行输出整数，第一行是完整的天数，第二行是剩余的小时数。"],
       syntaxNote: "每包 5 张，<code>//</code> 得到 3 整包，<code>%</code> 得到剩下的 2 张。",
       hints: ["把两个答案换成同一种单位再相加，能还原原来的总时长吗？"],
-      explain: [
-        "<code>100 // 24</code> 得 <code>4</code> 个整天，余下 <code>4</code> 小时。"
-      ],
+      explain: ["四天用去 96 小时，还剩 4 小时。", "这次两个结果碰巧都是 4。若换成 101 小时，商仍是 4，余数就变成 5。"],
       testLabels: [
         "100 小时拆分为整天数与剩余小时"
       ]
@@ -167,7 +168,17 @@ export const ZH_CH1 = {
         explanation: "对两个字符串使用 <code>+</code> 会把字符直接拼成 <code>\"53\"</code>。要做数学计算，必须先把文本转换成数字。"
       },
       6: "从内往外读 <code>int(input())</code>。先由 <code>input()</code> 返回文本，比如 <code>\"007\"</code>，再由 <code>int</code> 把它转成整数 <code>7</code>。像 <code>\"7.5\"</code> 这样带小数点的文本用 <code>float</code> 转换。把数字转回文本则用 <code>str</code>。",
-      7: "再输入一次 <code>007</code>。为什么只有第一行保留了开头的零？最后一行用 <code>round(value, 2)</code> 把数值舍入到小数点后两位。"
+      7: "再输入一次 <code>007</code>。为什么只有第一行保留了开头的零？最后一行用 <code>round(value, 2)</code> 把数值舍入到小数点后两位。",
+      10: "每执行一次 <code>input()</code> 就读一整行。即使一行有几个数字，三次调用仍然需要三行输入。运行示例，依次输入 <code>Blue</code>、<code>4</code> 和 <code>1.5</code>，每次输入后按 Enter。",
+      12: {
+        headers: ["输入的一行", "input() 读到的文本", "保存的值"],
+        rows: [
+          ["Blue", "\"Blue\"", "label = \"Blue\""],
+          ["4", "\"4\"", "count = 4"],
+          ["1.5", "\"1.5\"", "size = 1.5"]
+        ]
+      },
+      13: "在编辑器里点“运行”，预填的输入用完后，程序会等你输入。“检查”会提供另一组输入，核对你打印的内容。做题时不用打印输入提示语。"
     },
     task: {
       title: "聚餐账单均摊",
@@ -179,7 +190,8 @@ export const ZH_CH1 = {
       syntaxNote: "<code>input()</code> 读到的是文字。分两行输入 <code>3</code> 和 <code>1.256</code>，<code>int</code> 把第一行转成整数，<code>float</code> 把第二行转成小数，最后输出 <code>1.26</code>。",
       hints: ["餐费 50，小费比例 10%，小费就是 5。这桌人一共要分摊多少钱？"],
       explain: [
-        "把输入的字符串转换成数值后，就可以正常进行算术计算。"
+        "输入 <code>80</code>、<code>15</code>、<code>4</code> 时，小费是 <code>80 * 0.15 = 12</code>，合计 92。乘数 <code>1 + 15 / 100</code> 中的 1 对应原账单，后面那项对应小费。",
+        "92 除以 4，每人付 23。只在最后舍入，避免中间的舍入影响结果。"
       ],
       testLabels: [
         "$80 加 15% 小费，4 人均摊",
@@ -196,9 +208,7 @@ export const ZH_CH1 = {
       ],
       syntaxNote: "输入 <code>7.456</code>，第一行把它存成数，第二行输出 <code>7.46</code>。",
       hints: ["距离加倍时，所需时间应该怎么变？"],
-      explain: [
-        "<code>float(input())</code> 既能处理整数距离，也能处理带小数的距离。"
-      ],
+      explain: ["距离为 299792.458 千米时，光正好走一秒。距离加倍，时间也加倍。", "距离用千米，速度用千米每秒，相除就得到秒数。"],
       testLabels: [
         "地球到月球（384,400 km）",
         "地球到太阳（1 AU）"
@@ -212,7 +222,9 @@ export const ZH_CH1 = {
       0: "小票上要显示 <code>$13.50</code>，而 Python 通常会把这个数打印成 <code>13.5</code>。金额已经算对了，怎样控制它的显示方式？",
       1: "<strong>f-string</strong> 在开始的引号前加一个 <code>f</code>。Python 会计算花括号里的表达式，括号外的文字保持原样。对比下面两行输出。",
       4: "<code>round</code> 返回数值，格式化得到文字。<code>{price:.2f}</code> 中的冒号引出显示规则，<code>.2f</code> 表示小数点后固定显示两位，不足的位数补零。",
-      7: "最后的 <code>print(price)</code> 仍显示原来的数值。把价格改为 <code>price = 13.567</code>。你会把哪一行印在小票上？计算十件商品的总价时，你会用哪个值？"
+      7: "最后的 <code>print(price)</code> 仍显示原来的数值。把价格改为 <code>price = 13.567</code>。你会把哪一行印在小票上？计算十件商品的总价时，你会用哪个值？",
+      9: "把数值舍入和指定显示格式是两件事。哪种写法会保留末尾的零？",
+      11: "第二行输出的文本是 <code>2.50</code>。原来的数值仍然是 <code>2.5</code>，所以乘以 3 得到 <code>7.5</code>。"
     },
     task: {
       title: "收据单行格式化",
@@ -220,9 +232,7 @@ export const ZH_CH1 = {
       specs: ["输入三行：商品名、单价和购买数量（整数）。", "输出格式为 <code>&lt;数量&gt; x &lt;商品名&gt; = $&lt;总价&gt;</code>，总价固定显示两位小数。"],
       syntaxNote: "依次输入 <code>Box</code>、<code>3.5</code>、<code>2</code>，输出 <code>Box: 3.50 kg</code>。引号前的 <code>f</code> 让花括号里的表达式生效。",
       hints: ["收据上应该显示一件的价格，还是全部商品的价格？"],
-      explain: [
-        "<code>:.2f</code> 会自动补齐末尾的零，让 <code>13.5</code> 显示为 <code>13.50</code>。"
-      ],
+      explain: ["单价 4.5，三件共 13.5。先用数值形式的单价和数量相乘。", "花括号内的 <code>:.2f</code> 把金额显示为 <code>13.50</code>，花括号外的美元符号原样显示。"],
       testLabels: [
         "3 杯 Espresso（单价 $4.50）",
         "2 本 Notebook（单价 $12）",
@@ -238,9 +248,7 @@ export const ZH_CH1 = {
       ],
       syntaxNote: "<code>:.2f</code> 让数字 <code>3</code> 在字符串里显示为 <code>3.00</code>。",
       hints: ["km/h 表示平均每小时走了多少千米。"],
-      explain: [
-        "用 f-string 的格式说明符可以准确控制输出的小数位数。"
-      ],
+      explain: ["两小时走 90 千米，平均速度为 <code>90 / 2</code>，即每小时 45 千米。", "格式化后商显示为 <code>45.00</code>，单位写在花括号外。"],
       testLabels: [
         "145 km 用时 2 小时",
         "100 km 用时 3 小时"
@@ -252,7 +260,8 @@ export const ZH_CH1 = {
     title: "深空任务简报",
     body: {
       0: "飞船和无线电信号要走过同样的距离。飞船要飞很多天，消息可能几分钟就到了。两段旅程的用时分别由什么决定？",
-      1: "假设目的地不动，飞船和信号都匀速前进。路程除以速度得到时间。例如以每小时 60 千米走 150 千米，需要 2.5 小时，即 2 整小时外加 30 分钟。简报需要哪些时间单位？"
+      1: "假设目的地不动，飞船和信号都匀速前进。路程除以速度得到时间。例如以每小时 60 千米走 150 千米，需要 2.5 小时，即 2 整小时外加 30 分钟。简报需要哪些时间单位？",
+      2: "在 Python 代码中，数字之间可以用下划线分组，方便阅读。<code>1_000_000</code> 和 <code>1000000</code> 表示同一个整数。"
     },
     task: {
       title: "深空任务简报",
@@ -266,8 +275,8 @@ export const ZH_CH1 = {
       syntaxNote: "<code>:.1f</code> 只显示一位小数，<code>size</code> 里保存的值保持不变。",
       hints: ["距离和速度中的长度单位一致吗？", "最后不足一小时的部分不计入整天数和整小时数。"],
       explain: [
-        "组合使用 <code>//</code> 和 <code>%</code> 能把总小时数干净地拆成整天数和余下小时数。",
-        "把距离除以光速（<code>299792.458</code> km/s）再除以 <code>60</code>，即得单程信号延迟的分钟数。"
+        "先把百万千米换成千米，再分别除以两种速度。得到的两个时间都以秒为单位。",
+        "例如 49.8 小时只保留 49 个完整小时。<code>49 // 24</code> 得到 2 天，<code>49 % 24</code> 得到 1 小时。信号延迟则保留不足一分钟的部分。"
       ],
       testLabels: [
         "火星任务（2.25 亿 km，12.5 km/s）",
@@ -290,8 +299,8 @@ export const ZH_CH1 = {
       syntaxNote: "<code>math.pi</code> 是圆周率的数值，<code>x ** 2</code> 表示 x 的平方。",
       hints: ["半径翻倍时，哪个结果应该变成原来的四倍？"],
       explain: [
-        "<code>float(input())</code> 将输入的文本转换为浮点数。",
-        "<code>:.2f</code> 只控制输出显示格式，内存中保存的数值仍保留完整精度。"
+        "半径为 3 时，面积为 <code>9 * math.pi</code>，周长为 <code>6 * math.pi</code>。",
+        "两次计算都用原半径，只在输出时显示成 <code>28.27</code> 和 <code>18.85</code>。"
       ],
       testLabels: [
         "r = 5",
@@ -308,9 +317,7 @@ export const ZH_CH1 = {
       ],
       syntaxNote: "输出 <code>4 5</code>，表示每组 6 个，分成 4 整组，还剩 5 个。",
       hints: ["总秒数从 <code>3599</code> 变到 <code>3600</code>，哪些部分会变化？"],
-      explain: [
-        "每次用 <code>//</code> 取出高一级的完整单位，再用对应的 <code>%</code> 把余数留给下一级更小的单位。"
-      ],
+      explain: ["3661 秒包含一整个小时。余下的 61 秒包含一分钟和一秒。", "若用原来的 3661 算分钟，会把第一个小时再算一遍，得到 61 分钟。"],
       testLabels: [
         "3725 秒",
         "59 秒",

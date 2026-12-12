@@ -150,6 +150,7 @@ export class PyRunner {
           inputs,
           files,
           interactive: Boolean(options.interactive),
+          example: options.example ?? "",
           seed: options.seed ?? null,
         },
         { limitMs: options.timeoutMs ?? RUN_LIMIT_MS, label }

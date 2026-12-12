@@ -7,7 +7,15 @@ export const ZH_CH4 = {
       0: "假设你的程序需要在五个不同的地方把开尔文温度换算成摄氏温度。把 <code>k - 273.15</code> 复制粘贴五遍会让代码显得杂乱——以后一旦公式改动，你还得把五处全找出来改一遍。",
       1: "函数给一段可以反复执行的代码起了名字。<code>def</code> 开始定义函数。括号里的参数是给将要收到的值起的名字。冒号后面缩进的语句就是函数体。",
       3: "定义函数时还不会执行函数体。在 <code>kelvin_to_celsius(300)</code> 这次调用中，传入的实参 <code>300</code> 成为参数 <code>k</code> 的值。<code>return</code> 把计算结果交回调用处，外层的 <code>print</code> 才把它显示出来。",
-      6: "接下来的练习会展示调用示例和结果。“检查”会替你调用函数。“运行”只执行你写的代码，所以单独定义函数时没有输出。想用“运行”或“单步”看到结果，可以在函数定义下方另起一行，把调用放进 <code>print(...)</code>。"
+      6: "只定义函数不会产生输出。练习里的“运行示例”会用题目给出的参数调用你的函数。旁边的“单步”可以逐行跟踪这次调用。两者都不改动草稿。“检查”还会测试其他情况。",
+      7: {
+        headers: ["代码", "实际发生的事"],
+        rows: [
+          ["def double(n): …", "定义函数，还没有调用。"],
+          ["answer = double(4)", "n 取值 4。若返回 8，answer 就得到 8。"],
+          ["print(answer)", "显示 8。"]
+        ]
+      }
     },
     task: {
       title: "将数值钳制在区间内",
@@ -18,9 +26,7 @@ export const ZH_CH4 = {
       ],
       syntaxNote: "<code>def</code> 定义函数，调用时传入 3 和 4。<code>return</code> 把 12 交回给 <code>print</code>。",
       hints: ["恰好等于上限时，返回值是多少？"],
-      explain: [
-        "因为 <code>return</code> 会立刻结束函数，代码只要能走到最后一行，就说明 <code>value</code> 一定已经落在区间内。"
-      ],
+      explain: ["<code>clamp(12, 0, 10)</code> 没有低于下限，却超过上限，因此返回 10。", "7 不满足前面两个条件，最后一行原样返回 7。执行返回语句就结束本次调用。"],
       testLabels: [
         "高于上界",
         "低于下界",
@@ -39,9 +45,7 @@ export const ZH_CH4 = {
       hints: [
         "摄氏度和华氏度在 −40 度相同。你的结果符合吗？"
       ],
-      explain: [
-        "把结果返回给调用者，就能把 <code>c_to_f</code> 自由嵌入其他表达式中复用。"
-      ],
+      explain: ["10 摄氏度先按 <code>9 / 5</code> 换算得到 18，再加偏移量得到 50。", "偏移量在换算后再加。代入零摄氏度可核对结果是否为 32。"],
       testLabels: [
         "0 °C -> 32.0 °F",
         "100 °C -> 212.0 °F",
@@ -60,7 +64,10 @@ export const ZH_CH4 = {
         options: ["result is: 10", "result is: None", "result is: 5", "报错（Error）"],
         explanation: "<code>double(5)</code> 在控制台打印出 <code>10</code>，随后执行到函数末尾却没有 <code>return</code> 语句，因此 <code>result</code> 收到的是 <code>None</code>。"
       },
-      4: "把下面的代码和前一页比较。即使在循环内，<code>return</code> 也会直接结束整个函数。第二个函数的最后一行只在循环没有找到匹配项时才执行。"
+      4: "把下面的代码和前一页比较。即使在循环内，<code>return</code> 也会直接结束整个函数。第二个函数的最后一行只在循环没有找到匹配项时才执行。",
+      8: "控制台显示的内容和调用者拿到的值可能不同。比较下面两次调用，它们的参数相同。",
+      10: {headers: ["语句", "调用期间的输出", "保存的值"], rows: [["a = show(4)", "8", "None"], ["b = give(4)", "无", "8"]]},
+      11: "最后一行输出 <code>None 8</code>。要求返回值的题目会检查调用者拿到的值，即使控制台上已经有了正确的数字。"
     },
     task: {
       title: "各位数字之和",
@@ -68,9 +75,7 @@ export const ZH_CH4 = {
       specs: ["<code>sum_digits(n)</code> 返回整数，负号不参与求和。零的各位数字之和为零。"],
       syntaxNote: "<code>abs</code> 取绝对值。这里输出 <code>4 7</code>。",
       hints: ["只看完一位就返回，剩下的数字会怎样？"],
-      explain: [
-        "<code>n % 10</code> 剥出个位数字，<code>n //= 10</code> 把其余各位整体右移一位。"
-      ],
+      explain: ["<code>abs(-305)</code> 得到 305。每次对 10 取余得到末位，依次为 5、0、3。", "整除 10 去掉该位。循环结束时总和为 8。若初值为零，总和的初值已经是答案。"],
       testLabels: [
         "405 -> 9",
         "-99 -> 18",
@@ -89,9 +94,7 @@ export const ZH_CH4 = {
       hints: [
         "某一位不匹配，能说明其他位也不匹配吗？"
       ],
-      explain: [
-        "一旦发现目标数字，提前 <code>return True</code> 就会立刻中止循环。"
-      ],
+      explain: ["在 305 中找 0，先看到 5，再看到 0。一旦找到就可以直接返回。", "一次不匹配只能排除一位。所有位都不匹配才能返回 <code>False</code>。数字 0 不会进入循环，需要单独判断。"],
       testLabels: [
         "405 包含 0",
         "405 不含 7",
@@ -120,7 +123,8 @@ export const ZH_CH4 = {
         "两个可选参数都省略时，<code>format_price(5)</code> 应该返回什么？"
       ],
       explain: [
-        "设置默认值后，调用方可以只按关键字覆盖 <code>tax_rate</code>，同时沿用默认的 <code>\"$\"</code>。"
+        "<code>format_price(20)</code> 使用两个默认值，得到 <code>\"$20.00\"</code>。",
+        "<code>format_price(20, tax_rate=0.1)</code> 只修改税率，货币符号不变，结果为 <code>\"$22.00\"</code>。"
       ],
       testLabels: [
         "默认货币且 0% 税率",
@@ -141,7 +145,8 @@ export const ZH_CH4 = {
         "比较从 5 每次减 2 向 0 走，和从 0 每次加 2 向 5 走。"
       ],
       explain: [
-        "必填参数 <code>stop</code> 位于两个带默认值的可选参数之前。"
+        "<code>sum_range(8, start=2, step=2)</code> 依次取 2、4、6，总和为 12。",
+        "函数的首个参数是 <code>stop</code>，而 <code>range</code> 的首个参数是 <code>start</code>。终点不包含在内。"
       ],
       testLabels: [
         "sum_range(5) -> 10",
@@ -156,7 +161,8 @@ export const ZH_CH4 = {
     body: {
       0: "设想如果一份 1000 行的程序里所有变量都全局共享：你调用了一个辅助函数，里面恰好也用到了名为 <code>total</code> 的循环变量，你的 <code>total</code> 就会被悄悄覆盖掉。",
       1: "为了避免名字冲突，每次函数调用都会获得一块专属的独立工作区——称为<strong>局部栈帧</strong>（local frame）——用来存放自己的参数和变量。在函数内部写 <code>x = 5</code> 只会创建一个独立的局部 <code>x</code>，外层的全局 <code>x</code> 丝毫不受影响：",
-      4: "函数可以读取外面定义的名字。但函数体中的普通赋值 <code>x = 5</code> 会让整个函数里的 <code>x</code> 都成为局部变量。试着把函数中的 <code>print</code> 移到赋值前面。此时局部 <code>x</code> 还没有值，所以 Python 报 <code>UnboundLocalError</code>。"
+      4: "函数可以读取外面定义的名字。但函数体中的普通赋值 <code>x = 5</code> 会让整个函数里的 <code>x</code> 都成为局部变量。试着把函数中的 <code>print</code> 移到赋值前面。此时局部 <code>x</code> 还没有值，所以 Python 报 <code>UnboundLocalError</code>。",
+      6: "每次调用都有新的局部变量 <code>x</code>，初值都是 5。赋值只改变这次调用中的 <code>x</code>，外面的 <code>x</code> 仍然是 5，所以输出 <code>5 6 6</code>。把第二次调用改为 <code>advance(y)</code> 试试。"
     },
     task: {
       title: "复利增长计算器",
@@ -167,9 +173,7 @@ export const ZH_CH4 = {
       ],
       syntaxNote: "每次调用都有自己的 <code>x</code>。<code>advance(3, 2)</code> 返回 <code>7</code>。",
       hints: ["本金 100，年利率 10%，第二年的利息是 10 还是 11？"],
-      explain: [
-        "使用局部状态能保证反复调用函数时，前后两次调用之间不会互相污染数值。"
-      ],
+      explain: ["本金 100、年利率 0.1，第一年末为 110。第二年以 110 为基数，增加 11。", "每次调用都重新设定金额。零年时本金不变。全部年份算完才舍入。"],
       testLabels: [
         "1000 元，年利率 5%，2 年",
         "0 年 -> 500.0",
@@ -189,7 +193,8 @@ export const ZH_CH4 = {
         "按这道题的规则，初速度为零时，第一段的位移是多少？"
       ],
       explain: [
-        "局部变量让每次模拟运行彼此隔离，互不干扰。"
+        "若 <code>x = 0</code>、<code>v = 2</code>、<code>a = 1</code>、<code>dt = 1</code>，第一步位置为 2，新速度为 3。",
+        "第二步位置为 5。若先更新速度，就会把下一步的速度提前用于当前步。"
       ],
       testLabels: [
         "匀速运动",
@@ -203,7 +208,16 @@ export const ZH_CH4 = {
     title: "辅助函数与问题拆解",
     body: {
       0: "把一个多步骤问题全塞进一整段长代码里，出了错很难定位。<strong>问题拆解</strong>（decomposition）把任务分成若干个小辅助函数，每个函数只负责一件清晰且能单独测试的小事，再在更高层的函数里把它们组合起来。",
-      1: "跟着 <code>count_evens(3)</code> 走一遍。它依次用 1、2、3 调用 <code>is_even</code>。得到的回答分别是 <code>False</code>、<code>True</code>、<code>False</code>，所以计数只变了一次。那 <code>count_evens(10)</code> 会返回多少？"
+      1: "跟着 <code>count_evens(3)</code> 走一遍。它依次用 1、2、3 调用 <code>is_even</code>。得到的回答分别是 <code>False</code>、<code>True</code>、<code>False</code>，所以计数只变了一次。那 <code>count_evens(10)</code> 会返回多少？",
+      4: "一个函数调用另一个函数时，调用者先暂停。单看 <code>count_evens(3)</code> 的第二轮。",
+      5: {
+        headers: ["当前调用", "局部变量", "接下来"],
+        rows: [
+          ["count_evens(3)", "i = 2, count = 0", "调用 is_even(2)"],
+          ["is_even(2)", "n = 2", "返回 True"],
+          ["count_evens(3)", "i = 2, count = 0", "把 count 加到 1"]
+        ]
+      }
     },
     task: {
       title: "日历助手：某月有多少天",
@@ -215,7 +229,8 @@ export const ZH_CH4 = {
       syntaxNote: "<code>cost(2)</code> 调用 <code>square(2)</code> 得到 4，然后返回 <code>12</code>。",
       hints: ["哪个月的天数会随年份变化？"],
       explain: [
-        "把闰年规则抽离进独立的辅助函数，能让 <code>days_in_month</code> 既清晰又容易测试。"
+        "只有二月的天数取决于年份。辅助函数对 1900 返回 <code>False</code>，对 2000 返回 <code>True</code>。",
+        "二月已经返回 28 或 29，接下来四个小月返回 30。其余有效月份都有 31 天。"
       ],
       testLabels: [
         "is_leap_year(2024) -> True",
@@ -228,26 +243,18 @@ export const ZH_CH4 = {
       ]
     },
     variant: {
-      title: "统计质数",
-      prompt: "不超过给定上限的质数有多少个？",
+      title: "经过的分钟数",
+      prompt: "一段旅程可能跨过午夜，一共用了多少分钟？",
       specs: [
-        "<code>is_prime(n)</code> 判断 <code>n</code> 是否为质数，返回布尔值。质数是大于 1 且只有 1 和自身两个正因数的整数。",
-        "<code>count_primes(limit)</code> 返回从 2 到 <code>limit</code> 的质数个数。如果上限本身是质数，也要算入。"
+        "<code>minutes(h, m)</code> 返回从零点起经过的分钟数。小时取 0 到 23，分钟取 0 到 59。",
+        "<code>elapsed(h1, m1, h2, m2)</code> 返回旅程持续的分钟数。用时不到一天，两个时刻相同表示用时为零。"
       ],
-      syntaxNote: "<code>cost(2)</code> 调用 <code>square(2)</code> 得到 4，然后返回 <code>12</code>。",
+      syntaxNote: "<code>areas(2, 3)</code> 两次调用辅助函数，返回的 4 和 9 相加得到 13。",
       hints: [
-        "小于 5 的质数有哪些？把上限设为 5 呢？"
+        "从 23:59 到下一个 00:00 还差几分钟？"
       ],
-      explain: [
-        "试除到 √n 就已经足够，因为大于 √n 的因子必定会配对一个小于 √n 的因子。"
-      ],
-      testLabels: [
-        "is_prime(1) -> False",
-        "is_prime(2) -> True",
-        "is_prime(9) -> False",
-        "count_primes(10) -> 4",
-        "count_primes(30) -> 10"
-      ]
+      explain: ["23:50 是第 1430 分钟。次日 00:10 放在同一条时间线上就是第 1450 分钟。", "相减得到 20。只有结束时刻更早才补一天，相同时不补。"],
+      testLabels: ["零点", "最后一分钟", "同一小时", "跨正午", "跨午夜", "相同时刻"]
     }
   },
 
@@ -268,7 +275,8 @@ export const ZH_CH4 = {
       syntaxNote: "<code>ord</code> 把字符转成编号，<code>chr</code> 把编号转回字符。这里输出 <code>66 C</code>。",
       hints: ["在这套规则中，<code>z</code> 之后是哪个字母？", "移动 26 位后，整条消息应当不变。"],
       explain: [
-        "Python 的取模 <code>% 26</code> 总能把负数偏移规整地回绕到 <code>0..25</code> 范围内，因此加密（<code>+shift</code>）和解密（<code>-shift</code>）可以共用同一个函数。"
+        "<code>Z</code> 的编码减去 <code>A</code> 的编码得到位置 25。右移 2 得到 27，<code>27 % 26</code> 回到位置 1，也就是 <code>B</code>。",
+        "处理小写字母时换一个起始编码。其他字符原样返回，所以空格仍在原位。"
       ],
       testLabels: [
         "小写回绕：z + 2 -> b",
@@ -294,8 +302,8 @@ export const ZH_CH4 = {
       syntaxNote: "<code>cost(2)</code> 调用 <code>square(2)</code> 得到 4，然后返回 <code>12</code>。",
       hints: ["2 后面的质数是多少？可以返回 2 本身吗？"],
       explain: [
-        "循环内一旦找到一个因子就提前 <code>return False</code>，不用再继续试除。",
-        "实际上只需试除到 √n 即可，因为较大的因子必定与较小的因子成对出现；那种写法速度更快，但返回结果完全一致。"
+        "找到一个因数就足以否决候选数。要判定为素数，则需要检查完还没找到因数。小于 2 的数先排除。",
+        "13 之后的 14、15、16 都不符合，首个符合的是 17。从 14 开始避免把 13 本身返回。"
       ],
       testLabels: [
         "is_prime(1)",
@@ -316,9 +324,7 @@ export const ZH_CH4 = {
       ],
       syntaxNote: "省略 <code>mark</code> 时默认用 <code>!</code>。这里按参数名传入 <code>?</code>，覆盖了默认值。",
       hints: ["只传入温度时，默认要转换到哪种温标？"],
-      explain: [
-        "末尾的 <code>return None</code> 虽然可以省略（Python 默认也会返回 None），但显式写出来能让意图更清楚。"
-      ],
+      explain: ["零摄氏度对应 32 华氏度或 273.15 开尔文。不传目标单位时采用华氏度。", "未知单位会执行最后的返回语句。<code>None</code> 能和有效的零度区分开。"],
       testLabels: [
         "convert(100)",
         "convert(-40, \"F\")",

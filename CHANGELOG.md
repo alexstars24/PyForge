@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-12 (Codex): Expanded Stage 1 explanations and reviews, added runnable practice calls, per-call Step changes and worked Reference examples, and preserved older drafts.
 - 2026-12-11 (Codex): Reworked bilingual Stage 1 problems, explanations and grading; added task-specific syntax examples and limited optional hints to keep solutions independent.
 - 2026-12-11 (Codex): Separated local assistant notes from the public site files.
 - 2026-12-11 (Codex): Retired the local launcher in favor of GitHub Pages.

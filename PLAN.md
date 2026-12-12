@@ -14,6 +14,7 @@ Source of truth for PyForge's curriculum, pedagogy, UI principles, and execution
 - **One core concept per lesson, one new concept per paragraph**: Introduce every new idea with a brief lead-in (the problem it solves or the step before it), then explain the underlying mechanism directly from first principles without analogies, metaphors, exaggerated phrasing, or repetitive template openers. Use as many short pages as needed rather than compressing multiple concepts into one dense paragraph.
 - **Single-page pacing & active rhythm**: Flipping to the next page replaces the previous page so prose never piles up. Alternate short explanations with runnable snippets, tables, predict-the-output checks, or interactive lab blocks (no consecutive prose-only pages). Introduce a new operation with a concrete example before assuming it in a later explanation.
 - **Problems that force real thinking**: Practice `specs` describe only required behavior, edge cases, and examples—never the implementation recipe. For each Stage 1 exercise, including variants, provide a short standalone `syntax` example using different data and explain it in `syntaxNote`. Keep one or two optional hints separate from the example. Reserve full implementations for Show solution.
+- **Worked examples**: Trace a concrete input through each solution after the learner chooses to reveal it. Use distinct extension and review tasks. Function examples run on the current draft without inserting test code. Reference examples pair runnable syntax with results, a common mistake and the relevant lesson page.
 - **Never stuck for long, never bored when fluent**:
   - Support without spoiling: collapsible syntax examples on Practice, always-openable `Reference` drawer beside the editor, plain-English diff/error diagnostics with clickable line jump, `Step` tracer, and progressive hints.
   - Low friction when fluent: 1-click jump to `Practice`, always-accessible `Extra problem` (`Variant`), unlabeled chapter reviews, and blank-canvas mixed practice.
@@ -37,8 +38,8 @@ Chapters 1–7 each contain focused syntax lessons, 1 chapter-end Mini-Program, 
 2. **Ch 2 · Conditionals** (`if`/`elif`/`else`, `and`/`or`/`not`, text cleaning/truthiness, bug-fix, Rock-Paper-Scissors)
 3. **Ch 3 · Loops** (`while`, `break`/`continue`, `for`/`range`, extremes with `None`, nested loops, Guessing Game)
 4. **Ch 4 · Functions** (`def`, `return` vs `print`, defaults/keywords, scope, decomposition, Caesar Cipher)
-5. **Ch 5 · Strings & Lists** (indexing/slicing, immutability/`split`/`join`, lists, aliasing/copying, bug-fix, Hangman)
-6. **Ch 6 · Dictionaries, Tuples & Sets** (hash lookup, grouping, tuples/unpacking, sets, interactive 24-Point Solver)
+5. **Ch 5 · Strings & Lists** (indexing/slicing, immutability/`split`/`join`, multiple values per line, nested lists, aliasing/copying, bug-fix, Hangman)
+6. **Ch 6 · Dictionaries, Tuples & Sets** (hash lookup, grouping, tuples/unpacking, `map`, sets, interactive 24-Point Solver)
 7. **Ch 7 · Errors & Basic Classes** (tracebacks, `try`/`except`, `class`/`__init__`/`self`, `__str__`, Battle Simulator)
 8. **Ch 8 · Mixed Practice** (5 unlabeled blank-canvas synthesis problems)
 

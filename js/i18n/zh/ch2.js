@@ -28,7 +28,8 @@ export const ZH_CH2 = {
       syntaxNote: "冒号后面是一组语句，缩进标出哪些行属于这一组。",
       hints: ["车速正好等于限速时，应该显示什么？"],
       explain: [
-        "使用 <code>speed &lt;= limit</code> 可以把刚好等于限速的情况也算作 <code>OK</code>。"
+        "限速 60 时，59 和 60 都满足 <code>speed &lt;= limit</code>。",
+        "另一条分支只会处理更高的速度，所以 74 对应超出 <code>74 - 60 = 14</code>。"
       ],
       testLabels: ["低于限速（限速 60，车速 55）", "恰好等于限速（限速 60，车速 60）", "超速（限速 60，车速 74）", "车速和限速位数不同"]
     },
@@ -43,9 +44,7 @@ export const ZH_CH2 = {
       hints: [
         "零度属于哪一类？"
       ],
-      explain: [
-        "<code>&lt;=</code> 判断把 <code>0.0</code> 也包含在了结冰分支里。"
-      ],
+      explain: ["恰好为零时，<code>temp_c &lt;= 0</code> 成立。严格小于会漏掉这个边界。", "像 0.1 这样的正小数保留了小数部分，会进入第二条分支。"],
       testLabels: ["-1.5 °C -> Freezing", "0 °C -> Freezing", "4.2 °C -> Above freezing", "略高于零度"]
     }
   },
@@ -61,7 +60,9 @@ export const ZH_CH2 = {
       9: {
         question: "95 分会得到哪条消息？",
         explanation: "第一个条件已经包含 95。只有低于 60 的分数才会到达 <code>elif</code>，因此没人能获得 <code>Honors</code>。哪一个条件应该放在前面？"
-      }
+      },
+      11: "同一个人能同时收到两条消息吗？两个独立的 <code>if</code> 会分别判断。<code>if</code> / <code>elif</code> 连在一起时，第一个满足条件的分支执行完就结束了。",
+      13: "把第二个 <code>if</code> 改成 <code>elif</code>。第一项已经成立，所以第二条消息消失了。交换两个判断的顺序，能让两条消息都出现吗？"
     },
     task: {
       title: "成绩等级判定",
@@ -73,9 +74,7 @@ export const ZH_CH2 = {
       ],
       syntaxNote: "只执行第一个条件成立的分支。<code>==</code> 用来比较两个值。",
       hints: ["比较 <code>89</code>、<code>90</code> 和 <code>101</code>。它们都应该得到字母等级吗？"],
-      explain: [
-        "先检查越界分数，可以防止 105 落进 <code>&gt;= 90</code> 分支（到 2.3 课你会用 <code>or</code> 把前两个条件合二为一）。"
-      ],
+      explain: ["先排除 101 这样的无效成绩，否则它也满足 A 的分数线。", "85 没达到 90，却达到了 80。判断到此停止，不会再被更低的分数线改写。"],
       testLabels: [
         "A 的下限",
         "B 的区间内",
@@ -104,9 +103,7 @@ export const ZH_CH2 = {
       hints: [
         "试试刚好在分界线上的温度，再试低一度的温度。"
       ],
-      explain: [
-        "按降序排列阈值，每颗恒星都会准确落入对应的光谱型字母。"
-      ],
+      explain: ["6000 K 不满足前三个门槛。第四个门槛包含等号，因此得到 F。", "5999 K 连第四个门槛也没达到，下一档给出 G。"],
       testLabels: [
         "5,778 K",
         "9,940 K",
@@ -146,9 +143,7 @@ export const ZH_CH2 = {
       ],
       syntaxNote: "<code>and</code> 两侧都成立时结果才为真。<code>!=</code> 表示不相等。",
       hints: ["1900 和 2000 都是整百年，差别在哪里？"],
-      explain: [
-        "圆括号确保 <code>and</code> 作用在整个 <code>or</code> 组合条件上。"
-      ],
+      explain: ["1900 能被 4 整除，但括号中的两项都不成立：它是整百年，且不能被 400 整除。", "2000 也是整百年，但它除以 400 的余数为零，所以符合条件。"],
       testLabels: [
         "2024 -> Leap year",
         "1900 -> Common year",
@@ -167,9 +162,7 @@ export const ZH_CH2 = {
       hints: [
         "把最长边放在第一行，答案会变吗？"
       ],
-      explain: [
-        "同时检查正数条件和三组两边之和，可以拦住零边、负边以及退化成直线的“扁平”三角形。"
-      ],
+      explain: ["边长为 2、3、5 时，两条短边拼起来正好等于最长边，围不出三角形。", "最长边可能出现在任意位置，所以每一对边长之和都要用严格的 <code>&gt;</code> 判断。"],
       testLabels: ["3, 4, 5 -> Valid", "1, 2, 3 -> Invalid", "-2, 4, 4 -> Invalid", "最长边在最前面", "最长边在中间"]
     }
   },
@@ -183,9 +176,11 @@ export const ZH_CH2 = {
       6: "<code>in</code> 检查一个值是否与候选项中的某一项相等。分别试试空行、<code>Y</code> 和 <code>no</code>。",
       8: "把 <code>or</code> 两侧分开读。哪一侧真的拿一个值和 <code>cmd</code> 比较了？",
       9: {
-        question: "当命令是 quit 时，输出什么？",
+        question: "当 cmd 的值是 \"quit\" 时，会显示哪条消息？",
         explanation: "右边只有 <code>\"s\"</code>，非空字符串会被当作真。要判断两种完整写法，可以用 <code>cmd in (\"start\", \"s\")</code>。"
-      }
+      },
+      11: "<code>in</code> 右边的内容会改变判断方式。如果右侧是字符串，Python 会查找其中是否含有左侧这段文本。如果右侧是一组候选值，就要和其中某一个完整匹配。",
+      12: {question: "这段代码会输出什么？", explanation: "<code>yes</code> 中连续出现了 <code>es</code>，但两个候选值都不等于 <code>es</code>。"}
     },
     task: {
       title: "简易命令菜单",
@@ -198,7 +193,8 @@ export const ZH_CH2 = {
       syntaxNote: "输入 <code> Y </code>，先去掉两端空格，再把 <code>Y</code> 转成 <code>y</code>，最后输出 <code>True</code>。",
       hints: ["一行只有空格的文字，去掉两端空白后还剩什么？"],
       explain: [
-        "使用 <code>in (...)</code> 可以避开 <code>or \"s\"</code> 的真值陷阱。"
+        "<code>\" S \"</code> 去掉首尾空格并转成小写后是 <code>\"s\"</code>，与 <code>\"start\"</code> 走同一分支。",
+        "全是空白的输入会变成空字符串，真值为假，由第一条分支单独处理。"
       ],
       testLabels: [
         "'  START ' -> Starting",
@@ -223,7 +219,8 @@ export const ZH_CH2 = {
         "<code>notes.txt.bak</code> 算文本文件吗？"
       ],
       explain: [
-        "先统一转为小写，就能让 <code>.TXT</code> 和 <code>.txt</code> 命中同一条判断。"
+        "<code>\"Notes.TXT \"</code> 变成 <code>\"notes.txt\"</code>，两个后缀中有一个匹配就可以。",
+        "<code>\"notes.txt.bak\"</code> 虽然含有 <code>.txt</code>，但结尾是 <code>.bak</code>，因此不匹配。"
       ],
       testLabels: ["script.py -> Text file", "NOTES.TXT -> Text file", "photo.png -> Other", "扩展名在中间"]
     }
@@ -254,7 +251,8 @@ export const ZH_CH2 = {
         "同样消费 40，普通顾客和会员应该相差多少？"
       ],
       explain: [
-        "先判断 <code>&gt;= 100</code> 才能让大额订单拿到 20% 折扣；改用 <code>tier in (\"member\", \"vip\")</code> 才不会把普通访客（guest）误算进去。"
+        "金额 120 时基础折扣为 20%，会员另加 5 个百分点，实付 <code>120 * 0.75 = 90</code>。",
+        "消费 40 的普通顾客没有折扣。明确检查会员身份，避免 <code>\"vip\"</code> 这个非空字符串让所有人都享受优惠。"
       ],
       testLabels: [
         "$120 会员 -> 总折扣 25%（$90.00）",
@@ -287,8 +285,8 @@ export const ZH_CH2 = {
       syntaxNote: "每次调用 <code>choice</code>，都会从列表中随机取出一个值。",
       hints: ["九种出拳组合中有几种平局？", "把获胜时双方的出拳交换，结果会怎样？"],
       explain: [
-        "在调用 <code>random.choice</code> 之前先拦截非法输入，能让错误处理保持干净。",
-        "用 <code>or</code> 列出三种赢的情况后，其余所有非平局组合自然都归入 <code>else</code> 的失败分支。"
+        "排除无效手势后，只剩三种结果。双方相同是平局，获胜的三种组合都从玩家角度判断。",
+        "玩家出布、电脑出剪刀时，双方不同，也没有匹配任何获胜组合，所以最后判负。"
       ],
       testLabels: [
         "rock 对 scissors -> You win",
@@ -310,23 +308,17 @@ export const ZH_CH2 = {
     title: "第 2 章复习",
     body: {},
     task: {
-      title: "闰年判定",
-      prompt: "这一年有 366 天吗？",
+      title: "夜班车票价",
+      prompt: "在指定时刻乘车，一次要付多少钱？",
       specs: [
-        "输入一个正整数年份。能被 4 整除的年份是闰年，但整百年必须能被 400 整除才是闰年。",
-        "输出 <code>Leap year</code> 或 <code>Not a leap year</code>。"
+        "第一行是整数小时，第二行是票种。忽略票种两端的空白和字母大小写。",
+        "小时范围为 0 到 23。票种只有 <code>adult</code> 和 <code>student</code>。小时或票种无效时输出 <code>Invalid</code>。",
+        "从 6 点起到 22 点前，成人票价为 4，学生票价为 2。其余时段一律为 6。只输出整数票价。"
       ],
-      syntaxNote: "余数为零表示能整除。这里依次输出 <code>True</code> 和 <code>False</code>。",
-      hints: ["1900、2000 和 2100 中只有一个闰年，是哪一个？"],
-      explain: [
-        "400 的倍数一定也是 4 的倍数。这里加括号能让整百年的例外规则更清楚。对这个判断来说，去掉括号恰好也会得到相同结果。"
-      ],
-      testLabels: [
-        "2024",
-        "2023",
-        "1900（能被 100 整除）",
-        "2000（能被 400 整除）"
-      ]
+      syntaxNote: "第一行得到 <code>\"red\"</code>。两个判断依次输出 <code>True</code> 和 <code>False</code>，最后一个比较不含右端点 5。",
+      hints: ["学生票从 21 点到 22 点有什么变化？"],
+      explain: ["夜间也必须有有效票种。先检查有效性，就不会给 23 点的未知票种报出票价。", "夜间跨越午夜。5 点满足前一项，22 点满足后一项。只有白天的乘车记录才会继续判断学生优惠。"],
+      testLabels: ["日间起点", "日间最后一小时", "夜间起点", "清晨", "午夜", "当天最后一小时", "夜间无效票种", "小时过大", "小时为负", "大小写混合"]
     },
     variant: {
       title: "三角形分类器",
@@ -338,9 +330,7 @@ export const ZH_CH2 = {
       ],
       syntaxNote: "第一行比较要求三个值都相等，第二行比较只要求 x 等于另一个值。",
       hints: ["<code>1, 1, 2</code> 虽然有两条边相等，但能组成三角形吗？"],
-      explain: [
-        "<code>elif</code> 分支的顺序很关键：等边三角形同样满足“有两边相等”，必须先判断等边。"
-      ],
+      explain: ["1、1、2 虽有两边相等，却不能构成三角形。", "确认有效后，先判断三边是否相等。否则 3、3、3 也会命中两边相等的条件。"],
       testLabels: [
         "3, 3, 3",
         "3, 3, 5",

@@ -22,16 +22,17 @@ export const CH8_LESSONS = [
       defaultSampleInputs: [],
       examples: [
         { input: "compress(\"aaabbc\")", output: "\"a3b2c1\"" },
-        { input: "compress(\"AAa\")", output: "\"A2a1\"" },
+        { input: "compress(\"AAaA\")", output: "\"A2a1A1\"" },
         { input: "compress(\"\")", output: "\"\"" },
       ],
       tests: [
-        { label: "Standard runs", call: "compress", args: ["aaabbc"], expectedReturn: "a3b2c1" },
-        { label: "Empty string", call: "compress", args: [""], expectedReturn: "" },
-        { label: "Single char", call: "compress", args: ["x"], expectedReturn: "x1" },
-        { label: "Case sensitive", call: "compress", args: ["AAa"], expectedReturn: "A2a1" },
-        { label: "Repeated char later", call: "compress", args: ["abbaa"], expectedReturn: "a1b2a2" },
-        { label: "Long run", call: "compress", args: ["zzzzzzzzzz"], expectedReturn: "z10" },
+        {label: "Standard runs", call: "compress", args: ["aaabbc"], expectedReturn: "a3b2c1"},
+        {label: "Empty string", call: "compress", args: [""], expectedReturn: ""},
+        {label: "Single char", call: "compress", args: ["x"], expectedReturn: "x1"},
+        {label: "Case sensitive", call: "compress", args: ["AAa"], expectedReturn: "A2a1"},
+        {label: "Repeated char later", call: "compress", args: ["abbaa"], expectedReturn: "a1b2a2"},
+        {label: "Long run", call: "compress", args: ["zzzzzzzzzz"], expectedReturn: "z10"},
+        {label: "A letter returns later", call: "compress", args: ["aaba"], expectedReturn: "a2b1a1"}
       ],
       astConstraints: [],
       syntax: "label = \"A\"\nsize = 3\nprint(f\"Box {label}: {size}\")",
@@ -55,8 +56,8 @@ export const CH8_LESSONS = [
     return "".join(parts)
 `,
         explain: [
-          "Track the active character and its count as you scan left to right.",
-          "Whenever the character changes, emit the completed run and start a new one; emit the last run after the loop.",
+          "In <code>\"aaba\"</code>, the first b finishes the run <code>a2</code>. The next a finishes <code>b1</code> and starts a fresh run, even though a appeared earlier.",
+          "No following character can finish the last run. Saving it after the loop gives <code>\"a2b1a1\"</code>. The empty case has no first character to read.",
         ],
       },
     },
@@ -112,8 +113,8 @@ export const CH8_LESSONS = [
     return len(stack) == 0
 `,
         explain: [
-          "A list used as a stack keeps unmatched opening brackets in last-in, first-out order.",
-          "Any mismatch, premature closing bracket, or leftover opener at the end returns False.",
+          "In <code>\"([)]\"</code>, the unmatched openings are <code>(</code> then <code>[</code>. The next <code>)</code> requires <code>(</code>, but the most recent opening is <code>[</code>. Equal counts alone miss this error.",
+          "The list acts as a stack: <code>pop()</code> takes the newest opener. An empty stack cannot supply a match. Leftover openers at the end also fail.",
         ],
       },
     },
@@ -172,8 +173,8 @@ export const CH8_LESSONS = [
     return list(groups.values())
 `,
         explain: [
-          "Sorting a word's characters creates a canonical key shared by all of its anagrams.",
-          "Grouping into a dict preserves both first-seen group order and word order inside each group.",
+          "<code>eat</code>, <code>tea</code> and <code>ate</code> all sort to <code>aet</code>. By contrast, <code>abb</code> and <code>aab</code> produce different keys. A set would lose the repeated letters.",
+          "The dictionary remembers when a key first appeared. Appending the original word keeps both its spelling and its position within its group.",
         ],
       },
     },
@@ -209,22 +210,28 @@ export const CH8_LESSONS = [
           label: "Mixed valid and invalid rows",
           call: "summarize_scores",
           args: [["Ava, 90", "Ben, 80", "Ava, 95", "bad row", "Ben, N/A", ""]],
-          expectedReturn: { Ava: 92.5, Ben: 80.0 },
+          expectedReturn: {Ava: 92.5, Ben: 80}
         },
         {
           label: "Rounding to 2 decimals",
           call: "summarize_scores",
           args: [["Kai, 10", "Kai, 10", "Kai, 11"]],
-          expectedReturn: { Kai: 10.33 },
+          expectedReturn: {Kai: 10.33}
         },
         {
           label: "Empty name and extra comma skipped",
           call: "summarize_scores",
           args: [[", 50", "Mia, 80, 90", "  Mia , 88.5 "]],
-          expectedReturn: { Mia: 88.5 },
+          expectedReturn: {Mia: 88.5}
         },
-        { label: "All invalid", call: "summarize_scores", args: [["", "oops", "A, nope"]], expectedReturn: {} },
-        { label: "Empty input", call: "summarize_scores", args: [[]], expectedReturn: {} },
+        {label: "All invalid", call: "summarize_scores", args: [["", "oops", "A, nope"]], expectedReturn: {}},
+        {label: "Empty input", call: "summarize_scores", args: [[]], expectedReturn: {}},
+        {
+          label: "Extra field, missing name and valid zero",
+          call: "summarize_scores",
+          args: [[",1", " a , 3 ", "a,2,1", "b,invalid", "a,0"]],
+          expectedReturn: {a: 1.5}
+        }
       ],
       astConstraints: [],
       syntax: "parts = \" A : 12 \".split(\":\")\nprint(parts[0].strip())\nprint(float(parts[1]))",
@@ -253,8 +260,8 @@ export const CH8_LESSONS = [
     return result
 `,
         explain: [
-          "Validate structure first (two comma-separated parts, non-empty name), then guard float conversion with try/except ValueError.",
-          "Group all valid scores per student before computing the rounded mean.",
+          "Ava’s 90 and 95 average to 92.5. Ben’s <code>N/A</code> fails conversion, so only 80 enters his list. Recording zero instead would incorrectly halve his mean.",
+          "Check the number of fields before indexing them. Create the group only after conversion succeeds, so a name with no valid score never appears.",
         ],
       },
     },
@@ -284,8 +291,12 @@ export const CH8_LESSONS = [
       examples: [
         {
           input: "inv = Inventory()\ninv.add(\"bolt\", 10)\ninv.remove(\"bolt\", 3)\nstr(inv)",
-          output: "\"Inventory(1 items, 7 total)\"",
+          output: "\"Inventory(1 items, 7 total)\""
         },
+        {
+          input: "inv = Inventory()\ninv.add(\"pen\", 2)\nok = inv.remove(\"pen\", 3)\n(ok, inv.stock(\"pen\"))",
+          output: "(False, 2)"
+        }
       ],
       tests: [
         {
@@ -354,8 +365,8 @@ export const CH8_LESSONS = [
         return f"Inventory({items} items, {total} total)"
 `,
         explain: [
-          "Encapsulating the dictionary inside Inventory ensures stock can never go negative.",
-          "Filtering for count > 0 keeps depleted items out of low_stock() and the active item count in __str__().",
+          "Starting with 10 bolts, removing 3 succeeds and leaves 7. Removing 8 then fails without changing the 7. Both the return value and stored quantity matter.",
+          "A quantity of zero is not active stock. With 7 bolts and 2 nuts the summary counts two kinds and nine units. A threshold of 2 includes only nuts.",
         ],
       },
     },

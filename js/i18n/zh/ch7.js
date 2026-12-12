@@ -16,7 +16,16 @@ export const ZH_CH7 = {
           ["ZeroDivisionError", "除以零或对零取模"]
         ]
       },
-      4: "如果最后一行写着 <code>IndexError: list index out of range</code>，而出错的代码是 <code>colors[2]</code>，说明程序想读取第三项。当时列表中到底有几项？点击“检查”，看看练习中的函数首先遇到了什么错误。"
+      4: "报错位置指出哪一步失败了，起因可能更早。用下面能正常运行的例子来复现表格里的错误。",
+      5: {
+        headers: ["报错片段", "含义"],
+        rows: [
+          ["line 6, in <module>", "程序在这里调用函数。"],
+          ["line 3, in last", "失败的操作发生在 last 函数里。"],
+          ["IndexError: list index out of range", "要读取的位置不存在。"]
+        ]
+      },
+      7: "这个版本能运行。在练习场中删掉第 2 行的 <code>- 1</code>。报错指向第 3 行，但错误的下标是在上一行算出来的。"
     },
     task: {
       title: "修复 average_scores 中的三个 Bug",
@@ -28,7 +37,8 @@ export const ZH_CH7 = {
       syntaxNote: "<code>split</code> 返回字符串列表，下标从零开始。",
       hints: ["一条记录拆开后有几项？", "刚拆开的分数是什么类型？"],
       explain: [
-        "每次从最底行读起，就能按顺序精准定位 <code>IndexError</code>、<code>TypeError</code> 和 <code>ZeroDivisionError</code>。"
+        "把 <code>\"Ada:92\"</code> 拆成两段后，下标 1 对应文本 <code>\"92\"</code>。转成整数才能往总和里加 92。",
+        "再读到 80，总和变为 172，平均数为 86。空列表会让分母为零，所以提前返回。"
       ],
       testLabels: [
         "两条记录 -> 86.0",
@@ -43,7 +53,12 @@ export const ZH_CH7 = {
     body: {
       0: "你可以掌控自己的代码逻辑，却无法控制外部输入——用户可能在需要填数字的地方输入 <code>\"ten\"</code>，或者表格里混进一行空数据。如果不加处理，一条脏数据就会让整个程序直接崩溃。",
       1: "把可能出错的语句放进 <strong><code>try / except</code></strong>，相当于告诉 Python：“先试着运行这段代码；如果触发了这里指定的异常，就跳到恢复分支继续处理，不要崩溃。”",
-      3: "跟着下面三个值走一遍。<code>42</code> 可以转换。读到 <code>oops</code> 时，<code>int</code> 抛出 <code>ValueError</code>，于是跳过 <code>try</code> 剩余部分，进入匹配的 <code>except</code>。循环仍然会执行到 <code>7</code>。其他类型的异常需要对应的处理分支。"
+      3: "跟着下面三个值走一遍。<code>42</code> 可以转换。读到 <code>oops</code> 时，<code>int</code> 抛出 <code>ValueError</code>，于是跳过 <code>try</code> 剩余部分，进入匹配的 <code>except</code>。循环仍然会执行到 <code>7</code>。其他类型的异常需要对应的处理分支。",
+      6: "转换出错后，哪些数据还会被处理？把 <code>try</code> 放在循环里，每项可以分别处理。下面反过来把循环放在 <code>try</code> 里面。<code>pass</code> 用来占位，让异常处理部分符合语法，本身不做任何事。",
+      7: {
+        question: "这段代码会输出什么？",
+        explanation: "<code>pass</code> 表示不执行任何操作。异常处理结束后继续执行下方的代码。循环在已经退出的 <code>try</code> 块内，所以 <code>\"5\"</code> 没有被处理。"
+      }
     },
     task: {
       title: "安全的字符串除法",
@@ -55,7 +70,8 @@ export const ZH_CH7 = {
       syntaxNote: "转换失败后会跳过 <code>try</code> 的剩余语句，转去执行对应的 <code>except</code> 分支。",
       hints: ["用 <code>\"bad\"</code> 除以 <code>\"0\"</code> 时，应该报告数字无效还是除数为零？"],
       explain: [
-        "分开写不同的 <code>except</code> 分支，可以让函数针对每种失败原因返回明确、对应的提示信息。"
+        "<code>\"six\"</code> 在转换时失败。<code>\"0\"</code> 能转换成功，但用作除数时才出错。",
+        "异常类型区分了失败的步骤。转换成功且除数非零时，直接在 <code>try</code> 中返回商。"
       ],
       testLabels: [
         "10 / 4 -> 2.5",
@@ -77,7 +93,8 @@ export const ZH_CH7 = {
         "遇到一个无效项后，后面的有效项还应该出现吗？"
       ],
       explain: [
-        "捕获 <code>ValueError</code> 能让合法整数顺利入表，同时安全跳过无法转换的字符串。"
+        "对于 <code>[\"3\", \"x\", \"5\"]</code>，首次转换加入 3，第二次引发 <code>ValueError</code>，第三次仍能加入 5。",
+        "异常处理在循环内部，只跳过出错的这一项，结果为 <code>[3, 5]</code>。"
       ],
       testLabels: [
         "有效项与无效项混杂",
@@ -96,7 +113,9 @@ export const ZH_CH7 = {
         question: "如果接着执行 p1.fuel -= 30，此时 p2.fuel 的值是多少？",
         options: ["20", "50", "80", "报错"],
         explanation: "每个实例都在各自的 <code>self</code> 上保存独立的属性。修改 <code>p1.fuel</code> 不会影响 <code>p2.fuel</code>，它依然是 <code>50</code>。"
-      }
+      },
+      8: "和列表一样，两个名字可以指向同一个实例。再调用一次类，即使初始值相同，也会创建另一个实例。",
+      10: "<code>b.tick()</code> 修改的是 <code>a</code> 和 <code>b</code> 共用的对象，所以输出 <code>1 1 0</code>。把 <code>b = a</code> 换成 <code>b = Counter()</code>，第一个数就会改变。"
     },
     task: {
       title: "BankAccount 银行账户类",
@@ -109,7 +128,8 @@ export const ZH_CH7 = {
       syntaxNote: "调用时先创建一盏灯，再读取它的标签。Python 会自动传入 <code>self</code>。",
       hints: ["取款失败后，余额应该是多少？"],
       explain: [
-        "把校验逻辑放进 <code>deposit</code> 和 <code>withdraw</code> 内部，就能保证账户余额永远不会变成负数。"
+        "初始余额为 100。取 120 会在改变余额前返回 <code>False</code>，接着取 40 时余额仍是 100，取完剩 60。",
+        "每个方法需要检查两件事：返回的布尔值，以及账户保存的余额。"
       ],
       testLabels: [
         "存款与合法取款",
@@ -128,9 +148,7 @@ export const ZH_CH7 = {
       hints: [
         "两个不同尺寸的矩形应该共用同一对边长吗？"
       ],
-      explain: [
-        "方法通过 <code>self</code> 读取当前实例保存的宽和高。"
-      ],
+      explain: ["宽 3、高 5 时，面积为 15，周长为 16。", "两个方法读取同一组属性，返回计算结果，不改变矩形尺寸。"],
       testLabels: [
         "3 x 4 -> 面积 12，周长 14",
         "2.5 x 4 -> 面积 10.0，周长 13.0"
@@ -161,7 +179,8 @@ export const ZH_CH7 = {
       syntaxNote: "<code>print</code> 会显示 <code>__str__</code> 返回的字符串，这里是 <code>Seat 8</code>。",
       hints: ["燃料不足、消耗失败后，状态应该显示什么？"],
       explain: [
-        "<code>min(self.max_fuel, self.fuel + amount)</code> 用一行代码就确保燃料不会超过油箱容量。"
+        "余量 20 时请求消耗 25 会失败，仍剩 20。容量为 100 时再补给 90，最终得到 100 而非 110。",
+        "<code>burn</code> 拒绝无法执行的请求，<code>refuel</code> 只补到容量上限。调用 <code>__str__</code> 时读取的是更新后的数值。"
       ],
       testLabels: [
         "点火消耗与 __str__ 输出",
@@ -196,8 +215,8 @@ export const ZH_CH7 = {
       syntaxNote: "在 <code>a.greet(b)</code> 中，<code>self</code> 是 <code>a</code>，<code>other</code> 是 <code>b</code>。",
       hints: ["回合中的第一次行动就结束了对决，还会发生什么？", "生命值刚好剩四分之一时，该做哪种动作？"],
       explain: [
-        "把每位战士的生命值、攻击和治疗规则都封装在 <code>Fighter</code> 类里，能让 <code>run_battle</code> 的主流程保持短小清晰。",
-        "设置 100 回合上限可以防止两个高治疗角色陷入死循环。"
+        "第一轮骑士把对方生命值从 30 降至 15，自己受到 10 点伤害。第二轮对方还没行动，生命值就到了零。",
+        "辅助函数的第一个参数是行动方。两次行动之间检查生命值，就不会让落败方继续行动。回合上限则处理无法分出胜负的情况。"
       ],
       testLabels: [
         "hit() 将 HP 下限卡在 0 且更新 is_alive()",
@@ -222,7 +241,8 @@ export const ZH_CH7 = {
       syntaxNote: "转换失败后会跳过 <code>try</code> 的剩余语句，转去执行对应的 <code>except</code> 分支。",
       hints: ["<code>4,,8</code> 中有几项参与平均值的计算？"],
       explain: [
-        "只捕获 <code>ValueError</code> 可以确保其他真正的代码错误（比如变量名拼写错误）仍然暴露出来，不会被异常分支掩盖。"
+        "<code>\"4,bad,8\"</code> 中只有 4 和 8 进入列表。分母是两个有效项，所以平均数为 6。",
+        "空列表没有平均数。用 <code>None</code> 可以区分无有效数据和平均数恰好为零。"
       ],
       testLabels: [
         "含一条损坏数据",
@@ -242,7 +262,8 @@ export const ZH_CH7 = {
       syntaxNote: "<code>print</code> 会显示 <code>__str__</code> 返回的字符串，这里是 <code>Seat 8</code>。",
       hints: ["两个向量相加后，原向量的坐标应该怎样？"],
       explain: [
-        "让 <code>add</code> 返回新对象可以保持 <code>a</code> 和 <code>b</code> 不变，就像计算 <code>a + b</code> 不会改变原本的两个数一样。"
+        "<code>(3, 4)</code> 的长度是 5。加上 <code>(1, -2)</code> 得到坐标 <code>(4, 2)</code>。",
+        "<code>add</code> 创建新向量，原来两个向量的坐标不变。<code>__str__</code> 把格式化后的文本返回给调用者。"
       ],
       testLabels: [
         "(3, 4) 的模长",

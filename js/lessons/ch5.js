@@ -58,7 +58,8 @@ export const CH5_LESSONS = [
       solution: {
         code: "def is_palindrome(text):\n    cleaned = text.lower().replace(\" \", \"\")\n    return cleaned == cleaned[::-1]",
         explain: [
-          "<code>.replace(\" \", \"\")</code> removes interior spaces too, and <code>[::-1]</code> reverses the cleaned string."
+          "<code>\"Never odd or even\"</code> becomes <code>\"neveroddoreven\"</code> once case and spaces are removed.",
+          "The slice with step −1 reads the cleaned characters backward. Compare the two cleaned directions so spacing cannot affect the verdict."
         ]
       }
     },
@@ -89,7 +90,8 @@ export const CH5_LESSONS = [
       solution: {
         code: "def mask_card(number):\n    if len(number) <= 4:\n        return number\n    return \"*\" * (len(number) - 4) + number[-4:]",
         explain: [
-          "Negative slice <code>number[-4:]</code> always captures the final four characters."
+          "For <code>\"123456\"</code>, the final four characters are <code>\"3456\"</code>. The remaining two positions become stars.",
+          "Shorter inputs have no hidden positions. Keeping the value as text also preserves leading zeros."
         ]
       }
     }
@@ -118,7 +120,26 @@ export const CH5_LESSONS = [
       {
         type: "code",
         code: "messy = \"  ada   lovelace  \"\nwords = messy.split()\nprint(words)\nprint(\"-\".join(words))\nprint(\"a,b,c\".split(\",\"))"
-      }
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "A line can contain several values. <code>input()</code> still reads one string. Calling <code>.split()</code> on it produces a list: an ordered sequence written with square brackets. Its first item is at position 0, just like the first character of a string."
+      },
+      {
+        type: "code",
+        code: "parts = input().split()\nprint(parts)\nprint(parts[0] + parts[1])\na = int(parts[0])\nb = int(parts[1])\nprint(a + b)",
+        inputs: ["12  5"]
+      },
+      {
+        type: "p",
+        html: "Enter <code>12  5</code> on one line. The two pieces are still strings, so the first addition produces <code>125</code>. Converting each piece separately gives the numerical sum <code>17</code>."
+      },
+      {
+        type: "p",
+        html: "A method can take an argument too. <code>strip(\"!?\")</code> removes any run of the listed characters from either end. It leaves punctuation in the middle alone."
+      },
+      {type: "code", code: "print(\"!?How?Yes!!\".strip(\"!?\"))"}
     ],
     task: {
       title: "Normalize Full Name",
@@ -147,7 +168,8 @@ export const CH5_LESSONS = [
       solution: {
         code: "def normalize_name(raw):\n    return \" \".join(raw.split()).title()",
         explain: [
-          "<code>raw.split()</code> collapses all whitespace runs and produces <code>[]</code> for blank input."
+          "Splitting <code>\"  aDA   loVELAce \"</code> gives two words. Joining them inserts exactly one space and no space at either end.",
+          "<code>title()</code> returns <code>\"Ada Lovelace\"</code>. A blank input has no words, so joining produces an empty string."
         ]
       }
     },
@@ -177,7 +199,8 @@ export const CH5_LESSONS = [
       solution: {
         code: "def initials(full_name):\n    result = \"\"\n    for word in full_name.split():\n        result += word[0].upper() + \".\"\n    return result",
         explain: [
-          "Splitting first handles arbitrary spaces and returns <code>\"\"</code> on blank strings."
+          "<code>\"ada  lovelace\"</code> splits into two nonempty words. Each contributes its first uppercase letter and a period.",
+          "The period belongs to every word, including the last one. An empty input leaves the starting string unchanged."
         ]
       }
     }
@@ -197,7 +220,7 @@ export const CH5_LESSONS = [
         type: "p",
         html: "<code>scores[0]</code> reads the first score. <code>len(scores)</code> counts the scores, <code>sum(scores)</code> adds them, and <code>min</code> and <code>max</code> give the smallest and largest values. Slices work just as they did for strings."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "Unlike strings, <strong>lists are mutable</strong> — you can edit them in place: replace an item (<code>scores[0] = 95</code>), add to the end (<code>scores.append(100)</code>), or remove and return the last item (<code>scores.pop()</code>)."
@@ -214,7 +237,7 @@ export const CH5_LESSONS = [
         correctIndex: 2,
         explanation: "<code>nums.append(3)</code> modifies the list in place and returns <code>None</code>, so assigning the result back replaces <code>nums</code> with <code>None</code>."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "Loop directly over elements with <code>for x in nums:</code> and collect matching results into a new list:"
@@ -222,6 +245,19 @@ export const CH5_LESSONS = [
       {
         type: "code",
         code: "nums = [4, 12, 7, 19]\nnums.append(3)\nprint(\"Mean:\", sum(nums) / len(nums))\n\nbig = []\nfor x in nums:\n    if x >= 10:\n        big.append(x)\nprint(\"At least 10:\", big)"
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "A table can be a list of rows. Each row is itself a list. In <code>grid[1][0]</code> the first index selects a row, then the second selects an item from that row."
+      },
+      {
+        type: "code",
+        code: "grid = [[3, 5, 7], [2, 4, 6]]\nrow = grid[1]\nprint(row)\nprint(row[0], grid[1][0])\nfor row in grid:\n    print(sum(row))"
+      },
+      {
+        type: "p",
+        html: "The table has two rows and three columns. <code>len(grid)</code> is 2, while <code>len(grid[0])</code> is 3. Which two indices would select 7?"
       }
     ],
     task: {
@@ -250,7 +286,8 @@ export const CH5_LESSONS = [
       solution: {
         code: "def above_average(nums):\n    if not nums:\n        return []\n    mean = sum(nums) / len(nums)\n    result = []\n    for x in nums:\n        if x > mean:\n            result.append(x)\n    return result",
         explain: [
-          "Checking <code>if not nums:</code> avoids dividing by zero on empty lists."
+          "For <code>[2, 4, 6]</code>, the mean is 4. Only 6 is strictly above it.",
+          "The threshold uses the whole input before any filtering. Empty input has no mean, so the early return avoids dividing by zero."
         ]
       }
     },
@@ -280,7 +317,8 @@ export const CH5_LESSONS = [
       solution: {
         code: "def running_sum(nums):\n    total = 0\n    out = []\n    for x in nums:\n        total += x\n        out.append(total)\n    return out",
         explain: [
-          "One pass computes every cumulative sum cleanly."
+          "With <code>[3, -1, 5]</code> the running total takes values 3, 2 and 7.",
+          "Appending after each update saves those three intermediate results. Appending only after the loop would give just 7."
         ]
       }
     }
@@ -308,7 +346,7 @@ export const CH5_LESSONS = [
         correctIndex: 1,
         explanation: "Both names refer to one list, so both see the added item. <code>b = a.copy()</code> makes a new outer list. If a list contains other lists, the inner ones are still shared."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "A second trap: <strong>never remove items from a list while looping over that same list</strong>. When <code>bad.remove(x)</code> deletes the first matching value <code>x</code>, every later item slides one index left while Python's loop steps one index right — silently skipping the next item:"
@@ -320,6 +358,28 @@ export const CH5_LESSONS = [
       {
         type: "p",
         html: "Build and return a brand-new list instead — it avoids both skipping elements and accidentally modifying a caller's input list."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "What does a copy contain when each item is a list? A shallow copy creates a new outer list but keeps the original row objects."
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "a = [[1, 2], [3, 4]]\nb = a.copy()\nb[0][1] = 9\nb[1] = [7, 8]\nprint(a)",
+        options: ["[[1, 9], [3, 4]]", "[[1, 2], [3, 4]]", "[[1, 9], [7, 8]]"],
+        correctIndex: 0,
+        explanation: "The first assignment edits a shared row. The second replaces one row in <code>b</code> only."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Repeating a list repeats references to its items. In <code>[[0, 0]] * 3</code>, all three positions refer to the same row. Build a fresh row on each pass to make independent rows."
+      },
+      {
+        type: "code",
+        code: "shared = [[0, 0]] * 3\nseparate = []\nfor _ in range(3):\n    separate.append([0, 0])\nshared[0][1] = 7\nseparate[0][1] = 7\nprint(shared)\nprint(separate)"
       }
     ],
     task: {
@@ -346,7 +406,8 @@ export const CH5_LESSONS = [
       solution: {
         code: "def remove_negatives(nums):\n    kept = []\n    for x in nums:\n        if x >= 0:\n            kept.append(x)\n    return kept",
         explain: [
-          "Building a new list leaves the caller's list untouched and never skips elements."
+          "For <code>[-2, -1, 0, 3]</code>, only 0 and 3 enter the new list.",
+          "Nothing is removed from the list being read. Consecutive negatives cannot shift past the loop, and the caller keeps the original list."
         ]
       }
     },
@@ -375,7 +436,8 @@ export const CH5_LESSONS = [
       solution: {
         code: "def unique_in_order(items):\n    result = []\n    for item in items:\n        if item not in result:\n            result.append(item)\n    return result",
         explain: [
-          "Testing <code>item not in result</code> preserves first-seen order without touching the input."
+          "For <code>[3, 1, 3, 2]</code>, the second 3 is already present. Only 2 is appended after 1.",
+          "Checking against the growing result keeps first appearances in their original order."
         ]
       }
     }
@@ -393,7 +455,7 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "Press Check to see the first failing case. If you want to follow a call with Step, put <code>print(sorted_gaps([9, 2, 5]))</code> below the function. A definition alone does not run the loop."
+        html: "Step through the starter code with the first example. At which value of <code>i</code> does <code>nums[i + 1]</code> first refer to a missing item? Check also compares the input list before and after the call."
       }
     ],
     task: {
@@ -411,9 +473,28 @@ export const CH5_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       tests: [
-        { label: "[10, 3, 7, 15] -> [4, 3, 5]", call: "sorted_gaps", args: [[10, 3, 7, 15]], expectedReturn: [4, 3, 5], checkUnmutated: true },
-        { label: "Single item -> []", call: "sorted_gaps", args: [[5]], expectedReturn: [], checkUnmutated: true },
-        { label: "Empty -> []", call: "sorted_gaps", args: [[]], expectedReturn: [], checkUnmutated: true }
+        {
+          label: "[10, 3, 7, 15] -> [4, 3, 5]",
+          call: "sorted_gaps",
+          args: [[10, 3, 7, 15]],
+          expectedReturn: [4, 3, 5],
+          checkUnmutated: true
+        },
+        {
+          label: "Single item -> []",
+          call: "sorted_gaps",
+          args: [[5]],
+          expectedReturn: [],
+          checkUnmutated: true
+        },
+        {label: "Empty -> []", call: "sorted_gaps", args: [[]], expectedReturn: [], checkUnmutated: true},
+        {
+          label: "Equal neighbors",
+          call: "sorted_gaps",
+          args: [[4, 1, 1, 3]],
+          expectedReturn: [0, 2, 1],
+          checkUnmutated: true
+        }
       ],
       astConstraints: [],
       syntax: "a = [8, 3, 5]\nprint(sorted(a))\nprint(a)",
@@ -425,7 +506,8 @@ export const CH5_LESSONS = [
       solution: {
         code: "def sorted_gaps(nums):\n    s = sorted(nums)\n    gaps = []\n    for i in range(len(s) - 1):\n        gaps.append(s[i + 1] - s[i])\n    return gaps",
         explain: [
-          "<code>sorted(nums)</code> avoids mutating the caller's list, and <code>range(len(s) - 1)</code> stays strictly within bounds (both <code>range(0)</code> and <code>range(-1)</code> loop zero times)."
+          "<code>sorted([9, 2, 5])</code> creates <code>[2, 5, 9]</code> without touching the caller’s list. The gaps are 3 and 4.",
+          "Three values have only two adjacent pairs. The last valid left index is 1, so its neighbor is still in the list."
         ]
       }
     },
@@ -490,7 +572,8 @@ export const CH5_LESSONS = [
       solution: {
         code: "def mask_word(secret, guessed):\n    pieces = []\n    for ch in secret:\n        if ch in guessed:\n            pieces.append(ch)\n        else:\n            pieces.append(\"_\")\n    return \" \".join(pieces)\n\ndef game_status(secret, guessed, max_wrong=6):\n    all_found = True\n    for ch in secret:\n        if ch not in guessed:\n            all_found = False\n            break\n    if all_found:\n        return \"won\"\n\n    wrong = []\n    for g in guessed:\n        if g not in secret and g not in wrong:\n            wrong.append(g)\n    if len(wrong) >= max_wrong:\n        return \"lost\"\n    return \"playing\"",
         explain: [
-          "Keeping <code>mask_word</code> and <code>game_status</code> as self-contained functions makes the game logic easy to test and connect to any user interface."
+          "For <code>\"moon\"</code> with guesses <code>\"o\"</code>, <code>\"x\"</code>, <code>\"x\"</code>, both copies of o appear. The repeated x costs only one mistake.",
+          "The mask follows positions in the word. The loss test instead counts distinct wrong guesses. A fully visible word wins before that test."
         ]
       }
     },
@@ -505,55 +588,40 @@ export const CH5_LESSONS = [
     title: "Chapter 5 Review",
     body: [],
     task: {
-      title: "Initials",
-      prompt: "Turn a full name into initials.",
+      title: "Column Totals",
+      prompt: "A table arrives as lines of text. What is the total in each column?",
       specs: [
-        "<code>initials(name)</code> returns the first letter of each word in uppercase, each followed by a period. Keep the original word order.",
-        "Extra spaces have no effect. A blank name gives <code>\"\"</code>."
+        "<code>column_totals(lines)</code> receives a list of strings. Each string is one row of integers separated by whitespace. All rows have the same positive number of entries.",
+        "Return a list of integer totals from left to right. An empty table gives <code>[]</code>."
       ],
       starterCode: "",
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        {
-          input: "initials(\"Ada Lovelace\")",
-          output: "\"A.L.\""
-        }
+        {input: "column_totals([\"2 3 5\", \"1 4 0\"])", output: "[3, 7, 5]"},
+        {input: "column_totals([\"-2\", \"7\"])", output: "[5]"}
       ],
       tests: [
+        {label: "Wide table", call: "column_totals", args: [["2 3 5", "1 4 0"]], expectedReturn: [3, 7, 5]},
+        {label: "One column", call: "column_totals", args: [["-2", "7"]], expectedReturn: [5]},
         {
-          label: "Two words",
-          call: "initials",
-          args: [
-            "Ada Lovelace"
-          ],
-          expectedReturn: "A.L."
+          label: "Extra whitespace",
+          call: "column_totals",
+          args: [[" 2  4", "  3\t-5 ", "0  1"]],
+          expectedReturn: [5, 0]
         },
-        {
-          label: "Lower case, extra spaces",
-          call: "initials",
-          args: [
-            "  grace   brewster hopper "
-          ],
-          expectedReturn: "G.B.H."
-        },
-        {
-          label: "One word",
-          call: "initials",
-          args: [
-            "Feynman"
-          ],
-          expectedReturn: "F."
-        }
+        {label: "One row", call: "column_totals", args: [["09 0 -3"]], expectedReturn: [9, 0, -3]},
+        {label: "No rows", call: "column_totals", args: [[]], expectedReturn: []}
       ],
       astConstraints: [],
-      syntax: "word = \"river\"\nprint(word[0].upper())\nprint(\" \".join([\"A\", \"B\"]))",
-      syntaxNote: "Index <code>0</code> selects the first character. The two lines print <code>R</code> and <code>A B</code>.",
-      hints: ["Does the final initial need a period too?"],
+      syntax: "row = \"7  12\".split()\nprint(row[0])\nprint(int(row[1]) + 1)\nprint([0] * 3)",
+      syntaxNote: "<code>split()</code> makes a list of strings. The second line prints <code>7</code>, the third prints <code>13</code>, and the last prints <code>[0, 0, 0]</code>.",
+      hints: ["Which numbers in the first example contribute to the middle total?"],
       solution: {
-        code: "def initials(name):\n    parts = []\n    for word in name.split():\n        parts.append(word[0].upper() + \".\")\n    return \"\".join(parts)",
+        code: "def column_totals(lines):\n    if not lines:\n        return []\n    totals = [0] * len(lines[0].split())\n    for line in lines:\n        row = line.split()\n        for i in range(len(row)):\n            totals[i] += int(row[i])\n    return totals",
         explain: [
-          "<code>.split()</code> without an argument is what makes the extra spaces harmless; <code>.split(\" \")</code> would produce empty strings."
+          "The first row has three entries, so three totals start at zero. Reading <code>\"2 3 5\"</code> changes them to <code>[2, 3, 5]</code>.",
+          "The next row adds 1, 4 and 0 to the same positions. Converting each piece to an integer gives <code>[3, 7, 5]</code> instead of concatenated text."
         ]
       }
     },
@@ -643,7 +711,8 @@ export const CH5_LESSONS = [
       solution: {
         code: "def trimmed(values):\n    if len(values) < 3:\n        return []\n    result = values.copy()\n    result.remove(min(result))\n    result.remove(max(result))\n    return result",
         explain: [
-          "<code>result = values</code> would only create a second name for the same list, so <code>.remove()</code> would change the caller's list too."
+          "In <code>[4, 1, 1, 6]</code> removing one 1 and one 6 leaves <code>[4, 1]</code>. Removing every minimum would lose the second 1.",
+          "<code>remove</code> deletes just the first matching item. Working on a copy protects the caller’s list and preserves the order of the survivors."
         ]
       }
     }

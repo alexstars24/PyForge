@@ -15,7 +15,7 @@ export const CH3_LESSONS = [
         type: "p",
         html: "A <strong><code>while</code> loop</strong> solves this by repeating an indented block as long as a condition stays <code>True</code>. At the end of each pass, Python jumps back to the <code>while</code> line and checks the condition again."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "Follow the first pass below. <code>n</code> starts at 20, so <code>n &gt;= 1</code> is true. After the two indented lines, <code>n</code> is 10 and <code>steps</code> is 1. Python checks the condition again using 10."
@@ -27,6 +27,29 @@ export const CH3_LESSONS = [
       {
         type: "code",
         code: "n = 20\nsteps = 0\nwhile n >= 1:\n    n = n / 2\n    steps += 1\nprint(\"Steps:\", steps, \"Final:\", n)"
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "At the top of each pass, the condition sees the value left by the previous pass. Here is the end of the same run. Each row starts before the test."
+      },
+      {
+        type: "table",
+        headers: ["n before test", "n >= 1", "n after body", "steps after body"],
+        rows: [
+          ["5.0", "True", "2.5", "3"],
+          ["2.5", "True", "1.25", "4"],
+          ["1.25", "True", "0.625", "5"],
+          ["0.625", "False", "skipped", "5 (unchanged)"]
+        ]
+      },
+      {
+        type: "p",
+        html: "The final test fails. The loop body has run five times even though Python tested the condition six times."
+      },
+      {
+        type: "p",
+        html: "For numbers, <code>n -= 1</code> means <code>n = n - 1</code>. Likewise, <code>n *= 2</code> assigns twice the current value. Both update the value used in the next test."
       }
     ],
     task: {
@@ -54,7 +77,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "n = int(input())\n\nwhile n > 0:\n    print(n)\n    n -= 1\n\nprint(\"Liftoff!\")",
         explain: [
-          "<code>n -= 1</code> moves <code>n</code> down toward <code>0</code> so the loop always stops."
+          "With <code>n = 2</code> the loop prints 2, then 1. Subtraction leaves 0, so the next test fails.",
+          "The final message has no indentation. It runs once even if the loop body never runs."
         ]
       }
     },
@@ -85,7 +109,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "value = float(input())\ntarget = float(input())\ncount = 0\n\nwhile value < target:\n    value *= 2\n    count += 1\n\nprint(count)",
         explain: [
-          "When <code>value == target</code> initially, the loop body runs zero times and prints <code>0</code>."
+          "Starting at 3 with target 10 gives <code>3 → 6 → 12</code>. Two changes mean two doublings.",
+          "The starting value costs no steps. If it already reaches the target, the count stays at zero."
         ]
       }
     }
@@ -122,6 +147,19 @@ export const CH3_LESSONS = [
       {
         type: "code",
         code: "n = 0\ntotal = 0\nwhile True:\n    n += 1\n    if n == 6:\n        break         # exit loop completely\n    if n % 2 != 0:\n        continue      # skip odd numbers, start next pass\n    total += n\nprint(\"Even sum below 6:\", total)"
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Track just the lines that can change <code>total</code>. A skipped pass and a stopped loop can leave the same total but lead to different next lines."
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "total = 0\nn = 0\nwhile n < 5:\n    n += 1\n    if n == 2:\n        continue\n    if n == 4:\n        break\n    total += n\nprint(n, total)",
+        options: ["4 4", "4 6", "5 9", "3 4"],
+        correctIndex: 0,
+        explanation: "1 and 3 contribute. At 2, <code>continue</code> goes back to the test. At 4, <code>break</code> goes straight to <code>print</code>."
       }
     ],
     task: {
@@ -153,7 +191,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "total = 0.0\ncount = 0\n\nwhile True:\n    raw = input().strip().lower()\n    if raw == \"done\":\n        break\n    val = float(raw)\n    if val < 0:\n        continue\n    total += val\n    count += 1\n\nif count == 0:\n    print(\"No data\")\nelse:\n    print(f\"{total / count:.2f}\")",
         explain: [
-          "Testing for <code>\"done\"</code> before <code>float(raw)</code> avoids a <code>ValueError</code>."
+          "For <code>4, -1, 0, done</code>, the negative reading changes neither total nor count. Zero is valid, leaving total 4 and count 2.",
+          "The average is <code>2.00</code>. If nothing qualified, the separate empty case avoids division by zero."
         ]
       }
     },
@@ -184,7 +223,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "total = 0\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    if n % 2 != 0:\n        continue\n    total += n\nprint(total)",
         explain: [
-          "Checking <code>n == 0</code> first exits cleanly on the sentinel."
+          "For <code>2, 3, 4, 0</code>, only 2 and 4 contribute, giving 6.",
+          "Zero is even, but here it means stop. The program must not request another line after it."
         ]
       }
     }
@@ -262,7 +302,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "n = int(input())\ntotal = 0\n\nfor i in range(1, n + 1):\n    if i % 3 == 0 or i % 5 == 0:\n        total += i\n\nprint(total)",
         explain: [
-          "<code>range(1, n + 1)</code> includes <code>n</code>, and <code>or</code> counts numbers like 15 once."
+          "The stop value <code>n + 1</code> makes <code>n</code> the last number visited.",
+          "At 15 both divisibility tests succeed, but there is just one addition inside the branch. Two separate additions would count 15 twice."
         ]
       }
     },
@@ -292,7 +333,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "text = input().lower()\ntarget = input().lower()\ncount = 0\n\nfor ch in text:\n    if ch == target:\n        count += 1\n\nprint(count)",
         explain: [
-          "Looping over a string yields one character per pass."
+          "In <code>Banana</code>, the letter <code>A</code> matches three times after both inputs become lowercase.",
+          "The count changes only on a match, so a missing letter leaves it at zero."
         ]
       }
     }
@@ -346,8 +388,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "n = int(input())\nlow = None\nhigh = None\n\nfor _ in range(n):\n    temp = float(input())\n    if low is None or temp < low:\n        low = temp\n    if high is None or temp > high:\n        high = temp\n\nprint(f\"Min: {low:.1f} | Max: {high:.1f}\")",
         explain: [
-          "The variable name <code>_</code> signals \"repeat <code>n</code> times without needing the index\".",
-          "Two separate <code>if</code> blocks initialize both extremes on the first pass."
+          "The first reading sets both extremes. The <code>or</code> test stops at <code>is None</code> before comparing a number with <code>None</code>.",
+          "With readings −8 and −3, the second updates only the high. Starting the high at zero would invent a reading."
         ]
       }
     },
@@ -378,7 +420,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "n = int(input())\nfirst_pos = None\n\nfor pos in range(1, n + 1):\n    val = int(input())\n    if val < 0 and first_pos is None:\n        first_pos = pos\n\nprint(first_pos)",
         explain: [
-          "Checking <code>first_pos is None</code> preserves the first negative position while reading remaining lines."
+          "For <code>4, -2, -7</code>, the first negative is at position 2. The next negative cannot replace a position already recorded.",
+          "The loop still reads the remaining lines. Without a negative, the initial <code>None</code> survives."
         ]
       }
     }
@@ -402,10 +445,19 @@ export const CH3_LESSONS = [
         type: "code",
         code: "for row in range(1, 4):\n    line = \"\"\n    for col in range(1, 4):\n        line += f\"({row},{col}) \"\n    print(line)"
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
-        html: "<code>line = \"\"</code> starts a fresh row. <code>print(line)</code> lines up with the inner <code>for</code>, so it runs after the columns are complete. Try moving it one indentation level to the right. You can also repeat text: <code>\"#\" * 4</code> gives <code>\"####\"</code>."
+        html: "<code>line = \"\"</code> starts a fresh row. <code>print(line)</code> lines up with the inner <code>for</code>, so it runs after the columns are complete. To repeat text, write <code>\"#\" * 4</code> for <code>\"####\"</code>."
+      },
+      {
+        type: "table",
+        headers: ["row", "col values in order", "times print runs"],
+        rows: [["1", "1, 2, 3", "1"], ["2", "1, 2, 3", "1"], ["3", "1, 2, 3", "1"]]
+      },
+      {
+        type: "p",
+        html: "Move <code>print(line)</code> one indentation level deeper. It now runs nine times. Each row appears as three partial results because printing happens after each cell."
       }
     ],
     task: {
@@ -432,7 +484,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "n = int(input())\n\nfor r in range(1, n + 1):\n    line = \"\"\n    for c in range(1, n + 1):\n        if c > 1:\n            line += \" \"\n        line += str(r * c)\n    print(line)",
         explain: [
-          "The outer loop runs once per row while the inner loop walks every column in that row; adding a space only when <code>c &gt; 1</code> avoids trailing spaces."
+          "With row 2 fixed, columns 1, 2 and 3 contribute <code>2</code>, <code>4</code> and <code>6</code>. The row starts empty each time the outer loop advances.",
+          "Adding a space only before later columns separates the numbers without adding one at either end."
         ]
       }
     },
@@ -460,7 +513,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "height = int(input())\n\nfor r in range(1, height + 1):\n    print(\" \" * (height - r) + \"#\" * r)",
         explain: [
-          "Row <code>r</code> places <code>height - r</code> spaces before <code>r</code> blocks, aligning the right edge."
+          "At height 4, row 2 needs two spaces followed by two marks.",
+          "Each new row trades one space for one mark, keeping the total width fixed and the right edges aligned."
         ]
       }
     }
@@ -550,7 +604,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "import random\n\nsecret = random.randint(1, 100)\ntries = 0\n\nwhile True:\n    guess = int(input())\n    tries += 1\n    if guess < secret:\n        print(\"Too low\")\n    elif guess > secret:\n        print(\"Too high\")\n    else:\n        print(f\"Correct in {tries} tries!\")\n        if tries <= 5:\n            print(\"Rating: Sharp\")\n        elif tries <= 8:\n            print(\"Rating: Solid\")\n        else:\n            print(\"Rating: Keep practicing\")\n        break",
         explain: [
-          "By binary search, any number from 1 to 100 can always be found in at most 7 guesses (2^7 = 128)."
+          "Choose the secret once. With secret 63, guesses 50, 70 and 63 give low, high and correct.",
+          "The count increases before the comparison, so it includes the correct guess. Only that branch prints a rating and ends the game."
         ]
       }
     },
@@ -619,7 +674,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "n = int(input())\nsteps = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\nprint(steps)",
         explain: [
-          "6 goes 3, 10, 5, 16, 8, 4, 2, 1: eight applications of the rule."
+          "Starting at 6 gives <code>6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1</code>.",
+          "The nine values are connected by eight steps. Starting at 1 needs no change, so it takes zero steps."
         ]
       }
     },
@@ -689,7 +745,8 @@ export const CH3_LESSONS = [
       solution: {
         code: "total = 0\ncount = 0\nlargest = None\nwhile True:\n    line = input()\n    if line.strip().lower() == \"done\":\n        break\n    x = float(line)\n    total += x\n    count += 1\n    if largest is None or x > largest:\n        largest = x\nif count == 0:\n    print(\"No numbers\")\nelse:\n    print(f\"Count: {count}\")\n    print(f\"Average: {total / count:.2f}\")\n    print(f\"Max: {largest:.2f}\")",
         explain: [
-          "Checking <code>count == 0</code> before dividing avoids a <code>ZeroDivisionError</code>."
+          "For −5 and −3, the total is −8, the count is 2 and the maximum is −3. The first number initializes the maximum.",
+          "Checking for <code>done</code> before conversion avoids reading it as a number. If it comes first, there is no average to calculate."
         ]
       }
     }

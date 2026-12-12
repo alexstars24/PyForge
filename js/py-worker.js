@@ -28,7 +28,18 @@ def _normalize_output(text):
         lines.pop()
     return "\\n".join(line.rstrip() for line in lines)
 
-def _diagnose_error(exc_type, msg, code_line=""):
+def _diagnosis_key(t, m):
+    if t == "TypeError":
+        text_add = "concatenate str" in m or ("unsupported operand type(s) for +" in m and "'str'" in m)
+        if text_add and ("int" in m or "float" in m):
+            return "textPlusNumber"
+        if "NoneType" in m and "unsupported operand" in m:
+            return "noneOperand"
+    if t == "ValueError" and "values to unpack" in m:
+        return "unpackMismatch"
+    return None
+
+def _diagnose_error(exc_type, msg, code_line="", key=None):
     t = exc_type
     m = str(msg)
     if t == "IndentationError":
@@ -48,6 +59,10 @@ def _diagnose_error(exc_type, msg, code_line=""):
     if t == "NameError":
         return f"Python does not recognize a variable or function name here ({m}). Check spelling, capitalization, and make sure it is defined before use."
     if t == "TypeError":
+        if key == "textPlusNumber":
+            return 'The + operator received text and a number. input() returns text: int("5") + 1 gives 6, while "5" + str(1) gives "51".'
+        if key == "noneOperand":
+            return "One operand is None. Check the value returned by the preceding call. print(), list.append() and list.sort() return None."
         if "concatenate str" in m or "unsupported operand" in m:
             return "You mixed incompatible types in an operation (for example, adding a string and a number, or operating on None returned by a function without a return statement)."
         if "not callable" in m:
@@ -56,6 +71,8 @@ def _diagnose_error(exc_type, msg, code_line=""):
             return "You tried to use an unhashable object (like a list or dict) as a dictionary key or set element. Only hashable objects (such as str, int, or a tuple of immutables) can be hashed."
         return f"An operation received a value of the wrong type ({m}). Check the types of each value involved."
     if t == "ValueError":
+        if key == "unpackMismatch":
+            return "The number of values does not match the names on the left. Inspect the sequence before unpacking it. For example, a, b expects exactly two values."
         if "invalid literal for int()" in m:
             return 'int() needs one whole number. For example, "12" works, but "12.5" and "12 15" do not. Use float() for decimals or split() to separate multiple values.'
         if "could not convert string to float" in m:
@@ -114,13 +131,15 @@ def _extract_error_info(exc, code):
         if src:
             formatted.append(f"    {src}")
     formatted.append(f"{exc_type}: {msg}")
+    key = _diagnosis_key(exc_type, msg)
     code_line = lines[user_line - 1] if user_line and 1 <= user_line <= len(lines) else ""
     return {
         "type": exc_type,
         "message": msg,
         "line": user_line,
         "traceback": "\\n".join(formatted),
-        "diagnosis": _diagnose_error(exc_type, msg, code_line),
+        "diagnosisKey": key,
+        "diagnosis": _diagnose_error(exc_type, msg, code_line, key),
     }
 
 def pyforge_lint(code):
@@ -325,16 +344,31 @@ def _exec_in_sandbox(code, inputs=None, files=None, inject_vars=None, after_exec
         "echoes": echoes,
     }
 
-def pyforge_run(code, inputs_json="[]", files_json="null", interactive=False, seed=None):
+def _example_call(source):
+    # Curriculum examples can include setup statements before the final expression.
+    # Run them in the draft's namespace, without changing its source or line numbers.
+    def run(ns, tmpdir):
+        tree = ast.parse(source, filename="<example>")
+        last = tree.body.pop()
+        if not isinstance(last, ast.Expr):
+            raise ValueError("Expected a final expression in the example.")
+        exec(compile(tree, "<example>", "exec"), ns, ns)
+        expression = compile(ast.Expression(last.value), "<example>", "eval")
+        return repr(eval(expression, ns, ns))
+    return run
+
+def pyforge_run(code, inputs_json="[]", files_json="null", interactive=False, seed=None, example=""):
     inputs = json.loads(inputs_json)
     files = json.loads(files_json) if files_json else None
-    res = _exec_in_sandbox(code, inputs=inputs, files=files, interactive=bool(interactive), seed=seed)
+    res = _exec_in_sandbox(code, inputs=inputs, files=files, interactive=bool(interactive), seed=seed,
+                           after_exec=_example_call(example) if example else None)
     return json.dumps({
         "ok": res["ok"],
         "stdout": res["stdout"],
         "stderr": res["stderr"],
         "error": res["error"],
         "images": res["images"],
+        "exampleResult": res["after"],
         "awaitingInput": res["awaitingInput"],
         "inputPrompt": res["inputPrompt"],
         "inputLine": res["inputLine"],
@@ -390,6 +424,7 @@ def pyforge_trace(code, inputs_json="[]", files_json="null", max_steps=250, repl
 
     replay = json.loads(replay_json) or {}
     fn_name = replay.get("call")
+    example = replay.get("example")
 
     def run_case(ns, tmpdir):
         fn = ns.get(fn_name)
@@ -400,13 +435,29 @@ def pyforge_trace(code, inputs_json="[]", files_json="null", max_steps=250, repl
 
     steps = []
     truncated = False
+    # Distinguish calls even when two frames share a function name (recursion).
+    frames = {}
+    next_frame = 0
 
     def tracer(frame, event, arg):
-        nonlocal truncated
+        nonlocal truncated, next_frame
         if frame.f_code.co_filename != "<main.py>":
             return None
-        if fn_name and event == "return" and frame.f_code.co_name == "<module>":
-            return tracer  # The test call follows module initialization.
+        if event == "call":
+            next_frame += 1
+            frames[frame] = {"id": next_frame, "first": True, "raising": False}
+            return tracer
+        state = frames.get(frame)
+        if state is None:
+            return None
+        if event == "exception":
+            state["raising"] = True
+        elif event == "line":
+            state["raising"] = False
+        elif event == "return":
+            del frames[frame]
+            if state["raising"] or ((fn_name or example) and frame.f_code.co_name == "<module>"):
+                return tracer  # No normal return on exception; sample calls follow file setup.
         if event in ("line", "return"):
             if len(steps) >= max_steps:
                 truncated = True
@@ -415,11 +466,14 @@ def pyforge_trace(code, inputs_json="[]", files_json="null", max_steps=250, repl
             steps.append({
                 "line": frame.f_lineno,
                 "event": event,
+                "frameId": state["id"],
+                "entering": state["first"] and func_name != "<module>",
                 "scope": "main" if func_name == "<module>" else func_name + "()",
                 "vars": _snapshot_vars(frame.f_locals),
                 "stdout": sys.stdout.getvalue() if hasattr(sys.stdout, "getvalue") else "",
                 "returnVal": _safe_repr(arg) if event == "return" and func_name != "<module>" else None,
             })
+            state["first"] = False
         return tracer
 
     # Run and Step must see identical module paths, files and deterministic test inputs.
@@ -427,7 +481,8 @@ def pyforge_trace(code, inputs_json="[]", files_json="null", max_steps=250, repl
         code, inputs=inputs, files=files, tracer=tracer,
         interactive=bool(replay.get("interactive")), seed=replay.get("seed"),
         mock_choice=replay.get("mockChoice"), mock_randint=replay.get("mockRandint"),
-        inject_vars=replay.get("injectVars"), after_exec=run_case if fn_name else None,
+        inject_vars=replay.get("injectVars"),
+        after_exec=_example_call(example) if example else (run_case if fn_name else None),
     )
     return json.dumps({
         "ok": result["ok"],
@@ -438,7 +493,8 @@ def pyforge_trace(code, inputs_json="[]", files_json="null", max_steps=250, repl
         "echoes": result["echoes"],
         "steps": steps,
         "truncated": truncated,
-        "onlyDefs": only_defs and not fn_name,
+        "onlyDefs": only_defs and not (fn_name or example),
+        "exampleResult": result["after"],
         "error": result["error"],
     })
 
@@ -857,7 +913,7 @@ async function ensurePackages(id, source) {
 }
 
 self.onmessage = async (event) => {
-  const { id, type, code, inputs, files, spec, interactive, seed, replay } = event.data;
+  const { id, type, code, inputs, files, spec, interactive, seed, example, replay } = event.data;
   if (!pyodide) {
     self.postMessage({ id, type: "error", message: "Python runtime is still loading." });
     return;
@@ -880,7 +936,8 @@ self.onmessage = async (event) => {
       pyodide.globals.set("_pf_files", JSON.stringify(files || null));
       pyodide.globals.set("_pf_interactive", Boolean(interactive));
       pyodide.globals.set("_pf_seed", seed ?? null);
-      const out = pyodide.runPython("pyforge_run(_pf_code, _pf_inputs, _pf_files, _pf_interactive, _pf_seed)");
+      pyodide.globals.set("_pf_example", example ?? "");
+      const out = pyodide.runPython("pyforge_run(_pf_code, _pf_inputs, _pf_files, _pf_interactive, _pf_seed, _pf_example)");
       self.postMessage({ id, type: "run-result", result: JSON.parse(out) });
     } else if (type === "trace") {
       pyodide.globals.set("_pf_code", code);

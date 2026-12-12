@@ -74,8 +74,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "print(\"Python is ready.\")\nprint(\"Seconds in an hour:\")\nprint(60 * 60)",
         explain: [
-          "The interpreter runs each <code>print()</code> call top to bottom.",
-          "<code>60 * 60</code> evaluates to <code>3600</code> before being printed."
+          "Each <code>print</code> ends its line before Python runs the next call.",
+          "The first two arguments are quoted messages. Leaving <code>60 * 60</code> unquoted makes Python compute 3600."
         ]
       }
     },
@@ -98,7 +98,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "print('Einstein said, \"Keep it simple.\"')",
         explain: [
-          "Single quotes on the outside let double quotes appear as ordinary text inside."
+          "Python reads from the opening single quote to the closing single quote.",
+          "The double quotes between them are part of the message. The outer quotes only mark its boundaries."
         ]
       }
     }
@@ -168,6 +169,19 @@ export const CH1_LESSONS = [
       {
         type: "code",
         code: "seconds = 30\nframes = 4\ntotal = frames * seconds\nframes += 1\nprint(frames, total)\nprint(type(7), type(\"007\"), type(2.5), type(True))"
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "What if two names need to trade values? In <code>left, right = right, left</code>, Python reads both values on the right before assigning either name. Compare that with two separate assignments."
+      },
+      {
+        type: "code",
+        code: "left = 2\nright = 7\nleft, right = right, left\nprint(left, right)\n\nleft = right\nright = left\nprint(left, right)"
+      },
+      {
+        type: "p",
+        html: "The swap prints <code>7 2</code>. The next assignment replaces 7 with 2. By the time <code>right = left</code> runs, both names already hold 2."
       }
     ],
     task: {
@@ -190,7 +204,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "g = 9.8\nt = 2\nd = 0.5 * g * t * t\nprint(d)\n\nt = 4\nd = 0.5 * g * t * t\nprint(d)",
         explain: [
-          "Each assignment computes a fresh value at the moment that line executes."
+          "At <code>t = 2</code>, the product is <code>0.5 * 9.8 * 4</code>, or 19.6. Changing <code>t</code> alone leaves <code>d</code> at 19.6.",
+          "Evaluating the formula again uses <code>4 * 4</code> instead of <code>2 * 2</code>. The time doubles and the distance quadruples to 78.4."
         ]
       }
     },
@@ -218,7 +233,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "first = \"Earth\"\nsecond = \"Mars\"\nfirst, second = second, first\nprint(first)\nprint(second)",
         explain: [
-          "Simultaneous assignment evaluates <code>second</code> and <code>first</code> before updating either name."
+          "The right side reads <code>\"Mars\"</code> and <code>\"Earth\"</code> before either name changes.",
+          "Assigning <code>first = second</code> on its own would lose the original value of <code>first</code> before the second assignment."
         ]
       }
     }
@@ -299,7 +315,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "total_minutes = 195\nhours = total_minutes // 60\nminutes = total_minutes % 60\nprint(hours)\nprint(minutes)",
         explain: [
-          "<code>195 // 60</code> equals <code>3</code> and <code>195 % 60</code> equals <code>15</code>."
+          "Three complete hours account for 180 of the 195 minutes. The remaining 15 minutes cannot fill another hour.",
+          "<code>//</code> counts the complete groups and <code>%</code> gives the leftover. Check by reconstructing <code>3 * 60 + 15</code>."
         ]
       }
     },
@@ -320,7 +337,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "total_hours = 100\ndays = total_hours // 24\nhours = total_hours % 24\nprint(days)\nprint(hours)",
         explain: [
-          "<code>100 // 24</code> is <code>4</code> full days with <code>4</code> leftover hours."
+          "Four days use 96 hours, leaving 4 hours.",
+          "Both results happen to be 4. For 101 hours the quotient stays 4 but the remainder becomes 5."
         ]
       }
     }
@@ -345,7 +363,7 @@ export const CH1_LESSONS = [
         inputs: ["007"],
         code: "label = input(\"Image ID: \")\nprint(\"You entered:\", label)\nprint(type(label))"
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "predict",
         question: "You type 5, press Enter, then type 3 and press Enter. What does the program print?",
@@ -355,7 +373,7 @@ export const CH1_LESSONS = [
         correctIndex: 1,
         explanation: "On two strings, <code>+</code> joins characters side by side into <code>\"53\"</code>. To do math, convert text into numbers first."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "Read <code>int(input())</code> from the inside out. First <code>input()</code> returns text such as <code>\"007\"</code>. Then <code>int</code> converts it to the integer <code>7</code>. For decimal text like <code>\"7.5\"</code>, use <code>float</code>. To turn a number back into text, use <code>str</code>."
@@ -368,6 +386,29 @@ export const CH1_LESSONS = [
         type: "code",
         inputs: ["25"],
         code: "raw = input(\"Whole number: \")\nprint(raw + raw)\nprint(int(raw) + int(raw))\nprint(round(int(raw) / 3, 2))"
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Three calls to <code>input()</code> read three lines, even when the first line looks like several numbers. Run the example and enter <code>Blue</code>, <code>4</code> and <code>1.5</code>, pressing Enter after each one."
+      },
+      {
+        type: "code",
+        code: "label = input()\ncount = int(input())\nsize = float(input())\nprint(label, count * size)",
+        inputs: ["Blue", "4", "1.5"]
+      },
+      {
+        type: "table",
+        headers: ["Typed line", "Text from input()", "Stored value"],
+        rows: [
+          ["Blue", "\"Blue\"", "label = \"Blue\""],
+          ["4", "\"4\"", "count = 4"],
+          ["1.5", "\"1.5\"", "size = 1.5"]
+        ]
+      },
+      {
+        type: "p",
+        html: "In the editor, Run waits for you when no preset lines remain. Check supplies its own lines and compares what you print. Leave prompts out of graded output."
       }
     ],
     task: {
@@ -395,7 +436,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "bill = float(input())\ntip_percent = int(input())\npeople = int(input())\n\ntotal = bill * (1 + tip_percent / 100)\nshare = total / people\nprint(round(share, 2))",
         explain: [
-          "Converting each input string into a number enables standard arithmetic."
+          "For inputs <code>80</code>, <code>15</code>, <code>4</code>, the tip is <code>80 * 0.15 = 12</code>. The group owes 92. The factor <code>1 + 15 / 100</code> includes both the original bill and the tip.",
+          "Divide 92 by 4 to get 23 per person. Round only the final share so an intermediate rounding cannot change it."
         ]
       }
     },
@@ -423,7 +465,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "distance_km = float(input())\nseconds = distance_km / 299792.458\nprint(round(seconds, 2))",
         explain: [
-          "<code>float(input())</code> handles integer and decimal distances alike."
+          "At a distance of 299792.458 km the answer is exactly one second. Doubling the distance doubles the time.",
+          "Both quantities use kilometers, so dividing by kilometers per second already gives seconds."
         ]
       }
     }
@@ -443,11 +486,8 @@ export const CH1_LESSONS = [
         type: "p",
         html: "An <strong>f-string</strong> starts with <code>f</code> before the opening quote. Python evaluates the expression inside each pair of braces and copies the surrounding text unchanged. Compare these two lines."
       },
-      {
-        type: "code",
-        code: "price = 13.5\nprint(\"Price: ${price}\")\nprint(f\"Price: ${price}\")"
-      },
-      { type: "break" },
+      {type: "code", code: "price = 13.5\nprint(\"Price: ${price}\")\nprint(f\"Price: ${price}\")"},
+      {type: "break"},
       {
         type: "p",
         html: "<code>round</code> returns a number. Formatting makes text. In <code>{price:.2f}</code>, the colon introduces a display rule. <code>.2f</code> requests exactly two digits after the decimal point, including any trailing zeros."
@@ -456,10 +496,20 @@ export const CH1_LESSONS = [
         type: "code",
         code: "price = 13.5\nprint(round(price, 2))\nprint(f\"Price: ${price:.2f}\")\nprint(price)"
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "The final <code>print(price)</code> still shows the original number. Try <code>price = 13.567</code>. Which line would you put on a receipt? Which value would you use to calculate the total for ten items?"
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Rounding a value and displaying a value are different jobs. Which one keeps a trailing zero?"
+      },
+      {type: "code", code: "price = 2.5\nprint(round(price, 2))\nprint(f\"{price:.2f}\")\nprint(price * 3)"},
+      {
+        type: "p",
+        html: "The second line of output is the text <code>2.50</code>. The original number is still <code>2.5</code>, so multiplying it by 3 gives <code>7.5</code>."
       }
     ],
     task: {
@@ -487,7 +537,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "item = input()\nprice = float(input())\nqty = int(input())\n\ntotal = price * qty\nprint(f\"{qty} x {item} = ${total:.2f}\")",
         explain: [
-          "<code>:.2f</code> pads trailing zeros so <code>13.5</code> displays as <code>13.50</code>."
+          "At 4.5 each, three items cost 13.5. Multiplication uses the numeric price and quantity.",
+          "Inside the braces, <code>:.2f</code> displays <code>13.50</code>. The dollar sign outside the braces is literal text."
         ]
       }
     },
@@ -515,7 +566,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "distance = float(input())\nhours = float(input())\nspeed = distance / hours\nprint(f\"Average speed: {speed:.2f} km/h\")",
         explain: [
-          "F-string formatting controls decimal precision cleanly on output."
+          "A distance of 90 km in 2 hours gives <code>90 / 2</code>, or 45 km/h.",
+          "The f-string formats the quotient as <code>45.00</code>. The units belong outside the braces."
         ]
       }
     }
@@ -535,7 +587,12 @@ export const CH1_LESSONS = [
       {
         type: "p",
         html: "Assume the destination stays still and both speeds are constant. Distance divided by speed gives travel time. For 150 km at 60 km/h that is 2.5 hours: 2 full hours and another 30 minutes. Which units does your report need?"
-      }
+      },
+      {
+        type: "p",
+        html: "Python lets you put underscores between digits for readability. <code>1_000_000</code> and <code>1000000</code> are the same integer."
+      },
+      {type: "code", code: "distance = 1_500\nspeed = 60\nprint(distance / speed)"}
     ],
     task: {
       title: "Space Mission Briefing",
@@ -582,8 +639,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "target = input()\ndistance_mkm = float(input())\nspeed_kms = float(input())\n\ndistance_km = distance_mkm * 1_000_000\ntotal_hours = int((distance_km / speed_kms) // 3600)\ndays = total_hours // 24\nhours = total_hours % 24\nsignal_min = (distance_km / 299792.458) / 60\n\nprint(f\"Mission: {target}\")\nprint(f\"Distance: {distance_mkm:.1f} million km\")\nprint(f\"Cruise time: {days} days, {hours} hours\")\nprint(f\"Signal delay: {signal_min:.2f} min\")",
         explain: [
-          "Combining <code>//</code> and <code>%</code> converts total hours into clean whole days and remaining hours.",
-          "Dividing by the speed of light (<code>299792.458</code> km/s) and by <code>60</code> gives one-way signal delay in minutes."
+          "Multiply millions of kilometers by one million before dividing by either speed. Both quotients are in seconds.",
+          "For 49.8 hours, keep 49 complete hours. <code>49 // 24</code> gives 2 days and <code>49 % 24</code> gives 1 hour. The signal calculation instead keeps fractional minutes."
         ]
       }
     },
@@ -643,8 +700,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "import math\n\nr = float(input())\narea = math.pi * r ** 2\ncircumference = 2 * math.pi * r\nprint(f\"Area: {area:.2f}\")\nprint(f\"Circumference: {circumference:.2f}\")",
         explain: [
-          "<code>float(input())</code> converts the typed text into a number.",
-          "<code>:.2f</code> only changes how the number is displayed; the stored value keeps its full precision."
+          "For radius 3, area is <code>9 * math.pi</code> and circumference is <code>6 * math.pi</code>.",
+          "Both calculations use the original radius. Only the printed values are shortened to <code>28.27</code> and <code>18.85</code>."
         ]
       }
     },
@@ -700,7 +757,8 @@ export const CH1_LESSONS = [
       solution: {
         code: "total = int(input())\nhours = total // 3600\nleft = total % 3600\nminutes = left // 60\nseconds = left % 60\nprint(f\"{hours} h {minutes} min {seconds} s\")",
         explain: [
-          "Each <code>//</code> takes out whole units, and the matching <code>%</code> keeps the remainder for the next, smaller unit."
+          "3661 seconds contains one full hour. The remainder of 61 seconds contains one minute and one second.",
+          "Using the original 3661 to calculate minutes would count the first hour again, giving 61 minutes."
         ]
       }
     }

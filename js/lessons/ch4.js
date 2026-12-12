@@ -15,7 +15,7 @@ export const CH4_LESSONS = [
         type: "p",
         html: "A function gives a name to code you can run again. <code>def</code> starts the definition. Inside the parentheses, a parameter names a value the function will receive. The indented lines after <code>:</code> are the function body."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "Defining a function does not run its body. In <code>kelvin_to_celsius(300)</code>, the argument <code>300</code> becomes the value of <code>k</code> for this call. <code>return</code> sends the result back to the call site, where <code>print</code> displays it."
@@ -24,11 +24,21 @@ export const CH4_LESSONS = [
         type: "code",
         code: "def kelvin_to_celsius(k):\n    return k - 273.15\n\nprint(kelvin_to_celsius(300))\nprint(kelvin_to_celsius(273.15))"
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
-        html: "Practice now shows a sample call and its result. Check calls your function for you. Run executes only the code you wrote, so a definition by itself produces no output. To see a value with Run or Step, add a call inside <code>print(...)</code> below the definition."
-      }
+        html: "A definition alone produces no output. On Practice, Run example calls your function with the displayed arguments. Step next to the call follows it line by line. Neither changes your draft. Check tries other cases too."
+      },
+      {
+        type: "table",
+        headers: ["Code", "What happens"],
+        rows: [
+          ["def double(n): …", "Defines a function. No call yet."],
+          ["answer = double(4)", "n gets 4. A return of 8 assigns 8 to answer."],
+          ["print(answer)", "Displays 8."]
+        ]
+      },
+      {type: "code", code: "def double(n):\n    return n * 2\n\nanswer = double(4)\nprint(answer)"}
     ],
     task: {
       title: "Clamping a Value",
@@ -60,7 +70,8 @@ export const CH4_LESSONS = [
       solution: {
         code: "def clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return high\n    return value",
         explain: [
-          "Because <code>return</code> exits immediately, reaching the last line guarantees <code>value</code> is already within bounds."
+          "For <code>clamp(12, 0, 10)</code>, the lower test fails and the upper one returns 10.",
+          "A value of 7 fails both tests, so the last line returns 7 unchanged. Returning ends this call immediately."
         ]
       }
     },
@@ -90,7 +101,8 @@ export const CH4_LESSONS = [
       solution: {
         code: "def c_to_f(celsius):\n    return celsius * 9 / 5 + 32",
         explain: [
-          "Returning the value lets callers reuse <code>c_to_f</code> inside other expressions."
+          "For 10 degrees, scaling by <code>9 / 5</code> gives 18. Adding the offset gives 50.",
+          "The offset belongs after the scaling. At zero Celsius the result should be 32."
         ]
       }
     }
@@ -127,6 +139,24 @@ export const CH4_LESSONS = [
       {
         type: "code",
         code: "def first_multiple_of_7(start, stop):\n    for n in range(start, stop + 1):\n        if n % 7 == 0:\n            return n     # exits immediately on first match\n    return None\n\nprint(first_multiple_of_7(10, 30))"
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "The console and the caller receive different things. Compare these two calls with the same argument."
+      },
+      {
+        type: "code",
+        code: "def show(n):\n    print(n * 2)\n\ndef give(n):\n    return n * 2\n\na = show(4)\nb = give(4)\nprint(a, b)"
+      },
+      {
+        type: "table",
+        headers: ["Statement", "Printed during call", "Value stored"],
+        rows: [["a = show(4)", "8", "None"], ["b = give(4)", "nothing", "8"]]
+      },
+      {
+        type: "p",
+        html: "The last line prints <code>None 8</code>. When a task asks for a return value, the checker reads the stored value, even if the console already shows the right number."
       }
     ],
     task: {
@@ -152,7 +182,8 @@ export const CH4_LESSONS = [
       solution: {
         code: "def sum_digits(n):\n    n = abs(n)\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total",
         explain: [
-          "<code>n % 10</code> peels off the ones digit and <code>n //= 10</code> shifts the remaining digits right."
+          "<code>abs(-305)</code> gives 305. Each remainder modulo 10 supplies the last digit: 5, then 0, then 3.",
+          "Integer division removes that digit. The loop finishes with total 8. An initial zero already has the correct total."
         ]
       }
     },
@@ -184,7 +215,8 @@ export const CH4_LESSONS = [
       solution: {
         code: "def has_digit(n, digit):\n    if n == 0:\n        return digit == 0\n    n = abs(n)\n    while n > 0:\n        if n % 10 == digit:\n            return True\n        n //= 10\n    return False",
         explain: [
-          "Early <code>return True</code> stops the loop as soon as the digit appears."
+          "Searching 305 for 0 first sees 5, then 0. The first match settles the question immediately.",
+          "A failed comparison rules out only one digit. Return <code>False</code> after all digits fail. The number 0 itself needs a check because its loop never starts."
         ]
       }
     }
@@ -242,7 +274,8 @@ export const CH4_LESSONS = [
       solution: {
         code: "def format_price(amount, currency=\"$\", tax_rate=0.0):\n    total = amount * (1 + tax_rate)\n    return f\"{currency}{total:.2f}\"",
         explain: [
-          "Defaults let callers override only <code>tax_rate</code> by keyword while keeping <code>\"$\"</code>."
+          "<code>format_price(20)</code> takes both defaults and yields <code>\"$20.00\"</code>.",
+          "<code>format_price(20, tax_rate=0.1)</code> changes only the rate. The original currency remains and the total is <code>\"$22.00\"</code>."
         ]
       }
     },
@@ -273,7 +306,8 @@ export const CH4_LESSONS = [
       solution: {
         code: "def sum_range(stop, start=0, step=1):\n    total = 0\n    for n in range(start, stop, step):\n        total += n\n    return total",
         explain: [
-          "Required parameter <code>stop</code> comes before the two optional defaults."
+          "<code>sum_range(8, start=2, step=2)</code> visits 2, 4 and 6, giving 12.",
+          "The function accepts <code>stop</code> first, but <code>range</code> takes <code>start</code> first. Its stop is excluded."
         ]
       }
     }
@@ -297,10 +331,18 @@ export const CH4_LESSONS = [
         type: "code",
         code: "x = 100\n\ndef test():\n    x = 5\n    print(\"inside:\", x)\n\ntest()\nprint(\"outside:\", x)"
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "A function can read a name defined outside it. But an ordinary assignment such as <code>x = 5</code> inside the function makes <code>x</code> local throughout that function. Try moving the inner <code>print</code> above that assignment. Python reports <code>UnboundLocalError</code> because the local <code>x</code> has no value yet."
+      },
+      {
+        type: "code",
+        code: "def advance(x):\n    x += 1\n    return x\n\nx = 5\ny = advance(x)\nz = advance(x)\nprint(x, y, z)"
+      },
+      {
+        type: "p",
+        html: "Each call starts a new local <code>x</code> at 5. The assignment changes that local name. The outside <code>x</code> stays at 5, so the output is <code>5 6 6</code>. Try <code>advance(y)</code> in the second call."
       }
     ],
     task: {
@@ -328,7 +370,8 @@ export const CH4_LESSONS = [
       solution: {
         code: "def compound_amount(principal, annual_rate, years):\n    amount = float(principal)\n    for _ in range(years):\n        amount *= 1 + annual_rate\n    return round(amount, 2)",
         explain: [
-          "Local state guarantees repeated calls never leak values into one another."
+          "With 100 and rate 0.1, the first year ends at 110. The second increase is 11 because the new base is 110.",
+          "Each call initializes its own amount. Zero years leaves the principal unchanged. Rounding happens after all years."
         ]
       }
     },
@@ -359,7 +402,8 @@ export const CH4_LESSONS = [
       solution: {
         code: "def position_after(x0, v0, a, dt, steps):\n    x = float(x0)\n    v = float(v0)\n    for _ in range(steps):\n        x += v * dt\n        v += a * dt\n    return round(x, 4)",
         explain: [
-          "Local variables keep each simulation run isolated from previous calls."
+          "For <code>x = 0</code>, <code>v = 2</code>, <code>a = 1</code> and <code>dt = 1</code>, the first position is 2. The new velocity is 3.",
+          "The second position is 5. Updating velocity before position would incorrectly use the next velocity for the current step."
         ]
       }
     }
@@ -382,6 +426,20 @@ export const CH4_LESSONS = [
       {
         type: "code",
         code: "def is_even(n):\n    return n % 2 == 0\n\ndef count_evens(limit):\n    count = 0\n    for i in range(1, limit + 1):\n        if is_even(i):\n            count += 1\n    return count\n\nprint(count_evens(10))"
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "When one function calls another, the caller pauses. Follow just the second pass of <code>count_evens(3)</code>."
+      },
+      {
+        type: "table",
+        headers: ["Active call", "Local values", "Next action"],
+        rows: [
+          ["count_evens(3)", "i = 2, count = 0", "Call is_even(2)"],
+          ["is_even(2)", "n = 2", "Return True"],
+          ["count_evens(3)", "i = 2, count = 0", "Increment count to 1"]
+        ]
       }
     ],
     task: {
@@ -413,39 +471,40 @@ export const CH4_LESSONS = [
       solution: {
         code: "def is_leap_year(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\ndef days_in_month(year, month):\n    if month == 2:\n        if is_leap_year(year):\n            return 29\n        return 28\n    if month in (4, 6, 9, 11):\n        return 30\n    return 31",
         explain: [
-          "Isolating leap-year logic inside a helper keeps <code>days_in_month</code> clear and testable."
+          "February is the only month whose length depends on the year. The helper returns <code>False</code> for 1900 and <code>True</code> for 2000.",
+          "After February returns 28 or 29, the four short months return 30. Every remaining valid month has 31 days."
         ]
       }
     },
     variant: {
-      title: "Counting Primes",
-      prompt: "How many primes are at most a given limit?",
+      title: "Elapsed Minutes",
+      prompt: "How long did a journey take if it might have crossed midnight?",
       specs: [
-        "<code>is_prime(n)</code> returns whether <code>n</code> is an integer greater than 1 whose only positive divisors are 1 and itself.",
-        "<code>count_primes(limit)</code> returns the number of primes from 2 through <code>limit</code>, including the limit if it is prime."
+        "<code>minutes(h, m)</code> returns minutes since midnight. Hours are 0–23 and minutes are 0–59.",
+        "<code>elapsed(h1, m1, h2, m2)</code> returns the duration in minutes. Trips last less than a day. Identical times mean zero minutes."
       ],
-      examples: [
-        { input: "count_primes(10)", output: "4" }
-      ],
+      examples: [{input: "minutes(2, 15)", output: "135"}, {input: "elapsed(23, 50, 0, 10)", output: "20"}],
       usesInput: false,
       defaultSampleInputs: [],
       tests: [
-        { label: "is_prime(1) -> False", call: "is_prime", args: [1], expectedReturn: false },
-        { label: "is_prime(2) -> True", call: "is_prime", args: [2], expectedReturn: true },
-        { label: "is_prime(9) -> False", call: "is_prime", args: [9], expectedReturn: false },
-        { label: "count_primes(10) -> 4", call: "count_primes", args: [10], expectedReturn: 4 },
-        { label: "count_primes(30) -> 10", call: "count_primes", args: [30], expectedReturn: 10 }
+        {label: "Midnight", call: "minutes", args: [0, 0], expectedReturn: 0},
+        {label: "Last minute", call: "minutes", args: [23, 59], expectedReturn: 1439},
+        {label: "Within an hour", call: "elapsed", args: [10, 3, 10, 40], expectedReturn: 37},
+        {label: "Across noon", call: "elapsed", args: [11, 50, 13, 2], expectedReturn: 72},
+        {label: "Across midnight", call: "elapsed", args: [23, 50, 0, 10], expectedReturn: 20},
+        {label: "Equal times", call: "elapsed", args: [7, 35, 7, 35], expectedReturn: 0}
       ],
       astConstraints: [],
-      syntax: "def square(n):\n    return n * n\n\ndef cost(side):\n    return 3 * square(side)",
-      syntaxNote: "<code>cost(2)</code> calls <code>square(2)</code> and gets 4 back. It returns <code>12</code>.",
+      syntax: "def square(n):\n    return n * n\n\ndef areas(a, b):\n    return square(a) + square(b)",
+      syntaxNote: "<code>areas(2, 3)</code> calls the helper twice. The two results, 4 and 9, add up to 13.",
       hints: [
-        "Which numbers below 5 qualify? How many qualify if the limit is 5?"
+        "At 23:59, how far away is the next 00:00?"
       ],
       solution: {
-        code: "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\ndef count_primes(limit):\n    count = 0\n    for n in range(2, limit + 1):\n        if is_prime(n):\n            count += 1\n    return count",
+        code: "def minutes(h, m):\n    return 60 * h + m\n\ndef elapsed(h1, m1, h2, m2):\n    start = minutes(h1, m1)\n    end = minutes(h2, m2)\n    if end < start:\n        end += 24 * 60\n    return end - start",
         explain: [
-          "Checking divisors up to √n is sufficient because larger factors always pair with smaller ones."
+          "23:50 is minute 1430. The next 00:10 is ten minutes into a new day, at minute 1450 on the same timeline.",
+          "Subtracting gives 20. The strict comparison matters: equal times require no extra day."
         ]
       }
     }
@@ -508,7 +567,8 @@ export const CH4_LESSONS = [
       solution: {
         code: "def shift_char(ch, shift):\n    if \"a\" <= ch <= \"z\":\n        base = ord(\"a\")\n        return chr(base + (ord(ch) - base + shift) % 26)\n    if \"A\" <= ch <= \"Z\":\n        base = ord(\"A\")\n        return chr(base + (ord(ch) - base + shift) % 26)\n    return ch\n\ndef caesar(text, shift):\n    result = \"\"\n    for ch in text:\n        result += shift_char(ch, shift)\n    return result",
         explain: [
-          "Python's modulo <code>% 26</code> always wraps negative offsets cleanly into <code>0..25</code>, so encoding (<code>+shift</code>) and decoding (<code>-shift</code>) share the exact same function."
+          "For <code>Z</code>, subtracting the code for <code>A</code> gives position 25. A shift of 2 gives 27, and <code>27 % 26</code> wraps it to 1, the position of <code>B</code>.",
+          "The helper uses a different base for lowercase letters. Other characters pass through unchanged, so spaces stay in place."
         ]
       }
     },
@@ -607,8 +667,8 @@ export const CH4_LESSONS = [
       solution: {
         code: "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, n):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef next_prime(n):\n    candidate = n + 1\n    while not is_prime(candidate):\n        candidate += 1\n    return candidate",
         explain: [
-          "The early <code>return False</code> inside the loop stops as soon as one divisor is found.",
-          "It is enough to test divisors up to √n, because a larger divisor always pairs with a smaller one; that version is faster but gives the same answers."
+          "One divisor is enough to reject a candidate. To accept it, the loop must finish without finding any divisor. Numbers below 2 are excluded first.",
+          "After 13 the candidates 14, 15 and 16 fail. The first success is 17. Starting at 14 avoids returning 13 itself."
         ]
       }
     },
@@ -680,7 +740,8 @@ export const CH4_LESSONS = [
       solution: {
         code: "def convert(celsius, to=\"F\"):\n    if to == \"F\":\n        return celsius * 9 / 5 + 32\n    elif to == \"K\":\n        return celsius + 273.15\n    return None",
         explain: [
-          "The last <code>return None</code> could be left out, since that is what Python returns anyway, but writing it shows the intent."
+          "At 0 Celsius the two valid targets give 32 and 273.15. Omitting the target selects Fahrenheit.",
+          "An unknown target reaches the last return. <code>None</code> is distinct from a legitimate temperature of zero."
         ]
       }
     }

@@ -89,7 +89,8 @@ export const CH2_LESSONS = [
       solution: {
         code: "speed = int(input())\nlimit = int(input())\n\nif speed <= limit:\n    print(\"OK\")\nelse:\n    print(f\"Over by {speed - limit} km/h\")",
         explain: [
-          "<code>speed &lt;= limit</code> treats driving right at the limit as <code>OK</code>."
+          "At a limit of 60, both 59 and 60 satisfy <code>speed &lt;= limit</code>.",
+          "The other branch can only see a higher speed, so at 74 the excess is <code>74 - 60 = 14</code>."
         ]
       }
     },
@@ -122,7 +123,8 @@ export const CH2_LESSONS = [
       solution: {
         code: "temp_c = float(input())\nif temp_c <= 0:\n    print(\"Freezing\")\nelse:\n    print(\"Above freezing\")",
         explain: [
-          "The <code>&lt;=</code> check includes <code>0.0</code> in the freezing branch."
+          "At exactly zero, <code>temp_c &lt;= 0</code> is true. A strict comparison would miss this case.",
+          "A positive decimal such as 0.1 reaches the second branch because the input keeps its fractional part."
         ]
       }
     }
@@ -166,6 +168,19 @@ export const CH2_LESSONS = [
         options: ["Honors", "Pass", "Pass Honors", "Error"],
         correctIndex: 1,
         explanation: "The first test already accepts 95. Only scores below 60 reach <code>elif</code>, so nobody can get <code>Honors</code>. Which comparison should come first?"
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Can two messages apply to the same person? Two separate <code>if</code> statements ask independent questions. An <code>if</code> / <code>elif</code> chain stops at the first true condition."
+      },
+      {
+        type: "code",
+        code: "age = 20\nif age >= 16:\n    print(\"Can enter\")\nif age >= 18:\n    print(\"Can vote\")"
+      },
+      {
+        type: "p",
+        html: "Replace the second <code>if</code> with <code>elif</code>. The second message disappears because the first test already succeeded. Would reversing the tests make both messages appear?"
       }
     ],
     task: {
@@ -206,7 +221,8 @@ export const CH2_LESSONS = [
       solution: {
         code: "score = int(input())\n\nif score < 0:\n    print(\"Invalid\")\nelif score > 100:\n    print(\"Invalid\")\nelif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelif score >= 60:\n    print(\"D\")\nelse:\n    print(\"F\")",
         explain: [
-          "Checking out-of-range scores first keeps 105 from matching <code>&gt;= 90</code> (in Lesson 2.3 you will combine those two checks with <code>or</code>)."
+          "Reject 101 before considering grades. Otherwise it would satisfy the A threshold.",
+          "For 85, the 90 test fails and the 80 test succeeds. The chain stops there, so lower thresholds cannot overwrite B."
         ]
       }
     },
@@ -246,7 +262,8 @@ export const CH2_LESSONS = [
       solution: {
         code: "temp_k = int(input())\n\nif temp_k >= 30000:\n    print(\"O\")\nelif temp_k >= 10000:\n    print(\"B\")\nelif temp_k >= 7500:\n    print(\"A\")\nelif temp_k >= 6000:\n    print(\"F\")\nelif temp_k >= 5200:\n    print(\"G\")\nelif temp_k >= 3700:\n    print(\"K\")\nelse:\n    print(\"M\")",
         explain: [
-          "Descending thresholds match each star to the right spectral letter."
+          "At 6000 K, the first three thresholds fail. The fourth includes equality and gives F.",
+          "At 5999 K that branch fails too, so the next threshold gives G."
         ]
       }
     }
@@ -328,7 +345,8 @@ export const CH2_LESSONS = [
       solution: {
         code: "year = int(input())\n\nif year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):\n    print(\"Leap year\")\nelse:\n    print(\"Common year\")",
         explain: [
-          "Parentheses ensure <code>and</code> applies to the entire <code>or</code> pair."
+          "1900 passes the test for divisibility by 4 but fails both alternatives in parentheses: it is a century and is not divisible by 400.",
+          "2000 is also a century. Its remainder modulo 400 is zero, so it qualifies."
         ]
       }
     },
@@ -361,7 +379,8 @@ export const CH2_LESSONS = [
       solution: {
         code: "a = float(input())\nb = float(input())\nc = float(input())\n\nok = a > 0 and b > 0 and c > 0 and a + b > c and a + c > b and b + c > a\nif ok:\n    print(\"Valid\")\nelse:\n    print(\"Invalid\")",
         explain: [
-          "Combining positivity and all three pair sums catches zero, negative, and flat triangles."
+          "With sides 2, 3, 5 the two shorter sides fit exactly along the longest side. They cannot enclose a triangle.",
+          "Any input position may hold the longest side, so the solution checks each pair with strict <code>&gt;</code>."
         ]
       }
     }
@@ -407,11 +426,24 @@ export const CH2_LESSONS = [
       },
       {
         type: "predict",
-        question: "What happens when you type quit?",
+        question: "Which message appears when cmd is \"quit\"?",
         code: "cmd = \"quit\"\nif cmd == \"start\" or \"s\":\n    print(\"Starting\")\nelse:\n    print(\"Other\")",
         options: ["Other", "Starting", "Error"],
         correctIndex: 1,
         explanation: "The right side is just <code>\"s\"</code>, a nonempty string. To test two exact spellings, use <code>cmd in (\"start\", \"s\")</code>."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "What follows <code>in</code> matters. With a string, Python looks for a piece of text anywhere inside it. With a group of choices, Python checks for a complete match with one of them."
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "part = \"es\"\nprint(part in \"yes\")\nprint(part in (\"yes\", \"no\"))",
+        options: ["True\nFalse", "True\nTrue", "False\nFalse"],
+        correctIndex: 0,
+        explanation: "The letters <code>es</code> occur together in <code>yes</code>, but neither complete choice equals <code>es</code>."
       }
     ],
     task: {
@@ -446,7 +478,8 @@ export const CH2_LESSONS = [
       solution: {
         code: "cmd = input().strip().lower()\n\nif not cmd:\n    print(\"Empty\")\nelif cmd in (\"start\", \"s\"):\n    print(\"Starting\")\nelif cmd in (\"quit\", \"q\"):\n    print(\"Stopping\")\nelse:\n    print(\"Unknown\")",
         explain: [
-          "<code>in (...)</code> avoids the truthiness trap of <code>or \"s\"</code>."
+          "<code>\" S \"</code> becomes <code>\"s\"</code> after trimming and lowercasing. It matches the same branch as <code>\"start\"</code>.",
+          "Whitespace alone becomes an empty string. Its truth value is false, so the first branch handles it separately."
         ]
       }
     },
@@ -479,7 +512,8 @@ export const CH2_LESSONS = [
       solution: {
         code: "name = input().strip().lower()\nif name.endswith((\".py\", \".txt\")):\n    print(\"Text file\")\nelse:\n    print(\"Other\")",
         explain: [
-          "Normalizing case first ensures <code>.TXT</code> and <code>.txt</code> match the same check."
+          "<code>\"Notes.TXT \"</code> becomes <code>\"notes.txt\"</code>. The pair of suffixes lets either ending match.",
+          "<code>\"notes.txt.bak\"</code> contains <code>.txt</code> but ends in <code>.bak</code>, so it fails the suffix test."
         ]
       }
     }
@@ -540,7 +574,8 @@ export const CH2_LESSONS = [
       solution: {
         code: "amount = float(input())\ntier = input().strip().lower()\n\nif amount >= 100:\n    discount = 20\nelif amount >= 50:\n    discount = 10\nelse:\n    discount = 0\n\nif tier in (\"member\", \"vip\"):\n    discount += 5\n\nfinal = amount * (1 - discount / 100)\nprint(f\"${final:.2f}\")",
         explain: [
-          "Testing <code>&gt;= 100</code> first gives large orders 20%, and <code>tier in (\"member\", \"vip\")</code> excludes guests."
+          "At 120, the base rate is 20%. The separate membership check raises it to 25% for a member. The final amount is <code>120 * 0.75 = 90</code>.",
+          "At 40 a guest gets no discount. Testing membership explicitly prevents a nonempty word like <code>\"vip\"</code> from making every customer eligible."
         ]
       }
     },
@@ -662,8 +697,8 @@ export const CH2_LESSONS = [
       solution: {
         code: "import random\n\nplayer = input().strip().lower()\nif player not in (\"rock\", \"paper\", \"scissors\"):\n    print(\"Invalid move\")\nelse:\n    cpu = random.choice([\"rock\", \"paper\", \"scissors\"])\n    print(f\"Computer: {cpu}\")\n    if player == cpu:\n        print(\"Tie\")\n    elif (\n        (player == \"rock\" and cpu == \"scissors\")\n        or (player == \"scissors\" and cpu == \"paper\")\n        or (player == \"paper\" and cpu == \"rock\")\n    ):\n        print(\"You win\")\n    else:\n        print(\"You lose\")",
         explain: [
-          "Validating invalid input before calling <code>random.choice</code> keeps error handling clean.",
-          "Listing the three winning cases with <code>or</code> leaves every remaining non-tie pair as a loss in <code>else</code>."
+          "After rejecting invalid moves, only three outcomes remain. Equal moves tie. The three winning pairs are listed from the player’s perspective.",
+          "For paper against scissors, the moves differ and no winning pair matches. The final branch therefore reports a loss."
         ]
       }
     },
@@ -678,65 +713,42 @@ export const CH2_LESSONS = [
     title: "Chapter 2 Review",
     body: [],
     task: {
-      title: "Leap Year",
-      prompt: "Does the given year have 366 days?",
+      title: "Night Bus Fare",
+      prompt: "How much does one ride cost at the given hour?",
       specs: [
-        "Input: a positive integer year. Years divisible by 4 are leap years, except century years, which must be divisible by 400.",
-        "Print <code>Leap year</code> or <code>Not a leap year</code>."
+        "Input: an integer hour on the first line and a ticket type on the second. Ignore spaces around the type and differences in case.",
+        "Hours run from 0 to 23. The only ticket types are <code>adult</code> and <code>student</code>. Print <code>Invalid</code> for any other hour or type.",
+        "From 06:00 up to but not including 22:00, adults pay 4 and students pay 2. At all other hours everyone pays 6. Print the fare as an integer."
       ],
       starterCode: "",
       usesInput: true,
-      defaultSampleInputs: [
-        "2024"
-      ],
+      defaultSampleInputs: ["22", "student"],
       examples: [
-        {
-          input: "2024",
-          output: "Leap year"
-        },
-        {
-          input: "1900",
-          output: "Not a leap year"
-        }
+        {input: "22\nstudent", output: "6"},
+        {input: "6\n  ADULT", output: "4"},
+        {input: "24\nadult", output: "Invalid"}
       ],
       tests: [
-        {
-          label: "2024",
-          inputs: [
-            "2024"
-          ],
-          expected: "Leap year"
-        },
-        {
-          label: "2023",
-          inputs: [
-            "2023"
-          ],
-          expected: "Not a leap year"
-        },
-        {
-          label: "1900 (divisible by 100)",
-          inputs: [
-            "1900"
-          ],
-          expected: "Not a leap year"
-        },
-        {
-          label: "2000 (divisible by 400)",
-          inputs: [
-            "2000"
-          ],
-          expected: "Leap year"
-        }
+        {label: "First day hour", inputs: ["6", " Student "], expected: "2"},
+        {label: "Last day hour", inputs: ["21", "adult"], expected: "4"},
+        {label: "Night begins", inputs: ["22", "student"], expected: "6"},
+        {label: "Before dawn", inputs: ["5", "adult"], expected: "6"},
+        {label: "Midnight", inputs: ["0", "student"], expected: "6"},
+        {label: "Last hour", inputs: ["23", "adult"], expected: "6"},
+        {label: "Unknown night ticket", inputs: ["23", "child"], expected: "Invalid"},
+        {label: "Hour too high", inputs: ["24", "adult"], expected: "Invalid"},
+        {label: "Negative hour", inputs: ["-1", "student"], expected: "Invalid"},
+        {label: "Mixed case", inputs: ["10", "  AdUlt "], expected: "4"}
       ],
       astConstraints: [],
-      syntax: "print(18 % 6 == 0)\nprint(18 % 4 == 0)",
-      syntaxNote: "A zero remainder means exact divisibility. These lines print <code>True</code> and <code>False</code>.",
-      hints: ["Only one of 1900, 2000 and 2100 is a leap year. Which one?"],
+      syntax: "tag = \"  RED \".strip().lower()\nprint(tag in (\"red\", \"blue\"))\nprint(2 <= 5 < 5)",
+      syntaxNote: "The first line stores <code>\"red\"</code>. The tests print <code>True</code> and <code>False</code>: the last comparison excludes 5.",
+      hints: ["What happens to a student’s fare between 21:00 and 22:00?"],
       solution: {
-        code: "year = int(input())\nif year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):\n    print(\"Leap year\")\nelse:\n    print(\"Not a leap year\")",
+        code: "hour = int(input())\nticket = input().strip().lower()\nif not 0 <= hour <= 23 or ticket not in (\"adult\", \"student\"):\n    print(\"Invalid\")\nelif hour < 6 or hour >= 22:\n    print(6)\nelif ticket == \"student\":\n    print(2)\nelse:\n    print(4)",
         explain: [
-          "A multiple of 400 is always a multiple of 4. Here the parentheses make the century exception easier to read. Removing them happens to give the same verdict for these years."
+          "A ticket must be valid even at night. Checking this first keeps an unknown type at 23:00 from receiving a fare.",
+          "The night period crosses midnight. At 05:00 the first time test succeeds; at 22:00 the second succeeds. Only daytime trips reach the student discount."
         ]
       }
     },
@@ -782,7 +794,8 @@ export const CH2_LESSONS = [
       solution: {
         code: "a = float(input())\nb = float(input())\nc = float(input())\nif a <= 0 or b <= 0 or c <= 0 or a + b <= c or a + c <= b or b + c <= a:\n    print(\"Not a triangle\")\nelif a == b == c:\n    print(\"Equilateral\")\nelif a == b or b == c or a == c:\n    print(\"Isosceles\")\nelse:\n    print(\"Scalene\")",
         explain: [
-          "The order of the <code>elif</code> branches matters: an equilateral triangle would also pass the isosceles test."
+          "Sides 1, 1, 2 fail the triangle test despite the equal pair.",
+          "After checking validity, test three equal sides first. Otherwise 3, 3, 3 would also match the test for a pair."
         ]
       }
     }

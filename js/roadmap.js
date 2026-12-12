@@ -39,7 +39,7 @@ export const ROADMAP = {
       number: 5,
       title: "Strings & Lists",
       miniProgram: "Word Guessing Core (Hangman)",
-      summary: "Indexing and slicing, string immutability, split/join, list operations, aliasing vs copying, and loop traps.",
+      summary: "Indexing and slicing, string immutability, splitting input, nested lists, shared rows, copying, and loop traps.",
       available: true,
     },
     {
@@ -47,7 +47,7 @@ export const ROADMAP = {
       number: 6,
       title: "Dictionaries, Tuples & Sets",
       miniProgram: "24-Point Generator & Solver",
-      summary: "Hash table lookup, counting and grouping, tuples and unpacking, sets, and guaranteed-solvable 24-Point.",
+      summary: "Hash table lookup, counting and grouping, unpacking, map(), sets, and guaranteed-solvable 24-Point.",
       available: true,
     },
     {
