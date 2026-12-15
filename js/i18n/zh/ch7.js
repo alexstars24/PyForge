@@ -36,6 +36,7 @@ export const ZH_CH7 = {
         "返回平均分，舍入到小数点后两位。空列表返回 <code>0.0</code>。"
       ],
       syntaxNote: "<code>split</code> 返回字符串列表，下标从零开始。",
+      reflection: ["为什么报错的行不一定是该改的行？", "前一行可能算出了错误的索引，直到后一行真的去取值时才出错。"],
       hints: ["一条记录拆开后有几项？", "刚拆开的分数是什么类型？"],
       explain: [
         "把 <code>\"Ada:92\"</code> 拆成两段后，下标 1 对应文本 <code>\"92\"</code>。转成整数才能往总和里加 92。",
@@ -71,6 +72,7 @@ export const ZH_CH7 = {
         "任一字符串不是数字时返回 <code>\"invalid number\"</code>。两个数都有效但除数是零时返回 <code>\"division by zero\"</code>。"
       ],
       syntaxNote: "<code>int(\"unknown\")</code> 在给 <code>age</code> 赋值前就失败了。Python 跳过 <code>print(age)</code>，转去执行 <code>except ValueError</code>。把 <code>\"unknown\"</code> 换成 <code>\"12\"</code>，就只会输出 12。",
+      reflection: ["除数是 <code>\"0\"</code> 和 <code>\"zero\"</code> 时，问题一样吗？", "不一样。前者转换成功，除法才出错。后者没到除法就已经转换失败了。"],
       hints: ["用 <code>\"bad\"</code> 除以 <code>\"0\"</code> 时，应该报告数字无效还是除数为零？"],
       explain: [
         "<code>\"six\"</code> 在转换时失败。<code>\"0\"</code> 能转换成功，但用作除数时才出错。",
@@ -132,6 +134,7 @@ export const ZH_CH7 = {
         "成功时更新余额并返回 <code>True</code>。失败时返回 <code>False</code>，余额保持不变。"
       ],
       syntaxNote: "<code>lamp = Lamp(\"red\")</code> 创建对象并保存颜色。调用 <code>lamp.label()</code> 时，点号前的对象自动传给 <code>self</code>，所以括号里不用再写参数。方法返回颜色，再由 <code>print</code> 显示。",
+      reflection: ["两个账户初始余额相同，后来也会一起变化吗？", "不会。金额相同不代表两次独立创建的账户是同一个对象。"],
       hints: ["取款失败后，余额应该是多少？"],
       explain: [
         "初始余额为 100。取 120 会在改变余额前返回 <code>False</code>，接着取 40 时余额仍是 100，取完剩 60。",
@@ -185,6 +188,7 @@ export const ZH_CH7 = {
         "<code>refuel(amount)</code> 补充燃料，最多加到容量上限。<code>str(probe)</code> 显示 <code>&lt;名称&gt; (&lt;余量&gt;/&lt;容量&gt; fuel)</code>。"
       ],
       syntaxNote: "<code>print</code> 会显示 <code>__str__</code> 返回的字符串，这里是 <code>Seat 8</code>。",
+      reflection: ["为什么不用 <code>print</code> 时，<code>str(probe)</code> 也应该能工作？", "调用者可能想把描述存下来写报告，而不是马上显示。"],
       hints: ["燃料不足、消耗失败后，状态应该显示什么？"],
       explain: [
         "余量 20 时请求消耗 25 会失败，仍剩 20。容量为 100 时再补给 90，最终得到 100 而非 110。",
@@ -210,7 +214,11 @@ export const ZH_CH7 = {
           ["2", "攻击 Goblin (-15)", "（跳过 — 0 HP）", "返回 ('Knight', 2)"]
         ]
       },
-      3: "第二轮的第一次行动使 Goblin 的生命值从 15 降到 0，游戏立刻结束，Knight 仍有 40 点生命值。总共行动三次，却只经过两轮，因为没打完的这一轮也算一轮。"
+      3: "第二轮的第一次行动使 Goblin 的生命值从 15 降到 0，游戏立刻结束，Knight 仍有 40 点生命值。总共行动三次，却只经过两轮，因为没打完的这一轮也算一轮。",
+      4: {
+        question: "这段代码会输出什么？",
+        explanation: "回合开始时还有 14 点生命值，但轮到自己行动时只有 10 点。40 的四分之一恰好是 10，等号也算，所以如果具有恢复能力，这时就会恢复。"
+      }
     },
     task: {
       title: "Fighter 类与战斗模拟器",
@@ -219,9 +227,11 @@ export const ZH_CH7 = {
         "<code>Fighter(name, max_hp, attack, heal_amount)</code> 保存这四个属性。生命值 <code>hp</code> 初始为 <code>max_hp</code>。<code>is_alive()</code> 返回生命值是否大于零。",
         "<code>hit(other)</code> 使对方失去 <code>attack</code> 点生命值，最低为零。<code>heal()</code> 恢复 <code>heal_amount</code> 点生命值，最高不超过上限。",
         "在 <code>run_battle(f1, f2)</code> 中，每回合 <code>f1</code> 先行动，<code>f2</code> 还活着才行动。生命值不超过上限的 25% 且恢复量为正时选择恢复，否则攻击。",
-        "一方生命值归零时立即返回 <code>(胜者姓名, 回合数)</code>，包含本回合。100 回合后双方都存活则返回 <code>(\"Draw\", 100)</code>。"
+        "一方生命值归零时立即返回 <code>(胜者姓名, 回合数)</code>，包含本回合。100 回合后双方都存活则返回 <code>(\"Draw\", 100)</code>。",
+        "每个人都在自己行动前按当时的生命值决定是否恢复，不是两个人一起在每轮开始时做决定。"
       ],
       syntaxNote: "在 <code>a.greet(b)</code> 中，<code>self</code> 是 <code>a</code>，<code>other</code> 是 <code>b</code>。",
+      reflection: ["一轮里只有一方行动，什么时候仍要算这一轮？", "第一方的行动结束了游戏。这一轮已经开始，只是第二方没有行动机会。"],
       hints: ["回合中的第一次行动就结束了对决，还会发生什么？", "生命值刚好剩四分之一时，该做哪种动作？"],
       explain: [
         "第一轮骑士把对方生命值从 30 降至 15，自己受到 10 点伤害。第二轮对方还没行动，生命值就到了零。",
@@ -248,6 +258,7 @@ export const ZH_CH7 = {
         "返回平均值，不舍入。没有有效数字时返回 <code>None</code>。"
       ],
       syntaxNote: "<code>int(\"unknown\")</code> 在给 <code>age</code> 赋值前就失败了。Python 跳过 <code>print(age)</code>，转去执行 <code>except ValueError</code>。把 <code>\"unknown\"</code> 换成 <code>\"12\"</code>，就只会输出 12。",
+      reflection: ["一条损坏记录和有效的零有什么区别？", "零要计入读数个数。坏记录既不贡献数值，也不计入个数。"],
       hints: ["<code>4,,8</code> 中有几项参与平均值的计算？"],
       explain: [
         "<code>\"4,bad,8\"</code> 中只有 4 和 8 进入列表。分母是两个有效项，所以平均数为 6。",

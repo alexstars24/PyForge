@@ -69,6 +69,10 @@ export const CH1_LESSONS = [
       syntax: "print(\"Seats:\")\nprint(3 * 8)",
       syntaxNote: "Quotes mark literal text. The second line prints <code>24</code>.",
       syntaxOutput: "Seats:\n24",
+      reflection: [
+        "What changes if you put quotes around <code>60 * 60</code>?",
+        "Python prints the characters instead of multiplying. The quotes themselves do not appear."
+      ],
       hints: ["Which part of the message should Python calculate?"],
       solution: {
         code: "print(\"Python is ready.\")\nprint(\"Seconds in an hour:\")\nprint(60 * 60)",
@@ -113,7 +117,7 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Four photos take 30 seconds each. Instead of writing <code>4 * 30</code>, give each number a name so you can see which one counts photos and which measures time."
+        html: "Four photos take 30 seconds each. If a fifth photo arrives, which number in <code>4 * 30</code> should change? Naming the two numbers tells the reader which one counts photos and which one measures time."
       },
       {
         type: "p",
@@ -140,6 +144,10 @@ export const CH1_LESSONS = [
         options: ["20 20", "20 10", "10 10", "Error"],
         correctIndex: 1,
         explanation: "This prints <code>20 10</code>. At the moment <code>b = a</code> runs, <code>a</code> refers to 10. Giving <code>a</code> a different value later does not repeat the assignment to <code>b</code>."
+      },
+      {
+        type: "p",
+        html: "How do formulas fit in? If a square has side length 3, its area is 3 × 3. In a formula, the raised 2 is shorthand for multiplying a number by itself. So <code>side²</code> becomes <code>side * side</code> in Python, and <code>t²</code> means <code>t * t</code>."
       },
       {type: "break"},
       {
@@ -201,7 +209,7 @@ export const CH1_LESSONS = [
       title: "Free-Fall Distance",
       prompt: "How far does an object fall from rest in 2 seconds? What about 4 seconds?",
       specs: [
-        "Ignore air resistance. Distance in meters is ½gt², with g = 9.8 m/s² and t in seconds.",
+        "Use the model <code>0.5 × g × t²</code>. Here <code>g</code> is 9.8 and <code>t</code> is elapsed time in seconds. The distance is in meters. Ignore air resistance.",
         "Print the two distances in time order, one number per line."
       ],
       examples: [],
@@ -214,6 +222,10 @@ export const CH1_LESSONS = [
       syntax: "side = 3\narea = side * side\nprint(area)",
       syntaxNote: "The right side uses the current value of <code>side</code> twice. It stores 9 in <code>area</code>. Changing <code>side</code> later will not recalculate <code>area</code>.",
       syntaxOutput: "9",
+      reflection: [
+        "If time doubles, does the distance double?",
+        "The formula uses time twice. Doubling both factors makes the distance four times as large."
+      ],
       hints: ["Changing a variable does not repeat an earlier calculation."],
       solution: {
         code: "g = 9.8\nt = 2\nd = 0.5 * g * t * t\nprint(d)\n\nt = 4\nd = 0.5 * g * t * t\nprint(d)",
@@ -345,6 +357,10 @@ export const CH1_LESSONS = [
       syntax: "stickers = 17\nprint(stickers // 5)\nprint(stickers % 5)",
       syntaxNote: "<code>//</code> gives 3 full packs of five. <code>%</code> gives the 2 stickers left over.",
       syntaxOutput: "3\n2",
+      reflection: [
+        "What happens at exactly 180 minutes?",
+        "Three complete hours use every minute. The remainder is zero, not 60."
+      ],
       hints: ["Could you reconstruct the original duration from your two answers?"],
       solution: {
         code: "total_minutes = 195\nhours = total_minutes // 60\nminutes = total_minutes % 60\nprint(hours)\nprint(minutes)",
@@ -480,6 +496,10 @@ export const CH1_LESSONS = [
       syntaxNote: "<code>input()</code> reads text. With <code>3</code> and <code>1.256</code> on separate lines, <code>int</code> gives 3, <code>float</code> gives 1.256, and the last line prints <code>1.26</code>.",
       syntaxInputs: ["3", "1.256"],
       syntaxOutput: "1.26",
+      reflection: [
+        "If you type <code>05</code>, where does the leading zero go?",
+        "The input text still contains it. Converting to an integer gives 5, because the zeros do not affect quantity."
+      ],
       hints: ["On a bill of 50, a 10% tip is 5. What amount is the group sharing?"],
       solution: {
         code: "bill = float(input())\ntip_percent = int(input())\npeople = int(input())\n\ntotal = bill * (1 + tip_percent / 100)\nshare = total / people\nprint(round(share, 2))",
@@ -562,6 +582,14 @@ export const CH1_LESSONS = [
         type: "p",
         html: "The first output is <code>Tea: $3.5</code>. The dollar sign is just text, not Python syntax. In the last line, <code>price * 2</code> is a calculation inside braces. It gives 7.0, so the output is <code>Two cups: $7.0</code>."
       },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "cost = 4\nprint(f\"Cost: {cost + 1}\")\nprint(cost)",
+        options: ["Cost: 5\n4", "Cost: 5\n5", "Cost: cost + 1\n4"],
+        correctIndex: 0,
+        explanation: "The expression makes a value for the label. There is no assignment to <code>cost</code>, so its value stays 4. Compare that with <code>cost = cost + 1</code>."
+      },
       {type: "break"},
       {
         type: "p",
@@ -619,15 +647,28 @@ export const CH1_LESSONS = [
       usesInput: true,
       defaultSampleInputs: ["Espresso", "4.5", "3"],
       tests: [
-        { label: "3 x Espresso ($4.50 each)", inputs: ["Espresso", "4.5", "3"], expected: "3 x Espresso = $13.50" },
-        { label: "2 x Notebook ($12 each)", inputs: ["Notebook", "12", "2"], expected: "2 x Notebook = $24.00" },
-        { label: "5 x Apple ($0.75 each)", inputs: ["Apple", "0.75", "5"], expected: "5 x Apple = $3.75" }
+        {
+          label: "3 x Espresso ($4.50 each)",
+          inputs: ["Espresso", "4.5", "3"],
+          expected: "3 x Espresso = $13.50"
+        },
+        {label: "2 x Notebook ($12 each)", inputs: ["Notebook", "12", "2"], expected: "2 x Notebook = $24.00"},
+        {label: "5 x Apple ($0.75 each)", inputs: ["Apple", "0.75", "5"], expected: "5 x Apple = $3.75"},
+        {
+          label: "Name with spaces and a zero price",
+          inputs: ["Green Tea", "0", "3"],
+          expected: "3 x Green Tea = $0.00"
+        }
       ],
       astConstraints: [],
       syntax: "label = input()\nmass = float(input())\nprint(f\"{label}: {mass:.2f} kg\")",
       syntaxNote: "The first input stays text. <code>float</code> turns the second into a number. In <code>{label}:</code> the colon is outside the braces, so it appears on screen. In <code>{mass:.2f}</code> the colon is inside: show the mass with two decimal places. The space and <code>kg</code> are copied.",
       syntaxInputs: ["Box", "3.5"],
       syntaxOutput: "Box: 3.50 kg",
+      reflection: [
+        "Why not save the formatted total and use it for more arithmetic?",
+        "<code>f\"{total:.2f}\"</code> builds text. Keep the original number for arithmetic so you do not lose precision."
+      ],
       hints: ["Does the price on the receipt cover one item or all of them?"],
       solution: {
         code: "item = input()\nprice = float(input())\nqty = int(input())\n\ntotal = price * qty\nprint(f\"{qty} x {item} = ${total:.2f}\")",
@@ -696,6 +737,14 @@ export const CH1_LESSONS = [
       {
         type: "p",
         html: "Here 1,500 km takes 25.0 hours. The second line of output is <code>1 1</code>: one full day and one hour. With a float, even <code>//</code> can give <code>1.0</code>. The outer <code>int</code> writes a whole number without the decimal point."
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "hours = 47.9\nprint(int(hours // 24), int(hours % 24))",
+        options: ["1 23", "2 0", "1 24"],
+        correctIndex: 0,
+        explanation: "Only 24 hours fit into the first day. The other 23.9 hours have not completed a second day. Dropping the fraction gives 23, not 24."
       }
     ],
     task: {
@@ -705,7 +754,8 @@ export const CH1_LESSONS = [
         "Read the destination, distance in millions of kilometers and positive cruise speed in km/s, one per line.",
         "Display distance to one decimal place. Use the original distance for both travel times.",
         "Report complete days and remaining whole hours. Discard any fraction of the last hour.",
-        "Radio signals travel at 299,792.458 km/s. Report the one-way delay in minutes to two decimal places."
+        "Radio signals travel at 299,792.458 km/s. Report the one-way delay in minutes to two decimal places.",
+        "A distance of <code>2.5</code> means 2,500,000 km. One hour is 3,600 seconds and one day is 24 hours."
       ],
       examples: [
         {
@@ -730,6 +780,11 @@ export const CH1_LESSONS = [
           label: "Moon hop (0.3844M km at 1.5 km/s)",
           inputs: ["Moon", "0.3844", "1.5"],
           expected: "Mission: Moon\nDistance: 0.4 million km\nCruise time: 2 days, 23 hours\nSignal delay: 0.02 min"
+        },
+        {
+          label: "Keep the unrounded distance for both times",
+          inputs: ["Station", "0.1728", "1"],
+          expected: "Mission: Station\nDistance: 0.2 million km\nCruise time: 2 days, 0 hours\nSignal delay: 0.01 min"
         }
       ],
       astConstraints: [],
@@ -737,6 +792,10 @@ export const CH1_LESSONS = [
       syntaxNote: "<code>:.1f</code> displays one decimal place. The value stored in <code>size</code> stays unchanged.",
       syntaxInputs: ["Gate", "3.24"],
       syntaxOutput: "Gate: 3.2 m",
+      reflection: [
+        "Double only the spacecraft speed. Which time changes?",
+        "The cruise takes half as long. Neither the distance nor the signal speed changed, so the delay stays the same."
+      ],
       hints: [
         "Do the distance and speed use the same unit of length?",
         "An incomplete hour contributes neither a day nor a whole hour."
@@ -802,6 +861,10 @@ export const CH1_LESSONS = [
       syntaxNote: "<code>math.pi</code> supplies π. Inside the braces, Python divides it by 2 before applying <code>:.2f</code>. The second line of output is the input number squared, not part of the formatted text.",
       syntaxInputs: ["3"],
       syntaxOutput: "Half pi: 1.57\n9.0",
+      reflection: [
+        "If the radius triples, what changes by a factor of nine?",
+        "Area uses the radius twice. Circumference uses it only once, so it triples."
+      ],
       hints: ["When you double the radius, which result should quadruple?"],
       solution: {
         code: "import math\n\nr = float(input())\narea = math.pi * r ** 2\ncircumference = 2 * math.pi * r\nprint(f\"Area: {area:.2f}\")\nprint(f\"Circumference: {circumference:.2f}\")",

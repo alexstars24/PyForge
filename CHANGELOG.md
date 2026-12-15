@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-15 (Codex): Added post-practice questions, preserved reading position between views, and moved the original 24-Point project behind a gentler card-pair exercise.
+
 - 2026-12-15 (Codex): Expanded bilingual Stage 1 walkthroughs, clarified f-strings and practice examples, and distinguished typed input from printed output.
 
 - 2026-12-12 (Codex): Expanded Stage 1 explanations and reviews, added runnable practice calls, per-call Step changes and worked Reference examples, and preserved older drafts.

@@ -39,7 +39,7 @@ Chapters 1–7 each contain focused syntax lessons, 1 chapter-end Mini-Program, 
 3. **Ch 3 · Loops** (`while`, `break`/`continue`, `for`/`range`, extremes with `None`, nested loops, Guessing Game)
 4. **Ch 4 · Functions** (`def`, `return` vs `print`, defaults/keywords, scope, decomposition, Caesar Cipher)
 5. **Ch 5 · Strings & Lists** (indexing/slicing, immutability/`split`/`join`, multiple values per line, nested lists, aliasing/copying, bug-fix, Hangman)
-6. **Ch 6 · Dictionaries, Tuples & Sets** (hash lookup, grouping, tuples/unpacking, `map`, sets, interactive 24-Point Solver)
+6. **Ch 6 · Dictionaries, Tuples & Sets** (hash lookup, grouping, tuples/unpacking, `map`, sets, card pairs, optional interactive 24-Point solver)
 7. **Ch 7 · Errors & Basic Classes** (tracebacks, `try`/`except`, `class`/`__init__`/`self`, `__str__`, Battle Simulator)
 8. **Ch 8 · Mixed Practice** (5 unlabeled blank-canvas synthesis problems)
 

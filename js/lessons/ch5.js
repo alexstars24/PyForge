@@ -65,6 +65,10 @@ export const CH5_LESSONS = [
       syntax: "word = \"Ab Cd\"\nprint(word.replace(\" \", \"\"))\nprint(word[::-1])",
       syntaxNote: "The first line of output is <code>AbCd</code>. The second reverses the original text, including the space.",
       syntaxOutput: "AbCd\ndC bA",
+      reflection: [
+        "Does reversing twice recover the original string?",
+        "Yes. Each character moves to the opposite position and then back again."
+      ],
       hints: ["Should a comma disappear along with a space?"],
       solution: {
         code: "def is_palindrome(text):\n    cleaned = text.lower().replace(\" \", \"\")\n    return cleaned == cleaned[::-1]",
@@ -183,6 +187,10 @@ export const CH5_LESSONS = [
       syntax: "parts = \" red   fox \".split()\nprint(\"-\".join(parts))\nprint(\"bLUE\".title())",
       syntaxNote: "<code>split()</code> gives a list of words. <code>join</code> puts a separator between them. <code>title()</code> gives <code>Blue</code>.",
       syntaxOutput: "red-fox\nBlue",
+      reflection: [
+        "Can splitting and rejoining preserve the exact original spacing?",
+        "Not with default <code>split()</code>. One space and several spaces can produce the same list of words."
+      ],
       hints: [
         "What should be left between two words originally separated by three tabs?"
       ],
@@ -296,6 +304,14 @@ export const CH5_LESSONS = [
       {
         type: "p",
         html: "The table has two rows and three columns. <code>len(grid)</code> is 2, while <code>len(grid[0])</code> is 3. Which two indices would select 7?"
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "grid = [[6, 1, 8], [4, 2, 9]]\nprint(grid[0][1], grid[1][0])",
+        options: ["6 2", "1 4", "4 1"],
+        correctIndex: 1,
+        explanation: "Read one pair of brackets at a time. <code>grid[0]</code> gives the first row, whose second item is 1. <code>grid[1]</code> gives the second row, whose first item is 4."
       }
     ],
     task: {
@@ -321,6 +337,10 @@ export const CH5_LESSONS = [
       syntax: "data = [2, 4, 6]\nprint(sum(data), len(data))\ndata.append(8)",
       syntaxNote: "The first two calls give the total and the number of entries. <code>append</code> adds one item to the end.",
       syntaxOutput: "12 3",
+      reflection: [
+        "Can every value be above the average?",
+        "No. If all values are equal, none is strictly above it. Otherwise at least one lies below it."
+      ],
       hints: ["With three identical numbers, how many exceed the average?"],
       solution: {
         code: "def above_average(nums):\n    if not nums:\n        return []\n    mean = sum(nums) / len(nums)\n    result = []\n    for x in nums:\n        if x > mean:\n            result.append(x)\n    return result",
@@ -448,6 +468,10 @@ export const CH5_LESSONS = [
       syntax: "a = [4, 5]\nb = a.copy()\nb.append(6)\nprint(a)",
       syntaxNote: "<code>copy()</code> creates a separate list. <code>a</code> is still <code>[4, 5]</code>.",
       syntaxOutput: "[4, 5]",
+      reflection: [
+        "How can two different lists look identical?",
+        "Equality compares contents. Editing one and checking the other can reveal whether they share the same list."
+      ],
       hints: ["Try two negative values next to each other. Do both disappear?"],
       solution: {
         code: "def remove_negatives(nums):\n    kept = []\n    for x in nums:\n        if x >= 0:\n            kept.append(x)\n    return kept",
@@ -553,6 +577,10 @@ export const CH5_LESSONS = [
       syntax: "a = [8, 3, 5]\nprint(sorted(a))\nprint(a)",
       syntaxNote: "The two lines print <code>[3, 5, 8]</code> and <code>[8, 3, 5]</code>.",
       syntaxOutput: "[3, 5, 8]\n[8, 3, 5]",
+      reflection: [
+        "Why are there fewer gaps than numbers in a nonempty list?",
+        "The first number has no predecessor. Each later number completes exactly one neighboring pair."
+      ],
       hints: [
         "How many gaps are there between three numbers?",
         "Which list must still have its original order after the call?"
@@ -603,7 +631,8 @@ export const CH5_LESSONS = [
       specs: [
         "<code>mask_word(secret, guessed)</code> returns one character per position, separated by spaces. Show guessed letters everywhere they occur and <code>_</code> elsewhere.",
         "<code>game_status(secret, guessed, max_wrong=6)</code> returns <code>\"won\"</code> if every letter is visible.",
-        "Otherwise return <code>\"lost\"</code> for at least <code>max_wrong</code> distinct incorrect letters, or <code>\"playing\"</code> if guesses remain. Repeats cost nothing."
+        "Otherwise return <code>\"lost\"</code> for at least <code>max_wrong</code> distinct incorrect letters, or <code>\"playing\"</code> if guesses remain. Repeats cost nothing.",
+        "If the last correct letter and the loss limit both appear in the supplied history, the completed word wins."
       ],
       examples: [
         { input: "mask_word('python', ['p', 't', 'h', 'n'])", output: "'p _ t h _ n'" },
@@ -613,18 +642,58 @@ export const CH5_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       tests: [
-        { label: "Partial mask", call: "mask_word", args: ["python", ["p", "t", "h", "n"]], expectedReturn: "p _ t h _ n" },
-        { label: "No matches yet", call: "mask_word", args: ["orbit", ["a", "e"]], expectedReturn: "_ _ _ _ _" },
-        { label: "Repeated letters revealed together", call: "mask_word", args: ["stellar", ["l", "s"]], expectedReturn: "s _ _ l l _ _" },
-        { label: "All letters found -> won", call: "game_status", args: ["mars", ["m", "x", "a", "r", "s"]], expectedReturn: "won" },
-        { label: "Reached max_wrong -> lost", call: "game_status", args: ["mars", ["x", "y", "z"], 3], expectedReturn: "lost" },
-        { label: "Duplicate wrong guess counted once", call: "game_status", args: ["mars", ["x", "x", "y"], 3], expectedReturn: "playing" },
-        { label: "Still in progress -> playing", call: "game_status", args: ["mars", ["m", "x"]], expectedReturn: "playing" }
+        {
+          label: "Partial mask",
+          call: "mask_word",
+          args: ["python", ["p", "t", "h", "n"]],
+          expectedReturn: "p _ t h _ n"
+        },
+        {label: "No matches yet", call: "mask_word", args: ["orbit", ["a", "e"]], expectedReturn: "_ _ _ _ _"},
+        {
+          label: "Repeated letters revealed together",
+          call: "mask_word",
+          args: ["stellar", ["l", "s"]],
+          expectedReturn: "s _ _ l l _ _"
+        },
+        {
+          label: "All letters found -> won",
+          call: "game_status",
+          args: ["mars", ["m", "x", "a", "r", "s"]],
+          expectedReturn: "won"
+        },
+        {
+          label: "Reached max_wrong -> lost",
+          call: "game_status",
+          args: ["mars", ["x", "y", "z"], 3],
+          expectedReturn: "lost"
+        },
+        {
+          label: "Duplicate wrong guess counted once",
+          call: "game_status",
+          args: ["mars", ["x", "x", "y"], 3],
+          expectedReturn: "playing"
+        },
+        {
+          label: "Still in progress -> playing",
+          call: "game_status",
+          args: ["mars", ["m", "x"]],
+          expectedReturn: "playing"
+        },
+        {
+          label: "Completed word at the limit",
+          call: "game_status",
+          args: ["moon", ["z", "x", "m", "o", "n"], 2],
+          expectedReturn: "won"
+        }
       ],
       astConstraints: [],
       syntax: "letters = [\"b\", \"a\", \"b\"]\nprint(\"a\" in letters)\nprint(\"-\".join(letters))",
       syntaxNote: "The first line of output is <code>True</code>. The second is <code>b-a-b</code>.",
       syntaxOutput: "True\nb-a-b",
+      reflection: [
+        "In <code>moon</code>, how many positions and distinct letters are there?",
+        "Four positions but three distinct letters. Guessing o once reveals two positions."
+      ],
       hints: [
         "For the word <code>moon</code>, what should one guess of <code>o</code> reveal?",
         "What changes after the same wrong letter is guessed twice?"
@@ -677,6 +746,10 @@ export const CH5_LESSONS = [
       syntax: "row = \"7  12\".split()\nprint(row[0])\nprint(int(row[1]) + 1)\nprint([0] * 3)",
       syntaxNote: "<code>split()</code> ignores runs of whitespace. Index 0 gives the text <code>\"7\"</code>. Index 1 gives <code>\"12\"</code>, which must become a number before adding 1. Repeating a one-item list with <code>* 3</code> makes three entries.",
       syntaxOutput: "7\n13\n[0, 0, 0]",
+      reflection: [
+        "What changes if you reverse the order of the rows?",
+        "Column totals stay the same. Reversing the entries inside every row would instead reverse the order of the totals."
+      ],
       hints: ["Which numbers in the first example contribute to the middle total?"],
       solution: {
         code: "def column_totals(lines):\n    if not lines:\n        return []\n    totals = [0] * len(lines[0].split())\n    for line in lines:\n        row = line.split()\n        for i in range(len(row)):\n            totals[i] += int(row[i])\n    return totals",

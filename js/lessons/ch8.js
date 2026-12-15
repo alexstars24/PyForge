@@ -39,6 +39,10 @@ export const CH8_LESSONS = [
       syntax: "label = \"A\"\nsize = 3\nprint(f\"Box {label}: {size}\")",
       syntaxNote: "Inside the quotes, <code>{label}</code> inserts A and <code>{size}</code> inserts 3 as text. The colon and space sit outside the braces, so they appear literally. Removing that space would give <code>Box A:3</code>.",
       syntaxOutput: "Box A: 3",
+      reflection: [
+        "Why can two strings with equal character counts compress differently?",
+        "<code>aab</code> and <code>aba</code> both contain two a characters, but only the first has them together."
+      ],
       hints: ["What should separate the two groups of <code>a</code> in <code>aabaa</code>?"],
       solution: {
         code: `def compress(text):
@@ -102,6 +106,10 @@ export const CH8_LESSONS = [
       syntax: "letters = [\"x\", \"y\"]\nprint(letters[-1])\nprint(letters.pop())\nprint(letters)",
       syntaxNote: "Reading <code>letters[-1]</code> leaves both items in place. That is why <code>pop()</code> still finds y. It returns y and removes it, so only x remains. Both operations need a nonempty list.",
       syntaxOutput: "y\ny\n['x']",
+      reflection: [
+        "Why is <code>([)]</code> wrong even though each bracket has a partner?",
+        "At the first closing bracket the square bracket is still open. It must close first."
+      ],
       hints: ["<code>([)]</code> has equal numbers of opening and closing brackets. Why is it invalid?"],
       solution: {
         code: `def is_balanced(text):
@@ -170,6 +178,10 @@ export const CH8_LESSONS = [
       syntax: "letters = sorted(\"ebe\")\nprint(letters)\nprint(\"-\".join(letters))",
       syntaxNote: "<code>sorted</code> gives a list of characters, including both copies of e. The string before <code>.join</code> goes between adjacent characters. With <code>\"\"</code> instead of <code>\"-\"</code> the result would be <code>\"bee\"</code>.",
       syntaxOutput: "['b', 'e', 'e']\nb-e-e",
+      reflection: [
+        "Would a set of letters distinguish <code>abb</code> from <code>aab</code>?",
+        "No. Both contain a and b. The repeated letter matters here."
+      ],
       hints: ["What property do <code>eat</code> and <code>tea</code> share that <code>teat</code> does not?"],
       solution: {
         code: `def group_anagrams(words):
@@ -247,6 +259,10 @@ export const CH8_LESSONS = [
       syntax: "parts = \" A : 12 \".split(\":\")\nprint(parts[0].strip())\nprint(float(parts[1]))",
       syntaxNote: "<code>split(\":\")</code> removes the separator but keeps the spaces, giving <code>[\" A \", \" 12 \"]</code>. The first field becomes <code>\"A\"</code> after stripping. The second becomes a number, not a string.",
       syntaxOutput: "A\n12.0",
+      reflection: [
+        "What is the difference between ignoring a row and counting it as zero?",
+        "The total may be identical, but counting a zero increases the divisor."
+      ],
       hints: ["If one student has two valid scores and one invalid row, how many scores count?"],
       solution: {
         code: `def summarize_scores(lines):
@@ -345,6 +361,10 @@ export const CH8_LESSONS = [
       syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nlamp = Lamp(\"red\")\nlamp = Lamp(\"red\")\nprint(lamp.label())",
       syntaxNote: "<code>lamp = Lamp(\"red\")</code> creates an object and saves its color. In <code>lamp.label()</code> the object before the dot becomes <code>self</code>. No argument is needed inside the parentheses. The method returns the color for <code>print</code> to display.",
       syntaxOutput: "red",
+      reflection: [
+        "Should a rejected order change the next stock report?",
+        "No. The return value reports failure and the stored quantity must also stay unchanged."
+      ],
       hints: ["If stock drops to zero, should the item appear in either report?"],
       solution: {
         code: `class Inventory:

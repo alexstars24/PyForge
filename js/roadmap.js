@@ -46,8 +46,8 @@ export const ROADMAP = {
       id: "ch6",
       number: 6,
       title: "Dictionaries, Tuples & Sets",
-      miniProgram: "24-Point Generator & Solver",
-      summary: "Hash table lookup, counting and grouping, unpacking, map(), sets, and guaranteed-solvable 24-Point.",
+      miniProgram: "Pairs of Cards",
+      summary: "Hash table lookup, counting and grouping, unpacking, map(), sets, and finding pairs. Optional: solve and deal 24-Point hands.",
       available: true,
     },
     {

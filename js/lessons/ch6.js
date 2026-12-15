@@ -1,4 +1,4 @@
-/* Chapter 6: Dictionaries, Tuples & Sets (Lessons 6.1–6.4 + 6.5 24-Point Mini-Program) */
+/* Chapter 6: Dictionaries, Tuples & Sets (Lessons 6.1–6.4 + 6.5 Card Pairs and optional 24-Point) */
 
 const VERIFY_24_HELPER = `
 import ast as _ast
@@ -109,6 +109,10 @@ export const CH6_LESSONS = [
       syntax: "scores = {\"red\": 3}\nprint(scores.get(\"blue\", 0))\nscores[\"blue\"] = 5",
       syntaxNote: "<code>get</code> returns the fallback <code>0</code> for a missing key. Assignment adds the new entry.",
       syntaxOutput: "0",
+      reflection: [
+        "What if a new key is read with <code>get</code> but never assigned?",
+        "The default is returned for that lookup. The dictionary still has no entry for that key."
+      ],
       hints: ["How should <code>Sun sun SUN</code> be counted?"],
       solution: {
         code: "def word_counts(text):\n    counts = {}\n    for word in text.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts",
@@ -217,6 +221,10 @@ export const CH6_LESSONS = [
       syntax: "teams = {\"red\": [\"A\"]}\nteams[\"red\"].append(\"B\")\nprint(teams[\"red\"])",
       syntaxNote: "The value under <code>\"red\"</code> is a list. It becomes <code>[\"A\", \"B\"]</code>.",
       syntaxOutput: "['A', 'B']",
+      reflection: [
+        "What would happen if every new word replaced the entire group?",
+        "Only the last word for each initial would survive."
+      ],
       hints: ["What group should an empty word belong to?"],
       solution: {
         code: "def group_by_letter(words):\n    groups = {}\n    for word in words:\n        if not word:\n            continue\n        first = word[0].lower()\n        if first not in groups:\n            groups[first] = []\n        groups[first].append(word)\n    return groups",
@@ -336,6 +344,10 @@ export const CH6_LESSONS = [
       syntax: "values = [8, 2, 5]\npair = (len(values), sum(values))\nprint(pair)",
       syntaxNote: "A comma separates the two tuple entries. Here the result is <code>(3, 15)</code>.",
       syntaxOutput: "(3, 15)",
+      reflection: [
+        "If every measurement increases by 2, does the mean increase by 2 as well?",
+        "Yes. With three measurements the total rises by 6, but it is still divided by 3."
+      ],
       hints: [
         "For a one-item list, how do the three results compare?"
       ],
@@ -444,6 +456,10 @@ export const CH6_LESSONS = [
       syntax: "a = {2, 4}\nb = {4, 6}\nprint(a & b, b - a)",
       syntaxNote: "<code>&amp;</code> finds shared values. <code>b - a</code> keeps values in b but not a.",
       syntaxOutput: "{4} {6}",
+      reflection: [
+        "Does repeating one value change which values the lists share?",
+        "No. Membership asks whether a value occurs at all, not how often."
+      ],
       hints: [
         "Which of the two output lists changes if you exchange the inputs?"
       ],
@@ -492,9 +508,53 @@ export const CH6_LESSONS = [
     id: "6.5",
     chapterId: "ch6",
     number: "6.5",
-    title: "24-Point Generator & Solver",
+    title: "Pairs of Cards",
     isMiniProgram: true,
     body: [
+      {
+        type: "p",
+        html: "You have three cards: 4, 4 and 7. Can you make 8 by adding two cards? Now put one 4 away. The set of values is still <code>{4, 7}</code>. Why did the answer change?"
+      },
+      {
+        type: "code",
+        code: "cards = [4, 4, 7]\nfor index in range(len(cards)):\n    print(index, cards[index])"
+      },
+      {
+        type: "p",
+        html: "The first column tells you which physical card you picked. The second tells you how much it is worth. Positions 0 and 1 both hold 4. We can use both cards once, but we cannot use position 0 twice."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "How do you know you have considered every pair? Imagine holding one card still and looking along the row. With three cards there are only three pairs of positions."
+      },
+      {
+        type: "table",
+        headers: ["Positions", "Card values", "Total"],
+        rows: [["0, 1", "4 + 4", "8"], ["0, 2", "4 + 7", "11"], ["1, 2", "4 + 7", "11"]]
+      },
+      {
+        type: "p",
+        html: "There are two ways to pick cards worth 11, but both give the same answer in terms of values: <code>(4, 7)</code>. Think back to the word game. The same wrong letter could appear twice in the history and count as one mistake."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Now suppose your pairs are bus stops. A ticket between stops 5 and 2 describes the same route as one between 2 and 5. Would Python recognize them as the same tuple?"
+      },
+      {
+        type: "code",
+        code: "print((5, 2) == (2, 5))\nroutes = set()\nroutes.add((2, 5))\nroutes.add((2, 5))\nroutes.add((1, 8))\nprint(sorted(routes))"
+      },
+      {
+        type: "p",
+        html: "The comparison gives <code>False</code> because tuple order matters. The set ignores the second copy of <code>(2, 5)</code>. Sorting makes a list, comparing first entries first and using the second entries to break ties. Which details should your answer keep, and which should it forget?"
+      },
+      {
+        type: "p",
+        html: "You already used <code>min(scores)</code> on a list. For two numbers you can also write <code>min(5, 2)</code> and <code>max(5, 2)</code>. They give 2 and 5, whichever number you write first."
+      },
+      {type: "break"},
       {
         type: "p",
         html: "Start with two cards, 2 and 5. Subtraction gives −3 in one order and 3 in the other. A permutation is one possible ordering. With four cards, changing the order can change whether an expression reaches 24."
@@ -581,10 +641,92 @@ export const CH6_LESSONS = [
         html: "If one candidate divides by zero, only that candidate fails. Reporting no solution is a claim about every candidate."
       }
     ],
+    mainPages: 3,
     task: {
+      title: "Find every pair that hits the target",
+      prompt: "You may pick two different cards. Which pairs of values add up to the target?",
+      specs: [
+        "<code>target_pairs(cards, target)</code> receives a list of integers and an integer target. Return a list of pairs as tuples, with the smaller value first.",
+        "Equal values require two copies of that card. Report each value pair only once, in ascending order by its first value.",
+        "Return <code>[]</code> when no pair works. Leave the original list unchanged."
+      ],
+      usesInput: false,
+      defaultSampleInputs: [],
+      tests: [
+        {
+          label: "Repeated pairs and equal cards",
+          call: "target_pairs",
+          args: [[7, 3, 5, 5, 3, 8, 2], 10],
+          expectedReturnPy: "[(2, 8), (3, 7), (5, 5)]",
+          checkUnmutated: true
+        },
+        {
+          label: "A single four cannot be reused",
+          call: "target_pairs",
+          args: [[4, 7], 8],
+          expectedReturnPy: "[]",
+          checkUnmutated: true
+        },
+        {
+          label: "Three copies, one answer",
+          call: "target_pairs",
+          args: [[4, 4, 4], 8],
+          expectedReturnPy: "[(4, 4)]",
+          checkUnmutated: true
+        },
+        {label: "No cards", call: "target_pairs", args: [[], 5], expectedReturnPy: "[]", checkUnmutated: true},
+        {
+          label: "Zero and negative values",
+          call: "target_pairs",
+          args: [[0, -2, 2, 0, 1], 0],
+          expectedReturnPy: "[(-2, 2), (0, 0)]",
+          checkUnmutated: true
+        },
+        {
+          label: "One card",
+          call: "target_pairs",
+          args: [[6], 12],
+          expectedReturnPy: "[]",
+          checkUnmutated: true
+        },
+        {
+          label: "Preserve original order",
+          call: "target_pairs",
+          args: [[9, 2, 1, 8], 10],
+          expectedReturnPy: "[(1, 9), (2, 8)]",
+          checkUnmutated: true
+        }
+      ],
+      examples: [
+        {input: "target_pairs([7, 3, 5, 5, 3, 8, 2], 10)", output: "[(2, 8), (3, 7), (5, 5)]"},
+        {input: "target_pairs([4, 7], 8)", output: "[]"},
+        {input: "target_pairs([4, 4, 4], 8)", output: "[(4, 4)]"}
+      ],
+      astConstraints: [],
+      syntax: "routes = set()\nroutes.add((3, 7))\nroutes.add((1, 5))\nroutes.add((3, 7))\nprint(sorted(routes))",
+      syntaxOutput: "[(1, 5), (3, 7)]",
+      syntaxNote: "The inner parentheses form one tuple. The outer ones call <code>add</code> with that tuple. <code>sorted</code> returns a list, not a set.",
+      hints: [
+        "If there is only one 4 in the hand, can it be both cards?",
+        "What would make two different selections produce exactly the same tuple?"
+      ],
+      solution: {
+        code: "def target_pairs(cards, target):\n    pairs = set()\n    for i in range(len(cards)):\n        for j in range(i + 1, len(cards)):\n            a = cards[i]\n            b = cards[j]\n            if a + b == target:\n                pairs.add((min(a, b), max(a, b)))\n    return sorted(pairs)\n",
+        explain: [
+          "With <code>[7, 3, 3]</code> and target 10, position 0 can pair with either 1 or 2. Starting at <code>i + 1</code> keeps the two positions different.",
+          "Both selections give <code>(3, 7)</code> after putting the smaller value first. The set keeps one copy. The pair of threes totals 6, so it adds nothing.",
+          "The list is sorted only at the end. We never sort or remove cards in the original hand."
+        ]
+      },
+      reflection: [
+        "Why not remove duplicate cards at the start?",
+        "Two separate fives can make ten. Removing one destroys a valid choice. Only repeated answers should disappear."
+      ]
+    },
+    variant: {
       title: "24-Point Solver & Guaranteed Dealer",
       widget: "cards24",
-      prompt: "Can four cards make 24? Also deal a random hand that you know is solvable.",
+      prompt: "Optional challenge: can you make 24 with four cards? Pages 1–6 of this challenge explore how order, parentheses and division change the result. Your final program should also deal a solvable hand.",
       specs: [
         "<code>solve_24(nums)</code> takes four integers from 1 to 13. Return one expression as text, or <code>None</code> if impossible. Each card must appear exactly once, including duplicates.",
         "Only <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> and parentheses are allowed. The result must differ from 24 by less than <code>0.000001</code>. Division by zero is invalid.",
@@ -675,8 +817,7 @@ _result = ok
           "The dealer draws four fresh cards each time. It returns only when the solver supplies an expression for that same hand."
         ]
       }
-    },
-    variant: null
+    }
   },
 
   /* ------------------------------------------------------------------ 6.6 Chapter review */
@@ -728,12 +869,22 @@ _result = ok
           call: "most_common_word",
           args: ["! ! Fox"],
           expectedReturnPy: "('fox', 1)"
+        },
+        {
+          label: "The later word wins an alphabetical tie",
+          call: "most_common_word",
+          args: ["Zoo. ANT! zoo ant"],
+          expectedReturnPy: "('ant', 2)"
         }
       ],
       astConstraints: [],
       syntax: "tag = \"!?red!\".strip(\"!?\")\nscores = {}\nprint(scores.get(tag, 0))\nscores[tag] = 5\nprint(scores[tag])",
       syntaxNote: "<code>strip(\"!?\")</code> removes either character at the ends, leaving the middle alone. <code>get</code> only reads a value. Assigning to a key saves it, so the second lookup sees the new value.",
       syntaxOutput: "0\n5",
+      reflection: [
+        "If <code>zoo</code> and <code>ant</code> tie, does it matter which appears first?",
+        "No. Alphabetical order breaks the tie, so <code>ant</code> wins even when it appears last."
+      ],
       hints: ["Compare <code>Zoo! ant zoo ANT.</code> with the first-seen tie rule from the earlier exercise."],
       solution: {
         code: "def most_common_word(text):\n    counts = {}\n    for word in text.split():\n        word = word.lower().strip(\".,!?\")\n        if not word:\n            continue\n        counts[word] = counts.get(word, 0) + 1\n    if not counts:\n        return None\n    best = None\n    for word in sorted(counts):\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return (best, counts[best])",

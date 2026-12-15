@@ -22,7 +22,7 @@ import {
 } from "./i18n/index.js";
 
 const STORAGE_KEY = "pyforge_state_v3";
-const STATE_VERSION = 4;
+const STATE_VERSION = 5;
 const PLAYGROUND_STARTER = "# Playground — experiment freely with Python\n";
 
 function playgroundExample(state) {
@@ -91,7 +91,7 @@ function migrateState(parsed) {
       "7.2": 2, "7.3": 3,
     };
     for (const [id, page] of Object.entries(oldPractice)) {
-      if (lessons[id]?.page === page) lessons[id].page = splitBodyIntoBeats(LESSON_MAP.get(id).body).length;
+      if (lessons[id]?.page === page) lessons[id].page = readingPages(LESSON_MAP.get(id), id === "6.5" ? "variant" : "main").length;
     }
     // A replaced exercise keeps its historical credit, but its old code is not a
     // verified answer to the new problem. Keep that draft readable on Practice.
@@ -106,6 +106,24 @@ function migrateState(parsed) {
       rec[extra ? "variantStyleTips" : "lastStyleTips"] = [];
     }
     version = 4;
+    migrated = true;
+  }
+
+  if (version < 5) {
+    // The original 6.5 solver and all six of its pages now form the optional challenge.
+    const rec = lessons["6.5"];
+    if (rec && (rec.code || rec.passed || rec.page > 0 || rec.viewAll)) {
+      if (rec.variantCode && rec.variantCode !== rec.code) rec.previousVariantCode = rec.variantCode;
+      rec.variantCode = rec.code ?? null;
+      rec.variantVerified = Boolean(rec.verified);
+      rec.variantPassed = Boolean(rec.passed);
+      rec.variantStyleTips = rec.lastStyleTips || [];
+      rec.onExtra = true;
+      rec.code = null;
+      rec.verified = false;
+      rec.lastStyleTips = [];
+    }
+    version = 5;
     migrated = true;
   }
 
@@ -221,6 +239,13 @@ function splitBodyIntoBeats(body = []) {
   });
   if (current.length) beats.push(current);
   return beats;
+}
+
+function readingPages(lesson, mode) {
+  // Split after assigning block indices: Run, Try and predictions use original indices.
+  const pages = splitBodyIntoBeats(lesson.body);
+  if (!lesson.mainPages) return pages;
+  return mode === "variant" ? pages.slice(lesson.mainPages) : pages.slice(0, lesson.mainPages);
 }
 
 class PyForgeApp {
@@ -802,7 +827,7 @@ class PyForgeApp {
       if (this.viewMode === "lesson") {
         const lesson = this.getCurrentLesson();
         if (this.getLessonRecord(lesson.id).viewAll) return;
-        const beats = splitBodyIntoBeats(lesson.body || []);
+        const beats = readingPages(lesson, this.taskMode);
         if (beats.length === 0) return;
         const cur = this.getCurrentPage(lesson, beats.length);
         const next = e.key === "ArrowLeft" ? cur - 1 : cur + 1;
@@ -1085,9 +1110,9 @@ class PyForgeApp {
       this.closedChapters.delete(lessonObj.chapterId);
       this.openChapters.add(lessonObj.chapterId);
     }
-    if (taskMode === "variant") {
-      const beats = splitBodyIntoBeats(lessonObj?.body || []);
-      rec.page = beats.length;
+    if (taskMode !== null) {
+      const beats = readingPages(lessonObj, this.taskMode);
+      rec.page = lessonObj.mainPages && taskMode === "variant" ? 0 : beats.length;
       rec.viewAll = false;
     }
     this.saveState();
@@ -1356,7 +1381,7 @@ class PyForgeApp {
     const next = LESSONS[idx + 1];
     const nextLesson = next && isStage2(next) === isStage2(lesson) ? this.localize(next) : null;
 
-    const beats = splitBodyIntoBeats(lesson.body || []);
+    const beats = readingPages(lesson, this.taskMode);
     const practicePageIdx = beats.length;
     const viewAll = Boolean(rec.viewAll);
     const currentPage = this.getCurrentPage(lesson, beats.length);
@@ -1425,7 +1450,7 @@ class PyForgeApp {
         this.taskMode === "variant"
           ? `<button class="practice-switch-link" id="btn-switch-task">${escapeHtml(u.backToMain)}</button>`
           : lesson.variant
-          ? `<button class="practice-switch-link" id="btn-switch-task">${escapeHtml(rec.variantPassed ? u.extraProblemDone : u.extraProblem)}</button>`
+          ? `<button class="practice-switch-link" id="btn-switch-task">${escapeHtml(lesson.mainPages ? lesson.variant.title + " →" : rec.variantPassed ? u.extraProblemDone : u.extraProblem)}</button>`
           : "";
 
       const previousCode = this.taskMode === "variant" ? rec.previousVariantCode : rec.previousCode;
@@ -1470,7 +1495,8 @@ class PyForgeApp {
     let pageNavHtml = "";
     if (viewAll) {
       const allBeatsHtml = beats
-        .map((beat) => beat.map((entry) => this.renderSingleBlock(lesson, entry.block, entry.idx)).join(""))
+        .map((beat, index) => `<section data-reading-page="${index}">${beat.map((entry) =>
+          this.renderSingleBlock(lesson, entry.block, entry.idx)).join("")}</section>`)
         .join("");
       stageHtml = `<div class="prose">${allBeatsHtml}</div>${buildPracticeBlock(true)}`;
     } else if (onPractice) {
@@ -1517,13 +1543,15 @@ class PyForgeApp {
     const chapterEyebrow = `${isStage2(lesson) ? "Stage 2 · " : ""}${u.chapterPrefix(chapter.number)}: ${chapter.title} · ${lesson.number}`;
 
     this.$.lessonContent.innerHTML = `
-      <div class="lesson-top-row">
+      <div class="lesson-top-row${viewAll ? " reading-tools" : ""}">
         <div class="lesson-chapter-tag">${escapeHtml(chapterEyebrow)}
           <button class="bookmark-btn" id="btn-bookmark" aria-pressed="${Boolean(rec.bookmarked)}">${escapeHtml(rec.bookmarked ? u.saved : u.saveReview)}</button>
         </div>
         ${topControlsHtml}
       </div>
-      <h1 class="lesson-title">${escapeHtml(lesson.title)}</h1>
+      <h1 class="lesson-title">${escapeHtml(lesson.mainPages && this.taskMode === "variant" ? task.title : lesson.title)}</h1>
+      ${lesson.mainPages && this.taskMode === "variant" && !viewAll && !onPractice
+        ? `<button class="practice-switch-link" id="btn-switch-task">${escapeHtml(u.backToMain)}</button>` : ""}
       ${stageHtml}
       ${pageNavHtml}
 
@@ -1593,6 +1621,7 @@ class PyForgeApp {
       ? tips.map((t) => `<p class="passed-note">${formatInlineBackticks(t)}</p>`).join("")
       : "";
 
+    const reflection = this.getActiveTask(lesson).reflection;
     const extraBtn =
       this.taskMode === "main" && lesson.variant && !rec.variantPassed
         ? `<button class="toolbar-btn" id="btn-try-variant">${escapeHtml(u.practiceOneMore)}</button>`
@@ -1605,6 +1634,10 @@ class PyForgeApp {
     return `
       <div class="passed-box">
         <div class="passed-title">${escapeHtml(u.passedTitle)}</div>
+        ${reflection ? `<details class="passed-note reflection">
+          <summary>${reflection[0]}</summary>
+          <p>${reflection[1]}</p>
+        </details>` : ""}
         ${tipHtml}
         <div class="passed-actions">
           ${extraBtn}
@@ -1692,10 +1725,26 @@ class PyForgeApp {
     });
 
     document.getElementById("btn-toggle-view-all")?.addEventListener("click", () => {
+      // Keep the same passage in view when switching reading modes.
+      const pane = this.$.lessonPane;
+      if (rec.viewAll) {
+        const top = this.$.lessonContent.querySelector(".lesson-top-row").getBoundingClientRect().bottom;
+        const sections = [...this.$.lessonContent.querySelectorAll("[data-reading-page], .practice-heading")];
+        const firstVisible = sections.findIndex((el) => el.getBoundingClientRect().bottom > top + 24);
+        rec.page = firstVisible < 0 ? totalBeats : firstVisible;
+      }
       rec.viewAll = !rec.viewAll;
       this.saveState();
       this.renderLessonPane();
-      this.$.lessonPane.scrollTop = 0;
+      pane.scrollTop = 0;
+      if (rec.viewAll && rec.page > 0) {
+        const selector = rec.page === totalBeats ? ".practice-heading" : `[data-reading-page="${rec.page}"]`;
+        const target = this.$.lessonContent.querySelector(selector);
+        if (target) {
+          const tools = this.$.lessonContent.querySelector(".lesson-top-row");
+          pane.scrollTop = target.getBoundingClientRect().top - pane.getBoundingClientRect().top - tools.offsetHeight - 12;
+        }
+      }
     });
 
     this.$.lessonContent.querySelectorAll("[data-retry-predict]").forEach((btn) => {
@@ -2293,7 +2342,7 @@ class PyForgeApp {
       if (res.allPassed) {
         rec[variant ? "variantStyleTips" : "lastStyleTips"] = res.styleTips || [];
         rec[variant ? "variantPassed" : "passed"] = true;
-        if (revision === this.bufferRevision) rec.page = splitBodyIntoBeats(lesson.body || []).length;
+        if (revision === this.bufferRevision) rec.page = readingPages(lesson, this.taskMode).length;
         this.renderTopbar();
         this.renderSidebar();
         if (this.viewMode === "roadmap") this.renderRoadmapView();

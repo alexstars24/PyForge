@@ -762,7 +762,6 @@ button:active:not(:disabled) {
   overflow-y: auto;
   background: var(--bg);
   padding: 36px 44px 80px;
-  scroll-behavior: smooth;
 }
 
 .lesson-content {
@@ -802,6 +801,15 @@ button:active:not(:disabled) {
   flex-wrap: wrap;
   gap: 8px 12px;
   margin-bottom: 8px;
+}
+
+.lesson-top-row.reading-tools {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
 }
 
 .lesson-chapter-tag {
@@ -936,20 +944,14 @@ button:active:not(:disabled) {
 }
 
 /* Single-Page Stage & Paging Navigation */
-.page-stage {
-  animation: pageFadeIn 0.14s ease-out;
+.prose [data-reading-page] + [data-reading-page] {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
-@keyframes pageFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+.reflection summary { cursor: pointer; color: var(--text); }
+.reflection p { margin: 6px 0 0; }
 
 .page-nav-row {
   margin: 24px 0 0;

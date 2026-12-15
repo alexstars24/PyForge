@@ -98,6 +98,10 @@ export const CH2_LESSONS = [
       syntaxNote: "The colon starts a block. Indentation marks the lines that belong to it.",
       syntaxInputs: ["14"],
       syntaxOutput: "Standard",
+      reflection: [
+        "Does exactly the speed limit count as speeding?",
+        "No. Equality is the one case where <code>&gt;</code> and <code>&gt;=</code> disagree."
+      ],
       hints: ["Try a speed exactly equal to the limit."],
       solution: {
         code: "speed = int(input())\nlimit = int(input())\n\nif speed <= limit:\n    print(\"OK\")\nelse:\n    print(f\"Over by {speed - limit} km/h\")",
@@ -237,6 +241,10 @@ export const CH2_LESSONS = [
       syntaxNote: "Only the first matching branch runs. <code>==</code> compares values.",
       syntaxInputs: ["0"],
       syntaxOutput: "zero",
+      reflection: [
+        "Can reversing two overlapping grade checks change the answer?",
+        "Yes. An <code>elif</code> chain stops at the first match, even when a later condition would also be true."
+      ],
       hints: ["Compare <code>89</code>, <code>90</code> and <code>101</code>. Should they all receive a letter?"],
       solution: {
         code: "score = int(input())\n\nif score < 0:\n    print(\"Invalid\")\nelif score > 100:\n    print(\"Invalid\")\nelif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelif score >= 60:\n    print(\"D\")\nelse:\n    print(\"F\")",
@@ -344,6 +352,10 @@ export const CH2_LESSONS = [
       {
         type: "p",
         html: "The division never runs. This is called <strong>short-circuiting</strong>. With <code>or</code>, Python skips the right side when the left side is true."
+      },
+      {
+        type: "p",
+        html: "Think back to the timer. A remainder of zero meant that every second fit into whole minutes. The same idea works for years: <code>year % 4 == 0</code> asks whether the year divides into groups of four with nothing left. Does that test alone settle every case?"
       }
     ],
     task: {
@@ -371,6 +383,10 @@ export const CH2_LESSONS = [
       syntax: "n = 12\nprint(n % 3 == 0 and n % 5 != 0)",
       syntaxNote: "<code>and</code> needs both conditions to be true. <code>!=</code> means “not equal”.",
       syntaxOutput: "True",
+      reflection: [
+        "Why do 1900 and 2000 give different answers?",
+        "Both are divisible by 100. Only 2000 also passes the 400-year exception."
+      ],
       hints: ["What distinguishes 1900 from 2000?"],
       solution: {
         code: "year = int(input())\n\nif year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):\n    print(\"Leap year\")\nelse:\n    print(\"Common year\")",
@@ -514,6 +530,10 @@ export const CH2_LESSONS = [
       syntaxNote: "For <code> Y </code>, the methods remove outer spaces and convert <code>Y</code> to <code>y</code>. The comparison prints <code>True</code>.",
       syntaxInputs: [" Y "],
       syntaxOutput: "True",
+      reflection: [
+        "Is a space the same as an empty string?",
+        "A space is one character. Only after trimming does a line of spaces become empty."
+      ],
       hints: ["After trimming, what remains of a line of spaces?"],
       solution: {
         code: "cmd = input().strip().lower()\n\nif not cmd:\n    print(\"Empty\")\nelif cmd in (\"start\", \"s\"):\n    print(\"Starting\")\nelif cmd in (\"quit\", \"q\"):\n    print(\"Stopping\")\nelse:\n    print(\"Unknown\")",
@@ -613,6 +633,10 @@ export const CH2_LESSONS = [
       syntax: "points = 8\nif points >= 5:\n    points += 2\nprint(points)",
       syntaxNote: "<code>+= 2</code> adds two to the current value. The last line prints <code>10</code>.",
       syntaxOutput: "10",
+      reflection: [
+        "How could you check just the membership bonus?",
+        "Compare a member and guest with identical bills. Their discount rates should differ by five percentage points."
+      ],
       hints: [
         "Which discount does a guest get on exactly 100?",
         "Compare a guest and a member buying the same item for 40."
@@ -740,6 +764,10 @@ export const CH2_LESSONS = [
       ],
       syntax: "import random\ncolor = random.choice([\"red\", \"blue\"])\nprint(color)",
       syntaxNote: "<code>choice</code> picks one value from the list each time it runs.",
+      reflection: [
+        "Would seeing rock twice prove that the game is broken?",
+        "No. Independent choices can repeat. A fixed computer move in Check lets you test a particular outcome reliably."
+      ],
       hints: [
         "Of the nine possible pairs, how many are ties?",
         "Reverse the two moves in a winning round. What changes?"
@@ -794,6 +822,10 @@ export const CH2_LESSONS = [
       syntax: "tag = \"  RED \".strip().lower()\nprint(tag in (\"red\", \"blue\"))\nprint(2 <= 5 < 5)",
       syntaxNote: "<code>strip()</code> removes outer spaces, then <code>lower()</code> changes RED to red. The first test asks whether that complete word is listed. The second requires both <code>2 &lt;= 5</code> and <code>5 &lt; 5</code>. Only the first comparison holds.",
       syntaxOutput: "True\nFalse",
+      reflection: [
+        "How would you test a fare change at 22:00?",
+        "Keep the rider the same. Compare 21, the last hour before the change, with 22, the first hour after it."
+      ],
       hints: ["What happens to a student’s fare between 21:00 and 22:00?"],
       solution: {
         code: "hour = int(input())\nticket = input().strip().lower()\nif not 0 <= hour <= 23 or ticket not in (\"adult\", \"student\"):\n    print(\"Invalid\")\nelif hour < 6 or hour >= 22:\n    print(6)\nelif ticket == \"student\":\n    print(2)\nelse:\n    print(4)",

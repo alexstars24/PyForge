@@ -60,11 +60,12 @@ export const CH4_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       tests: [
-        { label: "Above upper bound", call: "clamp", args: [15, 0, 10], expectedReturn: 10 },
-        { label: "Below lower bound", call: "clamp", args: [-3, 0, 10], expectedReturn: 0 },
-        { label: "Inside bounds", call: "clamp", args: [7, 0, 10], expectedReturn: 7 },
-        { label: "Exact boundary", call: "clamp", args: [10, 0, 10], expectedReturn: 10 },
-        { label: "Negative float range", call: "clamp", args: [-2.5, -5.0, -1.0], expectedReturn: -2.5 }
+        {label: "Above upper bound", call: "clamp", args: [15, 0, 10], expectedReturn: 10},
+        {label: "Below lower bound", call: "clamp", args: [-3, 0, 10], expectedReturn: 0},
+        {label: "Inside bounds", call: "clamp", args: [7, 0, 10], expectedReturn: 7},
+        {label: "Exact boundary", call: "clamp", args: [10, 0, 10], expectedReturn: 10},
+        {label: "Negative float range", call: "clamp", args: [-2.5, -5, -1], expectedReturn: -2.5},
+        {label: "Identical limits", call: "clamp", args: [7, 5, 5], expectedReturn: 5}
       ],
       astConstraints: [
         { kind: "require_node", node: "FunctionDef", message: "Define clamp using def." }
@@ -72,6 +73,7 @@ export const CH4_LESSONS = [
       syntax: "def area(width, height):\n    return width * height\n\nprint(area(3, 4))",
       syntaxNote: "<code>def</code> defines the function. The call supplies 3 and 4. <code>return</code> sends 12 back to <code>print</code>.",
       syntaxOutput: "12",
+      reflection: ["What happens if both limits are 5?", "Only 5 is allowed, whatever the original value was."],
       hints: ["What happens to a value exactly at the upper limit?"],
       solution: {
         code: "def clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return high\n    return value",
@@ -168,6 +170,10 @@ export const CH4_LESSONS = [
       {
         type: "p",
         html: "The last line prints <code>None 8</code>. When a task asks for a return value, the checker reads the stored value, even if the console already shows the right number."
+      },
+      {
+        type: "p",
+        html: "Before the next exercise, revisit the clock example: division by 60 separated whole minutes from seconds. What does division by 10 separate in <code>47</code>? Since <code>47 = 4 * 10 + 7</code>, the quotient counts tens and the remainder gives the last digit."
       }
     ],
     task: {
@@ -190,6 +196,10 @@ export const CH4_LESSONS = [
       syntax: "n = abs(-47)\nprint(n // 10, n % 10)",
       syntaxNote: "<code>abs</code> removes the sign. This prints <code>4 7</code>.",
       syntaxOutput: "4 7",
+      reflection: [
+        "What would go wrong if the function printed the sum instead?",
+        "A caller trying to add 1 would receive <code>None</code> instead of the sum."
+      ],
       hints: ["If you stop after examining the first digit, what happens to the others?"],
       solution: {
         code: "def sum_digits(n):\n    n = abs(n)\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total",
@@ -290,6 +300,10 @@ export const CH4_LESSONS = [
       syntax: "def greet(name, mark=\"!\"):\n    return f\"Hi {name}{mark}\"\n\nprint(greet(\"Sam\", mark=\"?\"))",
       syntaxNote: "Omitting <code>mark</code> uses <code>!</code>. The named argument here changes it to <code>?</code>.",
       syntaxOutput: "Hi Sam?",
+      reflection: [
+        "Is leaving out an optional argument the same as passing zero?",
+        "No. Omitting it selects its default. Zero is an explicit value."
+      ],
       hints: [
         "What should <code>format_price(5)</code> return when both optional values are omitted?"
       ],
@@ -390,6 +404,10 @@ export const CH4_LESSONS = [
       syntax: "def advance(start, steps):\n    x = start\n    for i in range(steps):\n        x += 2\n    return x\n\nprint(advance(3, 2))",
       syntaxNote: "<code>x</code> belongs to one call. <code>advance(3, 2)</code> returns <code>7</code>.",
       syntaxOutput: "7",
+      reflection: [
+        "Should a second identical call start from the previous balance?",
+        "No. Each call starts with its own parameters. Use the previous result explicitly if you want to continue."
+      ],
       hints: ["At 10% interest on 100, is the second year’s interest 10 or 11?"],
       solution: {
         code: "def compound_amount(principal, annual_rate, years):\n    amount = float(principal)\n    for _ in range(years):\n        amount *= 1 + annual_rate\n    return round(amount, 2)",
@@ -497,6 +515,10 @@ export const CH4_LESSONS = [
       syntax: "def square(n):\n    return n * n\n\ndef cost(side):\n    return 3 * square(side)\n\nprint(cost(2))",
       syntaxNote: "<code>cost(2)</code> calls <code>square(2)</code> and gets 4 back. It returns <code>12</code>.",
       syntaxOutput: "12",
+      reflection: [
+        "Would a bug in leap-year logic affect April?",
+        "No. February changes length with the year, but April always has 30 days."
+      ],
       hints: ["Which month can change length from one year to the next?"],
       solution: {
         code: "def is_leap_year(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\ndef days_in_month(year, month):\n    if month == 2:\n        if is_leap_year(year):\n            return 29\n        return 28\n    if month in (4, 6, 9, 11):\n        return 30\n    return 31",
@@ -597,6 +619,10 @@ export const CH4_LESSONS = [
       syntax: "code = ord(\"B\")\nprint(code, chr(code + 1))",
       syntaxNote: "<code>ord</code> converts a character to its number. <code>chr</code> converts a number back. This prints <code>66 C</code>.",
       syntaxOutput: "66 C",
+      reflection: [
+        "What happens if you shift by 26?",
+        "Each letter completes a full turn. Its position is unchanged, just like a clock after 12 hours."
+      ],
       hints: [
         "Which letter follows <code>z</code> in this cipher?",
         "A shift by 26 should preserve the entire message."
@@ -701,6 +727,10 @@ export const CH4_LESSONS = [
       syntax: "def square(n):\n    return n * n\n\ndef cost(side):\n    return 3 * square(side)\n\nprint(cost(2))",
       syntaxNote: "The last line calls <code>cost</code> with 2. That call pauses to get <code>square(2)</code>, then uses the returned 4 in <code>3 * 4</code>. The final result goes back to <code>print</code>.",
       syntaxOutput: "12",
+      reflection: [
+        "Why is testing 9 different from testing 7?",
+        "9 has a divisor exactly at its square root. Skipping that boundary misses 3."
+      ],
       hints: ["What is the next prime after 2? Could it be 2 itself?"],
       solution: {
         code: "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, n):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef next_prime(n):\n    candidate = n + 1\n    while not is_prime(candidate):\n        candidate += 1\n    return candidate",

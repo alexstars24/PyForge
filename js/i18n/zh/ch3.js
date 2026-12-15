@@ -26,6 +26,7 @@ export const ZH_CH3 = {
       prompt: "为火箭发射倒计时。",
       specs: ["输入一个正整数 <code>n</code>。", "从 <code>n</code> 倒数到 1，每个数字占一行。最后另起一行输出 <code>Liftoff!</code>。"],
       syntaxNote: "当 <code>lap</code> 为 1、2、3 时执行缩进的两行。变成 4 时条件不成立，循环结束。",
+      reflection: ["计数不变时会发生什么？", "从正数开始，条件一直成立，屏幕上就会反复出现同一个数。"],
       hints: ["倒计时再长，哪一行也只该出现一次？"],
       explain: ["<code>n = 2</code> 时，循环依次打印 2 和 1。再减一得到 0，下次判断不成立。", "最后一句没有缩进。即使循环体一次都没执行，它也会执行一次。"],
       testLabels: [
@@ -71,17 +72,13 @@ export const ZH_CH3 = {
       prompt: "传感器偶尔会给出负数。有效读数的平均值是多少？",
       specs: ["每行是一个数字或结束标记 <code>done</code>。标记忽略大小写和两端空格。", "零和正数有效。输出平均值，固定显示两位小数。没有有效数据时输出 <code>No data</code>。"],
       syntaxNote: "<code>break</code> 结束整个循环。<code>continue</code> 跳过本轮剩余的语句，开始下一轮。",
+      reflection: ["平均值是零说明没有有效读数吗？", "不是。有效的零也算一个读数。完全没有有效读数时，分母才是零。"],
       hints: ["输入 <code>-4</code>、<code>0</code>、<code>8</code>、<code>done</code> 时，应该用几个数求平均？"],
       explain: [
         "依次输入 <code>4, -1, 0, done</code> 时，负数不影响总和或个数。零有效，所以总和为 4，个数为 2。",
         "平均数为 <code>2.00</code>。若没有有效值，单独处理空数据就不会除以零。"
       ],
-      testLabels: [
-        "混合有效读数与负数",
-        "小数读数",
-        "全是负数 -> No data",
-        "直接输入 done -> No data"
-      ]
+      testLabels: ["混合有效读数与负数", "小数读数", "全是负数 -> No data", "直接输入 done -> No data", "零也要计入个数"]
     },
     variant: {
       title: "遇零停止的偶数求和",
@@ -127,6 +124,7 @@ export const ZH_CH3 = {
       prompt: "求 1 到 <code>n</code> 中所有能被 3 或 5 整除的整数之和。",
       specs: ["输入一个正整数 <code>n</code>，范围包含 <code>n</code> 本身。", "输出总和。同时能被 3 和 5 整除的数只算一次。"],
       syntaxNote: "<code>range(起点, 终点, 步长)</code> 不包含终点。这里依次输出 <code>2</code>、<code>4</code>、<code>6</code>。",
+      reflection: ["15 应该加几次？", "一次。两项判断都成立，但 15 仍然只是一个数。"],
       hints: ["当 <code>n</code> 是 15 时，15 自己贡献了几次？"],
       explain: ["终点写成 <code>n + 1</code>，这样最后访问的数才是 <code>n</code>。", "15 同时满足两个整除条件，但分支里只加一次。分开累加会把 15 加两遍。"],
       testLabels: [
@@ -176,6 +174,7 @@ export const ZH_CH3 = {
         "输出 <code>Min: &lt;最低温&gt; | Max: &lt;最高温&gt;</code>，两个值都固定显示一位小数。"
       ],
       syntaxNote: "<code>None</code> 表示还没有值。数字 <code>0</code> 本身就是一个值。",
+      reflection: ["第一条读数能同时是最大和最小值吗？", "可以。只有一个值时，还没有比它更大或更小的值。"],
       hints: ["当所有温度都是负数时，零可能是最高温吗？"],
       explain: [
         "首个读数同时成为最小值和最大值。<code>is None</code> 成立后，<code>or</code> 就停止判断，不会把数字与 <code>None</code> 比大小。",
@@ -221,13 +220,18 @@ export const ZH_CH3 = {
         headers: ["行号", "依次取到的列号", "打印次数"],
         rows: [["1", "1, 2, 3", "1"], ["2", "1, 2, 3", "1"], ["3", "1, 2, 3", "1"]]
       },
-      7: "把 <code>print(line)</code> 多缩进一级，它就要执行九次。每填好一个格子就打印一次，所以同一行的构建过程会分三次显示。"
+      7: "把 <code>print(line)</code> 多缩进一级，它就要执行九次。每填好一个格子就打印一次，所以同一行的构建过程会分三次显示。",
+      8: {
+        question: "这段代码会输出什么？",
+        explanation: "第一轮只加 1。后两轮先加横线，再加新的数字。文本从 <code>\"1\"</code> 变成 <code>\"1-2\"</code>，再变成 <code>\"1-2-3\"</code>。最后一个字符是数字。"
+      }
     },
     task: {
       title: "乘法网格表",
       prompt: "输出一张 <code>n</code> 行 <code>n</code> 列的乘法表。",
       specs: ["输入一个正整数 <code>n</code>。行号和列号都从 1 开始，每个格子里的数是行号与列号的乘积。", "每行数字用一个空格隔开，行首和行末不留空格。"],
       syntaxNote: "每行的内层循环执行三次。最后的 <code>print</code> 每行只执行一次。",
+      reflection: ["为什么第二行从 2 开始，而不是接着第一行往下数？", "列号重新从 1 开始。横着走时列号变化，行号固定在 2。"],
       hints: ["只有一个格子的表格里，应该在哪里出现空格？"],
       explain: [
         "行号固定为 2 时，列号 1、2、3 分别产生 <code>2</code>、<code>4</code>、<code>6</code>。外层循环每换一行都要清空文本。",
@@ -272,6 +276,7 @@ export const ZH_CH3 = {
         "最后一行按次数评级：1–5 次为 <code>Rating: Sharp</code>，6–8 次为 <code>Rating: Solid</code>，9 次及以上为 <code>Rating: Keep practicing</code>。"
       ],
       syntaxNote: "两端的数都有可能抽到。再次读取 <code>roll</code> 时，得到的仍是之前存下的数。",
+      reflection: ["什么错误会让一次猜中却显示用了零次？", "只统计没猜中的次数。猜中的那一次也算一次尝试。"],
       hints: ["每次猜测之间，什么应该保持不变，什么应该改变？", "比较第 5 次和第 6 次猜中的评级。"],
       explain: ["只在开局选一次目标数。目标为 63 时，依次猜 50、70、63，分别得到偏低、偏高、正确。", "比较前就增加次数，因此最后一次猜中也计入。只有猜中的分支会打印评级并结束游戏。"],
       testLabels: [
@@ -293,6 +298,7 @@ export const ZH_CH3 = {
       prompt: "从一个正整数开始，按规则变换多少次会第一次得到 1？",
       specs: ["输入一个正整数。每次变换，偶数减半，奇数变为原来的三倍加一。", "输出变换次数。初始值为 <code>1</code> 时次数为零。"],
       syntaxNote: "<code>n //= 2</code> 把整除的结果重新存入 <code>n</code>。",
+      reflection: ["初始值是 1 时为什么是零步？", "一开始就满足停止条件，还没有执行任何变换。"],
       hints: ["在 <code>4 → 2 → 1</code> 中，要数的是数字还是箭头？"],
       explain: ["从 6 开始得到 <code>6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1</code>。", "九个值之间只有八次变化。初值就是 1 时不用变化，步数为零。"],
       testLabels: [

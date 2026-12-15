@@ -26,15 +26,10 @@ export const ZH_CH4 = {
         "范围内的值（包括两个端点）保持不变。范围外的值变为离它较近的端点。"
       ],
       syntaxNote: "<code>def</code> 定义函数，调用时传入 3 和 4。<code>return</code> 把 12 交回给 <code>print</code>。",
+      reflection: ["两个边界都是 5 呢？", "允许的值只剩 5，原来是多少都不影响结果。"],
       hints: ["恰好等于上限时，返回值是多少？"],
       explain: ["<code>clamp(12, 0, 10)</code> 没有低于下限，却超过上限，因此返回 10。", "7 不满足前面两个条件，最后一行原样返回 7。执行返回语句就结束本次调用。"],
-      testLabels: [
-        "高于上界",
-        "低于下界",
-        "落在区间内",
-        "恰好在边界上",
-        "负浮点数区间"
-      ]
+      testLabels: ["高于上界", "低于下界", "落在区间内", "恰好在边界上", "负浮点数区间", "两个边界相同"]
     },
     variant: {
       title: "摄氏度转华氏度",
@@ -69,13 +64,15 @@ export const ZH_CH4 = {
       7: "循环试过 10、11、12、13 后找到 14。此时 <code>return n</code> 结束整次调用，连 15 都不会检查。若换成 <code>break</code>，只会离开循环，接着就会执行最后的 <code>return None</code>。",
       9: "控制台显示的内容和调用者拿到的值可能不同。比较下面两次调用，它们的参数相同。",
       11: {headers: ["语句", "调用期间的输出", "保存的值"], rows: [["a = show(4)", "8", "None"], ["b = give(4)", "无", "8"]]},
-      12: "最后一行输出 <code>None 8</code>。要求返回值的题目会检查调用者拿到的值，即使控制台上已经有了正确的数字。"
+      12: "最后一行输出 <code>None 8</code>。要求返回值的题目会检查调用者拿到的值，即使控制台上已经有了正确的数字。",
+      13: "下一题会用到以前报时的想法。除以 60 能分出整分钟和剩余的秒；把 47 除以 10，又能分出什么？因为 <code>47 = 4 * 10 + 7</code>，商表示有几个十，余数就是个位数字。"
     },
     task: {
       title: "各位数字之和",
       prompt: "一个整数的各位数字之和是多少？",
       specs: ["<code>sum_digits(n)</code> 返回整数，负号不参与求和。零的各位数字之和为零。"],
       syntaxNote: "<code>abs</code> 取绝对值。这里输出 <code>4 7</code>。",
+      reflection: ["如果只打印数字和，不返回，会怎样？", "调用处想把结果再加 1 时，得到的是 <code>None</code>，不是那个和。"],
       hints: ["只看完一位就返回，剩下的数字会怎样？"],
       explain: ["<code>abs(-305)</code> 得到 305。每次对 10 取余得到末位，依次为 5、0、3。", "整除 10 去掉该位。循环结束时总和为 8。若初值为零，总和的初值已经是答案。"],
       testLabels: [
@@ -122,6 +119,7 @@ export const ZH_CH4 = {
         "返回一个字符串：货币符号后紧跟含税价格，固定显示两位小数。"
       ],
       syntaxNote: "省略 <code>mark</code> 时默认用 <code>!</code>。这里按参数名传入 <code>?</code>，覆盖了默认值。",
+      reflection: ["省略可选参数和传入零一样吗？", "不一样。省略才选择默认值，零是明确给出的值。"],
       hints: [
         "两个可选参数都省略时，<code>format_price(5)</code> 应该返回什么？"
       ],
@@ -175,6 +173,7 @@ export const ZH_CH4 = {
         "返回最终余额，舍入到小数点后两位。存零年时没有利息。"
       ],
       syntaxNote: "每次调用都有自己的 <code>x</code>。<code>advance(3, 2)</code> 返回 <code>7</code>。",
+      reflection: ["第二次用相同参数调用，应该从上一次的余额接着算吗？", "不会。每次从本次参数开始。想继续，就把上次结果传过去。"],
       hints: ["本金 100，年利率 10%，第二年的利息是 10 还是 11？"],
       explain: ["本金 100、年利率 0.1，第一年末为 110。第二年以 110 为基数，增加 11。", "每次调用都重新设定金额。零年时本金不变。全部年份算完才舍入。"],
       testLabels: [
@@ -231,6 +230,7 @@ export const ZH_CH4 = {
         "<code>days_in_month(year, month)</code> 返回该月天数，月份为 1–12。闰年 2 月有 29 天，平年 2 月有 28 天。4、6、9、11 月各有 30 天，其他月份有 31 天。"
       ],
       syntaxNote: "<code>cost(2)</code> 调用 <code>square(2)</code> 得到 4，然后返回 <code>12</code>。",
+      reflection: ["闰年判断出错会影响四月吗？", "不会。二月天数随年份变化，四月始终是 30 天。"],
       hints: ["哪个月的天数会随年份变化？"],
       explain: [
         "只有二月的天数取决于年份。辅助函数对 1900 返回 <code>False</code>，对 2000 返回 <code>True</code>。",
@@ -278,6 +278,7 @@ export const ZH_CH4 = {
         "<code>caesar(text, shift)</code> 返回移动后的整条消息。保留大小写，A–Z 和 a–z 之外的字符保持原样。"
       ],
       syntaxNote: "<code>ord</code> 把字符转成编号，<code>chr</code> 把编号转回字符。这里输出 <code>66 C</code>。",
+      reflection: ["移动 26 位会发生什么？", "每个字母正好绕一圈回到原位，就像时针走完 12 个小时。"],
       hints: ["在这套规则中，<code>z</code> 之后是哪个字母？", "移动 26 位后，整条消息应当不变。"],
       explain: [
         "<code>Z</code> 的编码减去 <code>A</code> 的编码得到位置 25。右移 2 得到 27，<code>27 % 26</code> 回到位置 1，也就是 <code>B</code>。",
@@ -305,6 +306,7 @@ export const ZH_CH4 = {
         "<code>next_prime(n)</code> 返回严格大于 <code>n</code> 的最小质数，即使 <code>n</code> 本身是质数也一样。"
       ],
       syntaxNote: "最后一行用 2 调用 <code>cost</code>。它先等 <code>square(2)</code> 返回 4，再计算 <code>3 * 4</code>。最终结果交给 <code>print</code>。",
+      reflection: ["为什么测 9 和测 7 不一样？", "9 的一个因数恰好是它的平方根。如果跳过边界，就会漏掉 3。"],
       hints: ["2 后面的质数是多少？可以返回 2 本身吗？"],
       explain: [
         "找到一个因数就足以否决候选数。要判定为素数，则需要检查完还没找到因数。小于 2 的数先排除。",

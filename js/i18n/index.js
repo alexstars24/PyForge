@@ -251,6 +251,7 @@ function mergeTask(task, zhTask) {
     prompt: zhTask.prompt ?? task.prompt,
     specs: zhTask.specs ?? task.specs,
     syntaxNote: zhTask.syntaxNote ?? task.syntaxNote,
+    reflection: zhTask.reflection ?? task.reflection,
     hints: zhTask.hints ?? task.hints,
   };
   if (task.solution && zhTask.explain) {

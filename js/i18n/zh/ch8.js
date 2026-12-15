@@ -13,6 +13,7 @@ export const ZH_CH8 = {
         "区分大小写。空字符串返回 <code>\"\"</code>。"
       ],
       syntaxNote: "引号里，<code>{label}</code> 填入 A，<code>{size}</code> 把 3 作为文字填进去。冒号和空格在花括号外，原样保留。去掉冒号后的空格就会得到 <code>Box A:3</code>。",
+      reflection: ["字符总数一样，为什么压缩结果还会不同？", "<code>aab</code> 和 <code>aba</code> 都有两个 a，但只有前者的 a 连在一起。"],
       hints: ["<code>aabaa</code> 中的两组 <code>a</code> 是被什么分开的？"],
       explain: [
         "在 <code>\"aaba\"</code> 中，第一个 b 让 <code>a2</code> 这一段结束。接下来的 a 让 <code>b1</code> 结束并另开一段，即使之前已经出现过 a。",
@@ -34,6 +35,7 @@ export const ZH_CH8 = {
         "所有左括号最后都要闭合。没有括号的文字也算配对正确。"
       ],
       syntaxNote: "读取 <code>letters[-1]</code> 不会改变列表，所以 <code>pop()</code> 还能找到 y。它交回 y 并从列表移除它，因此最后只剩 x。这两种操作都要求列表非空。",
+      reflection: ["<code>([)]</code> 每个括号都有另一半，为什么还错？", "读到右圆括号时，里面的方括号还没闭合。应当先关里面的一层。"],
       hints: ["<code>([)]</code> 的左右括号数量相等，为什么仍然不合法？"],
       explain: [
         "在 <code>\"([)]\"</code> 中，未闭合的依次是 <code>(</code> 和 <code>[</code>。接下来 <code>)</code> 需要 <code>(</code>，最近的却是 <code>[</code>。只看数量会漏掉这个错误。",
@@ -62,6 +64,7 @@ export const ZH_CH8 = {
         "按每组第一个单词的出现顺序排列各组。组内单词保持原顺序。空输入返回 <code>[]</code>。"
       ],
       syntaxNote: "<code>sorted</code> 得到字符列表，两个 e 都保留。<code>.join</code> 前面的字符串会放在相邻字符之间。把 <code>\"-\"</code> 换成空字符串 <code>\"\"</code>，结果就是 <code>\"bee\"</code>。",
+      reflection: ["只看字母集合能区分 <code>abb</code> 和 <code>aab</code> 吗？", "不能。都有 a 和 b，但重复的是哪个字母很重要。"],
       hints: ["<code>eat</code> 和 <code>tea</code> 有什么共同点，而 <code>teat</code> 不满足？"],
       explain: [
         "<code>eat</code>、<code>tea</code> 和 <code>ate</code> 排序后都得到 <code>aet</code>。<code>abb</code> 和 <code>aab</code> 却得到不同的键。集合会丢失重复次数。",
@@ -89,6 +92,7 @@ export const ZH_CH8 = {
         "返回字典，键为姓名，值为舍入到小数点后两位的平均分。没有有效记录时返回 <code>{}</code>。"
       ],
       syntaxNote: "<code>split(\":\")</code> 去掉分隔符，保留空格，得到 <code>[\" A \", \" 12 \"]</code>。第一个字段去掉两端空格后是 <code>\"A\"</code>，第二个转为数值，不再是字符串。",
+      reflection: ["丢弃一行和当作零分有什么区别？", "总分可能一样，但算作零分会使求平均的分母变大。"],
       hints: ["一名学生有两条有效成绩和一条无效记录，平均分的分母是多少？"],
       explain: [
         "Ava 的 90 和 95 平均为 92.5。Ben 的 <code>N/A</code> 转换失败，只有 80 进入列表。若记成零，平均数会被错误地减半。",
@@ -113,6 +117,7 @@ export const ZH_CH8 = {
         "正数入库时在原库存上累加。入库数量为零或负数时忽略这次操作。最后一件出库后，该商品不再计入缺货清单和库存汇总。"
       ],
       syntaxNote: "<code>lamp = Lamp(\"red\")</code> 创建对象并保存颜色。调用 <code>lamp.label()</code> 时，点号前的对象自动传给 <code>self</code>，所以括号里不用再写参数。方法返回颜色，再由 <code>print</code> 显示。",
+      reflection: ["一笔被拒绝的订单会改变下一份库存报告吗？", "不会。除了返回失败，保存的库存量也必须保持不变。"],
       hints: ["库存降到零的商品，还要出现在两种报告中吗？"],
       explain: [
         "从 10 个螺栓中取走 3 个，剩 7 个。再取 8 个会失败，仍剩 7 个。返回值和保存的数量都要正确。",

@@ -181,6 +181,11 @@ def verify_zh_bundle(lessons, roadmap, reference, zh_bundle, problems):
             if not isinstance(t_zh, dict):
                 problems.append(f"i18n/zh {lid}: missing {kind} translation")
                 continue
+            if kind == "task" and t_en.get("syntax"):
+                for lang, task in (("en", t_en), ("zh", t_zh)):
+                    pair = task.get("reflection", [])
+                    if len(pair) != 2 or not all(pair) or (lang == "zh" and not all(map(CJK_RE.search, pair))):
+                        problems.append(f"{lid}: missing {lang} reflection question or answer")
             if t_en.get("syntax") and not CJK_RE.search(t_zh.get("syntaxNote", "")):
                 problems.append(f"i18n/zh {lid} {kind}: missing syntax note")
             for field in ("title", "prompt"):
@@ -287,7 +292,7 @@ def verify_example(lid, task, ex, harness, problems):
         result = json.loads(harness["pyforge_run"](source, example=ex["input"]))
         valid = result["ok"]
         # Valid 24-point expressions are non-unique and checked by the exercise grader.
-        if valid and lid != "6.5":
+        if valid and task.get("widget") != "cards24":
             try:
                 valid = ast.literal_eval(result["exampleResult"]) == ast.literal_eval(ex["output"])
             except (ValueError, SyntaxError):
@@ -329,6 +334,10 @@ def verify_grading(lid, task, harness, problems):
                False, "missing quit command")
     elif lid == "2.7":
         expect(source.replace("hour >= 22", "hour > 22"), False, "missed night boundary")
+    elif lid == "6.5":
+        expect(source.replace("i + 1,", "i,"), False, "using a single card twice")
+        expect(source.replace("pairs = set()", "cards = list(set(cards))\n    pairs = set()"),
+               False, "discarding pairs made of two equal cards")
     elif lid == "5.7":
         expect(source.replace("line.split()", 'line.split(" ")'), False, "literal-space parsing")
     elif lid == "3.6":

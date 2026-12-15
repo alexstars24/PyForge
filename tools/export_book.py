@@ -133,6 +133,12 @@ def render_task(label, task, include_solutions):
             out.append("Printed output:\n```text\n" + task["syntaxOutput"] + "\n```")
         out.append(html_to_md(task["syntaxNote"]))
         out.append("")
+    if task.get("reflection"):
+        question, answer = task["reflection"]
+        out.append("**After practice:** " + html_to_md(question))
+        if include_solutions:
+            out.append(html_to_md(answer))
+        out.append("")
     if task.get("hints"):
         out.append("**Hints**")
         for i, h in enumerate(task["hints"], 1):
@@ -163,9 +169,14 @@ def render_lesson(les, include_solutions):
                 pages[-1].append(b)
         pages = [p for p in pages if p]
 
+        main_pages = les.get("mainPages", len(pages))
         for pidx, page in enumerate(pages, 1):
-            if len(pages) > 1:
-                out.append(f"*(Page {pidx}/{len(pages)})*")
+            if pidx == main_pages + 1:
+                out.append(render_task("Practice", les["task"], include_solutions))
+                out.append("#### " + les["variant"]["title"])
+            number, count = (pidx, main_pages) if pidx <= main_pages else (pidx - main_pages, len(pages) - main_pages)
+            if count > 1:
+                out.append(f"*(Page {number}/{count})*")
                 out.append("")
             for b in page:
                 btype = b["type"]
@@ -202,7 +213,7 @@ def render_lesson(les, include_solutions):
                 out.append("---")
                 out.append("")
 
-    if les.get("task"):
+    if les.get("task") and not les.get("mainPages"):
         out.append(render_task("Practice", les["task"], include_solutions))
     if les.get("variant"):
         out.append(render_task("Extra problem", les["variant"], include_solutions))

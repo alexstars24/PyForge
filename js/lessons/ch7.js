@@ -76,6 +76,10 @@ export const CH7_LESSONS = [
       syntax: "parts = \"room:12\".split(\":\")\nprint(parts, type(parts[0]))",
       syntaxNote: "<code>split</code> returns a list of strings. The first index is zero.",
       syntaxOutput: "['room', '12'] <class 'str'>",
+      reflection: [
+        "Why might the line that failed not be the line to change?",
+        "An earlier calculation can produce a bad index. It fails only when a later line uses that index."
+      ],
       hints: ["How many parts does one entry contain?", "Which type does the score have immediately after splitting?"],
       solution: {
         code: "def average_scores(entries):\n    if not entries:\n        return 0.0\n    total = 0\n    for entry in entries:\n        parts = entry.split(\":\")\n        score = int(parts[1])\n        total += score\n    return round(total / len(entries), 2)",
@@ -162,6 +166,10 @@ export const CH7_LESSONS = [
       syntax: "try:\n    age = int(\"unknown\")\n    print(age)\nexcept ValueError:\n    print(\"Missing age\")",
       syntaxNote: "<code>int(\"unknown\")</code> fails before <code>age</code> receives a value. Python skips <code>print(age)</code> and enters <code>except ValueError</code>. Replace <code>\"unknown\"</code> with <code>\"12\"</code> and only 12 is printed.",
       syntaxOutput: "Missing age",
+      reflection: [
+        "Do <code>\"0\"</code> and <code>\"zero\"</code> cause the same problem as divisors?",
+        "No. One converts successfully and fails at division. The other fails before division starts."
+      ],
       hints: ["Should <code>\"bad\"</code> divided by <code>\"0\"</code> report a number error or a division error?"],
       solution: {
         code: "def safe_divide(a_str, b_str):\n    try:\n        a = float(a_str)\n        b = float(b_str)\n        return round(a / b, 4)\n    except ValueError:\n        return \"invalid number\"\n    except ZeroDivisionError:\n        return \"division by zero\"",
@@ -303,6 +311,10 @@ export const CH7_LESSONS = [
       syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nlamp = Lamp(\"red\")\nprint(lamp.label())",
       syntaxNote: "<code>lamp = Lamp(\"red\")</code> creates an object and saves its color. In <code>lamp.label()</code> the object before the dot becomes <code>self</code>. No argument is needed inside the parentheses. The method returns the color for <code>print</code> to display.",
       syntaxOutput: "red",
+      reflection: [
+        "Two accounts start with the same balance. Must they share later changes?",
+        "No. Equal amounts do not make two separately created accounts the same object."
+      ],
       hints: ["What should the balance be after a failed withdrawal?"],
       solution: {
         code: "class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return False\n        self.balance += amount\n        return True\n\n    def withdraw(self, amount):\n        if amount <= 0 or amount > self.balance:\n            return False\n        self.balance -= amount\n        return True",
@@ -428,6 +440,10 @@ export const CH7_LESSONS = [
       syntax: "class Ticket:\n    def __init__(self, seat):\n        self.seat = seat\n\n    def __str__(self):\n        return f\"Seat {self.seat}\"\n\nprint(Ticket(8))",
       syntaxNote: "<code>print</code> uses the string returned by <code>__str__</code>. Here it displays <code>Seat 8</code>.",
       syntaxOutput: "Seat 8",
+      reflection: [
+        "Why should <code>str(probe)</code> work even without <code>print</code>?",
+        "A caller might need to save the description for a report rather than display it now."
+      ],
       hints: ["What should the display show immediately after an unsuccessful burn?"],
       solution: {
         code: "class SpaceProbe:\n    def __init__(self, name, fuel, max_fuel=100):\n        self.name = name\n        self.fuel = fuel\n        self.max_fuel = max_fuel\n\n    def burn(self, amount):\n        if amount > self.fuel:\n            return False\n        self.fuel -= amount\n        return True\n\n    def refuel(self, amount):\n        self.fuel = min(self.max_fuel, self.fuel + amount)\n\n    def __str__(self):\n        return f\"{self.name} ({self.fuel}/{self.max_fuel} fuel)\"",
@@ -467,6 +483,14 @@ export const CH7_LESSONS = [
         type: "p",
         html: "In round 2 the first action takes Goblin from 15 to 0. That ends the game immediately. Knight stays at 40. There were three actions but only two rounds, because the unfinished round still counts."
       },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "maximum = 40\nhp = 14\nhp -= 4\nprint(hp <= maximum * 0.25)",
+        options: ["True", "False"],
+        correctIndex: 0,
+        explanation: "Health was 14 at the start of the round but is 10 when this turn begins. A quarter of 40 is 10. Equality counts, so this participant can heal if healing is available."
+      },
       {type: "break"}
     ],
     task: {
@@ -476,7 +500,8 @@ export const CH7_LESSONS = [
         "<code>Fighter(name, max_hp, attack, heal_amount)</code> stores these attributes. Health <code>hp</code> starts at <code>max_hp</code>. <code>is_alive()</code> reports whether health is positive.",
         "<code>hit(other)</code> reduces the opponent’s health by <code>attack</code>, down to zero. <code>heal()</code> restores <code>heal_amount</code> without exceeding maximum health.",
         "In <code>run_battle(f1, f2)</code>, each round starts with <code>f1</code>. Only a surviving <code>f2</code> gets a turn. A fighter at or below 25% health heals if healing is positive. Otherwise the fighter attacks.",
-        "At the first knockout return <code>(winner_name, rounds)</code>, counting the current round. If both survive 100 rounds, return <code>(\"Draw\", 100)</code>."
+        "At the first knockout return <code>(winner_name, rounds)</code>, counting the current round. If both survive 100 rounds, return <code>(\"Draw\", 100)</code>.",
+        "Decide whether to heal at the start of each individual turn, not just at the beginning of the round."
       ],
       examples: [
         { input: "run_battle(Fighter('Knight', 50, 15, 0), Fighter('Goblin', 30, 10, 0))", output: "('Knight', 2)" }
@@ -516,6 +541,10 @@ export const CH7_LESSONS = [
       syntax: "class Player:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self, other):\n        return f\"Hi {other.name}!\"\n\na = Player(\"Jo\")\nb = Player(\"Sam\")\nprint(a.greet(b))",
       syntaxNote: "In <code>a.greet(b)</code>, <code>self</code> is <code>a</code> and <code>other</code> is <code>b</code>.",
       syntaxOutput: "Hi Sam!",
+      reflection: [
+        "When should a round count even though only one participant acted?",
+        "When the first action ends the game. The round started but the other turn never happened."
+      ],
       hints: [
         "What happens if the first action of a round ends the duel?",
         "At exactly one quarter health, which action is permitted?"
@@ -592,6 +621,10 @@ export const CH7_LESSONS = [
       syntax: "try:\n    age = int(\"unknown\")\n    print(age)\nexcept ValueError:\n    print(\"Missing age\")",
       syntaxNote: "<code>int(\"unknown\")</code> fails before <code>age</code> receives a value. Python skips <code>print(age)</code> and enters <code>except ValueError</code>. Replace <code>\"unknown\"</code> with <code>\"12\"</code> and only 12 is printed.",
       syntaxOutput: "Missing age",
+      reflection: [
+        "How does a damaged record differ from a valid zero?",
+        "Zero contributes to the number of readings. A damaged record contributes neither a value nor a count."
+      ],
       hints: ["For <code>4,,8</code>, how many measurements contribute to the average?"],
       solution: {
         code: "def parse_average(text):\n    numbers = []\n    for entry in text.split(\",\"):\n        try:\n            numbers.append(float(entry))\n        except ValueError:\n            continue\n    if not numbers:\n        return None\n    return sum(numbers) / len(numbers)",

@@ -75,6 +75,10 @@ export const CH3_LESSONS = [
       syntax: "lap = 1\nwhile lap <= 3:\n    print(lap)\n    lap += 1",
       syntaxNote: "The indented lines repeat for laps 1, 2 and 3. At 4 the condition becomes false.",
       syntaxOutput: "1\n2\n3",
+      reflection: [
+        "Which line would repeat forever if the counter never changed?",
+        "With a positive starting count, the test would stay true and the same number would keep appearing."
+      ],
       hints: ["Which line should appear just once, even for a long countdown?"],
       solution: {
         code: "n = int(input())\n\nwhile n > 0:\n    print(n)\n    n -= 1\n\nprint(\"Liftoff!\")",
@@ -187,16 +191,21 @@ export const CH3_LESSONS = [
       usesInput: true,
       defaultSampleInputs: ["10", "20", "-5", "30", "done"],
       tests: [
-        { label: "Valid + negative readings", inputs: ["10", "20", "-5", "30", "done"], expected: "20.00" },
-        { label: "Decimal readings", inputs: ["4.5", "5.5", "8.0", "done"], expected: "6.00" },
-        { label: "Only negative readings -> No data", inputs: ["-1", "-9", "done"], expected: "No data" },
-        { label: "Immediate done -> No data", inputs: ["done"], expected: "No data" }
+        {label: "Valid + negative readings", inputs: ["10", "20", "-5", "30", "done"], expected: "20.00"},
+        {label: "Decimal readings", inputs: ["4.5", "5.5", "8.0", "done"], expected: "6.00"},
+        {label: "Only negative readings -> No data", inputs: ["-1", "-9", "done"], expected: "No data"},
+        {label: "Immediate done -> No data", inputs: ["done"], expected: "No data"},
+        {label: "A zero is still a measurement", inputs: ["0", "-2", "8", " done "], expected: "4.00"}
       ],
       astConstraints: [],
       syntax: "while True:\n    word = input()\n    if word == \"end\":\n        break\n    if word == \"skip\":\n        continue\n    print(word)",
       syntaxNote: "<code>break</code> exits the loop. <code>continue</code> jumps to the next pass.",
       syntaxInputs: ["skip", "blue", "end"],
       syntaxOutput: "blue",
+      reflection: [
+        "Does an average of zero mean no readings were accepted?",
+        "No. A valid zero contributes one reading. No readings means the divisor itself is zero."
+      ],
       hints: [
         "For <code>-4</code>, <code>0</code>, <code>8</code>, <code>done</code>, how many values belong in the average?"
       ],
@@ -311,6 +320,7 @@ export const CH3_LESSONS = [
       syntax: "for n in range(2, 8, 2):\n    print(n)",
       syntaxNote: "<code>range(start, stop, step)</code> gives <code>2</code>, <code>4</code>, <code>6</code> here. The stop value is excluded.",
       syntaxOutput: "2\n4\n6",
+      reflection: ["How often should 15 count?", "Once. Both tests succeed, but 15 is still a single number."],
       hints: ["How many times does 15 contribute when <code>n</code> is 15?"],
       solution: {
         code: "n = int(input())\ntotal = 0\n\nfor i in range(1, n + 1):\n    if i % 3 == 0 or i % 5 == 0:\n        total += i\n\nprint(total)",
@@ -408,6 +418,10 @@ export const CH3_LESSONS = [
       syntax: "seat = None\nif seat is None:\n    seat = 0\nprint(seat)",
       syntaxNote: "<code>None</code> means no value yet. The number <code>0</code> is a real value.",
       syntaxOutput: "0",
+      reflection: [
+        "Can the first reading be both the high and the low?",
+        "Yes. With only one value there is no larger or smaller value yet."
+      ],
       hints: ["If every temperature is negative, could zero be the highest reading?"],
       solution: {
         code: "n = int(input())\nlow = None\nhigh = None\n\nfor _ in range(n):\n    temp = float(input())\n    if low is None or temp < low:\n        low = temp\n    if high is None or temp > high:\n        high = temp\n\nprint(f\"Min: {low:.1f} | Max: {high:.1f}\")",
@@ -487,6 +501,14 @@ export const CH3_LESSONS = [
       {
         type: "p",
         html: "Move <code>print(line)</code> one indentation level deeper. It now runs nine times. Each row appears as three partial results because printing happens after each cell."
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "line = \"\"\nfor n in range(1, 4):\n    if n > 1:\n        line += \"-\"\n    line += str(n)\nprint(line)",
+        options: ["-1-2-3", "1-2-3", "1-2-3-"],
+        correctIndex: 1,
+        explanation: "The first pass adds only 1. Later passes each put a dash before the new number. The text grows from <code>\"1\"</code> to <code>\"1-2\"</code> to <code>\"1-2-3\"</code>. The last character is a digit."
       }
     ],
     task: {
@@ -510,6 +532,10 @@ export const CH3_LESSONS = [
       syntax: "for row in range(2):\n    line = \"\"\n    for col in range(3):\n        line += \"*\"\n    print(line)",
       syntaxNote: "The inner loop runs three times per row. The last line prints once per row.",
       syntaxOutput: "***\n***",
+      reflection: [
+        "Why does row 2 begin with 2 rather than continue row 1?",
+        "The column count starts again at 1. The new row number stays fixed as columns change."
+      ],
       hints: ["On a one-cell table, where should a space appear?"],
       solution: {
         code: "n = int(input())\n\nfor r in range(1, n + 1):\n    line = \"\"\n    for c in range(1, n + 1):\n        if c > 1:\n            line += \" \"\n        line += str(r * c)\n    print(line)",
@@ -628,6 +654,10 @@ export const CH3_LESSONS = [
       ],
       syntax: "import random\nroll = random.randint(1, 6)\nprint(roll)",
       syntaxNote: "Both endpoints are possible. Reading <code>roll</code> again gives the same stored number.",
+      reflection: [
+        "What would make a correct first guess count as zero attempts?",
+        "Counting misses only. The final correct guess is also an attempt."
+      ],
       hints: [
         "What should stay the same across guesses, and what should change?",
         "Check the difference between winning on guess 5 and guess 6."
@@ -702,6 +732,10 @@ export const CH3_LESSONS = [
       syntax: "n = 16\nwhile n > 2:\n    n //= 2\n    print(n)",
       syntaxNote: "<code>n //= 2</code> stores the whole-number quotient back in <code>n</code>.",
       syntaxOutput: "8\n4\n2",
+      reflection: [
+        "Why should an initial 1 give zero steps?",
+        "The starting value already meets the stopping condition. No transformation has run."
+      ],
       hints: ["In <code>4 → 2 → 1</code>, are you counting numbers or arrows?"],
       solution: {
         code: "n = int(input())\nsteps = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\nprint(steps)",

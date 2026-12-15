@@ -14,6 +14,7 @@ A minimalist browser-based Python learning site: static ES modules with no build
 - In lesson 1.4, click **Run** under the first example, enter `007` and press Enter. Compare it with the conversion example on page 3.
 - In the editor, **Run** and **Step** wait in Output at each `input()`. **Use sample** beside a Stage 1 input example fills that specific example. The editor button loads the first example or the exercise preset. You can paste one answer per line or separate values with `|`. **Check** uses its own tests. For supported failures, **Step this case** shows how the submitted example runs against your current code.
 - **Step** shows the next line and changes within each call. Search **Reference** for syntax such as `split`, `map` or `return` to see a worked example, its result, a common mistake and a link to the explanation.
+- After a Stage 1 main exercise passes, click the follow-up question to compare your reasoning. In 6.5, the original 24-Point project and its drafts are available as an optional challenge after the card-pair lesson.
 - When a repeated exercise is replaced, its old draft remains available below the new exercise. Existing completion credit is retained; Check verifies the new answer separately.
 - Use **Save for review** and the **Saved** filter to revisit lessons. The browser stores reading positions, drafts and progress locally. Use **Lessons → Export** before switching browsers or devices. **Import** replaces local progress after confirmation.
 

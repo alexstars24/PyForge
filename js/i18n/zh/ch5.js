@@ -22,6 +22,7 @@ export const ZH_CH5 = {
         "空字符串和全是空格的字符串也算回文。"
       ],
       syntaxNote: "第一次输出 <code>AbCd</code>，第二次反转的是包含空格的原字符串。",
+      reflection: ["反转两次能还原原文吗？", "能。每个字符移到对面，再移回原位置。"],
       hints: ["逗号也应该和空格一起被忽略吗？"],
       explain: [
         "<code>\"Never odd or even\"</code> 忽略大小写和空格后变成 <code>\"neveroddoreven\"</code>。",
@@ -76,6 +77,7 @@ export const ZH_CH5 = {
         "每个单词首字母大写，其余字母小写。空白输入返回 <code>\"\"</code>。"
       ],
       syntaxNote: "<code>split()</code> 返回单词列表，<code>join</code> 在单词之间插入分隔符。<code>title()</code> 把 <code>bLUE</code> 变为 <code>Blue</code>。",
+      reflection: ["拆成单词再拼接，能恢复原来所有空格吗？", "默认的 <code>split()</code> 做不到。一个空格和多个空格都可能拆出同一组单词。"],
       hints: [
         "原来由三个制表符隔开的两个单词之间，最后应该剩下什么？"
       ],
@@ -123,13 +125,18 @@ export const ZH_CH5 = {
       10: "用 <code>for x in nums:</code> 直接遍历列表中的每个元素，并将符合条件的结果收集进新列表：",
       12: "循环开始前用 <code>big = []</code> 建一个空列表。读到 4 时不变，读到 12 时变成 <code>[12]</code>。下一个符合条件的是 19。最后的 3 仍在 <code>nums</code> 中，却没有进入 <code>big</code>。",
       14: "可以用一个列表存放表格的各行，每行本身也是列表。读 <code>grid[1][0]</code> 时，第一个下标先选一行，第二个下标再从这一行里选一个元素。",
-      16: "这个表有两行三列。<code>len(grid)</code> 是 2，<code>len(grid[0])</code> 是 3。要选中 7，两个下标分别是多少？"
+      16: "这个表有两行三列。<code>len(grid)</code> 是 2，<code>len(grid[0])</code> 是 3。要选中 7，两个下标分别是多少？",
+      17: {
+        question: "这段代码会输出什么？",
+        explanation: "一次只看一对方括号。<code>grid[0]</code> 给出第一行，这行的第二个数是 1。<code>grid[1]</code> 给出第二行，这行的第一个数是 4。"
+      }
     },
     task: {
       title: "筛选高于平均值的数",
       prompt: "哪些数严格大于整组数的平均值？",
       specs: ["<code>above_average(nums)</code> 返回新列表。保留原来的顺序，符合条件的重复值也要保留。", "输入为空列表时返回 <code>[]</code>。"],
       syntaxNote: "前两个函数分别求总和和元素个数。<code>append</code> 在末尾添加一项。",
+      reflection: ["所有数能都高于平均值吗？", "不能。全相等时没有数严格大于平均值；不全相等时至少有一个低于平均值。"],
       hints: ["三个数完全相同时，有几个数大于平均值？"],
       explain: ["<code>[2, 4, 6]</code> 的平均数是 4，只有 6 严格大于它。", "先用全部数据得到比较标准，再筛选。空列表没有平均数，提前返回可以避免除以零。"],
       testLabels: [
@@ -178,6 +185,7 @@ export const ZH_CH5 = {
       prompt: "保留所有非负读数。",
       specs: ["<code>remove_negatives(nums)</code> 按原顺序返回一个新列表，零也要保留。原列表保持不变。"],
       syntaxNote: "<code>copy()</code> 生成另一个列表。原来的 <code>a</code> 仍是 <code>[4, 5]</code>。",
+      reflection: ["两个不同列表怎么会看起来一样？", "相等比较的是内容。改动一份再看另一份，才能发现两个名字是不是指向同一个列表。"],
       hints: ["连续放两个负数，检查它们是否都消失了。"],
       explain: ["处理 <code>[-2, -1, 0, 3]</code> 时，只有 0 和 3 加入新列表。", "遍历时没有从原列表删除元素，连续负数不会因位置移动而漏掉，调用者的列表也保持不变。"],
       testLabels: [
@@ -218,6 +226,7 @@ export const ZH_CH5 = {
       prompt: "修好 <code>sorted_gaps(nums)</code>。把数从小到大排列后，相邻两数之间各差多少？",
       specs: ["按这个顺序返回差值列表。相等的两个数之间差为零。原列表保持不变。", "不足两个数时返回 <code>[]</code>。"],
       syntaxNote: "两行分别输出 <code>[3, 5, 8]</code> 和 <code>[8, 3, 5]</code>。",
+      reflection: ["非空列表为什么间隔比数字少一个？", "第一个数没有前一个数。从第二个开始，每多一个数就多一对邻居。"],
       hints: [
         "三个数之间有几个间隔？",
         "函数返回后，哪个列表的顺序应该保持不变？"
@@ -250,9 +259,11 @@ export const ZH_CH5 = {
       specs: [
         "<code>mask_word(secret, guessed)</code> 返回用空格分隔的字符。猜中的字母在所有对应位置显示，其余位置显示 <code>_</code>。",
         "<code>game_status(secret, guessed, max_wrong=6)</code> 在所有字母都显示时返回 <code>\"won\"</code>。",
-        "否则，猜错的不同字母达到 <code>max_wrong</code> 个时返回 <code>\"lost\"</code>，还有机会则返回 <code>\"playing\"</code>。重复猜同一个字母不重复扣分。"
+        "否则，猜错的不同字母达到 <code>max_wrong</code> 个时返回 <code>\"lost\"</code>，还有机会则返回 <code>\"playing\"</code>。重复猜同一个字母不重复扣分。",
+        "若给出的记录既包含所有正确字母，猜错的种类又已达到上限，按猜中处理。"
       ],
       syntaxNote: "第一行输出 <code>True</code>，第二行输出 <code>b-a-b</code>。",
+      reflection: ["<code>moon</code> 有几个位置、几种字母？", "四个位置，三种字母。猜一次 o 就会显示两个位置。"],
       hints: ["谜底是 <code>moon</code> 时，猜一次 <code>o</code> 会显示几个位置？", "重复猜错同一个字母时，机会数应该怎么变？"],
       explain: [
         "单词是 <code>\"moon\"</code>，猜过 <code>\"o\"</code>、<code>\"x\"</code>、<code>\"x\"</code>，两个 o 都会显示，重复的 x 只算一次错误。",
@@ -265,7 +276,8 @@ export const ZH_CH5 = {
         "所有字母均已猜中 -> won",
         "达到最大错误次数 -> lost",
         "重复猜错同一字母只计一次",
-        "游戏仍在进行 -> playing"
+        "游戏仍在进行 -> playing",
+        "同时满足猜中与错误上限"
       ]
     }
   },
@@ -278,6 +290,7 @@ export const ZH_CH5 = {
       prompt: "收到一张按行记录的文本表格。每一列的总和是多少？",
       specs: ["<code>column_totals(lines)</code> 的参数是字符串列表。每个字符串是一行由空白分隔的整数。每行的整数个数相同，且至少有一个。", "按从左到右的顺序返回各列整数和组成的列表。没有任何行时返回 <code>[]</code>。"],
       syntaxNote: "<code>split()</code> 合并连续空白。下标 0 取到文本 <code>\"7\"</code>，下标 1 取到 <code>\"12\"</code>，要先转成数才能加 1。最后用 <code>* 3</code> 重复只有一项的列表，得到三项。",
+      reflection: ["把所有行的先后顺序颠倒会怎样？", "各列总和不变。若颠倒每行内部的数字顺序，总和的排列才会反过来。"],
       hints: ["第一个例子中，哪些数字计入中间那一列？"],
       explain: [
         "第一行有三项，所以先准备三个零。读完 <code>\"2 3 5\"</code> 后，累计值为 <code>[2, 3, 5]</code>。",
