@@ -4,11 +4,12 @@ export const ZH_CH4 = {
   "4.1": {
     title: "定义函数与参数",
     body: {
-      0: "假设你的程序需要在五个不同的地方把开尔文温度换算成摄氏温度。把 <code>k - 273.15</code> 复制粘贴五遍会让代码显得杂乱——以后一旦公式改动，你还得把五处全找出来改一遍。",
-      1: "函数给一段可以反复执行的代码起了名字。<code>def</code> 开始定义函数。括号里的参数是给将要收到的值起的名字。冒号后面缩进的语句就是函数体。",
-      3: "定义函数时还不会执行函数体。在 <code>kelvin_to_celsius(300)</code> 这次调用中，传入的实参 <code>300</code> 成为参数 <code>k</code> 的值。<code>return</code> 把计算结果交回调用处，外层的 <code>print</code> 才把它显示出来。",
-      6: "只定义函数不会产生输出。练习里的“运行示例”会用题目给出的参数调用你的函数。旁边的“单步”可以逐行跟踪这次调用。两者都不改动草稿。“检查”还会测试其他情况。",
-      7: {
+      0: "你已经会调用 <code>print</code> 等函数。现在自己定义一个。希望 <code>double(4)</code> 得到 8，<code>double(7)</code> 得到 14。两次运算的规则相同，变化的只是传进来的数字。",
+      1: "<code>def double(n):</code> 的意思是“定义函数 double，它有一个名叫 n 的参数”。参数是给调用时传进来的值起的名字。冒号后缩进的部分是函数体。<code>return</code> 把算出的值送回调用它的位置。",
+      3: "在 <code>double(4)</code> 中，4 是实参，也就是实际交给 <code>n</code> 的值。调用结果是 8，外层就相当于 <code>print(8)</code>。下一次调用重新开始，这次 <code>n</code> 是 7。",
+      5: "定义函数时还不会执行函数体。在 <code>kelvin_to_celsius(300)</code> 这次调用中，传入的实参 <code>300</code> 成为参数 <code>k</code> 的值。<code>return</code> 把计算结果交回调用处，外层的 <code>print</code> 才把它显示出来。",
+      8: "只定义函数不会产生输出。练习里的“运行示例”会用题目给出的参数调用你的函数。旁边的“单步”可以逐行跟踪这次调用。两者都不改动草稿。“检查”还会测试其他情况。",
+      9: {
         headers: ["代码", "实际发生的事"],
         rows: [
           ["def double(n): …", "定义函数，还没有调用。"],
@@ -65,9 +66,10 @@ export const ZH_CH4 = {
         explanation: "<code>double(5)</code> 在控制台打印出 <code>10</code>，随后执行到函数末尾却没有 <code>return</code> 语句，因此 <code>result</code> 收到的是 <code>None</code>。"
       },
       4: "把下面的代码和前一页比较。即使在循环内，<code>return</code> 也会直接结束整个函数。第二个函数的最后一行只在循环没有找到匹配项时才执行。",
-      8: "控制台显示的内容和调用者拿到的值可能不同。比较下面两次调用，它们的参数相同。",
-      10: {headers: ["语句", "调用期间的输出", "保存的值"], rows: [["a = show(4)", "8", "None"], ["b = give(4)", "无", "8"]]},
-      11: "最后一行输出 <code>None 8</code>。要求返回值的题目会检查调用者拿到的值，即使控制台上已经有了正确的数字。"
+      7: "循环试过 10、11、12、13 后找到 14。此时 <code>return n</code> 结束整次调用，连 15 都不会检查。若换成 <code>break</code>，只会离开循环，接着就会执行最后的 <code>return None</code>。",
+      9: "控制台显示的内容和调用者拿到的值可能不同。比较下面两次调用，它们的参数相同。",
+      11: {headers: ["语句", "调用期间的输出", "保存的值"], rows: [["a = show(4)", "8", "None"], ["b = give(4)", "无", "8"]]},
+      12: "最后一行输出 <code>None 8</code>。要求返回值的题目会检查调用者拿到的值，即使控制台上已经有了正确的数字。"
     },
     task: {
       title: "各位数字之和",
@@ -109,7 +111,8 @@ export const ZH_CH4 = {
     body: {
       0: "假设一个问候函数里，绝大多数调用方都想用 <code>\"Hello\"</code> 和 <code>\"!\"</code>，只有少数人想自定义。如果强制每次调用都传齐全部三个参数，调用代码会显得冗长。",
       1: "默认值是调用者省略某个参数时自动采用的值。<code>def greet(name, mark=\"!\"):</code> 中，<code>name</code> 必填，<code>mark</code> 可选。必填的位置参数写在前面。",
-      3: "调用函数时，还可以按参数名传值——称为<strong>关键字参数</strong>（keyword arguments）——这样你就能直接覆盖第三个参数，而不必把第二个参数重打一遍："
+      4: "调用函数时，还可以按参数名传值——称为<strong>关键字参数</strong>（keyword arguments）——这样你就能直接覆盖第三个参数，而不必把第二个参数重打一遍：",
+      5: "第二次调用点名给 <code>punctuation</code> 传值，<code>greeting</code> 仍用默认值。如果写 <code>greet(\"Ada\", \".\")</code>，句点会按位置交给第二个参数，改掉的是问候语本身。不写名字时，顺序就很重要。"
     },
     task: {
       title: "灵活的价格格式化函数",
@@ -159,9 +162,9 @@ export const ZH_CH4 = {
   "4.4": {
     title: "作用域与局部变量",
     body: {
-      0: "设想如果一份 1000 行的程序里所有变量都全局共享：你调用了一个辅助函数，里面恰好也用到了名为 <code>total</code> 的循环变量，你的 <code>total</code> 就会被悄悄覆盖掉。",
-      1: "为了避免名字冲突，每次函数调用都会获得一块专属的独立工作区——称为<strong>局部栈帧</strong>（local frame）——用来存放自己的参数和变量。在函数内部写 <code>x = 5</code> 只会创建一个独立的局部 <code>x</code>，外层的全局 <code>x</code> 丝毫不受影响：",
-      4: "函数可以读取外面定义的名字。但函数体中的普通赋值 <code>x = 5</code> 会让整个函数里的 <code>x</code> 都成为局部变量。试着把函数中的 <code>print</code> 移到赋值前面。此时局部 <code>x</code> 还没有值，所以 Python 报 <code>UnboundLocalError</code>。",
+      0: "你算到一半调用了一个函数，碰巧写函数的人也用了变量名 <code>x</code>。调用结束后，你原来的数还在吗？一个名字在程序中的哪些地方能用，说的就是它的作用域（scope）。",
+      1: "在 <code>test</code> 里面赋值得到的是仅供这次调用使用的局部变量。函数外的赋值属于主程序。函数结束后，从 <code>test()</code> 下一行继续执行，此处的 <code>x</code> 仍然是 100。",
+      4: "参数也只在这次调用中有效。执行 <code>y = advance(x)</code> 时，Python 先读取外面的 <code>x</code>，再把它的值交给恰好也叫 <code>x</code> 的参数。注意最后是谁接收了返回值。",
       6: "每次调用都有新的局部变量 <code>x</code>，初值都是 5。赋值只改变这次调用中的 <code>x</code>，外面的 <code>x</code> 仍然是 5，所以输出 <code>5 6 6</code>。把第二次调用改为 <code>advance(y)</code> 试试。"
     },
     task: {
@@ -207,7 +210,7 @@ export const ZH_CH4 = {
   "4.5": {
     title: "辅助函数与问题拆解",
     body: {
-      0: "把一个多步骤问题全塞进一整段长代码里，出了错很难定位。<strong>问题拆解</strong>（decomposition）把任务分成若干个小辅助函数，每个函数只负责一件清晰且能单独测试的小事，再在更高层的函数里把它们组合起来。",
+      0: "数偶数需要回答两个问题：当前这个数是偶数吗？到目前为止，有几次答案为真？把第一个问题写成独立的辅助函数，就可以单独检查它，不用每次都跑完整个计数过程。",
       1: "跟着 <code>count_evens(3)</code> 走一遍。它依次用 1、2、3 调用 <code>is_even</code>。得到的回答分别是 <code>False</code>、<code>True</code>、<code>False</code>，所以计数只变了一次。那 <code>count_evens(10)</code> 会返回多少？",
       4: "一个函数调用另一个函数时，调用者先暂停。单看 <code>count_evens(3)</code> 的第二轮。",
       5: {
@@ -217,7 +220,8 @@ export const ZH_CH4 = {
           ["is_even(2)", "n = 2", "返回 True"],
           ["count_evens(3)", "i = 2, count = 0", "把 count 加到 1"]
         ]
-      }
+      },
+      6: "<code>if is_even(i):</code> 需要一个真假值。<code>i = 2</code> 时，辅助函数返回 <code>True</code>，调用处就相当于 <code>if True:</code>。这时辅助函数已经结束，外面的计数循环却还没结束。"
     },
     task: {
       title: "日历助手：某月有多少天",
@@ -261,9 +265,10 @@ export const ZH_CH4 = {
   "4.6": {
     title: "凯撒密码",
     body: {
-      0: "<strong>凯撒密码</strong>（Caesar cipher）通过把文本中的每个字母在字母表里向后移动 <code>shift</code> 位来加密（超过 <code>z</code> 时绕回 <code>a</code>），同时保留空格和标点不动。按 <code>-shift</code> 再移回去就能解密。",
-      1: "<code>ord(\"a\")</code> 得到字符编号 97，<code>ord(\"y\")</code> 得到 121。减去 97 得到从零开始的位置 24。往后移三位变成 27。字母表共 26 个字母，绕一圈后位置是 1。<code>chr(97 + 1)</code> 把编号转回字母 <code>\"b\"</code>。",
-      4: "大写字母有自己的起始编号，<code>ord(\"A\")</code> 是 65。试着把 <code>Z</code> 向后移一位。空格或数字移位后应该是什么样子？"
+      0: "怎么给一个字母加 3？凯撒密码让每个字母沿字母表移动，标点和空格不变。先给每个字母的位置编号。还记得时钟的例子吗？绕完一整圈后，余数就告诉我们最后停在哪儿。",
+      1: "<code>ord</code> 把字符转成编码。<code>\"a\"</code> 的编码是 97，<code>\"y\"</code> 是 121。都减去 97，就从 0 开始编号，y 在第 24 号位置。前进三步到 27。用 <code>27 % 26</code> 绕回位置 1，加回 97 得到编码 98。<code>chr</code> 把这个编码转回字母 <code>\"b\"</code>。",
+      4: "大写字母有自己的起始编号，<code>ord(\"A\")</code> 是 65。试着把 <code>Z</code> 向后移一位。空格或数字移位后应该是什么样子？",
+      5: "Python 比较单个字符时看的是字符编码。英文大写字母的编码连续，小写字母也各自连续。下面的判断只检查大写字母的范围，标点不在其中。"
     },
     task: {
       title: "凯撒密码加密与解密器",
@@ -299,7 +304,7 @@ export const ZH_CH4 = {
         "<code>is_prime(n)</code> 返回布尔值。大于 1 且正因数只有 1 和自身的整数是质数。",
         "<code>next_prime(n)</code> 返回严格大于 <code>n</code> 的最小质数，即使 <code>n</code> 本身是质数也一样。"
       ],
-      syntaxNote: "<code>cost(2)</code> 调用 <code>square(2)</code> 得到 4，然后返回 <code>12</code>。",
+      syntaxNote: "最后一行用 2 调用 <code>cost</code>。它先等 <code>square(2)</code> 返回 4，再计算 <code>3 * 4</code>。最终结果交给 <code>print</code>。",
       hints: ["2 后面的质数是多少？可以返回 2 本身吗？"],
       explain: [
         "找到一个因数就足以否决候选数。要判定为素数，则需要检查完还没找到因数。小于 2 的数先排除。",

@@ -9,7 +9,7 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A traceback is the list of calls that led to a runtime error. For example, <code>int(\"blue\")</code> is valid Python syntax, but the conversion fails when Python runs it. The error type is <code>ValueError</code>."
+        html: "You type <code>\"blue\"</code> where the program expects a number. Perhaps three functions ran before <code>int(\"blue\")</code> failed. Which one tried the conversion? Python reports the calls leading to the failure in a traceback. Here the instruction is legal, but the value cannot be converted. Python calls that a <code>ValueError</code>."
       },
       {
         type: "p",
@@ -29,7 +29,7 @@ export const CH7_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "A traceback points to the operation that failed. The cause can be earlier. Use this working example to produce the following error."
+        html: "Start with the working code below. Then try the edit described under it. These are the lines to look for in the error report after the edit."
       },
       {
         type: "table",
@@ -47,6 +47,10 @@ export const CH7_LESSONS = [
       {
         type: "p",
         html: "This version works. In Playground, remove <code>- 1</code> from line 2. The error points to line 3, but the wrong index was calculated one line earlier."
+      },
+      {
+        type: "p",
+        html: "The list has two items at positions 0 and 1. With the subtraction, <code>index</code> is 1 and the function returns <code>\"blue\"</code>. Without it, the function asks for <code>items[2]</code>, a third item. There is none."
       }
     ],
     task: {
@@ -71,6 +75,7 @@ export const CH7_LESSONS = [
       astConstraints: [],
       syntax: "parts = \"room:12\".split(\":\")\nprint(parts, type(parts[0]))",
       syntaxNote: "<code>split</code> returns a list of strings. The first index is zero.",
+      syntaxOutput: "['room', '12'] <class 'str'>",
       hints: ["How many parts does one entry contain?", "Which type does the score have immediately after splitting?"],
       solution: {
         code: "def average_scores(entries):\n    if not entries:\n        return 0.0\n    total = 0\n    for entry in entries:\n        parts = entry.split(\":\")\n        score = int(parts[1])\n        total += score\n    return round(total / len(entries), 2)",
@@ -91,11 +96,19 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "You can control your own logic, yet you cannot control external data — users type <code>\"ten\"</code> where a number is expected, or a spreadsheet row is blank. Without handling that, one bad line crashes the entire program."
+        html: "Reading the traceback helped us find the failed conversion. But if one score in a long file says <code>\"ten\"</code>, should we lose every score after it?"
       },
       {
         type: "p",
-        html: "Wrapping risky lines in <strong><code>try / except</code></strong> tells Python: \"try running this block; if this specific error happens, jump cleanly to the recovery block instead of crashing.\""
+        html: "<code>try</code> marks the code to attempt. <code>except ValueError</code> says what to do if that particular error occurs. Start with one entry."
+      },
+      {
+        type: "code",
+        code: "try:\n    n = int(\"ten\")\n    print(n)\nexcept ValueError:\n    print(\"Not a number\")\nprint(\"Done\")"
+      },
+      {
+        type: "p",
+        html: "Line up <code>except</code> with <code>try</code>. The indented lines belong to the label above them. With <code>\"ten\"</code>, conversion fails before assignment, so <code>print(n)</code> never runs. With <code>\"10\"</code>, Python prints 10 and skips the handler. Both paths reach <code>Done</code> because its line is outside both blocks."
       },
       {type: "break"},
       {
@@ -107,6 +120,10 @@ export const CH7_LESSONS = [
         code: "for raw in [\"42\", \"oops\", \"7\"]:\n    try:\n        n = int(raw)\n        print(\"Parsed:\", n)\n    except ValueError:\n        print(\"Skipped invalid number:\", raw)"
       },
       {type: "break"},
+      {
+        type: "p",
+        html: "The result is <code>[3]</code>. The first append finishes. Conversion of <code>\"x\"</code> fails before append can run again. To reach <code>except</code>, Python leaves the entire loop, so it never attempts <code>\"5\"</code>. Handling an error does not restart the interrupted line."
+      },
       {
         type: "p",
         html: "Which items survive a conversion error? A <code>try</code> inside the loop handles each item separately. Here the loop is inside <code>try</code>. The line <code>pass</code> does nothing; it makes the handler a valid block."
@@ -143,7 +160,8 @@ export const CH7_LESSONS = [
       ],
       astConstraints: [],
       syntax: "try:\n    age = int(\"unknown\")\n    print(age)\nexcept ValueError:\n    print(\"Missing age\")",
-      syntaxNote: "A failed conversion skips the rest of <code>try</code> and runs the matching <code>except</code> block.",
+      syntaxNote: "<code>int(\"unknown\")</code> fails before <code>age</code> receives a value. Python skips <code>print(age)</code> and enters <code>except ValueError</code>. Replace <code>\"unknown\"</code> with <code>\"12\"</code> and only 12 is printed.",
+      syntaxOutput: "Missing age",
       hints: ["Should <code>\"bad\"</code> divided by <code>\"0\"</code> report a number error or a division error?"],
       solution: {
         code: "def safe_divide(a_str, b_str):\n    try:\n        a = float(a_str)\n        b = float(b_str)\n        return round(a / b, 4)\n    except ValueError:\n        return \"invalid number\"\n    except ZeroDivisionError:\n        return \"division by zero\"",
@@ -171,7 +189,8 @@ export const CH7_LESSONS = [
       ],
       astConstraints: [],
       syntax: "try:\n    age = int(\"unknown\")\n    print(age)\nexcept ValueError:\n    print(\"Missing age\")",
-      syntaxNote: "A failed conversion skips the rest of <code>try</code> and runs the matching <code>except</code> block.",
+      syntaxNote: "<code>int(\"unknown\")</code> fails before <code>age</code> receives a value. Python skips <code>print(age)</code> and enters <code>except ValueError</code>. Replace <code>\"unknown\"</code> with <code>\"12\"</code> and only 12 is printed.",
+      syntaxOutput: "Missing age",
       hints: [
         "After a bad entry, should later valid entries still appear?"
       ],
@@ -193,11 +212,19 @@ export const CH7_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Imagine tracking five bank accounts or five space probes, each with its own data (name, fuel) and rules (fuel can never drop below zero). Keeping loose dictionaries and separate functions scattered around makes it easy for stray code to break those rules."
+        html: "Imagine two probes with different names. We want a single way to create either one. A class defines a new type, here <code>Probe</code>. Each individual probe we create is an instance of that class."
       },
       {
         type: "p",
-        html: "You have already used built-in types like <code>str</code> and <code>list</code>, each bundling data with methods. A <strong><code>class</code></strong> lets you define your own custom type bundling an object's data (<strong>attributes</strong>) and its functions (<strong>methods</strong>) in one unit; each value created from it is an <strong>instance</strong>."
+        html: "<code>class Probe:</code> begins the definition. Indent a function inside the class to define a method. The special method <code>__init__</code> (two underscores on each side) sets up a new instance. Its own instructions are indented one level further."
+      },
+      {
+        type: "code",
+        code: "class Probe:\n    def __init__(self, name):\n        self.name = name\n\np = Probe(\"Voyager\")\nprint(p.name)"
+      },
+      {
+        type: "p",
+        html: "At <code>Probe(\"Voyager\")</code>, Python supplies the new object as <code>self</code> and passes <code>\"Voyager\"</code> as <code>name</code>. We keep that object in <code>p</code>. The dot in <code>p.name</code> reads its saved name, so the output is <code>Voyager</code>."
       },
       {type: "break"},
       {
@@ -208,14 +235,22 @@ export const CH7_LESSONS = [
         type: "code",
         code: "class Probe:\n    def __init__(self, name, fuel):\n        self.name = name\n        self.fuel = fuel\n\np1 = Probe(\"Voyager\", 80)\np2 = Probe(\"Pioneer\", 50)\nprint(p1.name, p1.fuel)\nprint(p2.name, p2.fuel)"
       },
+      {
+        type: "p",
+        html: "In <code>self.name = name</code>, read the right side first. The parameter <code>name</code> lasts for this call. The attribute <code>self.name</code> stays on the instance after the method ends. A second call sets up a different instance with its own attributes."
+      },
       {type: "break"},
+      {
+        type: "p",
+        html: "Two probes start with different amounts of fuel. Before running this in your head, look at the name to the left of each dot. Which probe does the subtraction refer to? Which one does the last line ask about?"
+      },
       {
         type: "predict",
         question: "If we now run p1.fuel -= 30, what is p2.fuel?",
         code: "class Probe:\n    def __init__(self, name, fuel):\n        self.name = name\n        self.fuel = fuel\n\np1 = Probe(\"Voyager\", 80)\np2 = Probe(\"Pioneer\", 50)\np1.fuel -= 30\nprint(p2.fuel)",
         options: ["20", "50", "80", "Error"],
         correctIndex: 1,
-        explanation: "Each instance has its own separate attributes attached to <code>self</code>. Changing <code>p1.fuel</code> leaves <code>p2.fuel</code> untouched at <code>50</code>."
+        explanation: "Only the first probe changed. Both now have 50, which can hide the difference. In Playground change the subtraction to 10 and print <code>p1.fuel, p2.fuel</code> together. You should see <code>70 50</code>."
       },
       {type: "break"},
       {
@@ -265,8 +300,9 @@ export const CH7_LESSONS = [
       astConstraints: [
         { kind: "require_node", node: "ClassDef", message: "Define BankAccount using class." }
       ],
-      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nprint(Lamp(\"red\").label())",
-      syntaxNote: "The call creates a lamp and asks for its label. Python supplies <code>self</code> automatically.",
+      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nlamp = Lamp(\"red\")\nprint(lamp.label())",
+      syntaxNote: "<code>lamp = Lamp(\"red\")</code> creates an object and saves its color. In <code>lamp.label()</code> the object before the dot becomes <code>self</code>. No argument is needed inside the parentheses. The method returns the color for <code>print</code> to display.",
+      syntaxOutput: "red",
       hints: ["What should the balance be after a failed withdrawal?"],
       solution: {
         code: "class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return False\n        self.balance += amount\n        return True\n\n    def withdraw(self, amount):\n        if amount <= 0 or amount > self.balance:\n            return False\n        self.balance -= amount\n        return True",
@@ -295,8 +331,9 @@ export const CH7_LESSONS = [
       astConstraints: [
         { kind: "require_node", node: "ClassDef", message: "Define Rectangle using class." }
       ],
-      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nprint(Lamp(\"red\").label())",
-      syntaxNote: "The call creates a lamp and asks for its label. Python supplies <code>self</code> automatically.",
+      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nlamp = Lamp(\"red\")\nlamp = Lamp(\"red\")\nprint(lamp.label())",
+      syntaxNote: "<code>lamp = Lamp(\"red\")</code> creates an object and saves its color. In <code>lamp.label()</code> the object before the dot becomes <code>self</code>. No argument is needed inside the parentheses. The method returns the color for <code>print</code> to display.",
+      syntaxOutput: "red",
       hints: [
         "Should two rectangles created with different sizes share their dimensions?"
       ],
@@ -320,7 +357,19 @@ export const CH7_LESSONS = [
         type: "p",
         html: "What should <code>print(battery)</code> show? By default you might see a type name and an identifier. Define <code>__str__(self)</code> to return readable text instead. Both <code>str(battery)</code> and <code>print(battery)</code> use that text."
       },
-      { type: "break" },
+      {
+        type: "code",
+        code: "class Battery:\n    def __init__(self, charge):\n        self.charge = charge\n\n    def __str__(self):\n        return f\"{self.charge}%\"\n\nb = Battery(80)\nlabel = str(b)\nprint(\"Charge:\", label)"
+      },
+      {
+        type: "p",
+        html: "<code>str(b)</code> asks the battery for text. Its <code>__str__</code> builds <code>\"80%\"</code> and hands it back to the caller. Nothing appears until the final line displays <code>Charge: 80%</code>. If the method printed instead of returning, the caller would get <code>None</code>, not the required string."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "<code>min(80, 30)</code> picks the smaller amount, 30. Subtracting it leaves Main with 50. Adding the same amount brings Backup to 50. The final line displays <code>Main: 50% | Backup: 50%</code> using each object’s own text."
+      },
       {
         type: "p",
         html: "When you call <code>a.transfer_to(b, 30)</code>, Python supplies <code>a</code> as <code>self</code>. The next two parameters receive <code>b</code> and <code>30</code>. That is why the method can change both batteries in one call."
@@ -329,7 +378,7 @@ export const CH7_LESSONS = [
         type: "code",
         code: "class Battery:\n    def __init__(self, name, charge):\n        self.name = name\n        self.charge = charge\n\n    def transfer_to(self, other, amount):\n        moved = min(self.charge, amount)\n        self.charge -= moved\n        other.charge += moved\n\n    def __str__(self):\n        return f\"{self.name}: {self.charge}%\"\n\na = Battery(\"Main\", 80)\nb = Battery(\"Backup\", 20)\na.transfer_to(b, 30)\nprint(a, \"|\", b)"
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "Watch out for a common mistake: <code>__str__</code> must <strong>return</strong> a string, not call <code>print()</code>. Check what happens when two objects interact:"
@@ -378,6 +427,7 @@ export const CH7_LESSONS = [
       ],
       syntax: "class Ticket:\n    def __init__(self, seat):\n        self.seat = seat\n\n    def __str__(self):\n        return f\"Seat {self.seat}\"\n\nprint(Ticket(8))",
       syntaxNote: "<code>print</code> uses the string returned by <code>__str__</code>. Here it displays <code>Seat 8</code>.",
+      syntaxOutput: "Seat 8",
       hints: ["What should the display show immediately after an unsuccessful burn?"],
       solution: {
         code: "class SpaceProbe:\n    def __init__(self, name, fuel, max_fuel=100):\n        self.name = name\n        self.fuel = fuel\n        self.max_fuel = max_fuel\n\n    def burn(self, amount):\n        if amount > self.fuel:\n            return False\n        self.fuel -= amount\n        return True\n\n    def refuel(self, amount):\n        self.fuel = min(self.max_fuel, self.fuel + amount)\n\n    def __str__(self):\n        return f\"{self.name} ({self.fuel}/{self.max_fuel} fuel)\"",
@@ -412,7 +462,12 @@ export const CH7_LESSONS = [
           ["1", "hits Goblin (-15)", "hits Knight (-10)", "Knight 40, Goblin 15"],
           ["2", "hits Goblin (-15)", "(skipped — 0 HP)", "returns ('Knight', 2)"]
         ]
-      }
+      },
+      {
+        type: "p",
+        html: "In round 2 the first action takes Goblin from 15 to 0. That ends the game immediately. Knight stays at 40. There were three actions but only two rounds, because the unfinished round still counts."
+      },
+      {type: "break"}
     ],
     task: {
       title: "Fighter Class & Battle Simulator",
@@ -458,8 +513,9 @@ export const CH7_LESSONS = [
       astConstraints: [
         { kind: "require_node", node: "ClassDef", message: "Define Fighter using class." }
       ],
-      syntax: "class Player:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self, other):\n        return f\"Hi {other.name}!\"",
+      syntax: "class Player:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self, other):\n        return f\"Hi {other.name}!\"\n\na = Player(\"Jo\")\nb = Player(\"Sam\")\nprint(a.greet(b))",
       syntaxNote: "In <code>a.greet(b)</code>, <code>self</code> is <code>a</code> and <code>other</code> is <code>b</code>.",
+      syntaxOutput: "Hi Sam!",
       hints: [
         "What happens if the first action of a round ends the duel?",
         "At exactly one quarter health, which action is permitted?"
@@ -534,7 +590,8 @@ export const CH7_LESSONS = [
       ],
       astConstraints: [],
       syntax: "try:\n    age = int(\"unknown\")\n    print(age)\nexcept ValueError:\n    print(\"Missing age\")",
-      syntaxNote: "A failed conversion skips the rest of <code>try</code> and runs the matching <code>except</code> block.",
+      syntaxNote: "<code>int(\"unknown\")</code> fails before <code>age</code> receives a value. Python skips <code>print(age)</code> and enters <code>except ValueError</code>. Replace <code>\"unknown\"</code> with <code>\"12\"</code> and only 12 is printed.",
+      syntaxOutput: "Missing age",
       hints: ["For <code>4,,8</code>, how many measurements contribute to the average?"],
       solution: {
         code: "def parse_average(text):\n    numbers = []\n    for entry in text.split(\",\"):\n        try:\n            numbers.append(float(entry))\n        except ValueError:\n            continue\n    if not numbers:\n        return None\n    return sum(numbers) / len(numbers)",
@@ -585,6 +642,7 @@ export const CH7_LESSONS = [
       astConstraints: [],
       syntax: "class Ticket:\n    def __init__(self, seat):\n        self.seat = seat\n\n    def __str__(self):\n        return f\"Seat {self.seat}\"\n\nprint(Ticket(8))",
       syntaxNote: "<code>print</code> uses the string returned by <code>__str__</code>. Here it displays <code>Seat 8</code>.",
+      syntaxOutput: "Seat 8",
       hints: ["What should happen to the coordinates of the original vectors after addition?"],
       solution: {
         code: "import math\n\n\nclass Vector2:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def length(self):\n        return math.sqrt(self.x ** 2 + self.y ** 2)\n\n    def add(self, other):\n        return Vector2(self.x + other.x, self.y + other.y)\n\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"",

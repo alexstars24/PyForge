@@ -127,6 +127,10 @@ def render_task(label, task, include_solutions):
     if task.get("syntax"):
         out.append("**Syntax example**")
         out.append("```python\n" + task["syntax"] + "\n```")
+        if task.get("syntaxInputs"):
+            out.append("Sample input:\n```text\n" + "\n".join(task["syntaxInputs"]) + "\n```")
+        if "syntaxOutput" in task:
+            out.append("Printed output:\n```text\n" + task["syntaxOutput"] + "\n```")
         out.append(html_to_md(task["syntaxNote"]))
         out.append("")
     if task.get("hints"):

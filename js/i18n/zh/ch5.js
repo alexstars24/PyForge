@@ -4,10 +4,15 @@ export const ZH_CH5 = {
   "5.1": {
     title: "索引与切片",
     body: {
-      0: "字符串是按顺序排列的字符序列，编程中经常需要取出其中某一部分，比如首字母、文件名的最后 4 个字符，或者反转后的单词。Python 从 <strong><code>0</code></strong> 开始给位置编号（表示相对开头的偏移量为 0），因此长度为 <code>n</code> 的字符串，有效索引范围是 <code>0</code> 到 <code>n - 1</code>。",
-      1: "内置函数 <code>len(s)</code>（<code>length</code>，长度）返回 <code>s</code> 中的字符个数。负数索引从末尾倒着数，因此 <code>s[-1]</code> 始终表示最后一个字符，不必写成 <code>s[len(s) - 1]</code>。",
-      3: "要截取一段连续字符，可以使用<strong>切片（slice）</strong>：<code>s[start:stop:step]</code> 会从 <code>start</code> 开始复制到 <code>stop</code> 之前（不含 <code>stop</code>）。不含 <code>stop</code> 的设计让切分结果能严丝合缝地拼回原串：<code>word[:2] + word[2:]</code> 始终等于完整的 <code>word</code>，不会多出重复字符。将步长设为 <code>step = -1</code> 会反向遍历（<code>s[::-1]</code> 即反转 <code>s</code>）：",
-      6: "对于 <code>word = \"ORBIT\"</code>，<code>word[10]</code> 会报 <code>IndexError</code>，因为那个位置没有字符。切片可以在末尾停下，<code>word[2:99]</code> 得到 <code>\"BIT\"</code>。<code>replace</code> 可以替换文字，替换成空字符串就能删除所有匹配的片段。"
+      0: "循环可以逐个读完 <code>\"ORBIT\"</code>。可如果只想看首尾两个字母呢？用来标明位置的编号叫索引（index）。<code>word[0]</code> 里的方括号表示按位置取字符，0 代表第一个位置。<code>len(word)</code> 则告诉你总共有几个字符。",
+      1: {
+        headers: ["字符", "O", "R", "B", "I", "T"],
+        rows: [["下标", "0", "1", "2", "3", "4"], ["从末尾数", "-5", "-4", "-3", "-2", "-1"]]
+      },
+      3: "一共五个字符，但从 0 开始编号，所以最后一个下标是 4。负下标从另一端数：<code>word[-1]</code> 和 <code>word[4]</code> 取到的都是 <code>\"T\"</code>。",
+      5: "切片可以取出一段连续的字符。<code>word[1:4]</code> 从下标 1 开始，在下标 4 之前停下。实际取到的是 1、2、3 三个位置，结果为 <code>\"RBI\"</code>。",
+      6: "<code>[:2]</code> 省略起点，从头开始。<code>[2:]</code> 省略终点，一直取到末尾。第二个冒号后面是步长。<code>[::-1]</code> 省略了两端，步长为 −1，所以从最后一个字符开始，逐个向前读完整个字符串。",
+      9: "对于 <code>word = \"ORBIT\"</code>，<code>word[10]</code> 会报 <code>IndexError</code>，因为那个位置没有字符。切片可以在末尾停下，<code>word[2:99]</code> 得到 <code>\"BIT\"</code>。<code>replace</code> 可以替换文字，替换成空字符串就能删除所有匹配的片段。"
     },
     task: {
       title: "回文判断器",
@@ -54,12 +59,14 @@ export const ZH_CH5 = {
   "5.2": {
     title: "字符串不可变性、split() 与 join()",
     body: {
-      0: "单独调用 <code>s.upper()</code> 并不会改变 <code>s</code> 本身，因为 Python 中的字符串是<strong>不可变（immutable）</strong>的——一旦创建，就无法就地修改其中的字符（写 <code>s[0] = \"X\"</code> 会触发 <code>TypeError</code>）。",
+      0: "还记得用 <code>lower()</code> 整理输入吗？如果还想保留原来的写法，原文是不是已经丢了？字符串不可变，也就是说原来的字符不能被直接改掉。<code>word.title()</code> 会生成新的文本。看看下面两行各自打印了哪个版本。",
       1: "<code>s.upper()</code> 返回大写文字，<code>s.title()</code> 把每个单词的首字母变成大写。要保留结果，就赋给一个变量。方法的返回类型也可以不同：<code>s.split()</code> 返回列表，也就是用方括号表示的一串值。",
-      4: "<code>split()</code> 把连续的空格或制表符视为一个分隔符。指定了分隔符则不同，<code>\"a,,b\".split(\",\")</code> 会保留中间的空项。<code>\"-\".join(words)</code> 在相邻的字符串之间放入连字符。",
-      7: "一行里可以有多个值。<code>input()</code> 仍然读出一个字符串。对它调用 <code>.split()</code> 会得到列表，也就是用方括号表示的有序序列。和字符串一样，第一个元素的位置是 0。",
-      9: "在同一行输入 <code>12  5</code>。拆出的两项仍然是字符串，所以第一次相加得到 <code>125</code>。把两项分别转成整数后，和才是 <code>17</code>。",
-      10: "方法也可以接收参数。<code>strip(\"!?\")</code> 会从两端不断移除指定集合里的字符，但保留中间的标点。"
+      3: "这里的新文本直接交给了 <code>print</code>，没有重新赋给 <code>word</code>，所以下一次仍打印 <code>aDa</code>。想同时保存两个版本，可以写 <code>fixed = word.title()</code>。",
+      5: "<code>split()</code> 把连续的空格或制表符视为一个分隔符。指定了分隔符则不同，<code>\"a,,b\".split(\",\")</code> 会保留中间的空项。<code>\"-\".join(words)</code> 在相邻的字符串之间放入连字符。",
+      7: "读 <code>\"-\".join(words)</code> 时，以点号为界。左边是分隔符，括号里是要连接的各段文字。两个单词中间只有一个空隙，所以只出现一个连字符。换成 <code>\"\".join(words)</code>，分隔符为空，两个单词就紧贴在一起。",
+      9: "一行里可以有多个值。<code>input()</code> 仍然读出一个字符串。对它调用 <code>.split()</code> 会得到列表，也就是用方括号表示的有序序列。和字符串一样，第一个元素的位置是 0。",
+      11: "在同一行输入 <code>12  5</code>。拆出的两项仍然是字符串，所以第一次相加得到 <code>125</code>。把两项分别转成整数后，和才是 <code>17</code>。",
+      12: "方法也可以接收参数。<code>strip(\"!?\")</code> 会从两端不断移除指定集合里的字符，但保留中间的标点。"
     },
     task: {
       title: "规范化英文姓名",
@@ -105,16 +112,18 @@ export const ZH_CH5 = {
     body: {
       0: "如果要记录 100 份测验成绩或不断变化的购物车，给每个值单独起变量名（<code>score1</code>、<code>score2</code>、...、<code>score100</code>）根本行不通。<strong>列表（<code>list</code>）</strong>用方括号把一组有序数据收在一个变量名下：<code>scores = [88, 92, 79]</code>。",
       1: "<code>scores[0]</code> 读取第一个分数。<code>len(scores)</code> 统计个数，<code>sum(scores)</code> 求和，<code>min</code> 和 <code>max</code> 分别求最小值和最大值。列表切片的写法和字符串相同。",
-      3: "与字符串不同，<strong>列表是可变的（mutable）</strong>，你可以就地修改它的内容：替换指定位置的元素（<code>scores[0] = 95</code>）、在末尾追加元素（<code>scores.append(100)</code>），或移除并返回末尾元素（<code>scores.pop()</code>）。",
-      4: "改变列表和返回一个值是两件事。下面这次赋值会把什么存进 <code>nums</code>？",
-      5: {
+      4: "与字符串不同，<strong>列表是可变的（mutable）</strong>，你可以就地修改它的内容：替换指定位置的元素（<code>scores[0] = 95</code>）、在末尾追加元素（<code>scores.append(100)</code>），或移除并返回末尾元素（<code>scores.pop()</code>）。",
+      6: "给位置 0 赋值把 8 换成了 9。追加 7 后列表变长。<code>pop()</code> 又取走末尾的 7 并返回它，所以 <code>last</code> 保存了 7，列表现在以 6 结尾。",
+      7: "改变列表和返回一个值是两件事。下面这次赋值会把什么存进 <code>nums</code>？",
+      8: {
         question: "下面这段有 bug 的代码会打印什么？",
         options: ["[1, 2, 3]", "[1, 2]", "None", "报错"],
         explanation: "<code>nums.append(3)</code> 会就地修改列表并返回 <code>None</code>，再把返回值赋回给 <code>nums</code>，就把 <code>nums</code> 替换成了 <code>None</code>。"
       },
-      7: "用 <code>for x in nums:</code> 直接遍历列表中的每个元素，并将符合条件的结果收集进新列表：",
-      10: "可以用一个列表存放表格的各行，每行本身也是列表。读 <code>grid[1][0]</code> 时，第一个下标先选一行，第二个下标再从这一行里选一个元素。",
-      12: "这个表有两行三列。<code>len(grid)</code> 是 2，<code>len(grid[0])</code> 是 3。要选中 7，两个下标分别是多少？"
+      10: "用 <code>for x in nums:</code> 直接遍历列表中的每个元素，并将符合条件的结果收集进新列表：",
+      12: "循环开始前用 <code>big = []</code> 建一个空列表。读到 4 时不变，读到 12 时变成 <code>[12]</code>。下一个符合条件的是 19。最后的 3 仍在 <code>nums</code> 中，却没有进入 <code>big</code>。",
+      14: "可以用一个列表存放表格的各行，每行本身也是列表。读 <code>grid[1][0]</code> 时，第一个下标先选一行，第二个下标再从这一行里选一个元素。",
+      16: "这个表有两行三列。<code>len(grid)</code> 是 2，<code>len(grid[0])</code> 是 3。要选中 7，两个下标分别是多少？"
     },
     task: {
       title: "筛选高于平均值的数",
@@ -150,7 +159,7 @@ export const ZH_CH5 = {
   "5.4": {
     title: "可变性、别名共享与安全拷贝",
     body: {
-      0: "在第 1.2 课中，改写 <code>a = 20</code> 不会影响 <code>b</code>（它仍为 <code>10</code>），因为赋值从不复制数据——它只是让变量名指向同一个对象，而数字本身无法就地修改。",
+      0: "假设 <code>a</code> 是原始购物清单。你写了 <code>b = a</code>，打算在 <code>b</code> 上试着改几项。原清单就安全了吗？之前对字符串调用 <code>lower()</code> 会得到新文本，列表的 <code>append</code> 却不一样。",
       1: "列表<em>可以</em>就地修改。当两个变量名指向同一个列表时（称为<strong>别名，aliasing</strong>），通过其中一个变量修改列表，另一个变量看到的也会跟着变：",
       2: {
         question: "这段代码会打印什么？",
@@ -158,10 +167,11 @@ export const ZH_CH5 = {
         explanation: "两个名字指向同一个列表，都能看到新添加的元素。<code>b = a.copy()</code> 新建一份外层列表。如果里面还有列表，内层列表仍是共用的。"
       },
       4: "第二个常见陷阱：<strong>永远不要在遍历一个列表的同时从这个列表里删除元素</strong>。当 <code>bad.remove(x)</code> 删掉第一个匹配的值 <code>x</code> 后，后面的每个元素都会向左挪一位，而 Python 的循环指针继续向右前进一步，导致紧接着的下一个元素被悄悄跳过：",
-      6: "正确的做法是新建并返回一个列表——这样既不会跳过元素，也不会意外改坏调用方传入的原列表。",
+      6: "删除 −1 后，列表变为 <code>[1, -2, 3]</code>。循环刚访问过下标 1，接下来去下标 2，看到的是 3。−2 已移到刚访问过的位置，因此漏掉了。把结果收集到另一个列表就不会发生这种移动。",
       8: "如果列表里的元素还是列表，复制后会得到什么？浅拷贝会新建外层列表，里面的各行仍然是原来的列表。",
-      9: {question: "这段代码会输出什么？", explanation: "第一次赋值修改了共用行中的一个元素。第二次赋值只替换了 <code>b</code> 的一整行。"},
-      11: "重复一个列表时，重复的是对元素的引用。<code>[[0, 0]] * 3</code> 的三个位置指向同一行。每次循环新建一行，才能让各行彼此独立。"
+      10: "这两个列表分别存放自己的元素，追加只改变 <code>b</code>。现在把元素从数字换成一行行列表。外层的位置仍然分开，但它们指向哪些行呢？",
+      11: {question: "这段代码会输出什么？", explanation: "第一次赋值修改了共用行中的一个元素。第二次赋值只替换了 <code>b</code> 的一整行。"},
+      13: "重复一个列表时，重复的是对元素的引用。<code>[[0, 0]] * 3</code> 的三个位置指向同一行。每次循环新建一行，才能让各行彼此独立。"
     },
     task: {
       title: "不修改原列表地移除负数",
@@ -199,8 +209,9 @@ export const ZH_CH5 = {
   "5.5": {
     title: "排错练习：列表循环陷阱",
     body: {
-      0: "Python 提供两种排序方式：<code>nums.sort()</code> 会就地重排列表（直接修改原列表并返回 <code>None</code>），而内置函数 <code>sorted(nums)</code> 会返回一个排好序的新列表，不改动原来的 <code>nums</code>。",
-      1: "用第一个示例单步运行初始代码。<code>i</code> 等于多少时，<code>nums[i + 1]</code> 第一次指向不存在的元素？“检查”还会比较调用前后的输入列表。"
+      0: "既想保留选手原来的完赛顺序，又想看按用时排序的结果，怎么办？<code>sorted(a)</code> 给你一份排好序的新列表。如果不再需要原顺序，<code>a.sort()</code> 可以直接把原列表重新排列。",
+      2: "第一次打印时，<code>a</code> 的首项仍是 8。第二次首项变成 2，因为 <code>sort</code> 直接重新排列了 <code>a</code>，它的返回值是 <code>None</code>。要分清排序结果是在新列表里，还是在原列表里。",
+      3: "用第一个示例单步运行初始代码。<code>i</code> 等于多少时，<code>nums[i + 1]</code> 第一次指向不存在的元素？“检查”还会比较调用前后的输入列表。"
     },
     task: {
       title: "修复 sorted_gaps(nums)",
@@ -230,7 +241,8 @@ export const ZH_CH5 = {
           ["\"python\"", "['p', 'z', 't', 'z']", "\"p _ t _ _ _\"", "1（'z' 只计一次）"],
           ["\"mars\"", "['m', 'a', 'r', 's']", "\"m a r s\"", "0 -> \"won\""]
         ]
-      }
+      },
+      3: "每一行描述某一时刻的游戏状态。在 <code>python</code> 这行，猜测记录中 z 出现两次，却只算一种错误。只要一个字母猜中过，它在原词里的所有位置都会显示。"
     },
     task: {
       title: "Hangman 核心引擎",
@@ -265,7 +277,7 @@ export const ZH_CH5 = {
       title: "各列合计",
       prompt: "收到一张按行记录的文本表格。每一列的总和是多少？",
       specs: ["<code>column_totals(lines)</code> 的参数是字符串列表。每个字符串是一行由空白分隔的整数。每行的整数个数相同，且至少有一个。", "按从左到右的顺序返回各列整数和组成的列表。没有任何行时返回 <code>[]</code>。"],
-      syntaxNote: "<code>split()</code> 得到字符串列表。第二行打印 <code>7</code>，第三行打印 <code>13</code>，最后一行打印 <code>[0, 0, 0]</code>。",
+      syntaxNote: "<code>split()</code> 合并连续空白。下标 0 取到文本 <code>\"7\"</code>，下标 1 取到 <code>\"12\"</code>，要先转成数才能加 1。最后用 <code>* 3</code> 重复只有一项的列表，得到三项。",
       hints: ["第一个例子中，哪些数字计入中间那一列？"],
       explain: [
         "第一行有三项，所以先准备三个零。读完 <code>\"2 3 5\"</code> 后，累计值为 <code>[2, 3, 5]</code>。",

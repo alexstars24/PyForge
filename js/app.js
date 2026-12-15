@@ -10,6 +10,7 @@ import {
   formatInlineBackticks,
   renderSingleBlock,
   renderInputForm,
+  renderTranscript,
 } from "./renderers.js";
 import {
   getUi,
@@ -1441,6 +1442,10 @@ class PyForgeApp {
         <details class="syntax-example" data-syntax-key="${escapeHtml(syntaxKey)}"${expanded ? " open" : ""}>
           <summary>${escapeHtml(u.syntaxExample)}</summary>
           <pre>${escapeHtml(task.syntax)}</pre>
+          ${task.syntaxOutput != null ? `<dl class="syntax-io">
+            ${task.syntaxInputs?.length ? `<dt>${escapeHtml(u.sampleInputLabel)}</dt><dd>${escapeHtml(task.syntaxInputs.join("\n"))}</dd>` : ""}
+            <dt>${escapeHtml(u.printedOutput)}</dt><dd>${escapeHtml(task.syntaxOutput)}</dd>
+          </dl>` : ""}
           <div>${task.syntaxNote}</div>
         </details>` : "";
 
@@ -1861,10 +1866,10 @@ class PyForgeApp {
     try {
       const res = await this.runner.run(block.code, inputs, block.files || null, { interactive: true, seed });
       if (res.awaitingInput) {
-        output = { state: "waiting", text: res.stdout, prompt: res.inputPrompt, inputs, seed };
+        output = { state: "waiting", text: res.stdout, echoes: res.echoes, prompt: res.inputPrompt, inputs, seed };
       } else if (res.ok) {
         const images = res.images || [];
-        output = { state: "ok", text: (res.stdout || (images.length ? "" : this.ui.noOutput)).trimEnd(), images };
+        output = { state: "ok", text: res.stdout || (images.length ? "" : this.ui.noOutput), echoes: res.echoes, images };
       } else {
         output = { state: "error", text: res.error?.traceback || this.ui.runSnippetError };
       }
@@ -2191,19 +2196,7 @@ class PyForgeApp {
     let html = example ? `<pre class="step-case">${escapeHtml(example)}</pre>` : "";
     if (example && res.stdout) html += `<div class="step-card-title">${escapeHtml(u.printedOutput)}</div>`;
     if (res.stdout) {
-      // Python string offsets count code points rather than UTF-16 code units.
-      let output = escapeHtml(res.stdout);
-      if (res.echoes?.length) {
-        const chars = Array.from(res.stdout);
-        let start = 0;
-        output = "";
-        for (const [pos, echo] of res.echoes) {
-          output += escapeHtml(chars.slice(start, pos).join(""));
-          output += `<span class="console-echo">${escapeHtml(echo)}</span>`;
-          start = pos + Array.from(echo).length;
-        }
-        output += escapeHtml(chars.slice(start).join(""));
-      }
+      const output = renderTranscript(res.stdout, res.echoes);
       html += `<pre class="console-pre">${output}</pre>`;
     }
     if (res.stderr) {

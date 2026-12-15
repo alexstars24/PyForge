@@ -40,18 +40,27 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A list looks up items by numbered position (<code>0, 1, 2</code>). When you want to find a planet's mass by its <em>name</em> — or count how often each word appears — scanning a list from start to finish is awkward and slow."
+        html: "A list lets you ask for item 0. What if you know a name rather than a position? A dictionary lets you choose a lookup value called a key. Here the key <code>\"tea\"</code> identifies a price."
       },
-      { type: "break" },
+      {type: "code", code: "prices = {\"tea\": 4, \"milk\": 6}\nprint(prices[\"tea\"])"},
       {
         type: "p",
-        html: "A dictionary pairs each key with a value. In <code>{\"Mars\": 0.107}</code>, the name is the key and <code>0.107</code> is its value. Python uses a number called a hash to narrow down where to look. Strings and numbers work as keys. Lists do not."
+        html: "Braces enclose the dictionary. A colon connects each key to its value, and a comma separates the pairs. Square brackets after <code>prices</code> select a value. The quotes matter: <code>\"tea\"</code> is text, while <code>tea</code> would be a variable name."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Read <code>\"Mars\": 0.107</code> as a key paired with its value. On the right side of an assignment, <code>masses[\"Mars\"]</code> reads the value. On the left side, <code>masses[\"Venus\"] = 0.815</code> adds a new pair or replaces an existing value."
       },
       {
         type: "code",
         code: "masses = {\"Earth\": 1.0, \"Mars\": 0.107}\nmasses[\"Venus\"] = 0.815\nprint(masses[\"Mars\"], \"Venus\" in masses)"
       },
-      { type: "break" },
+      {
+        type: "p",
+        html: "<code>\"Venus\" in masses</code> checks the keys, not the mass values. A dictionary uses a number computed from the key, called a hash, to narrow down where to look. You supply the key; Python handles the lookup."
+      },
+      {type: "break"},
       {
         type: "p",
         html: "Reading <code>d[\"z\"]</code> when <code>\"z\"</code> is missing raises <code>KeyError</code>. <code>d.get(\"z\", 0)</code> gives you a fallback value instead. Does that change the dictionary?"
@@ -64,14 +73,19 @@ export const CH6_LESSONS = [
         correctIndex: 1,
         explanation: "<code>get</code> returns 0 without adding a key. Only <code>\"a\"</code> is present, so the membership test is false."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
-        html: "Combining <code>.get(key, 0) + 1</code> gives Python's cleanest counting pattern: if a letter has not been seen yet, <code>.get</code> starts it at <code>0</code> and adds <code>1</code>:"
+        html: "Start with <code>counts = {}</code>, an empty dictionary. Read the right side of the update first: find the previous count for this letter, use zero if absent, then add one. The assignment on the left stores the new count."
       },
       {
         type: "code",
         code: "counts = {}\nfor letter in \"banana\":\n    counts[letter] = counts.get(letter, 0) + 1\nprint(counts)\nprint(\"z count:\", counts.get(\"z\", 0))"
+      },
+      {
+        type: "table",
+        headers: ["Letter", "Previous count", "Written back"],
+        rows: [["b", "missing → 0", "1"], ["a", "missing → 0", "1"], ["n", "missing → 0", "1"], ["a", "1", "2"]]
       }
     ],
     task: {
@@ -94,6 +108,7 @@ export const CH6_LESSONS = [
       astConstraints: [],
       syntax: "scores = {\"red\": 3}\nprint(scores.get(\"blue\", 0))\nscores[\"blue\"] = 5",
       syntaxNote: "<code>get</code> returns the fallback <code>0</code> for a missing key. Assignment adds the new entry.",
+      syntaxOutput: "0",
       hints: ["How should <code>Sun sun SUN</code> be counted?"],
       solution: {
         code: "def word_counts(text):\n    counts = {}\n    for word in text.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts",
@@ -130,6 +145,7 @@ export const CH6_LESSONS = [
       astConstraints: [],
       syntax: "ages = {\"Bo\": 0}\nprint(\"Bo\" in ages)\nprint(ages[\"Bo\"])",
       syntaxNote: "<code>in</code> tests for a key, so the first line of output is <code>True</code> even though the stored value is <code>0</code>.",
+      syntaxOutput: "True\n0",
       hints: [
         "Is a free item the same as an item with no price?"
       ],
@@ -151,11 +167,15 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "When you loop directly over a dictionary (<code>for k in d:</code>), Python hands you the <strong>keys</strong>. If you only want values, loop over <code>d.values()</code>. When you need both key and value together — the most common case — loop over <strong><code>d.items()</code></strong>:"
+        html: "A dictionary lets you look up one price. How would you print the whole menu without knowing the names in advance? <code>for item in prices:</code> gives just the keys. <code>prices.values()</code> provides just the prices. For a menu, we want each name together with its price. <code>prices.items()</code> supplies those pairs."
       },
       {
         type: "code",
         code: "prices = {\"water\": 150, \"coffee\": 250, \"tea\": 200}\nfor item, cents in prices.items():\n    print(f\"{item}: ${cents / 100:.2f}\")"
+      },
+      {
+        type: "p",
+        html: "On the first pass, <code>items()</code> supplies the pair <code>(\"water\", 150)</code>. Python gives the first part to <code>item</code> and the second to <code>cents</code>. Dividing 150 by 100 gives 1.5. Formatting it gives the line <code>water: $1.50</code>."
       },
       {type: "break"},
       {
@@ -196,6 +216,7 @@ export const CH6_LESSONS = [
       astConstraints: [],
       syntax: "teams = {\"red\": [\"A\"]}\nteams[\"red\"].append(\"B\")\nprint(teams[\"red\"])",
       syntaxNote: "The value under <code>\"red\"</code> is a list. It becomes <code>[\"A\", \"B\"]</code>.",
+      syntaxOutput: "['A', 'B']",
       hints: ["What group should an empty word belong to?"],
       solution: {
         code: "def group_by_letter(words):\n    groups = {}\n    for word in words:\n        if not word:\n            continue\n        first = word[0].lower()\n        if first not in groups:\n            groups[first] = []\n        groups[first].append(word)\n    return groups",
@@ -225,6 +246,7 @@ export const CH6_LESSONS = [
       astConstraints: [],
       syntax: "sizes = {\"S\": 2, \"M\": 4}\nfor label, size in sizes.items():\n    print(label, size)",
       syntaxNote: "<code>items()</code> supplies a key and its value together on each pass.",
+      syntaxOutput: "S 2\nM 4",
       hints: [
         "Is a score equal to the cutoff a pass?"
       ],
@@ -246,12 +268,13 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A tuple such as <code>(3, 4)</code> keeps related values together in fixed positions. You cannot replace a tuple entry. A tuple can serve as a dictionary key only when all its entries can also serve as keys. For example, <code>(3, 4)</code> works, but <code>([3], 4)</code> contains a list."
+        html: "A menu entry kept a name and a price together. A point on a map also needs two values: its x and y coordinates. Swap them and you may get a different point. A tuple such as <code>(3, 4)</code> keeps values in order. Unlike a list, it does not let you replace an entry."
       },
       {
         type: "p",
-        html: "<strong>Subtle detail:</strong> it is actually the <strong>comma</strong> that creates a tuple, not the parentheses — which is why a 1-element tuple needs a trailing comma: <code>(5,)</code> is a tuple, whereas <code>(5)</code> is just the integer <code>5</code>."
+        html: "Read a tuple by position just like a list. For one item, keep the comma: <code>(5,)</code> is a tuple while <code>(5)</code> is the number 5. A pair of numbers can be a dictionary key; a tuple containing a list cannot."
       },
+      {type: "code", code: "point = (3, 4)\nprint(point[0], point[1])\nprint(type((5,)), type((5)))"},
       {type: "break"},
       {
         type: "p",
@@ -259,7 +282,11 @@ export const CH6_LESSONS = [
       },
       {
         type: "code",
-        code: "def divide_with_remainder(a, b):\n    return a // b, a % b\n\nq, r = divide_with_remainder(17, 5)\nprint(\"quotient:\", q, \"remainder:\", r)\nprint(type((5,)), type((5)))"
+        code: "def divide_with_remainder(a, b):\n    return a // b, a % b\n\nq, r = divide_with_remainder(17, 5)\nprint(\"quotient:\", q, \"remainder:\", r)"
+      },
+      {
+        type: "p",
+        html: "The return line creates the pair <code>(3, 2)</code>. Unpacking assigns 3 to <code>q</code> and 2 to <code>r</code> in that order. It is the same positional rule you used in <code>for item, cents in prices.items()</code>."
       },
       {type: "break"},
       {
@@ -278,12 +305,12 @@ export const CH6_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "<code>map(int, parts)</code> applies <code>int</code> to each item as you request it. Pass the function <code>int</code> itself. Writing <code>int()</code> would call it immediately and pass the number 0 instead."
+        html: "Enter <code>12 5</code> on one line. Read from the inside out. <code>input()</code> gives <code>\"12 5\"</code> and <code>split()</code> gives <code>[\"12\", \"5\"]</code>. <code>map(int, ...)</code> tells Python to convert each piece when requested. Unpacking requests the two results, so <code>a</code> gets 12 and <code>b</code> gets 5."
       },
       {type: "code", code: "a, b = map(int, input().split())\nprint(a + b)", inputs: ["12 5"]},
       {
         type: "p",
-        html: "Unpacking consumes the results. A <code>map</code> object gives each result only once. <code>list(...)</code> collects them for repeated use. Compare the two lines below."
+        html: "Pass <code>int</code> itself, not <code>int()</code>. The latter would call it immediately and give 0 instead of a function. <code>list(values)</code> collects the remaining results. The first call below takes both, so the second has none left."
       },
       {type: "code", code: "values = map(int, [\"3\", \"8\"])\nprint(list(values))\nprint(list(values))"}
     ],
@@ -308,6 +335,7 @@ export const CH6_LESSONS = [
       astConstraints: [],
       syntax: "values = [8, 2, 5]\npair = (len(values), sum(values))\nprint(pair)",
       syntaxNote: "A comma separates the two tuple entries. Here the result is <code>(3, 15)</code>.",
+      syntaxOutput: "(3, 15)",
       hints: [
         "For a one-item list, how do the three results compare?"
       ],
@@ -337,6 +365,7 @@ export const CH6_LESSONS = [
       astConstraints: [],
       syntax: "point = (4, 7)\nx, y = point\nprint((y, x))",
       syntaxNote: "Unpacking assigns <code>4</code> to x and <code>7</code> to y. The output is <code>(7, 4)</code>.",
+      syntaxOutput: "(7, 4)",
       hints: [
         "If both endpoints have the same x coordinate, what must the midpoint’s x be?"
       ],
@@ -358,13 +387,21 @@ export const CH6_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A set keeps each distinct item once. <code>set(\"book\")</code> contains three letters: b, o and k. Like dictionary keys, set members support fast lookups. A set has no guaranteed display order."
+        html: "In the word game, guessing z twice counted as one distinct mistake. How can we keep track of which letters appeared without counting repeats? A set keeps each distinct item once. Like dictionary keys, set members are quick to look up. A set has no guaranteed display order."
       },
       {
         type: "p",
         html: "Note: write <code>set()</code> for an empty set — empty braces <code>{}</code> always create an empty dictionary."
       },
-      { type: "break" },
+      {
+        type: "code",
+        code: "letters = set(\"book\")\nprint(len(letters), \"o\" in letters)\nprint(sorted(letters))"
+      },
+      {
+        type: "p",
+        html: "The string contains four characters but only three different ones. Sorting the set produces <code>['b', 'k', 'o']</code>. Use a list instead if a second copy or the original order matters."
+      },
+      {type: "break"},
       {
         type: "p",
         html: "<code>A &lt;= B</code> asks whether every member of A also belongs to B. The operators in the table below produce new sets. <code>sorted(A)</code> gives a list in ascending order."
@@ -379,7 +416,7 @@ export const CH6_LESSONS = [
           ["A ^ B", "Symmetric difference (in A or B, not both)", "{1, 4}"]
         ]
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "code",
         code: "a = set([\"Sirius\", \"Vega\", \"Rigel\", \"Vega\"])\nb = {\"Vega\", \"Altair\", \"Deneb\"}\nprint(\"Unique a:\", a)\nprint(\"In both:\", a & b)\nprint(\"Only in a:\", a - b)"
@@ -406,6 +443,7 @@ export const CH6_LESSONS = [
       astConstraints: [],
       syntax: "a = {2, 4}\nb = {4, 6}\nprint(a & b, b - a)",
       syntaxNote: "<code>&amp;</code> finds shared values. <code>b - a</code> keeps values in b but not a.",
+      syntaxOutput: "{4} {6}",
       hints: [
         "Which of the two output lists changes if you exchange the inputs?"
       ],
@@ -436,6 +474,7 @@ export const CH6_LESSONS = [
       astConstraints: [],
       syntax: "letters = set(\"book\")\nprint({\"b\", \"k\"} <= letters)",
       syntaxNote: "<code>set</code> keeps distinct characters. <code>&lt;=</code> tests whether every item on the left occurs on the right.",
+      syntaxOutput: "True",
       hints: [
         "Can a digit make up for a missing letter?"
       ],
@@ -493,6 +532,10 @@ export const CH6_LESSONS = [
         type: "code",
         code: "val = 8 / (3 - 8 / 3)\nprint(val)\nprint(\"Exact == 24:\", val == 24, \"| Close:\", abs(val - 24) < 1e-6)"
       },
+      {
+        type: "p",
+        html: "Subtracting 24 measures how far away the result is. <code>abs</code> makes the distance positive or zero, so a tiny error on either side is treated equally. This matters because the test is about closeness, not the direction of the error."
+      },
       {type: "break"},
       {
         type: "p",
@@ -502,6 +545,10 @@ export const CH6_LESSONS = [
         type: "code",
         code: "def safe_div(x, y):\n    if x is None or y is None or abs(y) < 1e-9:\n        return None\n    return x / y\n\n# 8 / (3 - 3) propagates None instead of raising ZeroDivisionError\ninner = 3 - 3\nprint(\"Result:\", safe_div(8, inner))"
       },
+      {
+        type: "p",
+        html: "Try <code>safe_div(8, 2)</code>: all three tests fail, so the helper returns 4.0. With <code>safe_div(8, 0)</code> the last test succeeds and the division never runs. Passing that missing result into another calculation must keep it invalid."
+      },
       {type: "break"},
       {
         type: "p",
@@ -510,6 +557,10 @@ export const CH6_LESSONS = [
       {
         type: "code",
         code: "from itertools import permutations\n\nfor a, b in permutations([2, 9]):\n    choices = [(a + b, f\"{a} + {b}\"), (a - b, f\"{a} - {b}\")]\n    for value, text in choices:\n        print(text, \"=\", value)\n        if value == 7:\n            print(\"Match:\", text)"
+      },
+      {
+        type: "p",
+        html: "When <code>a</code> is 2 and <code>b</code> is 9, the first pair is <code>(11, \"2 + 9\")</code>. The loop gives 11 to <code>value</code> and the string to <code>text</code>. This lets the program compare numbers without losing the expression it might need to show."
       },
       {
         type: "p",
@@ -611,6 +662,7 @@ _result = ok
       astConstraints: [],
       syntax: "from itertools import permutations\nfor a, b in permutations([2, 5]):\n    print(f\"{a} - {b}\", a - b)",
       syntaxNote: "The two orders give different results. The f-string displays the operation; the arithmetic produces its value.",
+      syntaxOutput: "2 - 5 -3\n5 - 2 3",
       hints: [
         "Can changing just the parentheses change the answer?",
         "If a divisor becomes zero, does that rule out the whole hand?"
@@ -679,8 +731,9 @@ _result = ok
         }
       ],
       astConstraints: [],
-      syntax: "scores = {\"red\": 3}\nprint(scores.get(\"blue\", 0))\nscores[\"blue\"] = 5",
-      syntaxNote: "<code>get</code> returns the fallback <code>0</code> for a missing key. Assignment adds the new entry.",
+      syntax: "tag = \"!?red!\".strip(\"!?\")\nscores = {}\nprint(scores.get(tag, 0))\nscores[tag] = 5\nprint(scores[tag])",
+      syntaxNote: "<code>strip(\"!?\")</code> removes either character at the ends, leaving the middle alone. <code>get</code> only reads a value. Assigning to a key saves it, so the second lookup sees the new value.",
+      syntaxOutput: "0\n5",
       hints: ["Compare <code>Zoo! ant zoo ANT.</code> with the first-seen tie rule from the earlier exercise."],
       solution: {
         code: "def most_common_word(text):\n    counts = {}\n    for word in text.split():\n        word = word.lower().strip(\".,!?\")\n        if not word:\n            continue\n        counts[word] = counts.get(word, 0) + 1\n    if not counts:\n        return None\n    best = None\n    for word in sorted(counts):\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return (best, counts[best])",
@@ -754,6 +807,7 @@ _result = ok
       astConstraints: [],
       syntax: "a = {1, 2}\nb = {2, 3}\nprint(sorted(a ^ b))",
       syntaxNote: "<code>^</code> keeps values in exactly one set. This prints <code>[1, 3]</code>.",
+      syntaxOutput: "[1, 3]",
       hints: ["If a name appears twice in one club and never in the other, where does it belong?"],
       solution: {
         code: "def compare(a, b):\n    set_a = set(a)\n    set_b = set(b)\n    return (sorted(set_a & set_b), sorted(set_a ^ set_b))",

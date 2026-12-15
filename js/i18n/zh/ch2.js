@@ -6,8 +6,9 @@ export const ZH_CH2 = {
     body: {
       0: "电量低于 20% 时才提醒。刚好剩 20% 呢？先让 Python 判断条件是否成立。",
       2: "<code>=</code> 给变量赋值，<code>==</code> 比较两个值是否相等。每次比较都会得到一个布尔值：<code>True</code> 或 <code>False</code>。点<strong>试一试</strong>，只把第一行的 20 改成 19。",
-      4: "条件可能在某个数值前后发生变化，这个值叫作<strong>边界</strong>。“至少 20%”就包含 20% 本身。",
-      5: {
+      3: "电量为 20 时，先问“严格小于 20 吗？”得到 <code>False</code>，再问“等于 20 吗？”得到 <code>True</code>。只改第一行，改变的是电量，两个判断的分界值仍是 20。",
+      5: "条件可能在某个数值前后发生变化，这个值叫作<strong>边界</strong>。“至少 20%”就包含 20% 本身。",
+      6: {
         headers: ["比较一", "比较二", "分别读作"],
         rows: [
           ["x == 20", "x != 20", "等于 / 不等于"],
@@ -15,11 +16,18 @@ export const ZH_CH2 = {
           ["x > 20", "x >= 20", "大于 / 至少"]
         ]
       },
-      7: "分别判断两个比较是否包含相等的情况。输出顺序和比较的顺序相同。",
-      8: {question: "温度正好为零时，程序会输出什么？", explanation: "零不大于零，但等于零。只有第二个条件包含相等的情况。"},
-      10: "<code>if</code> 根据条件决定是否执行下面的代码。冒号后面是一组属于该分支的语句，叫作<strong>代码块</strong>。块内的每一行都缩进四个空格。",
-      11: "条件不成立时，程序会执行 <code>else</code> 下的代码。没有其他事情要做时，可以省略 <code>else</code>。分别输入 19 和 20，哪一行两次都会出现？",
-      13: "最后一行与 <code>if</code> 左对齐，已经离开两个分支。无论走哪条路径，都会执行到这里。"
+      8: "分别判断两个比较是否包含相等的情况。输出顺序和比较的顺序相同。",
+      9: {question: "温度正好为零时，程序会输出什么？", explanation: "零不大于零，但等于零。只有第二个条件包含相等的情况。"},
+      11: "<code>if</code> 根据条件决定是否执行下面的代码。冒号后面是一组属于该分支的语句，叫作<strong>代码块</strong>。块内的每一行都缩进四个空格。",
+      12: "条件不成立时，程序会执行 <code>else</code> 下的代码。没有其他事情要做时，可以省略 <code>else</code>。分别输入 19 和 20，哪一行两次都会出现？",
+      14: "最后一行与 <code>if</code> 左对齐，已经离开两个分支。无论走哪条路径，都会执行到这里。",
+      15: {
+        headers: ["输入", "判断", "执行的缩进行", "离开分支后"],
+        rows: [
+          ["19", "19 < 20 → True", "Low battery", "Check complete"],
+          ["20", "20 < 20 → False", "Battery OK", "Check complete"]
+        ]
+      }
     },
     task: {
       title: "限速检查器",
@@ -56,13 +64,17 @@ export const ZH_CH2 = {
       2: "每个 <code>if</code> 都会开始一次新的判断。即使第一个条件成立，第二个条件也会照常检查。",
       4: "当你只需要一个结果时，可以用 <code>elif</code>，它是“否则，如果”的缩写。只有前面的条件不成立，Python 才会检查这一项。",
       6: "先输入 95，再试 84。执行到 <code>elif</code> 时，已经知道分数小于 90，所以判断 B 时只需再检查下限。",
-      8: "从上往下逐个判断，找到第一个成立的条件就停。",
-      9: {
+      7: {
+        headers: ["分数", "至少 90？", "至少 80？", "输出"],
+        rows: [["95", "True", "不再判断", "A"], ["84", "False", "True", "B"], ["79", "False", "False", "Below B"]]
+      },
+      9: "从上往下逐个判断，找到第一个成立的条件就停。",
+      10: {
         question: "95 分会得到哪条消息？",
         explanation: "第一个条件已经包含 95。只有低于 60 的分数才会到达 <code>elif</code>，因此没人能获得 <code>Honors</code>。哪一个条件应该放在前面？"
       },
-      11: "同一个人能同时收到两条消息吗？两个独立的 <code>if</code> 会分别判断。<code>if</code> / <code>elif</code> 连在一起时，第一个满足条件的分支执行完就结束了。",
-      13: "把第二个 <code>if</code> 改成 <code>elif</code>。第一项已经成立，所以第二条消息消失了。交换两个判断的顺序，能让两条消息都出现吗？"
+      12: "同一个人能同时收到两条消息吗？两个独立的 <code>if</code> 会分别判断。<code>if</code> / <code>elif</code> 连在一起时，第一个满足条件的分支执行完就结束了。",
+      14: "把第二个 <code>if</code> 改成 <code>elif</code>。第一项已经成立，所以第二条消息消失了。交换两个判断的顺序，能让两条消息都出现吗？"
     },
     task: {
       title: "成绩等级判定",
@@ -124,14 +136,16 @@ export const ZH_CH2 = {
     body: {
       0: "天文台允许在 18 点到 21 点之间入场，包括两端。到达的时间必须同时符合两个条件，这时用 <code>and</code>。",
       2: "第二种写法把两个比较连在了一起。两种写法都包含 18 和 21。把时间改成 22 再试。",
-      4: "有票或持有通行证都可以入场。<code>or</code> 要求至少一个条件成立，两个都成立也可以。<code>not</code> 则把真假颠倒。",
-      7: "天文台已经闭馆，持通行证也不能进。<code>and</code> 比 <code>or</code> 结合得更紧，下面两行其实在检查不同的规则。",
-      8: {
+      3: "22 点时，<code>22 &gt;= 18</code> 成立，<code>22 &lt;= 21</code> 不成立。<code>and</code> 要求两者同时成立，因此不能参观。连写比较只是把同样的两个问题写得更短。",
+      5: "有票或持有通行证都可以入场。<code>or</code> 要求至少一个条件成立，两个都成立也可以。<code>not</code> 则把真假颠倒。",
+      7: "赋值语句右侧相当于 <code>False or True</code>。有通行证就够了，所以 <code>allowed</code> 得到 <code>True</code>。最后一行打印相反的值 <code>False</code>，并没有改写 <code>allowed</code>。",
+      9: "不加括号时，先算 <code>open_now and ticket</code>，再把结果和 <code>member_pass</code> 用 <code>or</code> 连接。第二种写法用括号把两种入场凭证放在一起。比较一下，闭馆时能不能只凭通行证进门？",
+      10: {
         question: "哪一行符合闭馆规定？依次预测两个结果。",
         explanation: "在 <code>a</code> 中，有通行证就能通过。在 <code>b</code> 中，括号内的入场凭证是一项要求，正在开放是另一项。两项都必须满足。"
       },
-      10: "如果第二项判断可能报错呢？Python 先判断左边。对于 <code>and</code>，只要左边为假，整个判断就已经有结果了。",
-      12: "这里不会执行除法。这种一旦确定结果就跳过后续判断的行为叫作<strong>短路求值</strong>。对于 <code>or</code>，左边为真时就可以跳过右边。"
+      12: "如果第二项判断可能报错呢？Python 先判断左边。对于 <code>and</code>，只要左边为假，整个判断就已经有结果了。",
+      14: "这里不会执行除法。这种一旦确定结果就跳过后续判断的行为叫作<strong>短路求值</strong>。对于 <code>or</code>，左边为真时就可以跳过右边。"
     },
     task: {
       title: "闰年判断",
@@ -170,17 +184,22 @@ export const ZH_CH2 = {
   "2.4": {
     title: "清理文本与真值（Truthiness）",
     body: {
-      0: "输入两边带空格的 <code>  YES  </code>。用点号在一个值上调用的函数叫作<strong>方法</strong>。<code>strip()</code> 去掉两端的空白，<code>lower()</code> 把字母变成小写。",
+      0: "回答 <code>\" YES \"</code> 和 <code>\"yes\"</code> 的人意思一样，为什么程序会走不同分支？比较字符串时，空格和大小写都算。输入两端带空格的 <code> YES </code> 试试。用点号在一个值上调用的函数叫方法。<code>strip()</code> 去掉两端空白，<code>lower()</code> 把字母转成小写。",
       2: "方括号让空格容易辨认。每个方法都会返回一段文字，下一步可以继续处理它。<code>raw.strip().lower()</code> 就是把这两步从左到右连起来写。",
-      4: "<code>if</code> 可以直接判断字符串。空字符串被当作假，非空字符串被当作真，哪怕内容是 <code>\"0\"</code> 或 <code>\"no\"</code>。这就是值在条件中的<strong>真假性</strong>。",
-      6: "<code>in</code> 检查一个值是否与候选项中的某一项相等。分别试试空行、<code>Y</code> 和 <code>no</code>。",
-      8: "把 <code>or</code> 两侧分开读。哪一侧真的拿一个值和 <code>cmd</code> 比较了？",
-      9: {
+      3: "<code>raw.strip()</code> 表示让 <code>raw</code> 里的文本给出一份去掉首尾空白的副本。空括号说明这次调用不用再提供其他信息。<code>trimmed.lower()</code> 处理的是这份副本，原来的 <code>raw</code> 仍然带空格。",
+      5: "<code>if</code> 可以直接判断字符串。空字符串被当作假，非空字符串被当作真，哪怕内容是 <code>\"0\"</code> 或 <code>\"no\"</code>。这就是值在条件中的<strong>真假性</strong>。",
+      7: "<code>in</code> 检查一个值是否与候选项中的某一项相等。分别试试空行、<code>Y</code> 和 <code>no</code>。",
+      8: "只输入空格时，<code>strip()</code> 得到 <code>\"\"</code>，它被当成假，因此 <code>not reply</code> 成立。输入 <code>Y</code> 时，清理后得到 <code>\"y\"</code>。这次第一项不成立，第二项刚好匹配。",
+      10: "把 <code>or</code> 两侧分开读。哪一侧真的拿一个值和 <code>cmd</code> 比较了？",
+      11: {
         question: "当 cmd 的值是 \"quit\" 时，会显示哪条消息？",
         explanation: "右边只有 <code>\"s\"</code>，非空字符串会被当作真。要判断两种完整写法，可以用 <code>cmd in (\"start\", \"s\")</code>。"
       },
-      11: "<code>in</code> 右边的内容会改变判断方式。如果右侧是字符串，Python 会查找其中是否含有左侧这段文本。如果右侧是一组候选值，就要和其中某一个完整匹配。",
-      12: {question: "这段代码会输出什么？", explanation: "<code>yes</code> 中连续出现了 <code>es</code>，但两个候选值都不等于 <code>es</code>。"}
+      13: "<code>in</code> 右边的内容会改变判断方式。如果右侧是字符串，Python 会查找其中是否含有左侧这段文本。如果右侧是一组候选值，就要和其中某一个完整匹配。",
+      14: {
+        question: "这段代码会输出什么？",
+        explanation: "<code>yes</code> 中连续出现了 <code>es</code>，但两个候选值都不等于 <code>es</code>。"
+      }
     },
     task: {
       title: "简易命令菜单",
@@ -214,7 +233,7 @@ export const ZH_CH2 = {
         "读入一个文件名，忽略两端的空白和字母大小写。",
         "以 <code>.py</code> 或 <code>.txt</code> 结尾就输出 <code>Text file</code>，否则输出 <code>Other</code>。"
       ],
-      syntaxNote: "<code>endswith</code> 只检查字符串结尾。<code>a.png.old</code> 的结果是 <code>False</code>。",
+      syntaxNote: "<code>name.endswith(\".png\")</code> 只检查结尾，不检查中间。允许两种后缀时写 <code>name.endswith((\".png\", \".jpg\"))</code>。里面一对括号把选项组成一组，外面一对用来调用方法。",
       hints: [
         "<code>notes.txt.bak</code> 算文本文件吗？"
       ],
@@ -234,7 +253,8 @@ export const ZH_CH2 = {
         headers: ["金额", "顾客", "基础折扣 + 额外折扣"],
         rows: [["40", "guest", "0% + 0%"], ["120", "guest", "20% + 0%"], ["120", "member", "20% + 5%"]]
       },
-      2: "进入练习，填入 40 和 <code>guest</code> 这组样例，点<strong>单步</strong>。观察 <code>discount</code> 在哪一行变了。再试 120 和 <code>guest</code>，单独检查金额规则。"
+      2: "进入练习，填入 40 和 <code>guest</code> 这组样例，点<strong>单步</strong>。观察 <code>discount</code> 在哪一行变了。再试 120 和 <code>guest</code>，单独检查金额规则。",
+      3: "高亮的行是接下来要执行的语句。先看 <code>discount</code> 的值，前进一步再比较。如果之前已经算对，后来才变错，就回头检查后面那次赋值。"
     },
     task: {
       title: "修复折扣计算器",
@@ -268,10 +288,11 @@ export const ZH_CH2 = {
   "2.6": {
     title: "石头剪刀布",
     body: {
-      0: "一轮游戏需要电脑出拳。Python 自带的 <code>random</code> 模块里有随机选择工具。写上 <code>import random</code>，这个程序就能使用其中的函数。",
+      0: "如果电脑永远出石头，你很快就知道怎么赢了。能不能不改代码，也让电脑每次都有机会出不同的招？和 <code>math</code> 一样，<code>random</code> 是 Python 自带的模块，先用 <code>import random</code> 把它加载进来。",
       2: "方括号里的几个选项组成一个列表。<code>random.choice</code> 从中选出一项并返回。多运行几次，连续两次选中同一项也很正常。",
       4: "有时只有做完第一个判断，第二个判断才有意义。把一个 <code>if</code> 缩进到另一个分支中，就构成了<strong>嵌套判断</strong>。",
-      6: "<code>not in</code> 表示所有候选项都不匹配。内层的 <code>else</code> 和内层的 <code>if</code> 对齐。哪些输入能走到这里？"
+      6: "<code>not in</code> 表示所有候选项都不匹配。内层的 <code>else</code> 和内层的 <code>if</code> 对齐。哪些输入能走到这里？",
+      7: "输入 <code>\"no\"</code>，因为它属于允许的选项，外层 <code>not in</code> 不成立。进入外层 <code>else</code> 后还要再判断。<code>reply == \"yes\"</code> 不成立，只有这条路径会进入内层 <code>else</code>。"
     },
     task: {
       title: "石头剪刀布",
@@ -315,7 +336,7 @@ export const ZH_CH2 = {
         "小时范围为 0 到 23。票种只有 <code>adult</code> 和 <code>student</code>。小时或票种无效时输出 <code>Invalid</code>。",
         "从 6 点起到 22 点前，成人票价为 4，学生票价为 2。其余时段一律为 6。只输出整数票价。"
       ],
-      syntaxNote: "第一行得到 <code>\"red\"</code>。两个判断依次输出 <code>True</code> 和 <code>False</code>，最后一个比较不含右端点 5。",
+      syntaxNote: "<code>strip()</code> 去掉两端空格，再用 <code>lower()</code> 把 RED 转为 red。第一个判断检查整个词是否在选项里。第二个判断要求 <code>2 &lt;= 5</code> 和 <code>5 &lt; 5</code> 同时成立，实际上只有前一项成立。",
       hints: ["学生票从 21 点到 22 点有什么变化？"],
       explain: ["夜间也必须有有效票种。先检查有效性，就不会给 23 点的未知票种报出票价。", "夜间跨越午夜。5 点满足前一项，22 点满足后一项。只有白天的乘车记录才会继续判断学生优惠。"],
       testLabels: ["日间起点", "日间最后一小时", "夜间起点", "清晨", "午夜", "当天最后一小时", "夜间无效票种", "小时过大", "小时为负", "大小写混合"]

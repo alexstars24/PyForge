@@ -884,6 +884,21 @@ button:active:not(:disabled) {
   color: var(--text);
 }
 .syntax-example code { font-family: var(--font-mono); color: var(--text); }
+.syntax-io {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 8px 0;
+  margin: 8px 0;
+  border-block: 1px solid var(--border);
+}
+.syntax-io dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-family: var(--font-mono);
+}
 .use-example {
   color: var(--accent);
   background: none;
@@ -1014,6 +1029,7 @@ button:active:not(:disabled) {
 }
 
 .predict-opt {
+  white-space: pre-wrap;
   padding: 6px 12px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);

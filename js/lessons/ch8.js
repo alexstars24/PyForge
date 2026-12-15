@@ -12,7 +12,7 @@ export const CH8_LESSONS = [
     task: {
       title: "Compress consecutive characters",
       prompt:
-        "Shorten a string by describing each group of identical neighbors once.",
+        "A display has a long row of repeated symbols. Describe the row from left to right, recording each unbroken run of the same symbol once.",
       specs: [
         "<code>compress(text)</code> returns the character followed by the number of consecutive copies, in order. Include counts of 1. A character that reappears later starts a new group.",
         "Case matters. Empty text gives <code>\"\"</code>."
@@ -21,9 +21,10 @@ export const CH8_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "compress(\"aaabbc\")", output: "\"a3b2c1\"" },
-        { input: "compress(\"AAaA\")", output: "\"A2a1A1\"" },
-        { input: "compress(\"\")", output: "\"\"" },
+        {input: "compress(\"aaabbc\")", output: "\"a3b2c1\""},
+        {input: "compress(\"AAaA\")", output: "\"A2a1A1\""},
+        {input: "compress(\"\")", output: "\"\""},
+        {input: "compress(\"aaaaaaaaaaaa\")", output: "\"a12\""}
       ],
       tests: [
         {label: "Standard runs", call: "compress", args: ["aaabbc"], expectedReturn: "a3b2c1"},
@@ -36,7 +37,8 @@ export const CH8_LESSONS = [
       ],
       astConstraints: [],
       syntax: "label = \"A\"\nsize = 3\nprint(f\"Box {label}: {size}\")",
-      syntaxNote: "An f-string can include both text and integers. Here it prints <code>Box A: 3</code>.",
+      syntaxNote: "Inside the quotes, <code>{label}</code> inserts A and <code>{size}</code> inserts 3 as text. The colon and space sit outside the braces, so they appear literally. Removing that space would give <code>Box A:3</code>.",
+      syntaxOutput: "Box A: 3",
       hints: ["What should separate the two groups of <code>a</code> in <code>aabaa</code>?"],
       solution: {
         code: `def compress(text):
@@ -74,7 +76,7 @@ export const CH8_LESSONS = [
     task: {
       title: "Validate nested brackets",
       prompt:
-        "Are all the brackets properly paired and nested?",
+        "An editor needs to warn you about misplaced brackets. Even with the same number of opening and closing brackets, the order can be wrong. Is the given text correctly nested?",
       specs: [
         "<code>is_balanced(text)</code> returns <code>True</code> or <code>False</code>. Only <code>()</code>, <code>[]</code> and <code>{}</code> matter. A closing bracket must match the most recent opening bracket that is still open.",
         "Every opening bracket needs a partner. Text with no brackets is balanced."
@@ -83,9 +85,10 @@ export const CH8_LESSONS = [
       usesInput: false,
       defaultSampleInputs: [],
       examples: [
-        { input: "is_balanced(\"([a + b])\")", output: "True" },
-        { input: "is_balanced(\"([)]\")", output: "False" },
-        { input: "is_balanced(\"(()\")", output: "False" },
+        {input: "is_balanced(\"([a + b])\")", output: "True"},
+        {input: "is_balanced(\"([)]\")", output: "False"},
+        {input: "is_balanced(\"(()\")", output: "False"},
+        {input: "is_balanced(\"plain text\")", output: "True"}
       ],
       tests: [
         { label: "Nested expression", call: "is_balanced", args: ["([a + b]) * {c - d}"], expectedReturn: true },
@@ -97,7 +100,8 @@ export const CH8_LESSONS = [
       ],
       astConstraints: [],
       syntax: "letters = [\"x\", \"y\"]\nprint(letters[-1])\nprint(letters.pop())\nprint(letters)",
-      syntaxNote: "<code>[-1]</code> reads the final item. <code>pop()</code> returns it and removes it.",
+      syntaxNote: "Reading <code>letters[-1]</code> leaves both items in place. That is why <code>pop()</code> still finds y. It returns y and removes it, so only x remains. Both operations need a nonempty list.",
+      syntaxOutput: "y\ny\n['x']",
       hints: ["<code>([)]</code> has equal numbers of opening and closing brackets. Why is it invalid?"],
       solution: {
         code: `def is_balanced(text):
@@ -142,9 +146,13 @@ export const CH8_LESSONS = [
       examples: [
         {
           input: "group_anagrams([\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"])",
-          output: "[[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]]",
+          output: "[[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]]"
         },
-        { input: "group_anagrams([])", output: "[]" },
+        {input: "group_anagrams([])", output: "[]"},
+        {
+          input: "group_anagrams([\"go\", \"up\", \"og\", \"go\"])",
+          output: "[[\"go\", \"og\", \"go\"], [\"up\"]]"
+        }
       ],
       tests: [
         {
@@ -159,8 +167,9 @@ export const CH8_LESSONS = [
         { label: "Single word", call: "group_anagrams", args: [["python"]], expectedReturn: [["python"]] },
       ],
       astConstraints: [],
-      syntax: "letters = sorted(\"bee\")\nprint(letters)\nprint(\"-\".join(letters))",
-      syntaxNote: "<code>sorted</code> returns a list and retains repeats. <code>join</code> returns a string.",
+      syntax: "letters = sorted(\"ebe\")\nprint(letters)\nprint(\"-\".join(letters))",
+      syntaxNote: "<code>sorted</code> gives a list of characters, including both copies of e. The string before <code>.join</code> goes between adjacent characters. With <code>\"\"</code> instead of <code>\"-\"</code> the result would be <code>\"bee\"</code>.",
+      syntaxOutput: "['b', 'e', 'e']\nb-e-e",
       hints: ["What property do <code>eat</code> and <code>tea</code> share that <code>teat</code> does not?"],
       solution: {
         code: `def group_anagrams(words):
@@ -191,7 +200,7 @@ export const CH8_LESSONS = [
     task: {
       title: "Parse noisy score rows safely",
       prompt:
-        "Find each student’s average score in a list that includes damaged records.",
+        "Some rows in a grade book are incomplete. Find each student’s average using only valid rows. A missing score is not a score of zero.",
       specs: [
         "<code>summarize_scores(lines)</code> receives strings in the form <code>name,score</code>. Valid rows have exactly one comma, a nonblank name and a numeric score. Ignore invalid rows and spaces around each field.",
         "Return a dictionary mapping each name to its average rounded to two decimal places. If no rows qualify, return <code>{}</code>."
@@ -202,8 +211,9 @@ export const CH8_LESSONS = [
       examples: [
         {
           input: "summarize_scores([\"Ava, 90\", \"Ben, 80\", \"Ava, 95\", \"bad row\", \"Ben, N/A\"])",
-          output: "{\"Ava\": 92.5, \"Ben\": 80.0}",
+          output: "{\"Ava\": 92.5, \"Ben\": 80.0}"
         },
+        {input: "summarize_scores([\" A , 0\", \"A,10\", \",9\", \"A,3,4\"])", output: "{\"A\": 5.0}"}
       ],
       tests: [
         {
@@ -235,7 +245,8 @@ export const CH8_LESSONS = [
       ],
       astConstraints: [],
       syntax: "parts = \" A : 12 \".split(\":\")\nprint(parts[0].strip())\nprint(float(parts[1]))",
-      syntaxNote: "<code>split</code> makes separate fields. <code>strip</code> trims the outside of one field.",
+      syntaxNote: "<code>split(\":\")</code> removes the separator but keeps the spaces, giving <code>[\" A \", \" 12 \"]</code>. The first field becomes <code>\"A\"</code> after stripping. The second becomes a number, not a string.",
+      syntaxOutput: "A\n12.0",
       hints: ["If one student has two valid scores and one invalid row, how many scores count?"],
       solution: {
         code: `def summarize_scores(lines):
@@ -283,7 +294,8 @@ export const CH8_LESSONS = [
         "<code>Inventory()</code> starts empty. <code>stock(item)</code> returns the current quantity, or zero for an unknown item.",
         "<code>add(item, qty)</code> accepts only positive quantities. <code>remove(item, qty)</code> succeeds only for a positive quantity in stock. Success reduces stock and returns <code>True</code>. Failure leaves stock unchanged and returns <code>False</code>.",
         "<code>low_stock(threshold)</code> returns alphabetically sorted names with quantities above zero and at most the threshold.",
-        "<code>str(inventory)</code> returns <code>Inventory(N items, M total)</code>. N counts distinct items with positive stock. M counts all units."
+        "<code>str(inventory)</code> returns <code>Inventory(N items, M total)</code>. N counts distinct items with positive stock. M counts all units.",
+        "Adding a positive quantity increases the existing stock. Ignore zero or negative additions. Removing the last unit leaves the item out of both reports."
       ],
       starterCode: "",
       usesInput: false,
@@ -296,6 +308,10 @@ export const CH8_LESSONS = [
         {
           input: "inv = Inventory()\ninv.add(\"pen\", 2)\nok = inv.remove(\"pen\", 3)\n(ok, inv.stock(\"pen\"))",
           output: "(False, 2)"
+        },
+        {
+          input: "inv = Inventory()\ninv.add(\"pen\", 2)\ninv.add(\"ink\", 1)\ninv.low_stock(2)",
+          output: "[\"ink\", \"pen\"]"
         }
       ],
       tests: [
@@ -326,8 +342,9 @@ export const CH8_LESSONS = [
         },
       ],
       astConstraints: [],
-      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nprint(Lamp(\"red\").label())",
-      syntaxNote: "The call creates a lamp and asks for its label. Python supplies <code>self</code> automatically.",
+      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nlamp = Lamp(\"red\")\nlamp = Lamp(\"red\")\nprint(lamp.label())",
+      syntaxNote: "<code>lamp = Lamp(\"red\")</code> creates an object and saves its color. In <code>lamp.label()</code> the object before the dot becomes <code>self</code>. No argument is needed inside the parentheses. The method returns the color for <code>print</code> to display.",
+      syntaxOutput: "red",
       hints: ["If stock drops to zero, should the item appear in either report?"],
       solution: {
         code: `class Inventory:

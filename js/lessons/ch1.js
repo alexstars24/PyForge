@@ -9,24 +9,25 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "How can a program show both a question and its answer? Start by making it display a single line. A <strong>program</strong> is a set of instructions, and Python is the language we will write them in."
+        html: "A Python program is a sequence of instructions. How do you know whether the computer did what you intended? Start by making its work visible. Click Run below the example. Each example runs on its own, separately from the editor on the right."
       },
       {
         type: "p",
-        html: "Click <strong>Run</strong> under this example. The Python <strong>interpreter</strong> runs your instructions. Here, the built-in function <code>print</code> displays the text between the quotes. Which characters in the code disappear from the output?"
+        html: "A function is a named operation. Python already knows a function called <code>print</code>. Writing parentheses after its name asks Python to run it. This is called a function call. Inside the parentheses, put what you want displayed."
       },
-      {
-        type: "code",
-        code: "print(\"Hello, Python!\")"
-      },
-      { type: "break" },
+      {type: "code", code: "print(\"Hello, Python!\")"},
       {
         type: "p",
-        html: "Python checks the grammar of the whole file before it starts. An unclosed quote on line 3 is a <strong>syntax error</strong>: even line 1 will not run."
+        html: "The output is <code>Hello, Python!</code>. The quotes tell Python where the message begins and ends. Only the text between them appears. Each new <code>print</code> call normally starts on a new line."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Quotes mark the beginning and end of text, called a string. Use a matching pair of single or double quotes. A missing closing quote is a syntax error: Python cannot read the program, so it never starts."
       },
       {
         type: "p",
-        html: "Once the file passes that check, this program runs from top to bottom. Python evaluates what is inside the parentheses before <code>print</code> displays it. What difference do the quotes make?"
+        html: "Compare <code>print(2 + 3)</code> with the code below. Without quotes, Python first calculates 5 and passes that number to <code>print</code>. What will it pass if the same characters are inside quotes?"
       },
       {
         type: "predict",
@@ -36,7 +37,7 @@ export const CH1_LESSONS = [
         correctIndex: 1,
         explanation: "Because <code>\"2 + 3\"</code> is wrapped in quotes, Python treats it as literal text instead of math. Leaving quotes off (<code>print(2 + 3)</code>) calculates <code>5</code>."
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "Compare the two appearances of <code>24 * 60</code> below. Quotes preserve the characters. Without quotes, Python multiplies the numbers. A comma lets <code>print</code> display both values on one line, separated by a space."
@@ -45,10 +46,7 @@ export const CH1_LESSONS = [
         type: "p",
         html: "Outside quotes, <code>#</code> begins a <strong>comment</strong>. Python skips the rest of that line. What will happen to the <code>#</code> inside the quotes?"
       },
-      {
-        type: "code",
-        code: "print(\"Observation #1\")  # A label\nprint(\"24 * 60 =\", 24 * 60)"
-      },
+      {type: "code", code: "print(\"Observation #1\")  # A label\nprint(\"24 * 60 =\", 24 * 60)"},
       {
         type: "p",
         html: "Use <strong>Try</strong> to edit this example in Playground. Change only the unquoted <code>24</code> and run it again. In Practice, <strong>Step</strong> follows execution line by line and <strong>Check</strong> compares your work with the requirements."
@@ -70,6 +68,7 @@ export const CH1_LESSONS = [
       astConstraints: [],
       syntax: "print(\"Seats:\")\nprint(3 * 8)",
       syntaxNote: "Quotes mark literal text. The second line prints <code>24</code>.",
+      syntaxOutput: "Seats:\n24",
       hints: ["Which part of the message should Python calculate?"],
       solution: {
         code: "print(\"Python is ready.\")\nprint(\"Seconds in an hour:\")\nprint(60 * 60)",
@@ -94,6 +93,7 @@ export const CH1_LESSONS = [
       astConstraints: [],
       syntax: "print('The sign says \"Open\".')",
       syntaxNote: "The outer single quotes mark the string. The double quotes appear in the output.",
+      syntaxOutput: "The sign says \"Open\".",
       hints: ["Check the position of the comma and the final period."],
       solution: {
         code: "print('Einstein said, \"Keep it simple.\"')",
@@ -113,13 +113,17 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A telescope takes several exposures of the same length. If you change the exposure time, you want every calculation to use the new setting. Give that value a name: <code>seconds = 30</code>."
+        html: "Four photos take 30 seconds each. Instead of writing <code>4 * 30</code>, give each number a name so you can see which one counts photos and which measures time."
       },
       {
         type: "p",
-        html: "A variable is a name for a value. <code>frames = 4</code> assigns the number 4 to <code>frames</code>. The equals sign stores a value. Read the next example from top to bottom."
+        html: "A variable is a name that refers to a value. Read <code>frames = 4</code> as “let the name frames refer to 4.” Later, <code>frames</code> retrieves 4, whereas <code>\"frames\"</code> would mean the six letters themselves."
       },
       {type: "code", code: "frames = 4\nseconds = 30\ntotal = frames * seconds\nprint(total)"},
+      {
+        type: "p",
+        html: "The third line uses the values of both names, so Python computes <code>4 * 30</code> and gives the result the name <code>total</code>. Assignment alone displays nothing. Only the last line prints <code>120</code>."
+      },
       {type: "break"},
       {
         type: "p",
@@ -135,7 +139,7 @@ export const CH1_LESSONS = [
         code: "a = 10\nb = a\na = 20\nprint(a, b)",
         options: ["20 20", "20 10", "10 10", "Error"],
         correctIndex: 1,
-        explanation: "<code>b = a</code> points <code>b</code> to <code>10</code> at that moment. Reassigning <code>a = 20</code> only moves <code>a</code>; <code>b</code> still points to <code>10</code>."
+        explanation: "This prints <code>20 10</code>. At the moment <code>b = a</code> runs, <code>a</code> refers to 10. Giving <code>a</code> a different value later does not repeat the assignment to <code>b</code>."
       },
       {type: "break"},
       {
@@ -146,10 +150,15 @@ export const CH1_LESSONS = [
         type: "p",
         html: "A value’s <strong>type</strong> determines what an operation does. For numbers, <code>5 + 3</code> gives <code>8</code>. For text, <code>\"5\" + \"3\"</code> joins characters to make <code>\"53\"</code>."
       },
+      {type: "code", code: "print(5 + 3)\nprint(\"5\" + \"3\")\nprint(\"007\")"},
+      {
+        type: "p",
+        html: "The first two lines display <code>8</code> and <code>53</code>. Quotes decide whether these digits represent numbers or text. An ID such as <code>\"007\"</code> stays text so that both leading zeros survive."
+      },
       {type: "break"},
       {
         type: "p",
-        html: "Use <code>type(x)</code> to inspect the type of a value. Run the example, then move the calculation of <code>total</code> below <code>frames += 1</code>. Which output changes?"
+        html: "A type is a category of values. In <code>print(type(7))</code>, Python first runs <code>type(7)</code> to identify the category. The outer call displays it as <code>&lt;class 'int'&gt;</code>. Read the name in quotes: <code>int</code> means integer."
       },
       {
         type: "table",
@@ -169,6 +178,10 @@ export const CH1_LESSONS = [
       {
         type: "code",
         code: "seconds = 30\nframes = 4\ntotal = frames * seconds\nframes += 1\nprint(frames, total)\nprint(type(7), type(\"007\"), type(2.5), type(True))"
+      },
+      {
+        type: "p",
+        html: "Why does the first line say <code>5 120</code>? At the moment Python calculated <code>total</code>, it used 4. Updating <code>frames</code> changes only that name. Move the calculation below the update in Try to get <code>5 150</code>."
       },
       {type: "break"},
       {
@@ -198,8 +211,9 @@ export const CH1_LESSONS = [
         {label: "Free-fall distance at t=2 and t=4", expected: "19.6\n78.4"}
       ],
       astConstraints: [],
-      syntax: "side = 3\narea = side ** 2\nprint(area)",
-      syntaxNote: "<code>** 2</code> squares the value. <code>area</code> now holds <code>9</code>.",
+      syntax: "side = 3\narea = side * side\nprint(area)",
+      syntaxNote: "The right side uses the current value of <code>side</code> twice. It stores 9 in <code>area</code>. Changing <code>side</code> later will not recalculate <code>area</code>.",
+      syntaxOutput: "9",
       hints: ["Changing a variable does not repeat an earlier calculation."],
       solution: {
         code: "g = 9.8\nt = 2\nd = 0.5 * g * t * t\nprint(d)\n\nt = 4\nd = 0.5 * g * t * t\nprint(d)",
@@ -227,8 +241,9 @@ export const CH1_LESSONS = [
         }
       ],
       astConstraints: [],
-      syntax: "a = 4\nb = a\na = 9\nprint(b)",
-      syntaxNote: "<code>b</code> still holds <code>4</code> after <code>a</code> changes.",
+      syntax: "a = 4\nb = 9\na, b = b, a\nprint(a, b)",
+      syntaxNote: "Both values on the right are read before either name on the left changes. The first value goes to <code>a</code>, the second to <code>b</code>.",
+      syntaxOutput: "9 4",
       hints: ["Which value would be lost in your first assignment?"],
       solution: {
         code: "first = \"Earth\"\nsecond = \"Mars\"\nfirst, second = second, first\nprint(first)\nprint(second)",
@@ -248,16 +263,25 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Addition (<code>+</code>), subtraction (<code>-</code>), multiplication (<code>*</code>), and parentheses <code>(...)</code> work as in mathematics, following the usual order of operations. Exponents use <code>**</code> (so <code>3 ** 2</code> is <code>9</code>)."
+        html: "You have 2 photos and take 3 more on each of 4 nights. Is that <code>2 + 3 * 4</code> or <code>(2 + 3) * 4</code>? Think about whether the first two photos should be counted once or four times."
       },
       {
         type: "p",
-        html: "An exposure lasts 135 seconds. As a decimal number of minutes, the duration is <code>135 / 60</code>. A clock needs two numbers instead: how many whole minutes elapsed, and how many seconds are left?"
+        html: "Python uses <code>+</code> for addition, <code>-</code> for subtraction and <code>*</code> for multiplication. A double star means a power: <code>3 ** 2</code> means <code>3 * 3</code>, not <code>3 * 2</code>."
       },
-      { type: "break" },
+      {type: "code", code: "print(2 + 3 * 4)\nprint((2 + 3) * 4)\nprint(3 ** 2)"},
       {
         type: "p",
-        html: "<code>135 / 60</code> gives <code>2.25</code> minutes. Floor division <code>135 // 60</code> rounds down to 2. The remainder <code>135 % 60</code> is 15 because 135 = 2 × 60 + 15. That means 2 minutes and 15 seconds."
+        html: "Multiplication happens first in the first line, giving 14. The inner parentheses in the second line force addition first, giving 20. The outer parentheses belong to the call to <code>print</code>."
+      },
+      {type: "break"},
+      {
+        type: "p",
+        html: "Now one photo takes 135 seconds. For a calculation you might want the duration in minutes. For a timer you want minutes and seconds separately. Why would a timer showing <code>2:25</code> be wrong?"
+      },
+      {
+        type: "p",
+        html: "The slash <code>/</code> means division. <code>135 / 60</code> gives 2.25 minutes. The fraction 0.25 is a quarter of a minute, or 15 seconds. To get both clock numbers directly, use floor division <code>135 // 60</code> to round down to 2 and remainder <code>135 % 60</code> to get 15. Check: 135 = 2 × 60 + 15."
       },
       {
         type: "table",
@@ -269,7 +293,11 @@ export const CH1_LESSONS = [
           ["2 ** 5", "32", "Exponentiation — 2 to the power 5"]
         ]
       },
-      { type: "break" },
+      {type: "break"},
+      {
+        type: "p",
+        html: "What if the division is exact? Compare the first two numbers below. Then check the clock calculation by converting the minutes and seconds back into a single total."
+      },
       {
         type: "predict",
         question: "What does this line print?",
@@ -282,7 +310,11 @@ export const CH1_LESSONS = [
         type: "code",
         code: "seconds = 135\nminutes = seconds // 60\nleft = seconds % 60\nprint(minutes, \"min\", left, \"s\")\nprint(\"Reconstructed seconds:\", minutes * 60 + left)"
       },
-      { type: "break" },
+      {
+        type: "p",
+        html: "<code>/</code> gives the float <code>5.0</code> even here. With two integers, <code>//</code> gives the integer <code>5</code>. In the clock example, <code>2 * 60 + 15</code> gives 135 again."
+      },
+      {type: "break"},
       {
         type: "p",
         html: "<strong>What about square roots, π and trigonometry?</strong> They are not operators. They live in Python's <strong>math module</strong>. A <strong>module</strong> is a file of ready-made Python code that you can load into your program."
@@ -291,9 +323,10 @@ export const CH1_LESSONS = [
         type: "p",
         html: "Write <code>import math</code> once at the top of your file. After that, write <code>math.</code> followed by the name you need: <code>math.sqrt(x)</code>, <code>math.pi</code>, <code>math.sin(x)</code>. Trigonometric functions expect angles in radians."
       },
+      {type: "code", code: "import math\n\nprint(math.sqrt(16))\nprint(math.pi)\nprint(math.sin(math.pi / 2))"},
       {
-        type: "code",
-        code: "import math\n\nprint(math.sqrt(16))\nprint(math.pi)\nprint(math.sin(math.pi / 2))"
+        type: "p",
+        html: "The dot selects something inside the module. <code>math.pi</code> already holds a number, so it needs no parentheses. <code>math.sqrt</code> is a function. The parentheses in <code>math.sqrt(16)</code> tell it which number to use."
       }
     ],
     task: {
@@ -311,6 +344,7 @@ export const CH1_LESSONS = [
       astConstraints: [],
       syntax: "stickers = 17\nprint(stickers // 5)\nprint(stickers % 5)",
       syntaxNote: "<code>//</code> gives 3 full packs of five. <code>%</code> gives the 2 stickers left over.",
+      syntaxOutput: "3\n2",
       hints: ["Could you reconstruct the original duration from your two answers?"],
       solution: {
         code: "total_minutes = 195\nhours = total_minutes // 60\nminutes = total_minutes % 60\nprint(hours)\nprint(minutes)",
@@ -333,6 +367,7 @@ export const CH1_LESSONS = [
       astConstraints: [],
       syntax: "stickers = 17\nprint(stickers // 5)\nprint(stickers % 5)",
       syntaxNote: "<code>//</code> gives 3 full packs of five. <code>%</code> gives the 2 stickers left over.",
+      syntaxOutput: "3\n2",
       hints: ["Could you reconstruct the original duration from your two answers?"],
       solution: {
         code: "total_hours = 100\ndays = total_hours // 24\nhours = total_hours % 24\nprint(days)\nprint(hours)",
@@ -352,7 +387,7 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A program can ask for a value while it runs. Click <strong>Run</strong>, type <code>007</code> without quotes, then press Enter. Run it again with your name. The code stays the same. What changes?"
+        html: "We kept the zeros in <code>\"007\"</code> by writing the ID as text. Should we have to edit the program for every new photo? Click Run, type <code>007</code> without quotes and press Enter. Run again with a different ID."
       },
       {
         type: "p",
@@ -363,7 +398,15 @@ export const CH1_LESSONS = [
         inputs: ["007"],
         code: "label = input(\"Image ID: \")\nprint(\"You entered:\", label)\nprint(type(label))"
       },
+      {
+        type: "p",
+        html: "“Returns” means the call supplies a value where it appears. After you type <code>007</code>, the first line has the same effect as <code>label = \"007\"</code>. The next line can now use that value."
+      },
       {type: "break"},
+      {
+        type: "p",
+        html: "Here <code>input()</code> has empty parentheses. It still waits for you, but prints no question. After you press Enter, Python assigns the typed text to <code>a</code>. Only then does the next line ask for <code>b</code>."
+      },
       {
         type: "predict",
         question: "You type 5, press Enter, then type 3 and press Enter. What does the program print?",
@@ -380,12 +423,16 @@ export const CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "Try <code>007</code> again. Why do the zeros survive only on the first line? The last line uses <code>round(value, 2)</code> to round a number to two decimal places."
+        html: "<code>int(raw)</code> gives you a new number. The original <code>raw</code> remains text. Enter <code>007</code> once and compare the three calculations."
       },
       {
         type: "code",
         inputs: ["25"],
         code: "raw = input(\"Whole number: \")\nprint(raw + raw)\nprint(int(raw) + int(raw))\nprint(round(int(raw) / 3, 2))"
+      },
+      {
+        type: "p",
+        html: "With <code>007</code>, the first addition joins two copies of the text into <code>007007</code>. The next addition uses two integers and gives 14. Finally, <code>round</code> receives two arguments: the number <code>7 / 3</code> and the number of decimal places, 2. It returns <code>2.33</code>."
       },
       {type: "break"},
       {
@@ -432,6 +479,7 @@ export const CH1_LESSONS = [
       syntax: "count = int(input())\nweight = float(input())\nprint(round(weight, 2))",
       syntaxNote: "<code>input()</code> reads text. With <code>3</code> and <code>1.256</code> on separate lines, <code>int</code> gives 3, <code>float</code> gives 1.256, and the last line prints <code>1.26</code>.",
       syntaxInputs: ["3", "1.256"],
+      syntaxOutput: "1.26",
       hints: ["On a bill of 50, a 10% tip is 5. What amount is the group sharing?"],
       solution: {
         code: "bill = float(input())\ntip_percent = int(input())\npeople = int(input())\n\ntotal = bill * (1 + tip_percent / 100)\nshare = total / people\nprint(round(share, 2))",
@@ -461,6 +509,7 @@ export const CH1_LESSONS = [
       syntax: "length = float(input())\nprint(round(length, 2))",
       syntaxNote: "For <code>7.456</code>, the first line stores the number and the second prints <code>7.46</code>.",
       syntaxInputs: ["7.456"],
+      syntaxOutput: "7.46",
       hints: ["At twice the distance, what should happen to the travel time?"],
       solution: {
         code: "distance_km = float(input())\nseconds = distance_km / 299792.458\nprint(round(seconds, 2))",
@@ -480,36 +529,81 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A receipt needs to show <code>$13.50</code>, even though Python normally prints the number as <code>13.5</code>. The amount is already right. How can you control the way it appears?"
+        html: "<code>print(\"Item:\", item)</code> can display a label. What if you want to save the whole label as one string and use it again later? Try putting the name inside the quotes."
+      },
+      {type: "code", code: "item = \"Tea\"\nprint(\"Item: {item}\")\nprint(f\"Item: {item}\")"},
+      {
+        type: "p",
+        html: "The first call prints <code>Item: {item}</code> literally. In the second, the <code>f</code> immediately before the opening quote makes this a formatted string, or f-string. Now Python treats <code>{item}</code> as a place to insert a value."
       },
       {
         type: "p",
-        html: "An <strong>f-string</strong> starts with <code>f</code> before the opening quote. Python evaluates the expression inside each pair of braces and copies the surrounding text unchanged. Compare these two lines."
+        html: "Python looks up <code>item</code>, finds <code>\"Tea\"</code> and builds the text <code>Item: Tea</code>. Only then does <code>print</code> display it. The colon and space after <code>Item</code> are ordinary characters."
       },
-      {type: "code", code: "price = 13.5\nprint(\"Price: ${price}\")\nprint(f\"Price: ${price}\")"},
       {type: "break"},
       {
         type: "p",
-        html: "<code>round</code> returns a number. Formatting makes text. In <code>{price:.2f}</code>, the colon introduces a display rule. <code>.2f</code> requests exactly two digits after the decimal point, including any trailing zeros."
+        html: "Now save the label in <code>message</code>. You can build this string without printing it. Read from left to right: copy ordinary text, and whenever you reach braces, insert the value of the expression inside."
       },
       {
         type: "code",
-        code: "price = 13.5\nprint(round(price, 2))\nprint(f\"Price: ${price:.2f}\")\nprint(price)"
+        code: "item = \"Tea\"\nprice = 3.5\nmessage = f\"{item}: ${price}\"\nprint(message)\nprint(f\"Two cups: ${price * 2}\")"
+      },
+      {
+        type: "table",
+        headers: ["Part of message", "What Python does", "Text added"],
+        rows: [
+          ["{item}", "Read the name", "Tea"],
+          [": $", "Copy colon, space and dollar sign", ": $"],
+          ["{price}", "Read the number", "3.5"]
+        ]
+      },
+      {
+        type: "p",
+        html: "The first output is <code>Tea: $3.5</code>. The dollar sign is just text, not Python syntax. In the last line, <code>price * 2</code> is a calculation inside braces. It gives 7.0, so the output is <code>Two cups: $7.0</code>."
       },
       {type: "break"},
       {
         type: "p",
-        html: "The final <code>print(price)</code> still shows the original number. Try <code>price = 13.567</code>. Which line would you put on a receipt? Which value would you use to calculate the total for ten items?"
+        html: "How can we display <code>3.50</code> instead of <code>3.5</code>? Inside a pair of braces, a colon separates the value on its left from instructions for displaying it on its right."
+      },
+      {
+        type: "code",
+        code: "price = 3.5\nprint(f\"{price}\")\nprint(f\"{price:.1f}\")\nprint(f\"{price:.2f}\")"
+      },
+      {
+        type: "table",
+        headers: ["Inside the quotes", "Meaning", "Output"],
+        rows: [
+          ["{price}", "Default display", "3.5"],
+          ["{price:.1f}", "One digit after the decimal point", "3.5"],
+          ["{price:.2f}", "Two digits after the decimal point", "3.50"]
+        ]
+      },
+      {
+        type: "p",
+        html: "The two letters <code>f</code> do different jobs. The first, before the quote, enables substitution. The final <code>f</code> in <code>.2f</code> asks for fixed-point decimal notation. The <code>.2</code> specifies two places after the decimal point. The colon inside braces is never printed."
       },
       {type: "break"},
       {
         type: "p",
-        html: "Rounding a value and displaying a value are different jobs. Which one keeps a trailing zero?"
+        html: "If there are too many decimal places, formatting rounds the displayed text. If there are too few, it adds zeros. Does this change the number you started with?"
       },
-      {type: "code", code: "price = 2.5\nprint(round(price, 2))\nprint(f\"{price:.2f}\")\nprint(price * 3)"},
+      {
+        type: "code",
+        code: "price = 3.567\nlabel = f\"{price:.2f}\"\nprint(label)\nprint(price)\nprint(type(label))"
+      },
       {
         type: "p",
-        html: "The second line of output is the text <code>2.50</code>. The original number is still <code>2.5</code>, so multiplying it by 3 gives <code>7.5</code>."
+        html: "The label is the string <code>\"3.57\"</code>, but <code>price</code> is still the number <code>3.567</code>. Use the original number for further calculations. Use the label when you want to show someone two decimal places."
+      },
+      {
+        type: "predict",
+        question: "What does this print?",
+        code: "x = 4.5\nprint(round(x, 2), f\"{x:.2f}\")",
+        options: ["4.50 4.50", "4.5 4.50", "4.5 4.5"],
+        correctIndex: 1,
+        explanation: "<code>round</code> gives a number. Python normally displays that number as <code>4.5</code>. The f-string builds text with exactly two decimal places, so the second zero stays."
       }
     ],
     task: {
@@ -531,8 +625,9 @@ export const CH1_LESSONS = [
       ],
       astConstraints: [],
       syntax: "label = input()\nmass = float(input())\nprint(f\"{label}: {mass:.2f} kg\")",
-      syntaxNote: "For <code>Box</code>, <code>3.5</code>, <code>2</code>, this prints <code>Box: 3.50 kg</code>. The <code>f</code> before the quote activates the braces.",
+      syntaxNote: "The first input stays text. <code>float</code> turns the second into a number. In <code>{label}:</code> the colon is outside the braces, so it appears on screen. In <code>{mass:.2f}</code> the colon is inside: show the mass with two decimal places. The space and <code>kg</code> are copied.",
       syntaxInputs: ["Box", "3.5"],
+      syntaxOutput: "Box: 3.50 kg",
       hints: ["Does the price on the receipt cover one item or all of them?"],
       solution: {
         code: "item = input()\nprice = float(input())\nqty = int(input())\n\ntotal = price * qty\nprint(f\"{qty} x {item} = ${total:.2f}\")",
@@ -560,8 +655,9 @@ export const CH1_LESSONS = [
       ],
       astConstraints: [],
       syntax: "height = float(input())\nprint(f\"Height: {height:.2f} m\")",
-      syntaxNote: "<code>:.2f</code> displays <code>3</code> as <code>3.00</code> inside the string.",
+      syntaxNote: "<code>float</code> produces the number 3.0. The first <code>f</code> turns on substitution; <code>:.2f</code> writes that number with exactly two decimal places. The unit belongs outside the braces.",
       syntaxInputs: ["3"],
+      syntaxOutput: "Height: 3.00 m",
       hints: ["The unit km/h means kilometers traveled in one hour."],
       solution: {
         code: "distance = float(input())\nhours = float(input())\nspeed = distance / hours\nprint(f\"Average speed: {speed:.2f} km/h\")",
@@ -586,13 +682,21 @@ export const CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "Assume the destination stays still and both speeds are constant. Distance divided by speed gives travel time. For 150 km at 60 km/h that is 2.5 hours: 2 full hours and another 30 minutes. Which units does your report need?"
+        html: "Think back to the photo timer. We first needed a duration, then a way to report it. For a trip at constant speed, dividing 150 km by 60 km/h gives 2.5 hours. Only two hours are complete. How would you describe a trip longer than a day?"
       },
+      {type: "break"},
       {
         type: "p",
         html: "Python lets you put underscores between digits for readability. <code>1_000_000</code> and <code>1000000</code> are the same integer."
       },
-      {type: "code", code: "distance = 1_500\nspeed = 60\nprint(distance / speed)"}
+      {
+        type: "code",
+        code: "distance = 1_500\nspeed = 60\nhours = distance / speed\nprint(hours)\nprint(int(hours // 24), int(hours % 24))"
+      },
+      {
+        type: "p",
+        html: "Here 1,500 km takes 25.0 hours. The second line of output is <code>1 1</code>: one full day and one hour. With a float, even <code>//</code> can give <code>1.0</code>. The outer <code>int</code> writes a whole number without the decimal point."
+      }
     ],
     task: {
       title: "Space Mission Briefing",
@@ -632,6 +736,7 @@ export const CH1_LESSONS = [
       syntax: "name = input()\nsize = float(input())\nprint(f\"{name}: {size:.1f} m\")",
       syntaxNote: "<code>:.1f</code> displays one decimal place. The value stored in <code>size</code> stays unchanged.",
       syntaxInputs: ["Gate", "3.24"],
+      syntaxOutput: "Gate: 3.2 m",
       hints: [
         "Do the distance and speed use the same unit of length?",
         "An incomplete hour contributes neither a day nor a whole hour."
@@ -694,8 +799,9 @@ export const CH1_LESSONS = [
       ],
       astConstraints: [],
       syntax: "import math\nx = float(input())\nprint(f\"Half pi: {math.pi / 2:.2f}\")\nprint(x ** 2)",
-      syntaxNote: "<code>math.pi</code> is a number. <code>x ** 2</code> means x squared.",
+      syntaxNote: "<code>math.pi</code> supplies π. Inside the braces, Python divides it by 2 before applying <code>:.2f</code>. The second line of output is the input number squared, not part of the formatted text.",
       syntaxInputs: ["3"],
+      syntaxOutput: "Half pi: 1.57\n9.0",
       hints: ["When you double the radius, which result should quadruple?"],
       solution: {
         code: "import math\n\nr = float(input())\narea = math.pi * r ** 2\ncircumference = 2 * math.pi * r\nprint(f\"Area: {area:.2f}\")\nprint(f\"Circumference: {circumference:.2f}\")",
@@ -753,6 +859,7 @@ export const CH1_LESSONS = [
       astConstraints: [],
       syntax: "print(29 // 6, 29 % 6)",
       syntaxNote: "This prints <code>4 5</code>: four full groups of six and five left over.",
+      syntaxOutput: "4 5",
       hints: ["Where should <code>3599</code> and <code>3600</code> differ?"],
       solution: {
         code: "total = int(input())\nhours = total // 3600\nleft = total % 3600\nminutes = left // 60\nseconds = left % 60\nprint(f\"{hours} h {minutes} min {seconds} s\")",

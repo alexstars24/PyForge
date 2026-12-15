@@ -9,16 +9,26 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A string is an ordered sequence of characters, and you often need to inspect a specific piece — the first letter, the last 4 characters of a filename, or a reversed word. Python numbers positions from <strong><code>0</code></strong> (offset 0 from the start), so a string of length <code>n</code> has indices <code>0</code> through <code>n - 1</code>."
+        html: "A loop can visit every letter of <code>\"ORBIT\"</code>. What if you need only the first and last letters? An index is a position. In <code>word[0]</code>, the square brackets request one character and 0 means the first position. <code>len(word)</code> counts all the characters."
       },
       {
+        type: "table",
+        headers: ["Character", "O", "R", "B", "I", "T"],
+        rows: [["Index", "0", "1", "2", "3", "4"], ["From the end", "-5", "-4", "-3", "-2", "-1"]]
+      },
+      {type: "code", code: "word = \"ORBIT\"\nprint(len(word), word[0], word[-1])"},
+      {
         type: "p",
-        html: "Built-in <code>len(s)</code> (short for <em>length</em>) returns the number of characters in <code>s</code>. Negative indices count backward from the end, so <code>s[-1]</code> is always the last character without writing <code>s[len(s) - 1]</code>."
+        html: "There are five characters but the last index is 4, because counting starts at 0. A negative index counts from the other end: <code>word[-1]</code> and <code>word[4]</code> both give <code>\"T\"</code>."
       },
       {type: "break"},
       {
         type: "p",
-        html: "To grab a range of characters, use a <strong>slice</strong>: <code>s[start:stop:step]</code> copies from <code>start</code> up to (excluding) <code>stop</code>. Excluding <code>stop</code> makes splits fit cleanly: <code>word[:2] + word[2:]</code> always rebuilds <code>word</code> with no duplicate character. Setting <code>step = -1</code> walks backward (<code>s[::-1]</code> reverses <code>s</code>):"
+        html: "A slice selects several positions. In <code>word[1:4]</code> start at index 1 and stop just before index 4. The included positions are 1, 2 and 3, so the result is <code>\"RBI\"</code>."
+      },
+      {
+        type: "p",
+        html: "Omit the start in <code>[:2]</code> to read from the beginning. Omit the stop in <code>[2:]</code> to continue to the end. A second colon introduces a step. In <code>[::-1]</code> both ends are omitted and the step is −1, so Python traverses the entire string backward."
       },
       {
         type: "code",
@@ -54,6 +64,7 @@ export const CH5_LESSONS = [
       astConstraints: [],
       syntax: "word = \"Ab Cd\"\nprint(word.replace(\" \", \"\"))\nprint(word[::-1])",
       syntaxNote: "The first line of output is <code>AbCd</code>. The second reverses the original text, including the space.",
+      syntaxOutput: "AbCd\ndC bA",
       hints: ["Should a comma disappear along with a space?"],
       solution: {
         code: "def is_palindrome(text):\n    cleaned = text.lower().replace(\" \", \"\")\n    return cleaned == cleaned[::-1]",
@@ -84,6 +95,7 @@ export const CH5_LESSONS = [
       astConstraints: [],
       syntax: "tag = \"ABCDEF\"\nprint(tag[-2:])\nprint(\"?\" * 3)",
       syntaxNote: "<code>[-2:]</code> gives the last two characters, <code>EF</code>. Repetition gives <code>???</code>.",
+      syntaxOutput: "EF\n???",
       hints: [
         "How many characters should the result contain for a five-digit number?"
       ],
@@ -105,13 +117,17 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Calling <code>s.upper()</code> by itself leaves <code>s</code> unchanged because strings in Python are <strong>immutable</strong> — once created, their characters cannot be edited in place (writing <code>s[0] = \"X\"</code> raises <code>TypeError</code>)."
+        html: "Remember cleaning a reply with <code>lower()</code>? If you need to keep the original spelling too, is it lost? A string is immutable: its characters cannot change in place. <code>word.title()</code> makes new text. Watch which version each line prints."
       },
       {
         type: "p",
         html: "<code>s.upper()</code> returns uppercase text. <code>s.title()</code> capitalizes the start of each word. To keep a result, assign it to a name. Other methods can return different types: <code>s.split()</code> returns a list, a sequence of values written in square brackets."
       },
       {type: "code", code: "word = \"aDa\"\nprint(word.title())\nprint(word)"},
+      {
+        type: "p",
+        html: "Here the new text goes directly to <code>print</code>. Nothing assigns it to <code>word</code>, so the next call still prints <code>aDa</code>. To keep both versions, write <code>fixed = word.title()</code>."
+      },
       {type: "break"},
       {
         type: "p",
@@ -120,6 +136,10 @@ export const CH5_LESSONS = [
       {
         type: "code",
         code: "messy = \"  ada   lovelace  \"\nwords = messy.split()\nprint(words)\nprint(\"-\".join(words))\nprint(\"a,b,c\".split(\",\"))"
+      },
+      {
+        type: "p",
+        html: "Read <code>\"-\".join(words)</code> from the dot outwards. On the left is the separator. In parentheses are the pieces. Two words have one gap, so one hyphen appears. With <code>\"\".join(words)</code> the separator is empty and the words touch."
       },
       {type: "break"},
       {
@@ -162,6 +182,7 @@ export const CH5_LESSONS = [
       astConstraints: [],
       syntax: "parts = \" red   fox \".split()\nprint(\"-\".join(parts))\nprint(\"bLUE\".title())",
       syntaxNote: "<code>split()</code> gives a list of words. <code>join</code> puts a separator between them. <code>title()</code> gives <code>Blue</code>.",
+      syntaxOutput: "red-fox\nBlue",
       hints: [
         "What should be left between two words originally separated by three tabs?"
       ],
@@ -193,6 +214,7 @@ export const CH5_LESSONS = [
       astConstraints: [],
       syntax: "word = \"river\"\nprint(word[0].upper())\nprint(\" \".join([\"A\", \"B\"]))",
       syntaxNote: "Index <code>0</code> selects the first character. The two lines print <code>R</code> and <code>A B</code>.",
+      syntaxOutput: "R\nA B",
       hints: [
         "Does the final initial need a period too?"
       ],
@@ -220,10 +242,22 @@ export const CH5_LESSONS = [
         type: "p",
         html: "<code>scores[0]</code> reads the first score. <code>len(scores)</code> counts the scores, <code>sum(scores)</code> adds them, and <code>min</code> and <code>max</code> give the smallest and largest values. Slices work just as they did for strings."
       },
+      {
+        type: "code",
+        code: "scores = [8, 6, 7]\nprint(scores[0], len(scores))\nprint(sum(scores), min(scores), max(scores))"
+      },
       {type: "break"},
       {
         type: "p",
         html: "Unlike strings, <strong>lists are mutable</strong> — you can edit them in place: replace an item (<code>scores[0] = 95</code>), add to the end (<code>scores.append(100)</code>), or remove and return the last item (<code>scores.pop()</code>)."
+      },
+      {
+        type: "code",
+        code: "scores = [8, 6]\nscores[0] = 9\nscores.append(7)\nprint(scores)\nlast = scores.pop()\nprint(last, scores)"
+      },
+      {
+        type: "p",
+        html: "Replacing position 0 changes 8 to 9. Appending 7 makes the list longer. <code>pop()</code> takes that 7 out again and returns it, so <code>last</code> holds 7 and the list ends at 6."
       },
       {
         type: "p",
@@ -245,6 +279,10 @@ export const CH5_LESSONS = [
       {
         type: "code",
         code: "nums = [4, 12, 7, 19]\nnums.append(3)\nprint(\"Mean:\", sum(nums) / len(nums))\n\nbig = []\nfor x in nums:\n    if x >= 10:\n        big.append(x)\nprint(\"At least 10:\", big)"
+      },
+      {
+        type: "p",
+        html: "<code>big = []</code> creates one empty list before the loop. The value 4 changes nothing. When <code>x</code> is 12, the list becomes <code>[12]</code>. The next qualifying value is 19. The final 3 stays in <code>nums</code> but never enters <code>big</code>."
       },
       {type: "break"},
       {
@@ -282,6 +320,7 @@ export const CH5_LESSONS = [
       astConstraints: [],
       syntax: "data = [2, 4, 6]\nprint(sum(data), len(data))\ndata.append(8)",
       syntaxNote: "The first two calls give the total and the number of entries. <code>append</code> adds one item to the end.",
+      syntaxOutput: "12 3",
       hints: ["With three identical numbers, how many exceed the average?"],
       solution: {
         code: "def above_average(nums):\n    if not nums:\n        return []\n    mean = sum(nums) / len(nums)\n    result = []\n    for x in nums:\n        if x > mean:\n            result.append(x)\n    return result",
@@ -311,6 +350,7 @@ export const CH5_LESSONS = [
       astConstraints: [],
       syntax: "squares = []\nfor x in [2, 3]:\n    squares.append(x ** 2)\nprint(squares)",
       syntaxNote: "Each call adds one value. The final list is <code>[4, 9]</code>.",
+      syntaxOutput: "[4, 9]",
       hints: [
         "Can the running total ever decrease?"
       ],
@@ -332,7 +372,7 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "In Lesson 1.2, changing <code>a = 20</code> left <code>b</code> at <code>10</code> because assignment never copies data — it points two names to the same object, and numbers cannot be edited in place."
+        html: "Suppose <code>a</code> is your original shopping list. You write <code>b = a</code> so you can experiment with <code>b</code>. Is the original safe? With strings, a method like <code>lower()</code> gave you new text. A list method like <code>append</code> behaves differently."
       },
       {
         type: "p",
@@ -357,12 +397,17 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "Build and return a brand-new list instead — it avoids both skipping elements and accidentally modifying a caller's input list."
+        html: "After removing −1, the list is <code>[1, -2, 3]</code>. The loop has just visited index 1, so it moves to index 2 and sees 3. The −2 has shifted into the position already visited. Collecting results in a separate list avoids that shift."
       },
       {type: "break"},
       {
         type: "p",
         html: "What does a copy contain when each item is a list? A shallow copy creates a new outer list but keeps the original row objects."
+      },
+      {type: "code", code: "a = [1, 2]\nb = a.copy()\nb.append(3)\nprint(a, b)"},
+      {
+        type: "p",
+        html: "Here the two lists have separate places for their items. Appending changes only <code>b</code>. Now replace the numbers with rows. The outer places are still separate, but what do they refer to?"
       },
       {
         type: "predict",
@@ -402,6 +447,7 @@ export const CH5_LESSONS = [
       astConstraints: [],
       syntax: "a = [4, 5]\nb = a.copy()\nb.append(6)\nprint(a)",
       syntaxNote: "<code>copy()</code> creates a separate list. <code>a</code> is still <code>[4, 5]</code>.",
+      syntaxOutput: "[4, 5]",
       hints: ["Try two negative values next to each other. Do both disappear?"],
       solution: {
         code: "def remove_negatives(nums):\n    kept = []\n    for x in nums:\n        if x >= 0:\n            kept.append(x)\n    return kept",
@@ -430,6 +476,7 @@ export const CH5_LESSONS = [
       astConstraints: [],
       syntax: "seen = [1, 4]\nprint(4 in seen)\nprint(2 not in seen)",
       syntaxNote: "Both membership tests print <code>True</code>.",
+      syntaxOutput: "True\nTrue",
       hints: [
         "In <code>[3, 1, 3]</code>, which copy of 3 sets its position?"
       ],
@@ -451,12 +498,18 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Python offers two ways to sort: <code>nums.sort()</code> reorders a list in place (mutating the original and returning <code>None</code>), while built-in <code>sorted(nums)</code> returns a brand-new sorted list without touching <code>nums</code>."
+        html: "What if you need both the original finish order and a sorted list of times? <code>sorted(a)</code> gives a new list. If the original order no longer matters, <code>a.sort()</code> rearranges the existing list instead."
+      },
+      {type: "code", code: "a = [8, 2, 5]\nb = sorted(a)\nprint(a, b)\nresult = a.sort()\nprint(a, result)"},
+      {
+        type: "p",
+        html: "The first print still shows 8 first in <code>a</code>. The second shows 2 first because <code>sort</code> rearranged <code>a</code> itself. Its return value is <code>None</code>. These are two different ways of getting access to sorted values."
       },
       {
         type: "p",
         html: "Step through the starter code with the first example. At which value of <code>i</code> does <code>nums[i + 1]</code> first refer to a missing item? Check also compares the input list before and after the call."
-      }
+      },
+      {type: "break"}
     ],
     task: {
       title: "Fix sorted_gaps(nums)",
@@ -499,6 +552,7 @@ export const CH5_LESSONS = [
       astConstraints: [],
       syntax: "a = [8, 3, 5]\nprint(sorted(a))\nprint(a)",
       syntaxNote: "The two lines print <code>[3, 5, 8]</code> and <code>[8, 3, 5]</code>.",
+      syntaxOutput: "[3, 5, 8]\n[8, 3, 5]",
       hints: [
         "How many gaps are there between three numbers?",
         "Which list must still have its original order after the call?"
@@ -536,7 +590,12 @@ export const CH5_LESSONS = [
           ["\"python\"", "['p', 'z', 't', 'z']", "\"p _ t _ _ _\"", "1 ('z' counted once)"],
           ["\"mars\"", "['m', 'a', 'r', 's']", "\"m a r s\"", "0 -> \"won\""]
         ]
-      }
+      },
+      {
+        type: "p",
+        html: "Read a row as one snapshot of a game. For <code>python</code>, the two z guesses appear twice in the history but count as one distinct mistake. A letter present in the history is visible wherever it occurs in the word."
+      },
+      {type: "break"}
     ],
     task: {
       title: "Hangman Engine",
@@ -565,6 +624,7 @@ export const CH5_LESSONS = [
       astConstraints: [],
       syntax: "letters = [\"b\", \"a\", \"b\"]\nprint(\"a\" in letters)\nprint(\"-\".join(letters))",
       syntaxNote: "The first line of output is <code>True</code>. The second is <code>b-a-b</code>.",
+      syntaxOutput: "True\nb-a-b",
       hints: [
         "For the word <code>moon</code>, what should one guess of <code>o</code> reveal?",
         "What changes after the same wrong letter is guessed twice?"
@@ -615,7 +675,8 @@ export const CH5_LESSONS = [
       ],
       astConstraints: [],
       syntax: "row = \"7  12\".split()\nprint(row[0])\nprint(int(row[1]) + 1)\nprint([0] * 3)",
-      syntaxNote: "<code>split()</code> makes a list of strings. The second line prints <code>7</code>, the third prints <code>13</code>, and the last prints <code>[0, 0, 0]</code>.",
+      syntaxNote: "<code>split()</code> ignores runs of whitespace. Index 0 gives the text <code>\"7\"</code>. Index 1 gives <code>\"12\"</code>, which must become a number before adding 1. Repeating a one-item list with <code>* 3</code> makes three entries.",
+      syntaxOutput: "7\n13\n[0, 0, 0]",
       hints: ["Which numbers in the first example contribute to the middle total?"],
       solution: {
         code: "def column_totals(lines):\n    if not lines:\n        return []\n    totals = [0] * len(lines[0].split())\n    for line in lines:\n        row = line.split()\n        for i in range(len(row)):\n            totals[i] += int(row[i])\n    return totals",
@@ -707,6 +768,7 @@ export const CH5_LESSONS = [
       astConstraints: [],
       syntax: "a = [2, 3, 2]\nb = a.copy()\nb.remove(2)\nprint(b)",
       syntaxNote: "<code>remove</code> deletes the first matching value. This prints <code>[3, 2]</code>.",
+      syntaxOutput: "[3, 2]",
       hints: ["What should remain of <code>[7, 7, 7]</code>?"],
       solution: {
         code: "def trimmed(values):\n    if len(values) < 3:\n        return []\n    result = values.copy()\n    result.remove(min(result))\n    result.remove(max(result))\n    return result",

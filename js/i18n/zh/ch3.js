@@ -4,12 +4,12 @@ export const ZH_CH3 = {
   "3.1": {
     title: "while 循环与循环状态",
     body: {
-      0: "假如你想打印从 <code>n</code> 到 <code>1</code> 的倒计时。手写 100 行 <code>print()</code> 既不现实，而且当 <code>n</code> 来自 <code>input()</code> 时，你事先根本不知道要打印多少行。",
-      1: "<strong><code>while</code> 循环</strong>会在条件保持 <code>True</code> 期间反复执行缩进的代码块。每跑完一轮，Python 会跳回 <code>while</code> 那一行重新检查条件。",
-      3: "跟着下面的程序走一轮。开始时 <code>n</code> 是 20，所以 <code>n &gt;= 1</code> 成立。执行完两行缩进语句，<code>n</code> 变成 10，<code>steps</code> 变成 1。Python 接着用 10 重新判断条件。",
-      4: "如果 <code>n</code> 一开始是 <code>0.5</code> 呢？循环可能一次都不执行。反过来，条件一直成立会导致循环无法结束，这时可以点击“停止”。",
-      7: "每轮开始时，条件判断用的是上一轮留下的值。下表是刚才那段程序的最后几轮，每行从判断条件前开始。",
-      8: {
+      0: "假设你在记圈数。<code>if</code> 可以判断还要不要跑一圈，可跑完以后，谁再判断一次呢？<code>while</code> 循环执行完缩进的几行后，会自动回到条件那里再判断。执行一遍这些行就叫一次迭代。",
+      2: "第一次判断 <code>1 &lt;= 2</code>，成立，打印 1 并把 <code>lap</code> 改成 2。回到条件，仍成立，打印 2 并改成 3。现在 <code>3 &lt;= 2</code> 不成立，才继续执行循环后面的语句。",
+      4: "跟着下面的程序走一轮。开始时 <code>n</code> 是 20，所以 <code>n &gt;= 1</code> 成立。执行完两行缩进语句，<code>n</code> 变成 10，<code>steps</code> 变成 1。Python 接着用 10 重新判断条件。",
+      5: "如果 <code>n</code> 一开始是 <code>0.5</code> 呢？循环可能一次都不执行。反过来，条件一直成立会导致循环无法结束，这时可以点击“停止”。",
+      8: "每轮开始时，条件判断用的是上一轮留下的值。下表是刚才那段程序的最后几轮，每行从判断条件前开始。",
+      9: {
         headers: ["判断前的 n", "n >= 1", "执行后的 n", "执行后的 steps"],
         rows: [
           ["5.0", "True", "2.5", "3"],
@@ -18,8 +18,8 @@ export const ZH_CH3 = {
           ["0.625", "False", "不执行", "5（不变）"]
         ]
       },
-      9: "最后一次判断不成立。循环体执行了五次，条件却判断了六次。",
-      10: "对于数字，<code>n -= 1</code> 相当于 <code>n = n - 1</code>。同理，<code>n *= 2</code> 把当前值加倍。下一轮判断用的是更新后的值。"
+      10: "最后一次判断不成立。循环体执行了五次，条件却判断了六次。",
+      11: "对于数字，<code>n -= 1</code> 相当于 <code>n = n - 1</code>。同理，<code>n *= 2</code> 把当前值加倍。下一轮判断用的是更新后的值。"
     },
     task: {
       title: "火箭发射倒计时",
@@ -54,12 +54,14 @@ export const ZH_CH3 = {
   "3.2": {
     title: "哨兵循环、break 与 continue",
     body: {
-      0: "不知道要读多少行时，可以约定一个特殊值表示结束，这就是结束标记。在下面的例子中先输入 <code>3</code>，再输入 <code>end</code>。<code>end</code> 不是数字，<code>float(\"end\")</code> 会报错。",
+      0: "刚才跑几圈事先就知道了。如果让人陆续输入测量值，不知道会有几次，怎么判断输入结束了？可以约定一个结束标记（sentinel）。先输 <code>3</code> 再输 <code>end</code>。要在转换之前认出这个标记，因为 <code>float(\"end\")</code> 会失败。",
       1: "<code>while True:</code> 的意思是“一直重复，直到我在循环内部明确退出”。有两个关键字用来控制流程：<strong><code>break</code></strong> 会立刻结束整个循环；<strong><code>continue</code></strong> 会跳过<em>当前这一轮</em>剩下的代码，直接进入下一轮。",
-      4: "要在多轮循环中累加求和或计数，请使用<strong>累加器模式</strong>（accumulator pattern）：在循环<em>外面</em>先建好初始变量（例如 <code>total = 0</code>），再在循环里不断更新它。如果把 <code>total = 0</code> 错写进循环里面，每一轮都会被清零重置。",
-      5: "点击下方的<strong>运行</strong>，观察 <code>continue</code> 如何跳过奇数、<code>break</code> 如何在遇到哨兵 <code>6</code> 时停止：",
-      8: "只跟踪可能改变 <code>total</code> 的语句。跳过这一轮和终止整个循环都可能让总数不变，但接下来执行的位置不同。",
-      9: {
+      3: "输入 <code>3</code> 后判断不成立，程序把 3 加倍，再次等你输入。输入 <code>end</code> 后判断成立，<code>break</code> 跳到整个循环之后，转换也被跳过，不再调用 <code>input()</code>。",
+      5: "要在多轮循环中累加求和或计数，请使用<strong>累加器模式</strong>（accumulator pattern）：在循环<em>外面</em>先建好初始变量（例如 <code>total = 0</code>），再在循环里不断更新它。如果把 <code>total = 0</code> 错写进循环里面，每一轮都会被清零重置。",
+      6: "点击下方的<strong>运行</strong>，观察 <code>continue</code> 如何跳过奇数、<code>break</code> 如何在遇到哨兵 <code>6</code> 时停止：",
+      8: "遇到 1，<code>continue</code> 跳过加法。遇到 2，程序走到 <code>total += n</code>，总和变为 2。遇到 4，总和变成 6。等 <code>n</code> 本身变成 6 时，<code>break</code> 在加法之前就结束了循环。",
+      10: "只跟踪可能改变 <code>total</code> 的语句。跳过这一轮和终止整个循环都可能让总数不变，但接下来执行的位置不同。",
+      11: {
         question: "这段代码会输出什么？",
         explanation: "只有 1 和 3 被加进总数。遇到 2，<code>continue</code> 回到循环条件；遇到 4，<code>break</code> 直接跳到循环外的 <code>print</code>。"
       }
@@ -104,9 +106,9 @@ export const ZH_CH3 = {
   "3.3": {
     title: "for 循环与 range()",
     body: {
-      0: "<code>for</code> 循环每轮从一组值中取一项。执行 <code>for i in range(3):</code> 时，Python 先让 <code>i</code> 等于 0，执行缩进的语句，再让它依次等于 1 和 2，重复执行。",
-      1: "<code>range(start, stop, step)</code> 从 <code>start</code> 开始，每次加上 <code>step</code>，不包含终点 <code>stop</code>。步长为负时倒着数。只写一个参数时，它是终点，起点默认为 0，步长默认为 1。",
-      2: {
+      0: "如果只要玩三轮，可以用 <code>while</code>，但得记得更新计数器。能让 Python 自己数吗？<code>for</code> 循环每次取一个值。这里 <code>range(3)</code> 依次提供 0、1、2。Python 每取一个值，就把它赋给 <code>i</code>，再执行一次缩进的那行。",
+      2: "一个数时，<code>range(5)</code> 从零开始。两个数时，<code>range(1, 5)</code> 改为从 1 开始。第三个数是步长，每次加上它得到下一个数。到达或越过终点之前就停。",
+      3: {
         headers: ["调用", "生成的数字", "规则"],
         rows: [
           ["range(5)", "0, 1, 2, 3, 4", "从 0 开始，到 5 之前停止（共 5 个数）"],
@@ -115,12 +117,10 @@ export const ZH_CH3 = {
           ["range(5, 0, -1)", "5, 4, 3, 2, 1", "倒数，到 0 之前停止"]
         ]
       },
-      4: "终点很容易看错。下面的循环实际会经过哪些数？",
-      5: {
-        question: "这个循环最后打印出来的数字是多少？",
-        explanation: "<code>range(1, 5)</code> 依次给出 1、2、3、4。下一个值是终点 5，不包含在内。"
-      },
-      6: "<code>for</code> 循环也可以直接遍历字符串，每轮交给你一个字符。如果只是想把某件事重复 <code>n</code> 次而用不到循环变量，Python 习惯把这个占位变量命名为下划线 <code>_</code>（如 <code>for _ in range(3):</code>）："
+      5: "终点很容易看错。下面的循环实际会经过哪些数？",
+      6: {question: "这个循环最后打印出来的数字是多少？", explanation: "<code>range(1, 5)</code> 依次给出 1、2、3、4。下一个值是终点 5，不包含在内。"},
+      7: "<code>for</code> 后面的名字会自动拿到下一项。遍历字符串时每次拿到一个字符。这里 <code>ch</code> 依次得到 <code>\"S\"</code>、<code>\"U\"</code>、<code>\"N\"</code>，不需要手动更新计数器。",
+      9: "只关心重复次数时可以写 <code>for _ in range(3):</code>。下划线也是合法的变量名，用它表示循环体里不需要这个变量的值。"
     },
     task: {
       title: "倍数求和",
@@ -157,8 +157,16 @@ export const ZH_CH3 = {
     title: "用 None 安全追踪极值",
     body: {
       0: "求最大值时如果图省事设初值 <code>high = 0</code>，一遇到全负数数据就会出错。假设你测到的冬天气温全在零下（<code>-12.5, -3.0, -8.2</code>）：没有一个数大于 <code>0</code>，程序最后会错误地把 <code>0</code> 当成最高温度。",
-      1: "为了准确表示“目前还没有记录到任何值”，而不必瞎编一个假数字，Python 提供了特殊值 <strong><code>None</code></strong>。整个 Python 里只有一个 <code>None</code> 对象，检查它时务必使用 <code>is None</code> 或 <code>is not None</code>。",
-      3: "Python 从左到右判断 <code>or</code>。只要左边为真，右边就无法改变结果，因此会被跳过。这样第一次读数时就不会拿数字和 <code>None</code> 比大小。下面的方括号里有三个读数。"
+      1: "用 <code>None</code> 表示“还没读到数据”。这个特殊值既不是数字 0，也不是文本 <code>\"None\"</code>。比较温度大小前，先用 <code>high is None</code> 判断是否还没有记录。读到第一个数就可以把它存进去。",
+      3: "Python 从左到右判断 <code>or</code>。只要左边为真，右边就无法改变结果，因此会被跳过。这样第一次读数时就不会拿数字和 <code>None</code> 比大小。下面的方括号里有三个读数。",
+      5: {
+        headers: ["读数", "之前的最高值", "原因", "新的最高值"],
+        rows: [
+          ["-12.5", "None", "第一次读数", "-12.5"],
+          ["-3.0", "-12.5", "-3.0 > -12.5", "-3.0"],
+          ["-8.2", "-3.0", "-8.2 < -3.0", "-3.0"]
+        ]
+      }
     },
     task: {
       title: "最高与最低气温",
@@ -207,12 +215,13 @@ export const ZH_CH3 = {
     body: {
       0: "表格中每个格子都有行号和列号。从左到右走完第一行时，哪个编号应该保持不变？",
       1: "在<strong>嵌套循环</strong>（nested loop）里，外层循环每走<em>一步</em>，内层循环都要从头到尾完整跑完一遍。点击<strong>运行</strong>，观察 <code>row</code> 停在 <code>1</code> 时 <code>col</code> 如何依次跑完 <code>1, 2, 3</code>：",
-      4: "<code>line = \"\"</code> 开始新的一行。<code>print(line)</code> 和内层的 <code>for</code> 对齐，所以这一行的所有列都处理完后才打印。要重复文本，<code>\"#\" * 4</code> 会得到 <code>\"####\"</code>。",
-      5: {
+      3: "这里 <code>line</code> 是文本，<code>+=</code> 每次都在末尾接上一段。行号为 1 时，前两段分别是 <code>\"(1,1) \"</code> 和 <code>\"(1,2) \"</code>。右括号后的空格用来隔开相邻的坐标。",
+      5: "<code>line = \"\"</code> 开始新的一行。<code>print(line)</code> 和内层的 <code>for</code> 对齐，所以这一行的所有列都处理完后才打印。要重复文本，<code>\"#\" * 4</code> 会得到 <code>\"####\"</code>。",
+      6: {
         headers: ["行号", "依次取到的列号", "打印次数"],
         rows: [["1", "1, 2, 3", "1"], ["2", "1, 2, 3", "1"], ["3", "1, 2, 3", "1"]]
       },
-      6: "把 <code>print(line)</code> 多缩进一级，它就要执行九次。每填好一个格子就打印一次，所以同一行的构建过程会分三次显示。"
+      7: "把 <code>print(line)</code> 多缩进一级，它就要执行九次。每填好一个格子就打印一次，所以同一行的构建过程会分三次显示。"
     },
     task: {
       title: "乘法网格表",
@@ -251,8 +260,8 @@ export const ZH_CH3 = {
   "3.6": {
     title: "智能猜数字游戏",
     body: {
-      0: "<code>random.randint(1, 6)</code> 的结果包含两端，就像掷六面骰子。每调用一次就重新抽取一次。打印两次同一个已保存的点数，和掷两次骰子有什么区别？",
-      2: "点击“运行”开始游戏，在输出区按提示逐次输入猜测。“检查”为每个测试指定了秘密数，才能核对每次反馈。自己运行时，即使猜的数和样例一样，反馈也可能不同。"
+      0: "石头剪刀布每轮都可以重新出招。可猜数字时，如果你每猜一次，答案就变一次，之前的“太大了”还有用吗？要分清重新抽取和再次读取。<code>random.randint(1, 6)</code> 随机抽取 1 到 6 之间的整数，包括 1 和 6。",
+      2: "这里的示例只掷一次骰子，两个输出都来自同一次投掷。进入练习后，运行你自己写的程序，再按提示逐次输入猜测。“检查”为每个用例指定目标数，“运行”则可以每次重新选择。"
     },
     task: {
       title: "智能猜数字游戏",
@@ -301,7 +310,7 @@ export const ZH_CH3 = {
         "输出三行：<code>Count: &lt;个数&gt;</code>、<code>Average: &lt;平均值&gt;</code> 和 <code>Max: &lt;最大值&gt;</code>。后两项固定显示两位小数。",
         "没有数字时只输出 <code>No numbers</code>。"
       ],
-      syntaxNote: "只有条件成立时才会把文字转为数值。",
+      syntaxNote: "<code>raw</code> 是文本。先和 <code>\"stop\"</code> 比较，再决定要不要转换。花括号里先用 <code>float(raw)</code> 得到数值，再按 <code>:.2f</code> 显示两位小数。",
       hints: ["试一组全是负数的输入。"],
       explain: [
         "读入 −5 和 −3 后，总和为 −8，个数为 2，最大值为 −3。用第一个数初始化最大值。",

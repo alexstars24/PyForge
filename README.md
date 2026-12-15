@@ -25,7 +25,7 @@ A minimalist browser-based Python learning site: static ES modules with no build
 ## Where to edit
 
 - `js/lessons/` contains the exercises and their tests; `index.js` registers the lessons. `js/roadmap.js` and `js/reference.js` supply Curriculum and Reference.
-- `js/i18n/zh/` holds Simplified Chinese translations. Both languages share Python code and tests. Stage 1 examples live on each task and variant (`syntax`, optional `syntaxInputs` for verification, and localized `syntaxNote`).
+- `js/i18n/zh/` holds Simplified Chinese translations. Both languages share Python code and tests. Stage 1 examples live on each task and variant (`syntax`, optional `syntaxInputs`, verified `syntaxOutput` for deterministic examples, and localized `syntaxNote`).
 - `js/app.js` manages navigation, progress and practice. `js/renderers.js` renders lesson blocks. `js/editor.js`, `js/py-runner.js` and `js/py-worker.js` handle editing and execution.
 
 ## Deploying

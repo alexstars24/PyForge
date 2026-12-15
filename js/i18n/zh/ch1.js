@@ -4,18 +4,19 @@ export const ZH_CH1 = {
   "1.1": {
     title: "什么是 Python 与你的第一个程序",
     body: {
-      0: "怎样让程序既显示问题，又给出计算结果？先让它显示一行文字。<strong>程序</strong>是一组指令，我们用 Python 这门语言来写这些指令。",
-      1: "点击示例下方的<strong>运行</strong>。Python <strong>解释器</strong>负责执行指令。这里用内置函数 <code>print</code> 显示引号之间的文字。对比代码和输出，哪些符号没有出现在输出里？",
-      4: "Python 在运行前会检查整个文件的语法。假如第 3 行的引号没有闭合，就会出现<strong>语法错误</strong>，连第 1 行也不会执行。",
-      5: "通过语法检查后，这个程序从上到下执行。Python 先求出括号内的值，再交给 <code>print</code> 显示。下面的引号会对结果产生什么影响？",
-      6: {
+      0: "程序是一串让电脑执行的指令。怎么知道电脑做的和你想的是不是一回事？第一步，先让它把结果显示出来。点示例下方的“运行”。每段示例单独运行，和右边编辑器里的代码互不影响。",
+      1: "函数就是有名字的操作。Python 已经提供了一个名叫 <code>print</code> 的函数。在名字后面写圆括号，表示让 Python 执行这个操作，这叫作“调用函数”。想显示什么，就把它写在括号里。",
+      3: "输出是 <code>Hello, Python!</code>。引号告诉 Python 消息从哪里开始、在哪里结束，显示的只有中间的文字。默认情况下，每次 <code>print</code> 输出完都会换行。",
+      5: "用引号标出一段文字的起点和终点。这样的文本叫字符串。单引号和双引号都可以，但要成对。少了结尾的引号就是语法错误，Python 无法读懂程序，整段代码都不会开始执行。",
+      6: "比较 <code>print(2 + 3)</code> 和下面的代码。不加引号时，Python 先算出 5，再把这个数字交给 <code>print</code>。如果把相同的字符放进引号，交给它的会是什么？",
+      7: {
         question: "print(\"2 + 3\") 会显示什么？",
         options: ["5", "2 + 3", "2 + 3 = 5", "报错（Error）"],
         explanation: "因为 <code>\"2 + 3\"</code> 被引号包起来了，Python 会把它当作普通文本原样输出，而不会做算术计算。去掉引号写成 <code>print(2 + 3)</code>，才会算出 <code>5</code>。"
       },
-      8: "对比下面两处 <code>24 * 60</code>。加引号时，字符会原样保留；去掉引号，Python 会计算乘积。在 <code>print</code> 里用逗号隔开两个值，就能把它们显示在同一行，中间留一个空格。",
-      9: "引号外的 <code>#</code> 表示<strong>注释</strong>开始。Python 会忽略这一行后面的内容。引号里面的 <code>#</code> 又会怎样？",
-      11: "点击<strong>试一试</strong>，在演练场里只改引号外的 <code>24</code>，再运行一次。做练习时，可以用<strong>单步</strong>逐行查看执行过程，用<strong>检查</strong>核对题目要求。"
+      9: "对比下面两处 <code>24 * 60</code>。加引号时，字符会原样保留；去掉引号，Python 会计算乘积。在 <code>print</code> 里用逗号隔开两个值，就能把它们显示在同一行，中间留一个空格。",
+      10: "引号外的 <code>#</code> 表示<strong>注释</strong>开始。Python 会忽略这一行后面的内容。引号里面的 <code>#</code> 又会怎样？",
+      12: "点击<strong>试一试</strong>，在演练场里只改引号外的 <code>24</code>，再运行一次。做练习时，可以用<strong>单步</strong>逐行查看执行过程，用<strong>检查</strong>核对题目要求。"
     },
     task: {
       title: "首次三行输出",
@@ -49,19 +50,21 @@ export const ZH_CH1 = {
   "1.2": {
     title: "变量与数据类型",
     body: {
-      0: "望远镜要拍摄多张曝光时间相同的照片。修改曝光时间时，你希望后面的计算都使用新设置。先给这个值起个名字：<code>seconds = 30</code>。",
-      1: "变量是给一个值起的名字。<code>frames = 4</code> 把数字 4 赋给 <code>frames</code>。这里的等号表示赋值。试着从上到下读下面的代码。",
-      4: "读赋值语句时，先看等号右边。Python 用变量<strong>此刻的值</strong>算出结果，再把结果赋给左边的名字。",
-      5: "例如，<code>frames = frames + 1</code> 先读出原来的张数，加一，再保存新张数。对数字来说，也可以简写成 <code>frames += 1</code>。想让之前的 <code>total</code> 跟着更新，需要再执行一次计算。",
-      6: {
+      0: "每张照片曝光 30 秒，一共拍 4 张。直接写 <code>4 * 30</code> 看不出哪个数是张数、哪个数是时间。我们可以分别给这两个数起名字。",
+      1: "变量是指向某个值的名字。<code>frames = 4</code> 读作“把 4 赋给名字 frames”。以后写 <code>frames</code> 就能取到 4；写 <code>\"frames\"</code> 则是指这六个字母组成的文本。",
+      3: "第 3 行取出两个名字对应的值，计算 <code>4 * 30</code>，再把结果赋给 <code>total</code>。赋值本身不会显示任何内容。只有最后一行才输出 <code>120</code>。",
+      5: "读赋值语句时，先看等号右边。Python 用变量<strong>此刻的值</strong>算出结果，再把结果赋给左边的名字。",
+      6: "例如，<code>frames = frames + 1</code> 先读出原来的张数，加一，再保存新张数。对数字来说，也可以简写成 <code>frames += 1</code>。想让之前的 <code>total</code> 跟着更新，需要再执行一次计算。",
+      7: {
         question: "这段代码会打印什么？",
         options: ["20 20", "20 10", "10 10", "报错（Error）"],
-        explanation: "执行 <code>b = a</code> 时，<code>b</code> 指向了当时的值 <code>10</code>。后面重新赋值 <code>a = 20</code> 只改变了 <code>a</code> 的指向，<code>b</code> 依然指向 <code>10</code>。"
+        explanation: "输出是 <code>20 10</code>。执行 <code>b = a</code> 那一刻，<code>a</code> 指向 10，所以 <code>b</code> 也指向 10。后来重新给 <code>a</code> 赋值时，给 <code>b</code> 赋值的那一行并没有跟着再执行一次。"
       },
-      8: "<code>007</code> 是数量，还是图像编号？数量可以相加，而编号需要保留开头的零。",
-      9: "一个值的<strong>类型</strong>决定运算的含义。数字相加时，<code>5 + 3</code> 得到 <code>8</code>。文本相加时，<code>\"5\" + \"3\"</code> 把字符拼成 <code>\"53\"</code>。",
-      11: "用 <code>type(x)</code> 查看值的类型。运行示例，再把计算 <code>total</code> 的那行移到 <code>frames += 1</code> 之后。哪一项输出变了？",
-      12: {
+      9: "<code>007</code> 是数量，还是图像编号？数量可以相加，而编号需要保留开头的零。",
+      10: "一个值的<strong>类型</strong>决定运算的含义。数字相加时，<code>5 + 3</code> 得到 <code>8</code>。文本相加时，<code>\"5\" + \"3\"</code> 把字符拼成 <code>\"53\"</code>。",
+      12: "前两行分别输出 <code>8</code> 和 <code>53</code>。引号决定这些数字字符表示数值还是文本。像 <code>\"007\"</code> 这样的编号用文本保存，就能保留开头的两个零。",
+      14: "类型就是值的类别。读 <code>print(type(7))</code> 时先看内层，<code>type(7)</code> 找出 7 的类型；外层负责把它显示为 <code>&lt;class 'int'&gt;</code>。先看引号里的名字就好，<code>int</code> 表示整数。",
+      15: {
         headers: ["类型", "英文全称", "示例", "用途"],
         rows: [
           ["int", "integer（整数）", "0, 42, -7", "任意大小的整数（不带小数点）"],
@@ -70,8 +73,9 @@ export const ZH_CH1 = {
           ["bool", "boolean（布尔值，以 George Boole 命名）", "True, False", "表示是/否的逻辑值（首字母 T 和 F 必须大写）"]
         ]
       },
-      15: "要交换两个变量的值，<code>left, right = right, left</code> 会先读完右侧的两个值，再给左侧的两个名字赋值。分两行赋值会有什么不同？",
-      17: "交换后输出 <code>7 2</code>。接着第一行赋值就把 7 换成了 2。等执行到 <code>right = left</code>，两个变量的值已经都是 2 了。"
+      17: "为什么第一行是 <code>5 120</code>？算 <code>total</code> 时，张数还是 4。后来增加张数，已经算好的总时间不会跟着重算。点“试一试”，把计算总时间的那行移到更新张数之后，就会得到 <code>5 150</code>。",
+      19: "要交换两个变量的值，<code>left, right = right, left</code> 会先读完右侧的两个值，再给左侧的两个名字赋值。分两行赋值会有什么不同？",
+      21: "交换后输出 <code>7 2</code>。接着第一行赋值就把 7 换成了 2。等执行到 <code>right = left</code>，两个变量的值已经都是 2 了。"
     },
     task: {
       title: "自由落体距离",
@@ -80,7 +84,7 @@ export const ZH_CH1 = {
         "忽略空气阻力。距离为 ½gt² 米，g = 9.8 m/s²，t 的单位是秒。",
         "按时间先后输出两个距离，每行一个数字。"
       ],
-      syntaxNote: "<code>** 2</code> 表示平方。这里 <code>area</code> 的值是 <code>9</code>。",
+      syntaxNote: "右边两次取出 <code>side</code> 当前的值，相乘后把 9 存入 <code>area</code>。以后只改 <code>side</code> 不会重新计算 <code>area</code>。",
       hints: ["一个变量的值变化后，之前的算式会自动重新计算吗？"],
       explain: [
         "当 <code>t = 2</code> 时，乘积为 <code>0.5 * 9.8 * 4</code>，得到 19.6。只改变 <code>t</code>，<code>d</code> 仍是 19.6。",
@@ -97,7 +101,7 @@ export const ZH_CH1 = {
         "初始值为 <code>first = \"Earth\"</code> 和 <code>second = \"Mars\"</code>。每个星球的名字在代码中只出现一次。",
         "依次输出交换后的 <code>first</code> 和 <code>second</code>，各占一行。"
       ],
-      syntaxNote: "给 <code>a</code> 重新赋值后，<code>b</code> 仍是 <code>4</code>。",
+      syntaxNote: "先读完右侧两个值，再给左侧赋值。第一个值交给 <code>a</code>，第二个交给 <code>b</code>。",
       hints: ["第一次覆盖变量时，哪个原来的值会丢失？"],
       explain: [
         "右侧先读出 <code>\"Mars\"</code> 和 <code>\"Earth\"</code>，此时两个名字都还没变。",
@@ -112,10 +116,12 @@ export const ZH_CH1 = {
   "1.3": {
     title: "算术运算符",
     body: {
-      0: "加（<code>+</code>）、减（<code>-</code>）、乘（<code>*</code>）以及圆括号 <code>(...)</code> 的用法和数学里一致，同样遵循先乘除后加减、括号优先的运算顺序。乘方（幂运算）写作 <code>**</code>（例如 <code>3 ** 2</code> 等于 <code>9</code>）。",
-      1: "一次曝光持续 135 秒。用分钟表示时，时长是 <code>135 / 60</code>。但计时器需要显示两个数：经过了多少整分钟，还剩多少秒？",
-      3: "<code>135 / 60</code> 得到 <code>2.25</code> 分钟。整除 <code>135 // 60</code> 向下取整得到 2。因为 135 = 2 × 60 + 15，取余 <code>135 % 60</code> 得到 15。所以是 2 分 15 秒。",
-      4: {
+      0: "手头已经有 2 张照片，接下来 4 个晚上每晚再拍 3 张。总数是 <code>2 + 3 * 4</code> 还是 <code>(2 + 3) * 4</code>？先想想，手头那 2 张应该只算一次，还是每晚都算一次？",
+      1: "Python 用 <code>+</code> 做加法、<code>-</code> 做减法、<code>*</code> 做乘法。两个星号连起来表示乘方：<code>3 ** 2</code> 是 3 的平方，也就是 <code>3 * 3</code>，并不是 <code>3 * 2</code>。",
+      3: "第一行先乘后加，得到 14。第二行里面那对括号要求先加后乘，得到 20。最外面那对括号是调用 <code>print</code> 用的。",
+      5: "现在拍一张照片需要 135 秒。做计算时，你也许想知道一共是多少分钟；看计时器时，你想知道几分几秒。为什么把 2.25 分钟直接写成 2 分 25 秒会出错？",
+      6: "斜杠 <code>/</code> 表示除法。<code>135 / 60</code> 得到 2.25 分钟。小数部分 0.25 是四分之一分钟，也就是 15 秒，不是 25 秒。怎样直接得到计时器上的两个数呢？用整除 <code>135 // 60</code> 向下取整得到 2，再用取余 <code>135 % 60</code> 得到剩下的 15。验算一下：135 = 2 × 60 + 15。",
+      7: {
         headers: ["表达式", "结果", "含义"],
         rows: [
           ["7 / 2", "3.5", "普通除法 — 结果始终返回 float（浮点数）"],
@@ -124,12 +130,15 @@ export const ZH_CH1 = {
           ["2 ** 5", "32", "乘方（幂运算）— 2 的 5 次方"]
         ]
       },
-      6: {
+      9: "如果刚好整除，两种除法会有区别吗？先比较下面第一行输出的两个数，再把时钟上的分、秒换回总秒数，看能不能还原最初的时间。",
+      10: {
         question: "这一行代码会打印什么？",
         explanation: "单个 <code>/</code> 即使刚好整除也始终返回 <code>float</code>（<code>5.0</code>）；两个整数用 <code>//</code> 相除则得到 <code>int</code>（<code>5</code>）。"
       },
-      9: "<strong>平方根、π 和三角函数怎么写？</strong>它们不是内置运算符，而是放在 Python 的 <strong>math 模块</strong>里。<strong>模块</strong>（module）就是一个写好了现成代码的 Python 文件，可以按需加载到你的程序中使用。",
-      10: "在文件开头写一次 <code>import math</code>，之后就可以用 <code>math.</code> 加上所需名称来调用：如 <code>math.sqrt(x)</code>、<code>math.pi</code>、<code>math.sin(x)</code>。注意三角函数接收的角度单位是弧度（radian）。"
+      12: "即使整除，<code>/</code> 得到的也是浮点数 <code>5.0</code>。两个整数做 <code>//</code> 得到整数 <code>5</code>。时钟示例中，<code>2 * 60 + 15</code> 正好又是 135。",
+      14: "<strong>平方根、π 和三角函数怎么写？</strong>它们不是内置运算符，而是放在 Python 的 <strong>math 模块</strong>里。<strong>模块</strong>（module）就是一个写好了现成代码的 Python 文件，可以按需加载到你的程序中使用。",
+      15: "在文件开头写一次 <code>import math</code>，之后就可以用 <code>math.</code> 加上所需名称来调用：如 <code>math.sqrt(x)</code>、<code>math.pi</code>、<code>math.sin(x)</code>。注意三角函数接收的角度单位是弧度（radian）。",
+      17: "点号表示从模块中取出某个名字对应的东西。<code>math.pi</code> 本身就是一个数，不用加括号。<code>math.sqrt</code> 是函数，<code>math.sqrt(16)</code> 中的圆括号告诉它要对哪个数开平方。"
     },
     task: {
       title: "分钟换算为小时与分钟",
@@ -161,16 +170,19 @@ export const ZH_CH1 = {
   "1.4": {
     title: "用户输入与类型转换",
     body: {
-      0: "程序运行时也能向你要一个值。点<strong>运行</strong>，输入 <code>007</code>（不用加引号），按 Enter。再运行一次，这次输入你的名字。同一段代码，什么变了？",
+      0: "前面把编号写成 <code>\"007\"</code>，保住了开头的零。但每换一张照片都要改一次代码吗？点“运行”，输入 <code>007</code>，不用加引号，再按回车。然后不改代码，重新运行，换个编号试试。",
       1: "每次执行 <code>input()</code>，程序都会等你输入一行，并把这一行作为字符串（<code>str</code>）返回。提示语告诉你要输入什么，返回的文字里不包含提示语和最后的换行符。",
-      4: {
+      3: "“返回”指的是这次调用在原来的位置给出一个值。输入 <code>007</code> 后，第一行就相当于 <code>label = \"007\"</code>。下一行因此可以使用这个值。",
+      5: "下面 <code>input()</code> 的圆括号是空的，表示不显示提问，但仍会等你输入。按下 Enter 后，输入的文字才赋给 <code>a</code>。然后程序才执行下一行，等你输入 <code>b</code>。",
+      6: {
         question: "输入 5 按 Enter，再输入 3 按 Enter。程序会打印什么？",
         explanation: "对两个字符串使用 <code>+</code> 会把字符直接拼成 <code>\"53\"</code>。要做数学计算，必须先把文本转换成数字。"
       },
-      6: "从内往外读 <code>int(input())</code>。先由 <code>input()</code> 返回文本，比如 <code>\"007\"</code>，再由 <code>int</code> 把它转成整数 <code>7</code>。像 <code>\"7.5\"</code> 这样带小数点的文本用 <code>float</code> 转换。把数字转回文本则用 <code>str</code>。",
-      7: "再输入一次 <code>007</code>。为什么只有第一行保留了开头的零？最后一行用 <code>round(value, 2)</code> 把数值舍入到小数点后两位。",
-      10: "每执行一次 <code>input()</code> 就读一整行。即使一行有几个数字，三次调用仍然需要三行输入。运行示例，依次输入 <code>Blue</code>、<code>4</code> 和 <code>1.5</code>，每次输入后按 Enter。",
-      12: {
+      8: "从内往外读 <code>int(input())</code>。先由 <code>input()</code> 返回文本，比如 <code>\"007\"</code>，再由 <code>int</code> 把它转成整数 <code>7</code>。像 <code>\"7.5\"</code> 这样带小数点的文本用 <code>float</code> 转换。把数字转回文本则用 <code>str</code>。",
+      9: "<code>int(raw)</code> 会给你一个新的整数，原来的 <code>raw</code> 仍然是文本。输入一次 <code>007</code>，对比三次计算。",
+      11: "输入 <code>007</code>，第一次相加拼接两份文本，得到 <code>007007</code>。第二次相加用的是两个整数，得到 14。最后把两个值交给 <code>round</code>：要舍入的数 <code>7 / 3</code> 和要保留的小数位数 2。它返回 <code>2.33</code>。",
+      13: "每执行一次 <code>input()</code> 就读一整行。即使一行有几个数字，三次调用仍然需要三行输入。运行示例，依次输入 <code>Blue</code>、<code>4</code> 和 <code>1.5</code>，每次输入后按 Enter。",
+      15: {
         headers: ["输入的一行", "input() 读到的文本", "保存的值"],
         rows: [
           ["Blue", "\"Blue\"", "label = \"Blue\""],
@@ -178,7 +190,7 @@ export const ZH_CH1 = {
           ["1.5", "\"1.5\"", "size = 1.5"]
         ]
       },
-      13: "在编辑器里点“运行”，预填的输入用完后，程序会等你输入。“检查”会提供另一组输入，核对你打印的内容。做题时不用打印输入提示语。"
+      16: "在编辑器里点“运行”，预填的输入用完后，程序会等你输入。“检查”会提供另一组输入，核对你打印的内容。做题时不用打印输入提示语。"
     },
     task: {
       title: "聚餐账单均摊",
@@ -219,18 +231,37 @@ export const ZH_CH1 = {
   "1.5": {
     title: "F-String 与输出格式化",
     body: {
-      0: "小票上要显示 <code>$13.50</code>，而 Python 通常会把这个数打印成 <code>13.5</code>。金额已经算对了，怎样控制它的显示方式？",
-      1: "<strong>f-string</strong> 在开始的引号前加一个 <code>f</code>。Python 会计算花括号里的表达式，括号外的文字保持原样。对比下面两行输出。",
-      4: "<code>round</code> 返回数值，格式化得到文字。<code>{price:.2f}</code> 中的冒号引出显示规则，<code>.2f</code> 表示小数点后固定显示两位，不足的位数补零。",
-      7: "最后的 <code>print(price)</code> 仍显示原来的数值。把价格改为 <code>price = 13.567</code>。你会把哪一行印在小票上？计算十件商品的总价时，你会用哪个值？",
-      9: "把数值舍入和指定显示格式是两件事。哪种写法会保留末尾的零？",
-      11: "第二行输出的文本是 <code>2.50</code>。原来的数值仍然是 <code>2.5</code>，所以乘以 3 得到 <code>7.5</code>。"
+      0: "<code>print(\"Item:\", item)</code> 能显示一张标签。可如果想把整张标签存成一段文字，稍后再用呢？先试试把变量名也放进引号里。",
+      2: "第一次输出 <code>Item: {item}</code>，花括号和里面的字母全都照抄。第二次在左引号前紧贴着写了一个 <code>f</code>，这就叫格式化字符串，简称 f-string。现在 <code>{item}</code> 表示这里要填入一个值。",
+      3: "Python 查到 <code>item</code> 的值是 <code>\"Tea\"</code>，先拼出文本 <code>Item: Tea</code>，然后 <code>print</code> 才显示它。<code>Item</code> 后面的冒号和空格都是原样保留的文字。",
+      5: "现在把整张价签存到 <code>message</code> 里。即使不打印，价签也已经生成了。从左向右读，遇到普通文字就照抄，遇到一对花括号就把里面的表达式算出来，填入结果。",
+      7: {
+        headers: ["片段", "Python 做什么", "填入的内容"],
+        rows: [["{item}", "取出变量的值", "Tea"], [": $", "照抄冒号、空格和美元符号", ": $"], ["{price}", "取出数值并写成文本", "3.5"]]
+      },
+      8: "第一行输出 <code>Tea: $3.5</code>。美元符号只是普通文字，不是 Python 语法。最后一行花括号里放了算式 <code>price * 2</code>，先算出 7.0，所以输出 <code>Two cups: $7.0</code>。",
+      10: "怎么把 <code>3.5</code> 显示成 <code>3.50</code>？在花括号里面，冒号把两部分分开：左边是要显示的值，右边是显示这个值的规则。",
+      12: {
+        headers: ["引号里的内容", "含义", "输出"],
+        rows: [
+          ["{price}", "按默认方式显示", "3.5"],
+          ["{price:.1f}", "小数点后固定一位", "3.5"],
+          ["{price:.2f}", "小数点后固定两位", "3.50"]
+        ]
+      },
+      13: "两个 <code>f</code> 分工不同。引号前的 <code>f</code> 让花括号可以填值。<code>.2f</code> 末尾的 <code>f</code> 表示用定点小数显示，<code>.2</code> 指定小数点后留两位。花括号内的冒号不会出现在输出中。",
+      15: "小数位太多时，格式化会把显示的结果舍入；太少时则补零。那么原来的数值有没有改变？",
+      17: "标签是字符串 <code>\"3.57\"</code>，但 <code>price</code> 仍然是数值 <code>3.567</code>。后面要继续计算就用原数值，要给人看两位小数就用标签。",
+      18: {
+        question: "这段代码会输出什么？",
+        explanation: "<code>round</code> 给出的是数值，默认显示成 <code>4.5</code>。f-string 生成的是规定了两位小数的文本，所以末尾的零会保留。"
+      }
     },
     task: {
       title: "收据单行格式化",
       prompt: "收据上有一行要显示商品数量、名称和总价。",
       specs: ["输入三行：商品名、单价和购买数量（整数）。", "输出格式为 <code>&lt;数量&gt; x &lt;商品名&gt; = $&lt;总价&gt;</code>，总价固定显示两位小数。"],
-      syntaxNote: "依次输入 <code>Box</code>、<code>3.5</code>、<code>2</code>，输出 <code>Box: 3.50 kg</code>。引号前的 <code>f</code> 让花括号里的表达式生效。",
+      syntaxNote: "第一行保留为文本，第二行由 <code>float</code> 转成数值。<code>{label}:</code> 的冒号在括号外，所以会显示出来。<code>{mass:.2f}</code> 的冒号在括号内，表示按右边的规则显示质量，保留两位小数。空格和 <code>kg</code> 都照抄。",
       hints: ["收据上应该显示一件的价格，还是全部商品的价格？"],
       explain: ["单价 4.5，三件共 13.5。先用数值形式的单价和数量相乘。", "花括号内的 <code>:.2f</code> 把金额显示为 <code>13.50</code>，花括号外的美元符号原样显示。"],
       testLabels: [
@@ -246,7 +277,7 @@ export const ZH_CH1 = {
         "输入两行：路程（千米）和时间（小时）。两者都可带小数，时间为正。",
         "输出 <code>Average speed: &lt;速度&gt; km/h</code>，速度固定显示两位小数。"
       ],
-      syntaxNote: "<code>:.2f</code> 让数字 <code>3</code> 在字符串里显示为 <code>3.00</code>。",
+      syntaxNote: "<code>float</code> 得到数值 3.0。开头的 <code>f</code> 启用替换，<code>:.2f</code> 把这个数显示为两位小数。单位写在花括号外。",
       hints: ["km/h 表示平均每小时走了多少千米。"],
       explain: ["两小时走 90 千米，平均速度为 <code>90 / 2</code>，即每小时 45 千米。", "格式化后商显示为 <code>45.00</code>，单位写在花括号外。"],
       testLabels: [
@@ -260,8 +291,9 @@ export const ZH_CH1 = {
     title: "深空任务简报",
     body: {
       0: "飞船和无线电信号要走过同样的距离。飞船要飞很多天，消息可能几分钟就到了。两段旅程的用时分别由什么决定？",
-      1: "假设目的地不动，飞船和信号都匀速前进。路程除以速度得到时间。例如以每小时 60 千米走 150 千米，需要 2.5 小时，即 2 整小时外加 30 分钟。简报需要哪些时间单位？",
-      2: "在 Python 代码中，数字之间可以用下划线分组，方便阅读。<code>1_000_000</code> 和 <code>1000000</code> 表示同一个整数。"
+      1: "还记得拍照的计时器吗？先算总时长，再考虑怎样报时。比如匀速走 150 千米，每小时走 60 千米，时间就是 150 除以 60，得到 2.5 小时，其中只有 2 个完整的小时。如果路上花了一天多，又该怎么报时？",
+      3: "在 Python 代码中，数字之间可以用下划线分组，方便阅读。<code>1_000_000</code> 和 <code>1000000</code> 表示同一个整数。",
+      5: "这里 1,500 千米要走 25.0 小时。第二行输出 <code>1 1</code>，即一天又一小时。参与运算的数有浮点数时，连 <code>//</code> 也可能得到 <code>1.0</code>。外层的 <code>int</code> 将它转成整数，显示时就没有小数点。"
     },
     task: {
       title: "深空任务简报",
@@ -296,7 +328,7 @@ export const ZH_CH1 = {
         "输入一行半径，可以带小数。面积为 πr²，周长为 2πr。",
         "分两行输出 <code>Area: &lt;面积&gt;</code> 和 <code>Circumference: &lt;周长&gt;</code>，都固定显示两位小数。"
       ],
-      syntaxNote: "<code>math.pi</code> 是圆周率的数值，<code>x ** 2</code> 表示 x 的平方。",
+      syntaxNote: "<code>math.pi</code> 提供圆周率。花括号里先除以 2，再按 <code>:.2f</code> 显示结果。第二行单独输出输入数的平方，不属于前面那段格式化文本。",
       hints: ["半径翻倍时，哪个结果应该变成原来的四倍？"],
       explain: [
         "半径为 3 时，面积为 <code>9 * math.pi</code>，周长为 <code>6 * math.pi</code>。",

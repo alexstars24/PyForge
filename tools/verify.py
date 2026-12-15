@@ -376,6 +376,14 @@ def main():
                     example = json.loads(run(task["syntax"], json.dumps(task.get("syntaxInputs", []))))
                     if not example["ok"]:
                         problems.append(f"{lid} {kind}: syntax example failed: {example['error']}")
+                    elif "syntaxOutput" in task:
+                        if example["stdout"].rstrip("\n") != task["syntaxOutput"]:
+                            problems.append(f"{lid} {kind}: incorrect syntax output")
+                    elif "import random" not in task["syntax"]:
+                        problems.append(f"{lid} {kind}: missing syntax output")
+                    inputs = task.get("syntaxInputs", [])
+                    if inputs and json.loads(run(task["syntax"], json.dumps(inputs[:-1])))["ok"]:
+                        problems.append(f"{lid} {kind}: unused syntax input")
             n_tests += len(task["tests"])
             for ex_i, ex in enumerate(task.get("examples") or []):
                 ex_kind = ex.get("kind")

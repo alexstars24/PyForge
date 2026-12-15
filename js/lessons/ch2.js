@@ -16,6 +16,10 @@ export const CH2_LESSONS = [
         type: "p",
         html: "<code>=</code> assigns a value. <code>==</code> compares two values. Each comparison gives a Boolean value, <code>True</code> or <code>False</code>. In <strong>Try</strong>, change 20 to 19 on the first line only."
       },
+      {
+        type: "p",
+        html: "At 20, the first comparison asks “strictly below 20?” and gives <code>False</code>. The second asks “equal to 20?” and gives <code>True</code>. After the edit only the stored value changes; both comparisons still use 20 as their boundary."
+      },
       {type: "break"},
       {
         type: "p",
@@ -60,6 +64,14 @@ export const CH2_LESSONS = [
       {
         type: "p",
         html: "The last statement starts directly under <code>if</code>. It belongs to neither branch, so both paths reach it."
+      },
+      {
+        type: "table",
+        headers: ["Input", "Test", "Indented line that runs", "After the block"],
+        rows: [
+          ["19", "19 < 20 → True", "Low battery", "Check complete"],
+          ["20", "20 < 20 → False", "Battery OK", "Check complete"]
+        ]
       }
     ],
     task: {
@@ -85,6 +97,7 @@ export const CH2_LESSONS = [
       syntax: "age = int(input())\nif age < 12:\n    print(\"Child\")\nelse:\n    print(\"Standard\")",
       syntaxNote: "The colon starts a block. Indentation marks the lines that belong to it.",
       syntaxInputs: ["14"],
+      syntaxOutput: "Standard",
       hints: ["Try a speed exactly equal to the limit."],
       solution: {
         code: "speed = int(input())\nlimit = int(input())\n\nif speed <= limit:\n    print(\"OK\")\nelse:\n    print(f\"Over by {speed - limit} km/h\")",
@@ -117,6 +130,7 @@ export const CH2_LESSONS = [
       syntax: "age = int(input())\nif age < 12:\n    print(\"Child\")\nelse:\n    print(\"Standard\")",
       syntaxNote: "The colon starts a block. Indentation marks the lines that belong to it.",
       syntaxInputs: ["14"],
+      syntaxOutput: "Standard",
       hints: [
         "Which label includes zero?"
       ],
@@ -158,6 +172,11 @@ export const CH2_LESSONS = [
       {
         type: "p",
         html: "Try 95, then 84. When Python reaches <code>elif</code>, you already know the score is below 90. That is why the B test needs only a lower bound."
+      },
+      {
+        type: "table",
+        headers: ["Score", "At least 90?", "At least 80?", "Printed"],
+        rows: [["95", "True", "skipped", "A"], ["84", "False", "True", "B"], ["79", "False", "False", "Below B"]]
       },
       {type: "break"},
       {type: "p", html: "Trace the following chain from the top. Stop as soon as you find a match."},
@@ -217,6 +236,7 @@ export const CH2_LESSONS = [
       syntax: "n = int(input())\nif n < 0:\n    print(\"negative\")\nelif n == 0:\n    print(\"zero\")\nelse:\n    print(\"positive\")",
       syntaxNote: "Only the first matching branch runs. <code>==</code> compares values.",
       syntaxInputs: ["0"],
+      syntaxOutput: "zero",
       hints: ["Compare <code>89</code>, <code>90</code> and <code>101</code>. Should they all receive a letter?"],
       solution: {
         code: "score = int(input())\n\nif score < 0:\n    print(\"Invalid\")\nelif score > 100:\n    print(\"Invalid\")\nelif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelif score >= 60:\n    print(\"D\")\nelse:\n    print(\"F\")",
@@ -256,6 +276,7 @@ export const CH2_LESSONS = [
       syntax: "n = int(input())\nif n < 0:\n    print(\"negative\")\nelif n == 0:\n    print(\"zero\")\nelse:\n    print(\"positive\")",
       syntaxNote: "Only the first matching branch runs. <code>==</code> compares values.",
       syntaxInputs: ["0"],
+      syntaxOutput: "zero",
       hints: [
         "Try one degree below a boundary and exactly on it."
       ],
@@ -284,6 +305,10 @@ export const CH2_LESSONS = [
         type: "p",
         html: "The second line of output uses a chained comparison. Both forms include 18 and 21. Try 22."
       },
+      {
+        type: "p",
+        html: "At 22, <code>22 &gt;= 18</code> is true but <code>22 &lt;= 21</code> is false. With <code>and</code>, one failed comparison rules out the visit. The chained version asks exactly the same two questions."
+      },
       {type: "break"},
       {
         type: "p",
@@ -293,10 +318,14 @@ export const CH2_LESSONS = [
         type: "code",
         code: "ticket = False\nmember_pass = True\nallowed = ticket or member_pass\nprint(allowed)\nprint(not allowed)"
       },
+      {
+        type: "p",
+        html: "The right side of <code>allowed = ticket or member_pass</code> is <code>False or True</code>. One valid pass is enough, so <code>allowed</code> gets <code>True</code>. The last line prints the opposite, <code>False</code>. It does not change <code>allowed</code>."
+      },
       {type: "break"},
       {
         type: "p",
-        html: "The observatory is closed. A pass should not let anyone in. <code>and</code> binds more tightly than <code>or</code>, so the two lines test different rules."
+        html: "Without parentheses, Python groups <code>open_now and ticket</code> first. It then combines that answer with <code>member_pass</code> using <code>or</code>. In the second line, parentheses group the two kinds of admission instead. Decide whether a pass alone can admit someone when the building is closed."
       },
       {
         type: "predict",
@@ -341,6 +370,7 @@ export const CH2_LESSONS = [
       astConstraints: [],
       syntax: "n = 12\nprint(n % 3 == 0 and n % 5 != 0)",
       syntaxNote: "<code>and</code> needs both conditions to be true. <code>!=</code> means “not equal”.",
+      syntaxOutput: "True",
       hints: ["What distinguishes 1900 from 2000?"],
       solution: {
         code: "year = int(input())\n\nif year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):\n    print(\"Leap year\")\nelse:\n    print(\"Common year\")",
@@ -373,6 +403,7 @@ export const CH2_LESSONS = [
       astConstraints: [],
       syntax: "a = 7\nb = 5\nprint(a > 0 and b > 0)",
       syntaxNote: "The result is <code>True</code> only when both comparisons hold.",
+      syntaxOutput: "True",
       hints: [
         "Would your answer change if the longest side came first?"
       ],
@@ -394,7 +425,7 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Try typing <code>  YES  </code> with spaces. A <strong>method</strong> is a function you call on a value using a dot. <code>strip()</code> removes whitespace at the ends. <code>lower()</code> converts letters to lowercase."
+        html: "Should <code>\" YES \"</code> and <code>\"yes\"</code> lead to different decisions? Python sees different characters, even if the person means the same thing. Try typing <code> YES </code> with spaces. A method is a function called on a value using a dot. <code>strip()</code> trims the ends; <code>lower()</code> converts letters to lowercase."
       },
       {
         type: "code",
@@ -404,6 +435,10 @@ export const CH2_LESSONS = [
       {
         type: "p",
         html: "The brackets make spaces visible. Each method returns text you can use in the next step. <code>raw.strip().lower()</code> does the same two steps from left to right."
+      },
+      {
+        type: "p",
+        html: "Read <code>raw.strip()</code> as “ask the text in raw for a trimmed copy.” The empty parentheses mean no extra information is needed. <code>trimmed.lower()</code> works on that copy. The original <code>raw</code> still contains the spaces."
       },
       {type: "break"},
       {
@@ -418,6 +453,10 @@ export const CH2_LESSONS = [
       {
         type: "p",
         html: "<code>in</code> tests whether the value matches one of the choices. Try a blank line, <code>Y</code>, then <code>no</code>."
+      },
+      {
+        type: "p",
+        html: "For spaces alone, <code>strip()</code> leaves <code>\"\"</code>. That counts as false, so <code>not reply</code> is true. For <code>Y</code>, the cleaned text is <code>\"y\"</code>. This time the first test fails and the second finds an exact match."
       },
       {type: "break"},
       {
@@ -474,6 +513,7 @@ export const CH2_LESSONS = [
       syntax: "word = input().strip().lower()\nprint(word in (\"yes\", \"y\"))",
       syntaxNote: "For <code> Y </code>, the methods remove outer spaces and convert <code>Y</code> to <code>y</code>. The comparison prints <code>True</code>.",
       syntaxInputs: [" Y "],
+      syntaxOutput: "True",
       hints: ["After trimming, what remains of a line of spaces?"],
       solution: {
         code: "cmd = input().strip().lower()\n\nif not cmd:\n    print(\"Empty\")\nelif cmd in (\"start\", \"s\"):\n    print(\"Starting\")\nelif cmd in (\"quit\", \"q\"):\n    print(\"Stopping\")\nelse:\n    print(\"Unknown\")",
@@ -504,8 +544,9 @@ export const CH2_LESSONS = [
       ],
       astConstraints: [],
       syntax: "name = input().strip().lower()\nprint(name.endswith(\".png\"))",
-      syntaxNote: "<code>endswith</code> tests the end of the string. <code>a.png.old</code> gives <code>False</code>.",
+      syntaxNote: "<code>name.endswith(\".png\")</code> asks about the final characters, not any occurrence. For two possible endings pass a pair: <code>name.endswith((\".png\", \".jpg\"))</code>. The inside parentheses group the choices; the outside ones call the method.",
       syntaxInputs: ["a.png.old"],
+      syntaxOutput: "False",
       hints: [
         "Should <code>notes.txt.bak</code> count?"
       ],
@@ -537,6 +578,10 @@ export const CH2_LESSONS = [
       {
         type: "p",
         html: "In Practice, use the sample for 40 and <code>guest</code>, then press <strong>Step</strong>. Watch <code>discount</code>. Which line changes it? Repeat with 120 and <code>guest</code> to test the price rule."
+      },
+      {
+        type: "p",
+        html: "Read the highlighted line as the next action. Look at the value of <code>discount</code>, advance one step and compare. If a value was correct earlier but changed later, the later assignment is the place to investigate."
       }
     ],
     task: {
@@ -567,6 +612,7 @@ export const CH2_LESSONS = [
       astConstraints: [],
       syntax: "points = 8\nif points >= 5:\n    points += 2\nprint(points)",
       syntaxNote: "<code>+= 2</code> adds two to the current value. The last line prints <code>10</code>.",
+      syntaxOutput: "10",
       hints: [
         "Which discount does a guest get on exactly 100?",
         "Compare a guest and a member buying the same item for 40."
@@ -591,7 +637,7 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A round needs a computer move. The <code>random</code> module comes with Python. <code>import random</code> makes its functions available in this program."
+        html: "If the computer always plays rock, how long before you learn to win every time? We want a move that can change even when the code stays the same. Like <code>math</code>, <code>random</code> is a module included with Python. Load it with <code>import random</code>."
       },
       {
         type: "code",
@@ -614,6 +660,10 @@ export const CH2_LESSONS = [
       {
         type: "p",
         html: "<code>not in</code> means none of the choices match. The inner <code>else</code> lines up with the inner <code>if</code>. Which inputs can reach it?"
+      },
+      {
+        type: "p",
+        html: "With <code>\"no\"</code>, the outer test is false because the reply is listed. Enter the outer <code>else</code> and test the reply again. Now <code>reply == \"yes\"</code> fails. Only this route reaches the inner <code>else</code>."
       }
     ],
     task: {
@@ -742,7 +792,8 @@ export const CH2_LESSONS = [
       ],
       astConstraints: [],
       syntax: "tag = \"  RED \".strip().lower()\nprint(tag in (\"red\", \"blue\"))\nprint(2 <= 5 < 5)",
-      syntaxNote: "The first line stores <code>\"red\"</code>. The tests print <code>True</code> and <code>False</code>: the last comparison excludes 5.",
+      syntaxNote: "<code>strip()</code> removes outer spaces, then <code>lower()</code> changes RED to red. The first test asks whether that complete word is listed. The second requires both <code>2 &lt;= 5</code> and <code>5 &lt; 5</code>. Only the first comparison holds.",
+      syntaxOutput: "True\nFalse",
       hints: ["What happens to a student’s fare between 21:00 and 22:00?"],
       solution: {
         code: "hour = int(input())\nticket = input().strip().lower()\nif not 0 <= hour <= 23 or ticket not in (\"adult\", \"student\"):\n    print(\"Invalid\")\nelif hour < 6 or hour >= 22:\n    print(6)\nelif ticket == \"student\":\n    print(2)\nelse:\n    print(4)",
@@ -790,6 +841,7 @@ export const CH2_LESSONS = [
       astConstraints: [],
       syntax: "x = 2\ny = 3\nz = 2\nprint(x == y == z)\nprint(x == y or x == z)",
       syntaxNote: "The first comparison requires three equal values. The second asks whether x matches either neighbor.",
+      syntaxOutput: "False\nTrue",
       hints: ["What should <code>1, 1, 2</code> produce despite the two equal lengths?"],
       solution: {
         code: "a = float(input())\nb = float(input())\nc = float(input())\nif a <= 0 or b <= 0 or c <= 0 or a + b <= c or a + c <= b or b + c <= a:\n    print(\"Not a triangle\")\nelif a == b == c:\n    print(\"Equilateral\")\nelif a == b or b == c or a == c:\n    print(\"Isosceles\")\nelse:\n    print(\"Scalene\")",

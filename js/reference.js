@@ -43,10 +43,13 @@ export const REFERENCE_SECTIONS = [
       { code: "abs(x)  /  round(x, 2)", desc: "Absolute value / round to 2 decimals" },
       { code: "import math", desc: "math.sqrt(x), math.log10(x), math.pi" },
       {
-        code: "f\"{x:.2f}\"", desc: "Format with fixed 2 decimals (13.5 → 13.50)",
-        example: { key: "format", lesson: "1.5", page: 0, code: "x = 3.5\nprint(f\"{x:.2f}\")", output: "3.50" },
+        code: "f\"{x:.2f}\"", desc: "Format an f-string with 2 decimals (13.5 → 13.50)",
+        example: { key: "format", lesson: "1.5", page: 2, code: "x = 3.5\nprint(f\"{x:.2f}\")", output: "3.50" },
       },
-      { code: "f\"{x:,.1f}\"", desc: "Thousands commas + 1 decimal place" },
+      {
+        code: "f\"{x:,.1f}\"", desc: "Format an f-string with thousands separators and 1 decimal",
+        example: { key: "groupDigits", lesson: "1.5", page: 2, code: "x = 1234.56\nprint(f\"{x:,.1f}\")", output: "1,234.6" },
+      },
     ],
   },
   {

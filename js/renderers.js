@@ -12,6 +12,20 @@ export function formatInlineBackticks(text) {
   return escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
 }
 
+export function renderTranscript(text, echoes) {
+  if (!echoes?.length) return escapeHtml(text);
+  // Python offsets count code points, not UTF-16 code units.
+  const chars = Array.from(text);
+  let start = 0;
+  let output = "";
+  for (const [pos, echo] of echoes) {
+    output += escapeHtml(chars.slice(start, pos).join(""));
+    output += `<span class="console-echo">${escapeHtml(echo)}</span>`;
+    start = pos + Array.from(echo).length;
+  }
+  return output + escapeHtml(chars.slice(start).join(""));
+}
+
 export function renderInputForm(prompt, ui, snippetIdx = null) {
   const isConsole = snippetIdx === null;
   const id = isConsole ? "console-live-input" : `snippet-input-${snippetIdx}`;
@@ -35,7 +49,7 @@ export function renderSingleBlock(lesson, block, idx, ctx) {
     const outClass = hasText
       ? `code-block-out${savedOut.state === "error" ? " error" : savedOut.state === "pending" ? " pending" : ""}`
       : "code-block-out hidden";
-    const outText = hasText ? escapeHtml(savedOut.text) : "";
+    const outText = hasText ? renderTranscript(savedOut.text, savedOut.echoes) : "";
     const plotsHtml =
       savedOut && savedOut.images && savedOut.images.length
         ? `<div id="code-plots-${idx}" class="code-block-plots">${savedOut.images

@@ -9,11 +9,16 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Suppose your program needs to convert temperatures from Kelvin to Celsius in five different places. Copy-pasting <code>k - 273.15</code> five times clutters your code — and if a formula changes, you have to fix every copy."
+        html: "You already call functions such as <code>print</code>. Now define one yourself. Suppose you want <code>double(4)</code> to give 8 and <code>double(7)</code> to give 14. The operation stays the same; only the input changes."
       },
       {
         type: "p",
-        html: "A function gives a name to code you can run again. <code>def</code> starts the definition. Inside the parentheses, a parameter names a value the function will receive. The indented lines after <code>:</code> are the function body."
+        html: "Read <code>def double(n):</code> as “define a function called double with one parameter named n.” A parameter is a name for a value the caller will supply. The colon starts the indented body. <code>return</code> sends the calculated value back to the call."
+      },
+      {type: "code", code: "def double(n):\n    return n * 2\n\nprint(double(4))\nprint(double(7))"},
+      {
+        type: "p",
+        html: "In <code>double(4)</code>, 4 is the argument: the actual value given to <code>n</code>. The call produces 8, so the outer call behaves like <code>print(8)</code>. The next call starts again with 7."
       },
       {type: "break"},
       {
@@ -66,6 +71,7 @@ export const CH4_LESSONS = [
       ],
       syntax: "def area(width, height):\n    return width * height\n\nprint(area(3, 4))",
       syntaxNote: "<code>def</code> defines the function. The call supplies 3 and 4. <code>return</code> sends 12 back to <code>print</code>.",
+      syntaxOutput: "12",
       hints: ["What happens to a value exactly at the upper limit?"],
       solution: {
         code: "def clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return high\n    return value",
@@ -95,6 +101,7 @@ export const CH4_LESSONS = [
       astConstraints: [],
       syntax: "def area(width, height):\n    return width * height\n\nprint(area(3, 4))",
       syntaxNote: "<code>def</code> defines the function. The call supplies 3 and 4. <code>return</code> sends 12 back to <code>print</code>.",
+      syntaxOutput: "12",
       hints: [
         "What should happen at −40 °C, where both scales agree?"
       ],
@@ -140,6 +147,10 @@ export const CH4_LESSONS = [
         type: "code",
         code: "def first_multiple_of_7(start, stop):\n    for n in range(start, stop + 1):\n        if n % 7 == 0:\n            return n     # exits immediately on first match\n    return None\n\nprint(first_multiple_of_7(10, 30))"
       },
+      {
+        type: "p",
+        html: "The loop tries 10, 11, 12 and 13 before it finds 14. At that point <code>return n</code> ends the call. It never tests 15. By contrast, <code>break</code> would leave only the loop and reach the final <code>return None</code>."
+      },
       {type: "break"},
       {
         type: "p",
@@ -178,6 +189,7 @@ export const CH4_LESSONS = [
       astConstraints: [],
       syntax: "n = abs(-47)\nprint(n // 10, n % 10)",
       syntaxNote: "<code>abs</code> removes the sign. This prints <code>4 7</code>.",
+      syntaxOutput: "4 7",
       hints: ["If you stop after examining the first digit, what happens to the others?"],
       solution: {
         code: "def sum_digits(n):\n    n = abs(n)\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total",
@@ -209,6 +221,7 @@ export const CH4_LESSONS = [
       astConstraints: [],
       syntax: "def is_even(n):\n    return n % 2 == 0\n\nprint(is_even(8))",
       syntaxNote: "A comparison produces a Boolean. The function returns <code>True</code> here.",
+      syntaxOutput: "True",
       hints: [
         "Does a mismatch on one digit rule out a match later?"
       ],
@@ -236,10 +249,18 @@ export const CH4_LESSONS = [
         type: "p",
         html: "A default is the value a parameter receives when the caller leaves it out. In <code>def greet(name, mark=\"!\"):</code>, <code>name</code> is required and <code>mark</code> is optional. Put required positional parameters first."
       },
-      { type: "break" },
+      {
+        type: "code",
+        code: "def greet(name, mark=\"!\"):\n    return f\"Hi {name}{mark}\"\n\nprint(greet(\"Sam\"))\nprint(greet(\"Sam\", \"?\"))"
+      },
+      {type: "break"},
       {
         type: "p",
         html: "When calling a function, you can also pass arguments by name — called <strong>keyword arguments</strong> — so you can override just the third parameter without retyping the second:"
+      },
+      {
+        type: "p",
+        html: "The second call supplies <code>punctuation</code> by name, so <code>greeting</code> keeps its default. Writing <code>greet(\"Ada\", \".\")</code> instead fills the second position, changing the greeting itself. The position of an unnamed argument matters."
       },
       {
         type: "code",
@@ -268,6 +289,7 @@ export const CH4_LESSONS = [
       astConstraints: [],
       syntax: "def greet(name, mark=\"!\"):\n    return f\"Hi {name}{mark}\"\n\nprint(greet(\"Sam\", mark=\"?\"))",
       syntaxNote: "Omitting <code>mark</code> uses <code>!</code>. The named argument here changes it to <code>?</code>.",
+      syntaxOutput: "Hi Sam?",
       hints: [
         "What should <code>format_price(5)</code> return when both optional values are omitted?"
       ],
@@ -300,6 +322,7 @@ export const CH4_LESSONS = [
       astConstraints: [],
       syntax: "def greet(name, mark=\"!\"):\n    return f\"Hi {name}{mark}\"\n\nprint(greet(\"Sam\", mark=\"?\"))",
       syntaxNote: "Omitting <code>mark</code> uses <code>!</code>. The named argument here changes it to <code>?</code>.",
+      syntaxOutput: "Hi Sam?",
       hints: [
         "Compare counting down by two from 5 toward 0 with counting up from 0 toward 5."
       ],
@@ -321,11 +344,11 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Imagine if every variable in a 1,000-line program were shared globally: calling a helper function that uses a loop variable named <code>total</code> would silently overwrite your own <code>total</code>."
+        html: "You call a function halfway through a calculation. What if its author also used the name <code>x</code>? Will your number survive the call? The part of a program where a name is available is its scope."
       },
       {
         type: "p",
-        html: "To prevent collisions, every function call gets its own private workspace — a <strong>local frame</strong> — for its parameters and variables. Assigning <code>x = 5</code> inside a function creates a separate local <code>x</code> and leaves any outer global <code>x</code> untouched:"
+        html: "The assignment inside <code>test</code> creates a local name for this call. The outside assignment belongs to the main program. When the function finishes, execution continues below <code>test()</code>, where <code>x</code> still refers to 100."
       },
       {
         type: "code",
@@ -334,7 +357,7 @@ export const CH4_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "A function can read a name defined outside it. But an ordinary assignment such as <code>x = 5</code> inside the function makes <code>x</code> local throughout that function. Try moving the inner <code>print</code> above that assignment. Python reports <code>UnboundLocalError</code> because the local <code>x</code> has no value yet."
+        html: "A parameter is also local to a call. In <code>y = advance(x)</code>, Python first reads the outside <code>x</code>. It gives that value to the parameter, which happens to have the same name. Watch which variable receives the returned number."
       },
       {
         type: "code",
@@ -364,8 +387,9 @@ export const CH4_LESSONS = [
         { label: "1000 at 7% for 10 years", call: "compound_amount", args: [1000, 0.07, 10], expectedReturn: 1967.15 }
       ],
       astConstraints: [],
-      syntax: "def advance(start, steps):\n    x = start\n    for i in range(steps):\n        x += 2\n    return x",
+      syntax: "def advance(start, steps):\n    x = start\n    for i in range(steps):\n        x += 2\n    return x\n\nprint(advance(3, 2))",
       syntaxNote: "<code>x</code> belongs to one call. <code>advance(3, 2)</code> returns <code>7</code>.",
+      syntaxOutput: "7",
       hints: ["At 10% interest on 100, is the second year’s interest 10 or 11?"],
       solution: {
         code: "def compound_amount(principal, annual_rate, years):\n    amount = float(principal)\n    for _ in range(years):\n        amount *= 1 + annual_rate\n    return round(amount, 2)",
@@ -394,8 +418,9 @@ export const CH4_LESSONS = [
         { label: "0 steps -> x0", call: "position_after", args: [5.5, 10, -9.8, 0.1, 0], expectedReturn: 5.5 }
       ],
       astConstraints: [],
-      syntax: "def advance(start, steps):\n    x = start\n    for i in range(steps):\n        x += 2\n    return x",
+      syntax: "def advance(start, steps):\n    x = start\n    for i in range(steps):\n        x += 2\n    return x\n\nprint(advance(3, 2))",
       syntaxNote: "<code>x</code> belongs to one call. <code>advance(3, 2)</code> returns <code>7</code>.",
+      syntaxOutput: "7",
       hints: [
         "If the starting velocity is zero, how far does the first interval move the object?"
       ],
@@ -417,7 +442,7 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Cramming a multi-step problem into one long block makes bugs hard to locate. <strong>Decomposition</strong> breaks a task into small helper functions where each does one clear job you can test on its own, then combines them in a higher-level function."
+        html: "Counting even numbers involves two questions. Is the current number even? How many times has the answer been true? Use a separate function for the first question so you can test it without running the whole count."
       },
       {
         type: "p",
@@ -440,6 +465,10 @@ export const CH4_LESSONS = [
           ["is_even(2)", "n = 2", "Return True"],
           ["count_evens(3)", "i = 2, count = 0", "Increment count to 1"]
         ]
+      },
+      {
+        type: "p",
+        html: "The statement <code>if is_even(i):</code> needs a truth value. At <code>i = 2</code> the helper returns <code>True</code>, so the caller behaves as if it had read <code>if True:</code>. The helper has finished; the counting loop has not."
       }
     ],
     task: {
@@ -465,8 +494,9 @@ export const CH4_LESSONS = [
         { label: "December -> 31", call: "days_in_month", args: [2026, 12], expectedReturn: 31 }
       ],
       astConstraints: [],
-      syntax: "def square(n):\n    return n * n\n\ndef cost(side):\n    return 3 * square(side)",
+      syntax: "def square(n):\n    return n * n\n\ndef cost(side):\n    return 3 * square(side)\n\nprint(cost(2))",
       syntaxNote: "<code>cost(2)</code> calls <code>square(2)</code> and gets 4 back. It returns <code>12</code>.",
+      syntaxOutput: "12",
       hints: ["Which month can change length from one year to the next?"],
       solution: {
         code: "def is_leap_year(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\ndef days_in_month(year, month):\n    if month == 2:\n        if is_leap_year(year):\n            return 29\n        return 28\n    if month in (4, 6, 9, 11):\n        return 30\n    return 31",
@@ -495,8 +525,9 @@ export const CH4_LESSONS = [
         {label: "Equal times", call: "elapsed", args: [7, 35, 7, 35], expectedReturn: 0}
       ],
       astConstraints: [],
-      syntax: "def square(n):\n    return n * n\n\ndef areas(a, b):\n    return square(a) + square(b)",
+      syntax: "def square(n):\n    return n * n\n\ndef areas(a, b):\n    return square(a) + square(b)\n\nprint(areas(2, 3))",
       syntaxNote: "<code>areas(2, 3)</code> calls the helper twice. The two results, 4 and 9, add up to 13.",
+      syntaxOutput: "13",
       hints: [
         "At 23:59, how far away is the next 00:00?"
       ],
@@ -519,21 +550,26 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A <strong>Caesar cipher</strong> encodes text by shifting every letter forward in the alphabet by <code>shift</code> positions (wrapping from <code>z</code> back to <code>a</code>), while leaving spaces and punctuation unchanged. Shifting by <code>-shift</code> decodes it right back."
+        html: "How can you add 3 to a letter? A Caesar cipher moves each letter along the alphabet and leaves punctuation and spaces alone. Treat letters as numbered positions. Remember the clock example: a remainder tells us where we land after a full turn."
       },
       {
         type: "p",
-        html: "<code>ord(\"a\")</code> gives the character code 97. <code>ord(\"y\")</code> gives 121. Subtracting 97 gives the position 24 when counting from zero. Moving three places gives 27. Since there are 26 letters, position 27 wraps to 1. <code>chr(97 + 1)</code> converts that code back to <code>\"b\"</code>."
+        html: "<code>ord</code> gives a character’s numerical code. For <code>\"a\"</code> it gives 97, for <code>\"y\"</code> it gives 121. Subtract 97 to count from zero: y is at 24. Move three places to 27. Wrap with <code>27 % 26</code> to get 1. Add 97 back. <code>chr</code> turns code 98 into <code>\"b\"</code>."
       },
       {
         type: "code",
         code: "base = ord(\"a\")\n# Shift 'y' forward by 3 -> wraps to 'b'\npos = (ord(\"y\") - base + 3) % 26\nprint(chr(base + pos))"
       },
-      { type: "break" },
+      {type: "break"},
       {
         type: "p",
         html: "Uppercase letters have their own starting code: <code>ord(\"A\")</code> is 65. Try shifting <code>Z</code> by one. What should a space or a digit look like after the shift?"
-      }
+      },
+      {
+        type: "p",
+        html: "Python compares individual characters by their numerical codes. Uppercase English letters occupy consecutive codes, as do lowercase letters. The comparison below checks the uppercase range only. Punctuation falls outside it."
+      },
+      {type: "code", code: "for ch in \"Az!\":\n    print(ch, ord(ch), \"A\" <= ch <= \"Z\")"}
     ],
     task: {
       title: "Caesar Cipher Encoder & Decoder",
@@ -560,6 +596,7 @@ export const CH4_LESSONS = [
       astConstraints: [],
       syntax: "code = ord(\"B\")\nprint(code, chr(code + 1))",
       syntaxNote: "<code>ord</code> converts a character to its number. <code>chr</code> converts a number back. This prints <code>66 C</code>.",
+      syntaxOutput: "66 C",
       hints: [
         "Which letter follows <code>z</code> in this cipher?",
         "A shift by 26 should preserve the entire message."
@@ -661,8 +698,9 @@ export const CH4_LESSONS = [
         }
       ],
       astConstraints: [],
-      syntax: "def square(n):\n    return n * n\n\ndef cost(side):\n    return 3 * square(side)",
-      syntaxNote: "<code>cost(2)</code> calls <code>square(2)</code> and gets 4 back. It returns <code>12</code>.",
+      syntax: "def square(n):\n    return n * n\n\ndef cost(side):\n    return 3 * square(side)\n\nprint(cost(2))",
+      syntaxNote: "The last line calls <code>cost</code> with 2. That call pauses to get <code>square(2)</code>, then uses the returned 4 in <code>3 * 4</code>. The final result goes back to <code>print</code>.",
+      syntaxOutput: "12",
       hints: ["What is the next prime after 2? Could it be 2 itself?"],
       solution: {
         code: "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, n):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef next_prime(n):\n    candidate = n + 1\n    while not is_prime(candidate):\n        candidate += 1\n    return candidate",
@@ -736,6 +774,7 @@ export const CH4_LESSONS = [
       astConstraints: [],
       syntax: "def greet(name, mark=\"!\"):\n    return f\"Hi {name}{mark}\"\n\nprint(greet(\"Sam\", mark=\"?\"))",
       syntaxNote: "Omitting <code>mark</code> uses <code>!</code>. The named argument here changes it to <code>?</code>.",
+      syntaxOutput: "Hi Sam?",
       hints: ["What does a call with just the temperature request?"],
       solution: {
         code: "def convert(celsius, to=\"F\"):\n    if to == \"F\":\n        return celsius * 9 / 5 + 32\n    elif to == \"K\":\n        return celsius + 273.15\n    return None",

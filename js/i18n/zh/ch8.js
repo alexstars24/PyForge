@@ -7,12 +7,12 @@ export const ZH_CH8 = {
     task: {
       title: "压缩连续重复字符",
       prompt:
-        "把相邻且相同的字符合并，记录每一组的长度。",
+        "显示屏上一排符号经常连续重复。从左到右描述这排符号，每段连续相同的符号只记录一次。",
       specs: [
         "<code>compress(text)</code> 按原顺序返回每组的字符和连续出现次数。只出现一次也要写 1。相同字符隔开后再次出现时算新的一组。",
         "区分大小写。空字符串返回 <code>\"\"</code>。"
       ],
-      syntaxNote: "同一个 f 字符串里可以放文字和整数。这里输出 <code>Box A: 3</code>。",
+      syntaxNote: "引号里，<code>{label}</code> 填入 A，<code>{size}</code> 把 3 作为文字填进去。冒号和空格在花括号外，原样保留。去掉冒号后的空格就会得到 <code>Box A:3</code>。",
       hints: ["<code>aabaa</code> 中的两组 <code>a</code> 是被什么分开的？"],
       explain: [
         "在 <code>\"aaba\"</code> 中，第一个 b 让 <code>a2</code> 这一段结束。接下来的 a 让 <code>b1</code> 结束并另开一段，即使之前已经出现过 a。",
@@ -28,12 +28,12 @@ export const ZH_CH8 = {
     task: {
       title: "校验嵌套括号是否匹配",
       prompt:
-        "所有括号是否配对且嵌套正确？",
+        "编辑器需要提醒你括号有没有放错。即使左右括号数量相等，顺序也可能不对。给定文本里的括号是否配对且嵌套正确？",
       specs: [
         "<code>is_balanced(text)</code> 返回 <code>True</code> 或 <code>False</code>。只考虑 <code>()</code>、<code>[]</code> 和 <code>{}</code>。每个右括号都要匹配最近一个尚未闭合的左括号。",
         "所有左括号最后都要闭合。没有括号的文字也算配对正确。"
       ],
-      syntaxNote: "<code>[-1]</code> 读取最后一项，<code>pop()</code> 返回这一项并将它移除。",
+      syntaxNote: "读取 <code>letters[-1]</code> 不会改变列表，所以 <code>pop()</code> 还能找到 y。它交回 y 并从列表移除它，因此最后只剩 x。这两种操作都要求列表非空。",
       hints: ["<code>([)]</code> 的左右括号数量相等，为什么仍然不合法？"],
       explain: [
         "在 <code>\"([)]\"</code> 中，未闭合的依次是 <code>(</code> 和 <code>[</code>。接下来 <code>)</code> 需要 <code>(</code>，最近的却是 <code>[</code>。只看数量会漏掉这个错误。",
@@ -61,7 +61,7 @@ export const ZH_CH8 = {
         "<code>group_anagrams(words)</code> 接收小写单词列表，返回由多个列表组成的列表，保留重复单词。",
         "按每组第一个单词的出现顺序排列各组。组内单词保持原顺序。空输入返回 <code>[]</code>。"
       ],
-      syntaxNote: "<code>sorted</code> 返回列表并保留重复项，<code>join</code> 返回字符串。",
+      syntaxNote: "<code>sorted</code> 得到字符列表，两个 e 都保留。<code>.join</code> 前面的字符串会放在相邻字符之间。把 <code>\"-\"</code> 换成空字符串 <code>\"\"</code>，结果就是 <code>\"bee\"</code>。",
       hints: ["<code>eat</code> 和 <code>tea</code> 有什么共同点，而 <code>teat</code> 不满足？"],
       explain: [
         "<code>eat</code>、<code>tea</code> 和 <code>ate</code> 排序后都得到 <code>aet</code>。<code>abb</code> 和 <code>aab</code> 却得到不同的键。集合会丢失重复次数。",
@@ -83,12 +83,12 @@ export const ZH_CH8 = {
     task: {
       title: "安全解析含脏数据的成绩行",
       prompt:
-        "成绩记录中有些行已损坏。求每个学生的平均分。",
+        "成绩表里有些记录不完整。只根据有效记录计算每个学生的平均分。缺考分数留空和实际考了零分是两回事。",
       specs: [
         "<code>summarize_scores(lines)</code> 接收格式为 <code>姓名,分数</code> 的字符串列表。有效行恰有一个逗号，姓名非空，分数是数字。忽略字段两端的空白和无效行。",
         "返回字典，键为姓名，值为舍入到小数点后两位的平均分。没有有效记录时返回 <code>{}</code>。"
       ],
-      syntaxNote: "<code>split</code> 拆出各个字段，<code>strip</code> 去掉一个字段两端的空白。",
+      syntaxNote: "<code>split(\":\")</code> 去掉分隔符，保留空格，得到 <code>[\" A \", \" 12 \"]</code>。第一个字段去掉两端空格后是 <code>\"A\"</code>，第二个转为数值，不再是字符串。",
       hints: ["一名学生有两条有效成绩和一条无效记录，平均分的分母是多少？"],
       explain: [
         "Ava 的 90 和 95 平均为 92.5。Ben 的 <code>N/A</code> 转换失败，只有 80 进入列表。若记成零，平均数会被错误地减半。",
@@ -109,9 +109,10 @@ export const ZH_CH8 = {
         "<code>Inventory()</code> 初始为空。<code>stock(item)</code> 返回当前数量，未知商品的数量为零。",
         "<code>add(item, qty)</code> 只接受正数。<code>remove(item, qty)</code> 在数量为正且库存足够时扣减库存并返回 <code>True</code>，否则库存不变并返回 <code>False</code>。",
         "<code>low_stock(threshold)</code> 按字母顺序返回库存大于零且不超过阈值的商品名列表。",
-        "<code>str(inventory)</code> 返回 <code>Inventory(N items, M total)</code>。N 是有库存的商品种类数，M 是总件数。"
+        "<code>str(inventory)</code> 返回 <code>Inventory(N items, M total)</code>。N 是有库存的商品种类数，M 是总件数。",
+        "正数入库时在原库存上累加。入库数量为零或负数时忽略这次操作。最后一件出库后，该商品不再计入缺货清单和库存汇总。"
       ],
-      syntaxNote: "调用时先创建一盏灯，再读取它的标签。Python 会自动传入 <code>self</code>。",
+      syntaxNote: "<code>lamp = Lamp(\"red\")</code> 创建对象并保存颜色。调用 <code>lamp.label()</code> 时，点号前的对象自动传给 <code>self</code>，所以括号里不用再写参数。方法返回颜色，再由 <code>print</code> 显示。",
       hints: ["库存降到零的商品，还要出现在两种报告中吗？"],
       explain: [
         "从 10 个螺栓中取走 3 个，剩 7 个。再取 8 个会失败，仍剩 7 个。返回值和保存的数量都要正确。",
