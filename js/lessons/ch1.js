@@ -9,11 +9,11 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A Python program is a sequence of instructions. How do you know whether the computer did what you intended? Start by making its work visible. Click Run below the example. Each example runs on its own, separately from the editor on the right."
+        html: "A Python program is a list of instructions that runs from top to bottom. To display a result on screen, call Python's built-in <code>print</code> function. Click <strong>Run</strong> below the example—each example runs on its own, separate from the editor on the right."
       },
       {
         type: "p",
-        html: "A function is a named operation. Python already knows a function called <code>print</code>. Writing parentheses after its name asks Python to run it. This is called a function call. Inside the parentheses, put what you want displayed."
+        html: "A <strong>function</strong> is a named operation. Writing parentheses <code>()</code> after its name tells Python to run it (a <strong>function call</strong>), and anything inside the parentheses is passed to it."
       },
       {
         type: "syntax",
@@ -34,11 +34,11 @@ export const CH1_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Quotes mark the beginning and end of text, called a string. Use a matching pair of single or double quotes. A missing closing quote is a syntax error: Python cannot read the program, so it never starts."
+        html: "Text inside quotes is called a <strong>string</strong>. Always use a matching pair of single quotes (<code>'...'</code>) or double quotes (<code>\"...\"</code>). A missing closing quote causes a <code>SyntaxError</code>, which stops the program before it can run."
       },
       {
         type: "p",
-        html: "Compare <code>print(2 + 3)</code> with the code below. Without quotes, Python first calculates 5 and passes that number to <code>print</code>. What will it pass if the same characters are inside quotes?"
+        html: "Quotes determine whether Python computes an expression or prints it as plain text. Without quotes, <code>print(2 + 3)</code> calculates <code>5</code> and displays <code>5</code>. Predict what happens when quotes are added:"
       },
       {
         type: "predict",
@@ -51,16 +51,12 @@ export const CH1_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Compare the two appearances of <code>24 * 60</code> below. Quotes preserve the characters. Without quotes, Python multiplies the numbers. A comma lets <code>print</code> display both values on one line, separated by a space."
-      },
-      {
-        type: "p",
-        html: "Outside quotes, <code>#</code> begins a <strong>comment</strong>. Python skips the rest of that line. What will happen to the <code>#</code> inside the quotes?"
+        html: "You can pass multiple values to <code>print</code> by separating them with a comma—Python displays them on one line with a single space between them. Outside quotes, <code>#</code> starts a <strong>comment</strong> that Python ignores (inside quotes, <code>#</code> is ordinary text)."
       },
       {type: "code", code: "print(\"Observation #1\")  # A label\nprint(\"24 * 60 =\", 24 * 60)"},
       {
         type: "p",
-        html: "Use <strong>Try</strong> to edit this example in Playground. Change only the unquoted <code>24</code> and run it again. In Practice, <strong>Step</strong> follows execution line by line and <strong>Check</strong> compares your work with the requirements."
+        html: "In line 1, <code>#1</code> is inside quotes so it prints, while <code># A label</code> is ignored. In line 2, the quoted <code>\"24 * 60 =\"</code> prints as text and the unquoted <code>24 * 60</code> computes <code>1440</code>. Click <strong>Try</strong> to experiment in Playground."
       }
     ],
     task: {
@@ -128,11 +124,11 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Four photos take 30 seconds each. If a fifth photo arrives, which number in <code>4 * 30</code> should change? Naming the two numbers tells the reader which one counts photos and which one measures time."
+        html: "Writing raw numbers like <code>4 * 30</code> hides what each number represents and makes changes harder to track. Giving values clear names solves both problems."
       },
       {
         type: "p",
-        html: "A variable is a name that refers to a value. Read <code>frames = 4</code> as “let the name frames refer to 4.” Later, <code>frames</code> retrieves 4, whereas <code>\"frames\"</code> would mean the six letters themselves."
+        html: "A <strong>variable</strong> is a name that refers to a value. Read <code>frames = 4</code> as “assign the value 4 to the name <code>frames</code>.” Later, writing <code>frames</code> (no quotes) looks up <code>4</code>, whereas <code>\"frames\"</code> is just text."
       },
       {
         type: "syntax",
@@ -152,11 +148,11 @@ export const CH1_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Read an assignment from right to left. Python evaluates the expression on the right using the <em>current</em> values. Then it assigns the result to the name on the left."
+        html: "Read every assignment from <strong>right to left</strong>: Python first evaluates the right side using current values, then binds that result to the variable name on the left."
       },
       {
         type: "p",
-        html: "For example, <code>frames = frames + 1</code> reads the old count, adds one, then stores the new count. For numbers, <code>frames += 1</code> does the same thing. The earlier calculation of <code>total</code> only runs again if you repeat it."
+        html: "For example, <code>frames = frames + 1</code> reads the current value of <code>frames</code>, adds 1, and stores the new value back in <code>frames</code> (shorthand: <code>frames += 1</code>). Updating a variable does <em>not</em> automatically re-run earlier assignments that used it."
       },
       {
         type: "predict",
@@ -164,20 +160,16 @@ export const CH1_LESSONS = [
         code: "a = 10\nb = a\na = 20\nprint(a, b)",
         options: ["20 20", "20 10", "10 10", "Error"],
         correctIndex: 1,
-        explanation: "This prints <code>20 10</code>. At the moment <code>b = a</code> runs, <code>a</code> refers to 10. Giving <code>a</code> a different value later does not repeat the assignment to <code>b</code>."
-      },
-      {
-        type: "p",
-        html: "How do formulas fit in? If a square has side length 3, its area is 3 × 3. In a formula, the raised 2 is shorthand for multiplying a number by itself. So <code>side²</code> becomes <code>side * side</code> in Python, and <code>t²</code> means <code>t * t</code>."
+        explanation: "This prints <code>20 10</code>. When <code>b = a</code> runs, <code>a</code> holds <code>10</code>, so <code>b</code> receives <code>10</code>. Reassigning <code>a = 20</code> later only changes <code>a</code>; <code>b</code> still holds <code>10</code>."
       },
       {type: "break"},
       {
         type: "p",
-        html: "Should <code>007</code> be a count or the ID printed on an image? A count can be added to another count. An ID needs to keep its leading zeros."
+        html: "Every value in Python has a <strong>data type</strong>, and that type decides what operators like <code>+</code> do. For numbers, <code>5 + 3</code> adds them to give <code>8</code>. For text (strings), <code>\"5\" + \"3\"</code> joins the characters side by side to give <code>\"53\"</code>."
       },
       {
         type: "p",
-        html: "A value’s <strong>type</strong> determines what an operation does. For numbers, <code>5 + 3</code> gives <code>8</code>. For text, <code>\"5\" + \"3\"</code> joins characters to make <code>\"53\"</code>."
+        html: "Type also decides how values are stored: an ID like <code>\"007\"</code> keeps its leading zeros because it is stored as text, not as a number."
       },
       {type: "code", code: "print(5 + 3)\nprint(\"5\" + \"3\")\nprint(\"007\")"},
       {
@@ -210,12 +202,12 @@ export const CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "Why does the first line say <code>5 120</code>? At the moment Python calculated <code>total</code>, it used 4. Updating <code>frames</code> changes only that name. Move the calculation below the update in Try to get <code>5 150</code>."
+        html: "Notice the first line outputs <code>5 120</code>, not <code>5 150</code>. When line 3 ran, <code>frames</code> was <code>4</code>, so <code>total</code> was set to <code>120</code>. Incrementing <code>frames</code> on line 4 does not recalculate <code>total</code> unless you run <code>total = frames * seconds</code> again."
       },
       {type: "break"},
       {
         type: "p",
-        html: "What if two names need to trade values? In <code>left, right = right, left</code>, Python reads both values on the right before assigning either name. Compare that with two separate assignments."
+        html: "To swap two variables cleanly, write <code>left, right = right, left</code>. Python evaluates both values on the right first, then assigns them to the names on the left. Doing it in two separate lines fails because the first assignment overwrites <code>left</code> before the second line reads it:"
       },
       {
         type: "code",
@@ -223,15 +215,15 @@ export const CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "The swap prints <code>7 2</code>. The next assignment replaces 7 with 2. By the time <code>right = left</code> runs, both names already hold 2."
+        html: "The first <code>print</code> outputs <code>7 2</code>. In the broken two-line swap below it, <code>left = right</code> changes <code>left</code> from <code>7</code> to <code>2</code>, so <code>right = left</code> just assigns <code>2</code> back to <code>right</code>, printing <code>2 2</code>."
       }
     ],
     task: {
       title: "Free-Fall Distance",
       prompt: "How far does an object fall from rest in 2 seconds? What about 4 seconds?",
       specs: [
-        "Use the model <code>0.5 × g × t²</code>. Here <code>g</code> is 9.8 and <code>t</code> is elapsed time in seconds. The distance is in meters. Ignore air resistance.",
-        "Print the two distances in time order, one number per line."
+        "Use the formula <code>0.5 * g * t * t</code> (where <code>g = 9.8</code> and <code>t</code> is time in seconds). Ignore air resistance.",
+        "Print the distance at <code>t = 2</code> on the first line and at <code>t = 4</code> on the second line."
       ],
       examples: [],
       usesInput: false,
@@ -296,25 +288,25 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "You have 2 photos and take 3 more on each of 4 nights. Is that <code>2 + 3 * 4</code> or <code>(2 + 3) * 4</code>? Think about whether the first two photos should be counted once or four times."
+        html: "Python uses <code>+</code>, <code>-</code>, <code>*</code> for addition, subtraction, and multiplication, and <code>**</code> for powers (so <code>3 ** 2</code> is <code>3 * 3 = 9</code>, not <code>3 * 2</code>)."
       },
       {
         type: "p",
-        html: "Python uses <code>+</code> for addition, <code>-</code> for subtraction and <code>*</code> for multiplication. A double star means a power: <code>3 ** 2</code> means <code>3 * 3</code>, not <code>3 * 2</code>."
+        html: "Just like in math, Python evaluates <code>**</code> first, then <code>*</code> and <code>/</code>, and finally <code>+</code> and <code>-</code>. Use parentheses <code>()</code> whenever you want a different order:"
       },
       {type: "code", code: "print(2 + 3 * 4)\nprint((2 + 3) * 4)\nprint(3 ** 2)"},
       {
         type: "p",
-        html: "Multiplication happens first in the first line, giving 14. The inner parentheses in the second line force addition first, giving 20. The outer parentheses belong to the call to <code>print</code>."
+        html: "Line 1 multiplies first (<code>3 * 4 = 12</code>, then <code>2 + 12 = 14</code>). Line 2 adds inside the inner parentheses first (<code>2 + 3 = 5</code>, then <code>5 * 4 = 20</code>). The outer parentheses belong to <code>print()</code>."
       },
       {type: "break"},
       {
         type: "p",
-        html: "Now one photo takes 135 seconds. For a calculation you might want the duration in minutes. For a timer you want minutes and seconds separately. Why would a timer showing <code>2:25</code> be wrong?"
+        html: "Regular division (<code>/</code>) always gives a decimal (<code>float</code>): <code>135 / 60</code> is <code>2.25</code> minutes (2 minutes and a quarter of a minute, i.e., 15 seconds, not 25 seconds)."
       },
       {
         type: "p",
-        html: "The slash <code>/</code> means division. <code>135 / 60</code> gives 2.25 minutes. The fraction 0.25 is a quarter of a minute, or 15 seconds. To get both clock numbers directly, use floor division <code>135 // 60</code> to round down to 2 and remainder <code>135 % 60</code> to get 15. Check: 135 = 2 × 60 + 15."
+        html: "When you want whole groups and a leftover remainder separately, use <strong>floor division</strong> (<code>//</code>) and <strong>modulo</strong> (<code>%</code>): <code>135 // 60</code> gives <code>2</code> full minutes, and <code>135 % 60</code> gives <code>15</code> leftover seconds."
       },
       {
         type: "table",
@@ -329,7 +321,7 @@ export const CH1_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "What if the division is exact? Compare the first two numbers below. Then check the clock calculation by converting the minutes and seconds back into a single total."
+        html: "Even when one integer divides another evenly, <code>/</code> and <code>//</code> return different types. Predict the output below:"
       },
       {
         type: "predict",
@@ -345,7 +337,7 @@ export const CH1_LESSONS = [
       },
       {
         type: "p",
-        html: "<code>/</code> gives the float <code>5.0</code> even here. With two integers, <code>//</code> gives the integer <code>5</code>. In the clock example, <code>2 * 60 + 15</code> gives 135 again."
+        html: "In the example above, <code>135 // 60</code> gives <code>2</code> and <code>135 % 60</code> gives <code>15</code>. Multiplying back (<code>2 * 60 + 15</code>) recovers <code>135</code>, confirming that floor division and remainder split the total cleanly."
       },
       {type: "break"},
       {
@@ -434,11 +426,11 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "We kept the zeros in <code>\"007\"</code> by writing the ID as text. Should we have to edit the program for every new photo? Click Run, type <code>007</code> without quotes and press Enter. Run again with a different ID."
+        html: "Hard-coding values in your source file forces you to edit the program every time the input changes. Instead, call <code>input()</code> so the user can type a value while the program runs."
       },
       {
         type: "p",
-        html: "Each <code>input()</code> waits for one line and returns it as a string (<code>str</code>). The prompt tells you what to type. The prompt itself and the Enter key are not part of the returned text."
+        html: "Each call to <code>input()</code> pauses for one line of text and <strong>returns</strong> it as a string (<code>str</code>). An optional prompt string inside the parentheses tells the user what to type, and is not included in the returned value. Click <strong>Run</strong> and type <code>007</code> (no quotes):"
       },
       {
         type: "code",
@@ -770,11 +762,11 @@ export const CH1_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A spacecraft and a radio signal travel the same distance. The spacecraft takes days, yet a message may arrive in minutes. What determines each travel time?"
+        html: "In this project you will calculate two travel times for the same distance: a spacecraft cruising for days, and a radio signal traveling at the speed of light."
       },
       {
         type: "p",
-        html: "Think back to the photo timer. We first needed a duration, then a way to report it. For a trip at constant speed, dividing 150 km by 60 km/h gives 2.5 hours. Only two hours are complete. How would you describe a trip longer than a day?"
+        html: "Travel time equals <code>distance / speed</code>, as long as both use the same distance unit (kilometers). Once you have total hours, dividing by <code>24</code> splits them into complete days and leftover hours."
       },
       {type: "break"},
       {

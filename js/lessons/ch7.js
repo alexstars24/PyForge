@@ -29,7 +29,15 @@ export const CH7_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Start with the working code below. Then try the edit described under it. These are the lines to look for in the error report after the edit."
+        html: "Run the working code below first. Then click <strong>Try</strong> and remove <code>- 1</code> from line 2 to trigger an <code>IndexError</code>:"
+      },
+      {
+        type: "code",
+        code: "def last(items):\n    index = len(items) - 1\n    return items[index]\n\ncolors = [\"red\", \"blue\"]\nprint(last(colors))"
+      },
+      {
+        type: "p",
+        html: "After removing <code>- 1</code>, <code>index</code> becomes <code>2</code>—even though <code>colors</code> only has indices <code>0</code> and <code>1</code>. Notice that the traceback points to line 3 (where <code>items[2]</code> fails), even though the bug was introduced on line 2:"
       },
       {
         type: "table",
@@ -39,18 +47,6 @@ export const CH7_LESSONS = [
           ["line 3, in last", "The failed operation is inside last."],
           ["IndexError: list index out of range", "The requested position does not exist."]
         ]
-      },
-      {
-        type: "code",
-        code: "def last(items):\n    index = len(items) - 1\n    return items[index]\n\ncolors = [\"red\", \"blue\"]\nprint(last(colors))"
-      },
-      {
-        type: "p",
-        html: "This version works. In Playground, remove <code>- 1</code> from line 2. The error points to line 3, but the wrong index was calculated one line earlier."
-      },
-      {
-        type: "p",
-        html: "The list has two items at positions 0 and 1. With the subtraction, <code>index</code> is 1 and the function returns <code>\"blue\"</code>. Without it, the function asks for <code>items[2]</code>, a third item. There is none."
       }
     ],
     task: {
@@ -126,11 +122,15 @@ export const CH7_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Trace the three values below. <code>42</code> converts successfully. For <code>oops</code>, <code>int</code> raises <code>ValueError</code>, so Python skips the rest of <code>try</code> and enters the matching <code>except</code>. The loop still reaches <code>7</code>. A different error would need its own handler."
+        html: "Put <code>try / except</code> <em>inside</em> a loop when you want to skip invalid entries and keep processing the rest of the data:"
       },
       {
         type: "code",
         code: "for raw in [\"42\", \"oops\", \"7\"]:\n    try:\n        n = int(raw)\n        print(\"Parsed:\", n)\n    except ValueError:\n        print(\"Skipped invalid number:\", raw)"
+      },
+      {
+        type: "p",
+        html: "<code>\"42\"</code> converts and prints. For <code>\"oops\"</code>, <code>int(raw)</code> raises <code>ValueError</code>, so Python skips line 4 and runs the <code>except</code> block. Because the <code>try / except</code> is inside the loop, the loop continues cleanly to <code>\"7\"</code>."
       },
       {type: "break"},
       {
@@ -252,7 +252,7 @@ export const CH7_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Calling <code>Probe(\"Voyager\", 80)</code> creates an object. Python passes it to <code>__init__</code> as <code>self</code>, followed by <code>\"Voyager\"</code> and <code>80</code>. In <code>self.fuel = fuel</code>, the right side is the argument. The left side stores it on this particular probe."
+        html: "A class can store as many attributes on <code>self</code> as needed, and each call to <code>Probe(...)</code> creates a completely separate object with its own independent values:"
       },
       {
         type: "code",
@@ -260,7 +260,7 @@ export const CH7_LESSONS = [
       },
       {
         type: "p",
-        html: "In <code>self.name = name</code>, read the right side first. The parameter <code>name</code> lasts for this call. The attribute <code>self.name</code> stays on the instance after the method ends. A second call sets up a different instance with its own attributes."
+        html: "When <code>Probe(\"Voyager\", 80)</code> runs, Python passes the new object as <code>self</code>, <code>\"Voyager\"</code> as <code>name</code>, and <code>80</code> as <code>fuel</code>. In <code>self.name = name</code>, the right side is the temporary parameter; the left side saves it permanently on that object so <code>p1</code> and <code>p2</code> each keep their own data."
       },
       {type: "break"},
       {

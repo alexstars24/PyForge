@@ -49,7 +49,8 @@ export const ZH_CH5 = {
           ]
         ]
       },
-      "10": "对于 <code>word = \"ORBIT\"</code>，<code>word[10]</code> 会报 <code>IndexError</code>，因为那个位置没有字符。切片可以在末尾停下，<code>word[2:99]</code> 得到 <code>\"BIT\"</code>。<code>replace</code> 可以替换文字，替换成空字符串就能删除所有匹配的片段。"
+      "10": "单个下标越界（例如 <code>\"ORBIT\"[10]</code>）会触发 <code>IndexError</code> 报错；而切片遇到越界会自动停在末尾，不会报错，例如 <code>\"ORBIT\"[2:99]</code> 直接返回 <code>\"BIT\"</code>。",
+      "11": "要在字符串里替换或删除字符，用 <code>.replace(old, new)</code>。把 <code>new</code> 写成空字符串 <code>\"\"</code> 就能删掉所有匹配的 <code>old</code>（原字符串保持不变）："
     },
     "task": {
       "title": "回文判断器",
@@ -104,11 +105,10 @@ export const ZH_CH5 = {
   "5.2": {
     "title": "字符串不可变性、split() 与 join()",
     "body": {
-      "0": "还记得用 <code>lower()</code> 整理输入吗？如果还想保留原来的写法，原文是不是已经丢了？字符串不可变，也就是说原来的字符不能被直接改掉。<code>word.title()</code> 会生成新的文本。看看下面两行各自打印了哪个版本。",
-      "1": "<code>s.upper()</code> 返回大写文字，<code>s.title()</code> 把每个单词的首字母变成大写。要保留结果，就赋给一个变量。方法的返回类型也可以不同：<code>s.split()</code> 返回列表，也就是用方括号表示的一串值。",
-      "3": "这里的新文本直接交给了 <code>print</code>，没有重新赋给 <code>word</code>，所以下一次仍打印 <code>aDa</code>。想同时保存两个版本，可以写 <code>fixed = word.title()</code>。",
-      "5": "<code>split()</code> 把连续的空格或制表符视为一个分隔符。指定了分隔符则不同，<code>\"a,,b\".split(\",\")</code> 会保留中间的空项。<code>\"-\".join(words)</code> 在相邻的字符串之间放入连字符。",
-      "6": {
+      "0": "字符串是<strong>不可变的</strong>（immutable）：你不能就地修改字符串里的字符。<code>.upper()</code>（全大写）和 <code>.title()</code>（每个词首字母大写）这类方法都会返回一个<strong>新字符串</strong>，原字符串保持不变：",
+      "2": "第 2 行把新字符串 <code>\"Ada\"</code> 直接交给 <code>print</code> 而没有保存，所以第 3 行里 <code>word</code> 依然是 <code>\"aDa\"</code>。想保留修改后的文本，就赋给一个变量：<code>fixed = word.title()</code>。",
+      "4": "<code>split()</code> 把连续的空格或制表符视为一个分隔符。指定了分隔符则不同，<code>\"a,,b\".split(\",\")</code> 会保留中间的空项。<code>\"-\".join(words)</code> 在相邻的字符串之间放入连字符。",
+      "5": {
         "title": "拆分与拼接字符串",
         "items": [
           [
@@ -121,10 +121,10 @@ export const ZH_CH5 = {
           ]
         ]
       },
-      "8": "读 <code>\"-\".join(words)</code> 时，以点号为界。左边是分隔符，括号里是要连接的各段文字。两个单词中间只有一个空隙，所以只出现一个连字符。换成 <code>\"\".join(words)</code>，分隔符为空，两个单词就紧贴在一起。",
-      "10": "一行里可以有多个值。<code>input()</code> 仍然读出一个字符串。对它调用 <code>.split()</code> 会得到列表，也就是用方括号表示的有序序列。和字符串一样，第一个元素的位置是 0。",
-      "12": "在同一行输入 <code>12  5</code>。拆出的两项仍然是字符串，所以第一次相加得到 <code>125</code>。把两项分别转成整数后，和才是 <code>17</code>。",
-      "13": "方法也可以接收参数。<code>strip(\"!?\")</code> 会从两端不断移除指定集合里的字符，但保留中间的标点。"
+      "7": "读 <code>\"-\".join(words)</code> 时，以点号为界。左边是分隔符，括号里是要连接的各段文字。两个单词中间只有一个空隙，所以只出现一个连字符。换成 <code>\"\".join(words)</code>，分隔符为空，两个单词就紧贴在一起。",
+      "9": "当用户在一行里输入多个数（例如 <code>12 5</code>）时，<code>input()</code> 依然只返回一个字符串。调用 <code>.split()</code> 把它拆成字符串列表，再把每一项转换成数字后做计算：",
+      "11": "输入 <code>12  5</code> 后，<code>parts</code> 是 <code>[\"12\", \"5\"]</code>。因为两项都还是字符串，<code>parts[0] + parts[1]</code> 会拼接成 <code>\"125\"</code>；分别用 <code>int()</code> 转换后再相加才得到 <code>17</code>。",
+      "12": "你也可以给 <code>.strip(...)</code> 传入指定字符，它会从字符串两端移除这些字符，但中间的字符不受影响："
     },
     "task": {
       "title": "规范化英文姓名",
@@ -208,7 +208,7 @@ export const ZH_CH5 = {
       "11": "用 <code>for x in nums:</code> 直接遍历列表中的每个元素，并将符合条件的结果收集进新列表：",
       "13": "循环开始前用 <code>big = []</code> 建一个空列表。读到 4 时不变，读到 12 时变成 <code>[12]</code>。下一个符合条件的是 19。最后的 3 仍在 <code>nums</code> 中，却没有进入 <code>big</code>。",
       "15": "可以用一个列表存放表格的各行，每行本身也是列表。读 <code>grid[1][0]</code> 时，第一个下标先选一行，第二个下标再从这一行里选一个元素。",
-      "17": "这个表有两行三列。<code>len(grid)</code> 是 2，<code>len(grid[0])</code> 是 3。要选中 7，两个下标分别是多少？",
+      "17": "这张表有 2 行 3 列：<code>len(grid)</code> 是 <code>2</code>（行数），<code>len(grid[0])</code> 是 <code>3</code>（列数）。要取到 <code>7</code>（第 0 行第 2 列），写 <code>grid[0][2]</code>。",
       "18": {
         "question": "这段代码会输出什么？",
         "explanation": "一次只看一对方括号。<code>grid[0]</code> 给出第一行，这行的第二个数是 1。<code>grid[1]</code> 给出第二行，这行的第一个数是 4。"
@@ -279,7 +279,7 @@ export const ZH_CH5 = {
       },
       "4": "第二个常见陷阱：<strong>永远不要在遍历一个列表的同时从这个列表里删除元素</strong>。当 <code>bad.remove(x)</code> 删掉第一个匹配的值 <code>x</code> 后，后面的每个元素都会向左挪一位，而 Python 的循环指针继续向右前进一步，导致紧接着的下一个元素被悄悄跳过：",
       "6": "删除 −1 后，列表变为 <code>[1, -2, 3]</code>。循环刚访问过下标 1，接下来去下标 2，看到的是 3。−2 已移到刚访问过的位置，因此漏掉了。把结果收集到另一个列表就不会发生这种移动。",
-      "8": "如果列表里的元素还是列表，复制后会得到什么？浅拷贝会新建外层列表，里面的各行仍然是原来的列表。",
+      "8": "<code>b = a.copy()</code> 会新建一份独立的外层列表，所以对一维列表 <code>b</code> 做追加不会影响 <code>a</code>：",
       "9": {
         "title": "避免别名共享与安全筛选",
         "items": [
@@ -293,7 +293,7 @@ export const ZH_CH5 = {
           ]
         ]
       },
-      "11": "这两个列表分别存放自己的元素，追加只改变 <code>b</code>。现在把元素从数字换成一行行列表。外层的位置仍然分开，但它们指向哪些行呢？",
+      "11": "但 <code>.copy()</code> 是<strong>浅拷贝</strong>：如果列表里嵌套了内层列表（各行），两个外层列表指向的仍是<em>同一批</em>内层列表。修改某一行里面的元素（<code>b[0][1] = 9</code>）会同时改变 <code>a</code>，而替换整行（<code>b[1] = [7, 8]</code>）只会影响 <code>b</code>：",
       "12": {
         "question": "这段代码会输出什么？",
         "explanation": "第一次赋值修改了共用行中的一个元素。第二次赋值只替换了 <code>b</code> 的一整行。"
@@ -350,7 +350,7 @@ export const ZH_CH5 = {
     "title": "排错练习：列表循环陷阱",
     "body": {
       "0": "既想保留选手原来的完赛顺序，又想看按用时排序的结果，怎么办？<code>sorted(a)</code> 给你一份排好序的新列表。如果不再需要原顺序，<code>a.sort()</code> 可以直接把原列表重新排列。",
-      "2": "第一次打印时，<code>a</code> 的首项仍是 8。第二次首项变成 2，因为 <code>sort</code> 直接重新排列了 <code>a</code>，它的返回值是 <code>None</code>。要分清排序结果是在新列表里，还是在原列表里。",
+      "2": "第一次 <code>print</code> 里 <code>a</code> 仍是 <code>[8, 2, 5]</code>，因为 <code>sorted(a)</code> 返回了新列表；第二次 <code>a</code> 变成 <code>[2, 5, 8]</code> 且 <code>result</code> 为 <code>None</code>，因为 <code>a.sort()</code> 就地修改了原列表。只要需要保留原列表顺序，就用 <code>sorted(a)</code>。",
       "3": "用第一个示例单步运行初始代码。<code>i</code> 等于多少时，<code>nums[i + 1]</code> 第一次指向不存在的元素？“检查”还会比较调用前后的输入列表。"
     },
     "task": {

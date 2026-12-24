@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-24 (Antigravity): Audited and rewrote Stage 1 Ch 1–7 prose (EN & zh-CN) to eliminate cryptic Socratic openers, logic detours (e.g. timer/bus-stop/word-game callbacks and off-topic hints glued onto concept pages), and inverted code-after-walkthrough layouts (`2.3`, `3.1`, `3.2`, `4.3`–`4.5`, `6.1`–`6.5`, `7.1`–`7.3`); verified with `verify.py --strict-style` and headless Chrome visual checks.
+
 - 2026-12-24 (Antigravity): Fixed lesson-resume bug (stop stamping `#1.1`/`#<id>` into URL bar, rescue stale `#1.1` bookmarks, fix Reset landing page), added explicit `{ type: "syntax" }` template cards across all core Stage 1 lessons (EN & zh-CN), added full Chinese error diagnostics, and fixed Stage 1 content/ordering bugs (`2.6`, `7.2`, `7.4`, `7.3`/`8.5`, `1.4`, Practice syntax alignment); verified with `verify.py --strict-style` and headless Chrome E2E + visual review.
 
 - 2026-12-15 (Codex): Added post-practice questions, preserved reading position between views, and moved the original 24-Point project behind a gentler card-pair exercise.

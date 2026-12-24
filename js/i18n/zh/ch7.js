@@ -34,8 +34,9 @@ export const ZH_CH7 = {
           ]
         ]
       },
-      "4": "先运行下面的正确版本，再按代码下方的说明改一处。改完出现报错时，找一找表里这几行。",
-      "5": {
+      "4": "先运行下面这段正常工作的代码。然后点<strong>试一试</strong>，在演练场里删掉第 2 行的 <code>- 1</code>，触发一次 <code>IndexError</code>：",
+      "6": "删掉 <code>- 1</code> 后，<code>index</code> 变成了 <code>2</code>——但 <code>colors</code> 只有下标 <code>0</code> 和 <code>1</code>。注意报错定位在第 3 行（<code>items[2]</code> 越界），而真正引入 bug 的是上一行：",
+      "7": {
         "headers": [
           "报错片段",
           "含义"
@@ -54,9 +55,7 @@ export const ZH_CH7 = {
             "要读取的位置不存在。"
           ]
         ]
-      },
-      "7": "这个版本能运行。在演练场中删掉第 2 行的 <code>- 1</code>。报错指向第 3 行，但错误的下标是在上一行算出来的。",
-      "8": "列表只有两个元素，位置是 0 和 1。减去 1 时，<code>index</code> 是 1，函数返回 <code>\"blue\"</code>。去掉减法后，<code>items[2]</code> 要读第三个元素，但列表里没有第三个。"
+      }
     },
     "task": {
       "title": "修复 average_scores 中的三个 Bug",
@@ -104,9 +103,10 @@ export const ZH_CH7 = {
         ]
       },
       "4": "<code>except</code> 和 <code>try</code> 对齐。缩进表示哪些语句归它们管。<code>\"ten\"</code> 转换失败，赋值还没完成就跳过了 <code>print(n)</code>。换成 <code>\"10\"</code>，会输出 10，跳过错误处理。不论哪条路径，最后都会输出 <code>Done</code>，因为最后一行已经退回到两个代码块之外。",
-      "6": "跟着下面三个值走一遍。<code>42</code> 可以转换。读到 <code>oops</code> 时，<code>int</code> 抛出 <code>ValueError</code>，于是跳过 <code>try</code> 剩余部分，进入匹配的 <code>except</code>。循环仍然会执行到 <code>7</code>。其他类型的异常需要对应的处理分支。",
-      "9": "转换出错后，哪些数据还会被处理？把 <code>try</code> 放在循环里，每项可以分别处理。下面反过来把循环放进了 <code>try</code> <em>里面</em>。<code>pass</code> 用来占位，让异常处理块符合语法，本身不做任何事。",
-      "10": {
+      "6": "如果想跳过无效数据、继续处理后面的条目，就把 <code>try / except</code> 写在循环<em>里面</em>：",
+      "8": "<code>\"42\"</code> 正常转换并打印；遇到 <code>\"oops\"</code> 时，<code>int(raw)</code> 抛出 <code>ValueError</code>，Python 跳过第 4 行并进入 <code>except</code>。因为 <code>try / except</code> 在循环内部，循环随后继续处理 <code>\"7\"</code>。",
+      "10": "转换出错后，哪些数据还会被处理？把 <code>try</code> 放在循环里，每项可以分别处理。下面反过来把循环放进了 <code>try</code> <em>里面</em>。<code>pass</code> 用来占位，让异常处理块符合语法，本身不做任何事。",
+      "11": {
         "question": "这段代码会输出什么？",
         "explanation": "结果是 <code>[3]</code>。第一项 3 追加成功，接着 <code>int(\"x\")</code> 报错，Python 直接跳出整个循环进入 <code>except</code>，根本不会再处理 <code>\"5\"</code>。处理完异常不会回到出错那一行继续循环。"
       }
@@ -182,8 +182,8 @@ export const ZH_CH7 = {
         ]
       },
       "4": "执行 <code>Probe(\"Voyager\")</code> 时，Python 自动把新对象交给 <code>self</code>，把 <code>\"Voyager\"</code> 交给 <code>name</code>。<code>p</code> 指向这个新对象。<code>p.name</code> 的点号表示读取这个对象保存的名字，所以输出 <code>Voyager</code>。",
-      "6": "调用 <code>Probe(\"Voyager\", 80)</code> 时会创建一个对象。Python 把这个对象作为 <code>self</code> 传给 <code>__init__</code>，后面跟着 <code>\"Voyager\"</code> 和 <code>80</code>。在 <code>self.fuel = fuel</code> 中，右侧是传入的值，左侧则把这个值保存到这台探测器上。",
-      "8": "读 <code>self.name = name</code> 时先看右边。参数 <code>name</code> 只在这次调用中使用，左边的属性 <code>self.name</code> 在方法结束后仍保存在实例上。再调用类一次，就给另一个实例设置它自己的属性。",
+      "6": "一个类可以在 <code>self</code> 上保存任意多个属性；每次调用 <code>Probe(...)</code> 都会创建一个完全独立的新对象，各自保存自己的数据：",
+      "8": "执行 <code>Probe(\"Voyager\", 80)</code> 时，Python 把新对象交给 <code>self</code>，把 <code>\"Voyager\"</code> 交给 <code>name</code>，把 <code>80</code> 交给 <code>fuel</code>。在 <code>self.name = name</code> 中，右边是本次调用的临时参数，左边则把它持久保存在这台对象上，因此 <code>p1</code> 和 <code>p2</code> 互不干扰。",
       "10": "两艘探测器的初始燃料不同。先看每个点号左边的名字。减法改的是哪一艘的燃料？最后一行问的又是哪一艘？",
       "11": {
         "question": "如果接着执行 p1.fuel -= 30，此时 p2.fuel 的值是多少？",

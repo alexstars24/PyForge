@@ -9,16 +9,16 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A battery warning appears below 20%. Should you see it at exactly 20%? First ask Python the question without displaying a warning."
+        html: "Programs make decisions by testing whether a condition is <code>True</code> or <code>False</code>. For example, a battery warning triggers when charge is strictly below 20% (so <code>19</code> triggers it, while <code>20</code> does not)."
       },
       {type: "code", code: "battery = 20\nprint(battery < 20)\nprint(battery == 20)"},
       {
         type: "p",
-        html: "<code>=</code> assigns a value. <code>==</code> compares two values. Each comparison gives a Boolean value, <code>True</code> or <code>False</code>. In <strong>Try</strong>, change 20 to 19 on the first line only."
+        html: "Notice the difference between <code>=</code> and <code>==</code>: single <code>=</code> assigns a value to a variable, while double <code>==</code> checks whether two values are equal. Every comparison produces a Boolean value: <code>True</code> or <code>False</code>."
       },
       {
         type: "p",
-        html: "At 20, the first comparison asks “strictly below 20?” and gives <code>False</code>. The second asks “equal to 20?” and gives <code>True</code>. After the edit only the stored value changes; both comparisons still use 20 as their boundary."
+        html: "With <code>battery = 20</code>, <code>battery &lt; 20</code> is <code>False</code> (20 is not strictly less than 20) and <code>battery == 20</code> is <code>True</code>. Try changing line 1 to <code>19</code> in Playground to see both results flip."
       },
       {type: "break"},
       {
@@ -50,11 +50,11 @@ export const CH2_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "An <code>if</code> uses the result to choose what runs. A colon starts a block of instructions. Indent the lines inside it by four spaces."
+        html: "An <code>if</code> statement uses a <code>True</code>/<code>False</code> condition to decide whether to run an indented block of code. End the <code>if</code> line with a colon (<code>:</code>) and indent every line inside the block by <strong>4 spaces</strong>."
       },
       {
         type: "p",
-        html: "The optional <code>else</code> runs when the condition is false. Run this with 19, then 20. Which line appears both times?"
+        html: "Add an optional <code>else:</code> block to specify what runs when the condition is <code>False</code>. Run the example below with <code>19</code> and then with <code>20</code>:"
       },
       {
         type: "syntax",
@@ -73,7 +73,7 @@ export const CH2_LESSONS = [
       },
       {
         type: "p",
-        html: "The last statement starts directly under <code>if</code>. It belongs to neither branch, so both paths reach it."
+        html: "Notice the last line, <code>print(\"Check complete\")</code>, is not indented. Because it sits outside both the <code>if</code> and <code>else</code> blocks, it runs every time after whichever branch finishes."
       },
       {
         type: "table",
@@ -166,17 +166,17 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A student should receive one grade. Run the code for a score of 95. Why does it print two letters?"
+        html: "Sometimes a program needs to choose <strong>exactly one</strong> outcome out of several categories, such as letter grades. Writing separate <code>if</code> statements causes a bug when a score of 95 matches more than one test:"
       },
       {type: "code", code: "score = 95\nif score >= 90:\n    print(\"A\")\nif score >= 80:\n    print(\"B\")"},
       {
         type: "p",
-        html: "Each <code>if</code> starts a new decision. Python checks the second condition even when the first one succeeds."
+        html: "This prints both <code>A</code> and <code>B</code> because each <code>if</code> is an independent check: Python still tests <code>score &gt;= 80</code> even after <code>score &gt;= 90</code> succeeded."
       },
       {type: "break"},
       {
         type: "p",
-        html: "Use <code>elif</code> (short for “else if”) when only one outcome should apply. Python checks it only if the earlier test failed."
+        html: "Use <code>elif</code> (short for “else if”) when only one branch should run. Python checks an <code>elif</code> condition <em>only</em> if every earlier condition in the chain was <code>False</code>."
       },
       {
         type: "syntax",
@@ -214,7 +214,7 @@ export const CH2_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Can two messages apply to the same person? Two separate <code>if</code> statements ask independent questions. An <code>if</code> / <code>elif</code> chain stops at the first true condition."
+        html: "Choose between separate <code>if</code> statements and an <code>if / elif</code> chain based on whether multiple outcomes can happen at once. Here, a 20-year-old can both enter and vote, so we use two separate <code>if</code> statements:"
       },
       {
         type: "code",
@@ -222,7 +222,7 @@ export const CH2_LESSONS = [
       },
       {
         type: "p",
-        html: "Replace the second <code>if</code> with <code>elif</code>. The second message disappears because the first test already succeeded. Would reversing the tests make both messages appear?"
+        html: "Both lines print because each <code>if</code> is tested independently. If you changed the second <code>if</code> to <code>elif</code>, <code>\"Can vote\"</code> would never print for age 20 because <code>age &gt;= 16</code> already matched and ended the chain."
       }
     ],
     task: {
@@ -325,21 +325,17 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "An observatory accepts visits from 18:00 through 21:00. A visit must satisfy <em>both</em> time limits. <code>and</code> requires both tests to pass."
+        html: "When a condition has two requirements—for example, an hour between 18 and 21 inclusive—join them with <code>and</code>. The combined test is <code>True</code> only if <strong>both</strong> sides are <code>True</code>."
       },
       {type: "code", code: "hour = 19\nprint(hour >= 18 and hour <= 21)\nprint(18 <= hour <= 21)"},
       {
         type: "p",
-        html: "The second line of output uses a chained comparison. Both forms include 18 and 21. Try 22."
-      },
-      {
-        type: "p",
-        html: "At 22, <code>22 &gt;= 18</code> is true but <code>22 &lt;= 21</code> is false. With <code>and</code>, one failed comparison rules out the visit. The chained version asks exactly the same two questions."
+        html: "Line 3 uses a <strong>chained comparison</strong> (<code>18 &lt;= hour &lt;= 21</code>), which is Python's shorter way to write <code>hour &gt;= 18 and hour &lt;= 21</code>. Both forms return <code>True</code> for <code>19</code> (and for the endpoints <code>18</code> and <code>21</code>), and <code>False</code> for <code>22</code> because <code>22 &lt;= 21</code> fails."
       },
       {type: "break"},
       {
         type: "p",
-        html: "A visitor needs a ticket <em>or</em> a pass. <code>or</code> accepts either one, including both. <code>not</code> reverses a truth value."
+        html: "Use <code>or</code> when <strong>at least one</strong> condition needs to be <code>True</code> (if both are <code>True</code>, the result is still <code>True</code>). Use <code>not</code> to flip <code>True</code> to <code>False</code> and <code>False</code> to <code>True</code>."
       },
       {
         type: "syntax",
@@ -356,34 +352,34 @@ export const CH2_LESSONS = [
       },
       {
         type: "p",
-        html: "The right side of <code>allowed = ticket or member_pass</code> is <code>False or True</code>. One valid pass is enough, so <code>allowed</code> gets <code>True</code>. The last line prints the opposite, <code>False</code>. It does not change <code>allowed</code>."
+        html: "Here <code>ticket or member_pass</code> evaluates <code>False or True</code>, which is <code>True</code>, so <code>allowed</code> stores <code>True</code>. The last line prints <code>not allowed</code> (<code>False</code>) without modifying <code>allowed</code>."
       },
       {type: "break"},
       {
         type: "p",
-        html: "Without parentheses, Python groups <code>open_now and ticket</code> first. It then combines that answer with <code>member_pass</code> using <code>or</code>. In the second line, parentheses group the two kinds of admission instead. Decide whether a pass alone can admit someone when the building is closed."
+        html: "When you mix <code>and</code> and <code>or</code> in one expression, Python evaluates <code>and</code> <strong>before</strong> <code>or</code> (just like multiplication runs before addition). Always add parentheses <code>()</code> to make your intended grouping explicit."
       },
       {
         type: "predict",
-        question: "Which line follows the opening-hours rule? Predict both results.",
+        question: "Predict what a and b print when open_now is False:",
         code: "open_now = False\nticket = False\nmember_pass = True\na = open_now and ticket or member_pass\nb = open_now and (ticket or member_pass)\nprint(a, b)",
         options: ["False False", "True False", "False True", "True True"],
         correctIndex: 1,
-        explanation: "In <code>a</code>, a pass alone is enough. In <code>b</code>, the group in parentheses is one requirement and <code>open_now</code> is another. Both must hold."
+        explanation: "Without parentheses, <code>a</code> is evaluated as <code>(open_now and ticket) or member_pass</code> = <code>False or True</code> = <code>True</code> (wrongly admitting a member while closed). With parentheses, <code>b</code> evaluates <code>False and True</code> = <code>False</code>."
       },
       {type: "break"},
       {
         type: "p",
-        html: "What if the second test would cause an error? Python evaluates the left side first. For <code>and</code>, a false left side already settles the result."
+        html: "Suppose you want to check <code>10 / count &gt; 1</code>, but <code>count</code> might be <code>0</code>. Dividing by zero crashes with a <code>ZeroDivisionError</code>. Putting a safety check on the left of <code>and</code> prevents the crash:"
       },
       {type: "code", code: "count = 0\nprint(count != 0 and 10 / count > 1)"},
       {
         type: "p",
-        html: "The division never runs. This is called <strong>short-circuiting</strong>. With <code>or</code>, Python skips the right side when the left side is true."
+        html: "Python evaluates <code>and</code> from left to right. Here <code>count != 0</code> is <code>False</code>. Because <code>and</code> requires both sides to be <code>True</code>, the whole expression is already guaranteed to be <code>False</code>—so Python stops immediately and <strong>never runs <code>10 / count &gt; 1</code></strong>."
       },
       {
         type: "p",
-        html: "Think back to the timer. A remainder of zero meant that every second fit into whole minutes. The same idea works for years: <code>year % 4 == 0</code> asks whether the year divides into groups of four with nothing left. Does that test alone settle every case?"
+        html: "Skipping the right side once the left side already determines the answer is called <strong>short-circuiting</strong>. The same rule applies to <code>or</code>: if the left side of <code>A or B</code> is <code>True</code>, the whole expression is already <code>True</code>, so Python skips <code>B</code>."
       }
     ],
     task: {
@@ -469,7 +465,7 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Should <code>\" YES \"</code> and <code>\"yes\"</code> lead to different decisions? Python sees different characters, even if the person means the same thing. Try typing <code> YES </code> with spaces. A method is a function called on a value using a dot. <code>strip()</code> trims the ends; <code>lower()</code> converts letters to lowercase."
+        html: "In Python, <code>\" YES \" == \"yes\"</code> is <code>False</code> because spaces and capitalization count as different characters. Before comparing user input, clean it with string <strong>methods</strong> (functions attached to a value with a dot): <code>.strip()</code> removes outer whitespace and <code>.lower()</code> converts letters to lowercase."
       },
       {
         type: "code",
@@ -478,16 +474,12 @@ export const CH2_LESSONS = [
       },
       {
         type: "p",
-        html: "The brackets make spaces visible. Each method returns text you can use in the next step. <code>raw.strip().lower()</code> does the same two steps from left to right."
-      },
-      {
-        type: "p",
-        html: "Read <code>raw.strip()</code> as “ask the text in raw for a trimmed copy.” The empty parentheses mean no extra information is needed. <code>trimmed.lower()</code> works on that copy. The original <code>raw</code> still contains the spaces."
+        html: "Neither method changes <code>raw</code> itself—each returns a cleaned copy. You can chain them in one line as <code>raw.strip().lower()</code>, which runs from left to right: strip first, then lowercase."
       },
       {type: "break"},
       {
         type: "p",
-        html: "An <code>if</code> can test a string directly. An empty string counts as false. Any nonempty string counts as true, even <code>\"0\"</code> or <code>\"no\"</code>. This is called <strong>truthiness</strong>."
+        html: "An <code>if</code> condition can also test a string directly (called <strong>truthiness</strong>): the empty string <code>\"\"</code> counts as <code>False</code>, while <em>every</em> non-empty string—even <code>\"0\"</code> or <code>\"no\"</code>—counts as <code>True</code>."
       },
       {
         type: "syntax",
@@ -506,16 +498,12 @@ export const CH2_LESSONS = [
       },
       {
         type: "p",
-        html: "<code>in</code> tests whether the value matches one of the choices. Try a blank line, <code>Y</code>, then <code>no</code>."
-      },
-      {
-        type: "p",
-        html: "For spaces alone, <code>strip()</code> leaves <code>\"\"</code>. That counts as false, so <code>not reply</code> is true. For <code>Y</code>, the cleaned text is <code>\"y\"</code>. This time the first test fails and the second finds an exact match."
+        html: "If the user enters only spaces, <code>.strip()</code> produces <code>\"\"</code> (falsy), so <code>not reply</code> is <code>True</code> and prints <code>Blank</code>. For <code>\"Y\"</code>, cleaning gives <code>\"y\"</code>, which matches one of the choices in <code>(\"yes\", \"y\")</code>."
       },
       {type: "break"},
       {
         type: "p",
-        html: "Read the two sides of <code>or</code> separately. Which side actually compares a value with <code>cmd</code>?"
+        html: "A very common beginner bug is writing <code>if cmd == \"start\" or \"s\":</code>. Python reads this as <code>(cmd == \"start\") or (\"s\")</code>. Because <code>\"s\"</code> is a non-empty string, it is always truthy—so the condition is <strong>always True</strong> regardless of <code>cmd</code>:"
       },
       {
         type: "predict",
@@ -523,12 +511,12 @@ export const CH2_LESSONS = [
         code: "cmd = \"quit\"\nif cmd == \"start\" or \"s\":\n    print(\"Starting\")\nelse:\n    print(\"Other\")",
         options: ["Other", "Starting", "Error"],
         correctIndex: 1,
-        explanation: "The right side is just <code>\"s\"</code>, a nonempty string. To test two exact spellings, use <code>cmd in (\"start\", \"s\")</code>."
+        explanation: "<code>cmd == \"start\"</code> is <code>False</code>, but the right side is the non-empty string <code>\"s\"</code>, which is truthy. Always repeat the variable (<code>cmd == \"start\" or cmd == \"s\"</code>) or write <code>cmd in (\"start\", \"s\")</code>."
       },
       {type: "break"},
       {
         type: "p",
-        html: "What follows <code>in</code> matters. With a string, Python looks for a piece of text anywhere inside it. With a group of choices, Python checks for a complete match with one of them."
+        html: "Be careful what you put on the right of <code>in</code>. With a <strong>string</strong> (<code>\"es\" in \"yes\"</code>), Python checks whether those characters appear anywhere inside it. With a <strong>tuple of choices</strong> (<code>\"es\" in (\"yes\", \"no\")</code>), Python requires an exact match with one full item."
       },
       {
         type: "predict",
@@ -699,7 +687,7 @@ export const CH2_LESSONS = [
     body: [
       {
         type: "p",
-        html: "If the computer always plays rock, how long before you learn to win every time? We want a move that can change even when the code stays the same. Like <code>math</code>, <code>random</code> is a module included with Python. Load it with <code>import random</code>."
+        html: "To make the computer pick a different move each round, load Python's built-in <code>random</code> module with <code>import random</code> and call <code>random.choice(...)</code> on a list of options:"
       },
       {
         type: "code",
@@ -707,12 +695,12 @@ export const CH2_LESSONS = [
       },
       {
         type: "p",
-        html: "Square brackets hold the choices in a list. <code>random.choice</code> returns one item. Run it a few times. The same move can appear twice in a row."
+        html: "The square brackets <code>[...]</code> hold the three choices in a list, and <code>random.choice(moves)</code> returns one item at random. Independent random picks can repeat the same move twice in a row."
       },
       {type: "break"},
       {
         type: "p",
-        html: "Sometimes a second decision only makes sense after the first. Indent an <code>if</code> inside another branch to make a <strong>nested</strong> decision."
+        html: "When a second decision only applies inside one branch of a first decision, indent an <code>if / else</code> inside that branch (a <strong>nested conditional</strong>):"
       },
       {
         type: "code",
@@ -721,11 +709,7 @@ export const CH2_LESSONS = [
       },
       {
         type: "p",
-        html: "<code>not in</code> means none of the choices match. The inner <code>else</code> lines up with the inner <code>if</code>. Which inputs can reach it?"
-      },
-      {
-        type: "p",
-        html: "With <code>\"no\"</code>, the outer test is false because the reply is listed. Enter the outer <code>else</code> and test the reply again. Now <code>reply == \"yes\"</code> fails. Only this route reaches the inner <code>else</code>."
+        html: "<code>not in</code> is <code>True</code> when <code>reply</code> matches none of the listed choices. Indentation pairs each <code>else</code> with its matching <code>if</code>: only <code>\"no\"</code> passes the outer check and then fails <code>reply == \"yes\"</code>, reaching the inner <code>else</code> (<code>Later</code>)."
       }
     ],
     task: {

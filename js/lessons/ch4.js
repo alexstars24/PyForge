@@ -33,11 +33,15 @@ export const CH4_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Defining a function does not run its body. In <code>kelvin_to_celsius(300)</code>, the argument <code>300</code> becomes the value of <code>k</code> for this call. <code>return</code> sends the result back to the call site, where <code>print</code> displays it."
+        html: "Defining a function only stores it in memory—its indented body does <em>not</em> run until you call it. Run the example below to trace how each call passes a new argument to parameter <code>k</code>:"
       },
       {
         type: "code",
         code: "def kelvin_to_celsius(k):\n    return k - 273.15\n\nprint(kelvin_to_celsius(300))\nprint(kelvin_to_celsius(273.15))"
+      },
+      {
+        type: "p",
+        html: "In <code>kelvin_to_celsius(300)</code>, <code>k</code> receives <code>300</code>, <code>return</code> sends <code>26.85</code> back to the call site, and <code>print</code> displays it. The next line calls the same function again with <code>k = 273.15</code>, returning <code>0.0</code>."
       },
       {type: "break"},
       {
@@ -179,11 +183,7 @@ export const CH4_LESSONS = [
       },
       {
         type: "p",
-        html: "The last line prints <code>None 8</code>. When a task asks for a return value, the checker reads the stored value, even if the console already shows the right number."
-      },
-      {
-        type: "p",
-        html: "Before the next exercise, revisit the clock example: division by 60 separated whole minutes from seconds. What does division by 10 separate in <code>47</code>? Since <code>47 = 4 * 10 + 7</code>, the quotient counts tens and the remainder gives the last digit."
+        html: "The last line prints <code>None 8</code>. When an exercise asks a function to <strong>return</strong> a value, tests inspect the returned value—printing it to the screen instead returns <code>None</code> and fails the check."
       }
     ],
     task: {
@@ -285,15 +285,15 @@ export const CH4_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "When calling a function, you can also pass arguments by name — called <strong>keyword arguments</strong> — so you can override just the third parameter without retyping the second:"
-      },
-      {
-        type: "p",
-        html: "The second call supplies <code>punctuation</code> by name, so <code>greeting</code> keeps its default. Writing <code>greet(\"Ada\", \".\")</code> instead fills the second position, changing the greeting itself. The position of an unnamed argument matters."
+        html: "When calling a function, you can also pass arguments by parameter name—called <strong>keyword arguments</strong>—so you can override a later parameter without retyping the earlier ones:"
       },
       {
         type: "code",
         code: "def greet(name, greeting=\"Hello\", punctuation=\"!\"):\n    return f\"{greeting}, {name}{punctuation}\"\n\nprint(greet(\"Ada\"))\nprint(greet(\"Ada\", punctuation=\".\"))"
+      },
+      {
+        type: "p",
+        html: "The second call sets <code>punctuation=\".\"</code> by name, so <code>greeting</code> keeps its default <code>\"Hello\"</code>. By contrast, writing <code>greet(\"Ada\", \".\")</code> without a name fills the second position (<code>greeting</code>), producing <code>\"., Ada!\"</code>."
       }
     ],
     task: {
@@ -377,20 +377,20 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "You call a function halfway through a calculation. What if its author also used the name <code>x</code>? Will your number survive the call? The part of a program where a name is available is its scope."
-      },
-      {
-        type: "p",
-        html: "The assignment inside <code>test</code> creates a local name for this call. The outside assignment belongs to the main program. When the function finishes, execution continues below <code>test()</code>, where <code>x</code> still refers to 100."
+        html: "A variable's <strong>scope</strong> is the region of the program where that name exists. Variables assigned inside a function are <strong>local</strong> to that function—they are completely separate from variables with the same name outside it:"
       },
       {
         type: "code",
         code: "x = 100\n\ndef test():\n    x = 5\n    print(\"inside:\", x)\n\ntest()\nprint(\"outside:\", x)"
       },
+      {
+        type: "p",
+        html: "Inside <code>test()</code>, <code>x = 5</code> creates a local variable that disappears when the function finishes. The outer <code>x</code> stays <code>100</code>, so the program prints <code>inside: 5</code> followed by <code>outside: 100</code>."
+      },
       {type: "break"},
       {
         type: "p",
-        html: "A parameter is also local to a call. In <code>y = advance(x)</code>, Python first reads the outside <code>x</code>. It gives that value to the parameter, which happens to have the same name. Watch which variable receives the returned number."
+        html: "Function parameters are also local variables. Each call starts with its own fresh copy of the parameter, and reassigning it inside the function never changes the caller's variable:"
       },
       {
         type: "code",
@@ -398,7 +398,7 @@ export const CH4_LESSONS = [
       },
       {
         type: "p",
-        html: "Each call starts a new local <code>x</code> at 5. The assignment changes that local name. The outside <code>x</code> stays at 5, so the output is <code>5 6 6</code>. Try <code>advance(y)</code> in the second call."
+        html: "Both calls receive <code>5</code> from the outer <code>x</code>, add 1 to their own local <code>x</code>, and return <code>6</code>. The outer <code>x</code> stays <code>5</code>, so the output is <code>5 6 6</code>. To pass the updated value into the second call, write <code>z = advance(y)</code>."
       }
     ],
     task: {
@@ -479,15 +479,15 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Counting even numbers involves two questions. Is the current number even? How many times has the answer been true? Use a separate function for the first question so you can test it without running the whole count."
-      },
-      {
-        type: "p",
-        html: "Trace <code>count_evens(3)</code>. It calls <code>is_even</code> with 1, 2 and 3. The three answers are <code>False</code>, <code>True</code> and <code>False</code>, so the count changes only once. What should <code>count_evens(10)</code> return?"
+        html: "When a problem has two distinct jobs—for instance, checking whether a number is even and counting how many even numbers appear up to a limit—split the smaller job into a <strong>helper function</strong>. Each function stays short, readable, and easy to test on its own:"
       },
       {
         type: "code",
         code: "def is_even(n):\n    return n % 2 == 0\n\ndef count_evens(limit):\n    count = 0\n    for i in range(1, limit + 1):\n        if is_even(i):\n            count += 1\n    return count\n\nprint(count_evens(10))"
+      },
+      {
+        type: "p",
+        html: "<code>count_evens(10)</code> loops through <code>1..10</code> and calls <code>is_even(i)</code> on each number. Whenever <code>is_even(i)</code> returns <code>True</code> (for <code>2, 4, 6, 8, 10</code>), <code>count</code> increases by 1, returning <code>5</code>."
       },
       {type: "break"},
       {
@@ -591,11 +591,11 @@ export const CH4_LESSONS = [
     body: [
       {
         type: "p",
-        html: "How can you add 3 to a letter? A Caesar cipher moves each letter along the alphabet and leaves punctuation and spaces alone. Treat letters as numbered positions. Remember the clock example: a remainder tells us where we land after a full turn."
+        html: "A Caesar cipher shifts each letter forward or backward through the 26-letter alphabet (wrapping past <code>z</code> back to <code>a</code>) while leaving spaces and punctuation unchanged. To do arithmetic on letters, convert between characters and their numeric codes with <code>ord()</code> and <code>chr()</code>."
       },
       {
         type: "p",
-        html: "<code>ord</code> gives a character’s numerical code. For <code>\"a\"</code> it gives 97, for <code>\"y\"</code> it gives 121. Subtract 97 to count from zero: y is at 24. Move three places to 27. Wrap with <code>27 % 26</code> to get 1. Add 97 back. <code>chr</code> turns code 98 into <code>\"b\"</code>."
+        html: "<code>ord(\"a\")</code> is <code>97</code> and <code>ord(\"y\")</code> is <code>121</code>. Subtract <code>97</code> so letters run from <code>0</code> to <code>25</code> (<code>y</code> becomes <code>24</code>), add the shift (<code>24 + 3 = 27</code>), and wrap around with <code>27 % 26 = 1</code>. Adding <code>97</code> back gives <code>98</code>, and <code>chr(98)</code> returns <code>\"b\"</code>:"
       },
       {
         type: "code",
@@ -604,11 +604,7 @@ export const CH4_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Uppercase letters have their own starting code: <code>ord(\"A\")</code> is 65. Try shifting <code>Z</code> by one. What should a space or a digit look like after the shift?"
-      },
-      {
-        type: "p",
-        html: "Python compares individual characters by their numerical codes. Uppercase English letters occupy consecutive codes, as do lowercase letters. The comparison below checks the uppercase range only. Punctuation falls outside it."
+        html: "Uppercase letters have their own consecutive codes starting at <code>ord(\"A\") == 65</code> (so use <code>base = ord(\"A\")</code> for uppercase). Because Python compares single characters by their codes, <code>\"A\" &lt;= ch &lt;= \"Z\"</code> is <code>True</code> only for uppercase letters and <code>False</code> for lowercase letters, digits, or punctuation:"
       },
       {type: "code", code: "for ch in \"Az!\":\n    print(ch, ord(ch), \"A\" <= ch <= \"Z\")"}
     ],

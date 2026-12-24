@@ -50,7 +50,7 @@ export const CH6_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Read <code>\"Mars\": 0.107</code> as a key paired with its value. On the right side of an assignment, <code>masses[\"Mars\"]</code> reads the value. On the left side, <code>masses[\"Venus\"] = 0.815</code> adds a new pair or replaces an existing value."
+        html: "Dictionaries are mutable: you can look up a key's value, add new key-value pairs, overwrite existing ones, or test whether a key exists with <code>in</code>:"
       },
       {
         type: "syntax",
@@ -67,7 +67,7 @@ export const CH6_LESSONS = [
       },
       {
         type: "p",
-        html: "<code>\"Venus\" in masses</code> checks the keys, not the mass values. A dictionary uses a number computed from the key, called a hash, to narrow down where to look. You supply the key; Python handles the lookup."
+        html: "Line 2 adds the new key <code>\"Venus\"</code> (if it already existed, it would overwrite the value). <code>\"Venus\" in masses</code> checks <strong>keys</strong>, not values, using a fast internal lookup table (hash table)."
       },
       {type: "break"},
       {
@@ -201,7 +201,7 @@ export const CH6_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "The value associated with a key can itself be a list. In the example, <code>cat</code> creates the first group, <code>\"c\"</code>. When <code>car</code> arrives, the group already exists. <code>groups[\"c\"]</code> is now the list that receives <code>car</code>."
+        html: "A dictionary's value can be a <strong>list</strong>—which makes grouping items by category straightforward. The first time you see a key, create an empty list for it; then append the item to that list:"
       },
       {
         type: "syntax",
@@ -217,7 +217,7 @@ export const CH6_LESSONS = [
       },
       {
         type: "p",
-        html: "In the first pass, <code>groups[\"c\"]</code> starts as an empty list. The next word with the same key should extend that list. What would happen if each pass started with <code>groups[key] = []</code>?"
+        html: "For <code>\"cat\"</code>, key <code>\"c\"</code> is not in <code>groups</code> yet, so line 5 creates <code>groups[\"c\"] = []</code> and line 6 appends <code>\"cat\"</code>. When <code>\"car\"</code> arrives, <code>\"c\"</code> already exists, so line 5 is skipped and <code>\"car\"</code> joins the same list (without the <code>if</code> guard, <code>\"car\"</code> would wipe out <code>\"cat\"</code>)."
       },
       {
         type: "table",
@@ -347,12 +347,16 @@ export const CH6_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Enter <code>12 5</code> on one line. Read from the inside out. <code>input()</code> gives <code>\"12 5\"</code> and <code>split()</code> gives <code>[\"12\", \"5\"]</code>. <code>map(int, ...)</code> tells Python to convert each piece when requested. Unpacking requests the two results, so <code>a</code> gets 12 and <code>b</code> gets 5."
+        html: "To split a line and convert every piece to an integer in one step, combine <code>map(int, ...)</code> with unpacking. Pass the function name <code>int</code> itself—not <code>int()</code>, which would call it immediately:"
       },
       {type: "code", code: "a, b = map(int, input().split())\nprint(a + b)", inputs: ["12 5"]},
       {
         type: "p",
-        html: "Pass <code>int</code> itself, not <code>int()</code>. The latter would call it immediately and give 0 instead of a function. <code>list(values)</code> collects the remaining results. The first call below takes both, so the second has none left."
+        html: "Read line 1 from the inside out: for input <code>12 5</code>, <code>input().split()</code> produces <code>[\"12\", \"5\"]</code>, <code>map(int, ...)</code> converts each string as it is requested, and unpacking assigns <code>12</code> to <code>a</code> and <code>5</code> to <code>b</code>."
+      },
+      {
+        type: "p",
+        html: "Keep in mind that a <code>map</code> object can only be consumed <strong>once</strong>. Passing it to <code>list(values)</code> a second time yields an empty list <code>[]</code>:"
       },
       {type: "code", code: "values = map(int, [\"3\", \"8\"])\nprint(list(values))\nprint(list(values))"}
     ],
@@ -473,8 +477,16 @@ export const CH6_LESSONS = [
       },
       {type: "break"},
       {
+        type: "p",
+        html: "You can build a set either by passing a list to <code>set([...])</code> (which drops duplicates automatically) or by listing unique items inside braces <code>{...}</code>. Run the example to see intersection (<code>&amp;</code>) and difference (<code>-</code>) in action:"
+      },
+      {
         type: "code",
         code: "a = set([\"Sirius\", \"Vega\", \"Rigel\", \"Vega\"])\nb = {\"Vega\", \"Altair\", \"Deneb\"}\nprint(\"Unique a:\", a)\nprint(\"In both:\", a & b)\nprint(\"Only in a:\", a - b)"
+      },
+      {
+        type: "p",
+        html: "Notice <code>\"Vega\"</code> appears only once in <code>a</code>, <code>a &amp; b</code> keeps only <code>{\"Vega\"}</code> (in both sets), and <code>a - b</code> removes <code>\"Vega\"</code> to leave <code>{\"Sirius\", \"Rigel\"}</code>."
       }
     ],
     task: {
@@ -578,12 +590,12 @@ export const CH6_LESSONS = [
       },
       {
         type: "p",
-        html: "There are two ways to pick cards worth 11, but both give the same answer in terms of values: <code>(4, 7)</code>. Think back to the word game. The same wrong letter could appear twice in the history and count as one mistake."
+        html: "Both position pairs <code>(0, 2)</code> and <code>(1, 2)</code> use two different cards that total 11, yet both produce the exact same value pair <code>(4, 7)</code>. Collecting answers in a <code>set</code> ensures each distinct value pair appears only once."
       },
       {type: "break"},
       {
         type: "p",
-        html: "Now suppose your pairs are bus stops. A ticket between stops 5 and 2 describes the same route as one between 2 and 5. Would Python recognize them as the same tuple?"
+        html: "There is one catch with tuples: order matters, so <code>(5, 2) == (2, 5)</code> is <code>False</code>. To make sure a pair of cards always matches regardless of which card came first, normalize it by putting the smaller value first with <code>(min(a, b), max(a, b))</code>:"
       },
       {
         type: "code",
@@ -591,11 +603,7 @@ export const CH6_LESSONS = [
       },
       {
         type: "p",
-        html: "The comparison gives <code>False</code> because tuple order matters. The set ignores the second copy of <code>(2, 5)</code>. Sorting makes a list, comparing first entries first and using the second entries to break ties. Which details should your answer keep, and which should it forget?"
-      },
-      {
-        type: "p",
-        html: "You already used <code>min(scores)</code> on a list. For two numbers you can also write <code>min(5, 2)</code> and <code>max(5, 2)</code>. They give 2 and 5, whichever number you write first."
+        html: "Once both orders become <code>(2, 5)</code>, the set keeps just one copy. Calling <code>sorted(routes)</code> then returns a list ordered by the first value (and by the second value on ties): <code>[(1, 8), (2, 5)]</code>."
       },
       {type: "break"},
       {

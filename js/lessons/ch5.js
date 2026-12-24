@@ -46,7 +46,11 @@ export const CH5_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "For <code>word = \"ORBIT\"</code>, <code>word[10]</code> raises <code>IndexError</code> because there is no character there. A slice can stop at the end: <code>word[2:99]</code> is <code>\"BIT\"</code>. Another way to edit text is <code>replace</code>. An empty replacement removes every match."
+        html: "Indexing past the end of a string (such as <code>\"ORBIT\"[10]</code>) crashes with an <code>IndexError</code>. Slicing, however, stops safely at the end without crashing: <code>\"ORBIT\"[2:99]</code> simply returns <code>\"BIT\"</code>."
+      },
+      {
+        type: "p",
+        html: "To substitute or delete characters inside a string, use <code>.replace(old, new)</code>. Passing an empty string <code>\"\"</code> as <code>new</code> removes every occurrence of <code>old</code> (and leaves the original string unchanged):"
       },
       {type: "code", code: "name = \"A-B-C\"\nprint(name.replace(\"-\", \"\"))\nprint(name)"}
     ],
@@ -130,16 +134,12 @@ export const CH5_LESSONS = [
     body: [
       {
         type: "p",
-        html: "Remember cleaning a reply with <code>lower()</code>? If you need to keep the original spelling too, is it lost? A string is immutable: its characters cannot change in place. <code>word.title()</code> makes new text. Watch which version each line prints."
-      },
-      {
-        type: "p",
-        html: "<code>s.upper()</code> returns uppercase text. <code>s.title()</code> capitalizes the start of each word. To keep a result, assign it to a name. Other methods can return different types: <code>s.split()</code> returns a list, a sequence of values written in square brackets."
+        html: "Strings are <strong>immutable</strong>: you cannot modify a string's characters in place. Methods like <code>.upper()</code> (ALL CAPS) and <code>.title()</code> (Capitalize Each Word) always return a <strong>new</strong> string and leave the original untouched:"
       },
       {type: "code", code: "word = \"aDa\"\nprint(word.title())\nprint(word)"},
       {
         type: "p",
-        html: "Here the new text goes directly to <code>print</code>. Nothing assigns it to <code>word</code>, so the next call still prints <code>aDa</code>. To keep both versions, write <code>fixed = word.title()</code>."
+        html: "Line 2 passes the new string <code>\"Ada\"</code> straight to <code>print</code> without saving it, so <code>word</code> is still <code>\"aDa\"</code> on line 3. To keep the modified text, assign it to a variable: <code>fixed = word.title()</code>."
       },
       {type: "break"},
       {
@@ -166,7 +166,7 @@ export const CH5_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "A line can contain several values. <code>input()</code> still reads one string. Calling <code>.split()</code> on it produces a list: an ordered sequence written with square brackets. Its first item is at position 0, just like the first character of a string."
+        html: "When a user enters several numbers on one line (such as <code>12 5</code>), <code>input()</code> still returns one string. Call <code>.split()</code> to break it into a list of string pieces, then convert each piece before doing math:"
       },
       {
         type: "code",
@@ -175,11 +175,11 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "Enter <code>12  5</code> on one line. The two pieces are still strings, so the first addition produces <code>125</code>. Converting each piece separately gives the numerical sum <code>17</code>."
+        html: "With <code>12  5</code>, <code>parts</code> is <code>[\"12\", \"5\"]</code>. Because both elements are still strings, <code>parts[0] + parts[1]</code> joins them into <code>\"125\"</code>; converting each with <code>int()</code> gives the sum <code>17</code>."
       },
       {
         type: "p",
-        html: "A method can take an argument too. <code>strip(\"!?\")</code> removes any run of the listed characters from either end. It leaves punctuation in the middle alone."
+        html: "You can also pass specific characters to <code>.strip(...)</code> to remove them from both ends of a string while leaving characters in the middle untouched:"
       },
       {type: "code", code: "print(\"!?How?Yes!!\".strip(\"!?\"))"}
     ],
@@ -330,7 +330,7 @@ export const CH5_LESSONS = [
       },
       {
         type: "p",
-        html: "The table has two rows and three columns. <code>len(grid)</code> is 2, while <code>len(grid[0])</code> is 3. Which two indices would select 7?"
+        html: "This table has 2 rows and 3 columns: <code>len(grid)</code> is <code>2</code> (number of rows), while <code>len(grid[0])</code> is <code>3</code> (number of columns). To reach <code>7</code> (row 0, column 2), write <code>grid[0][2]</code>."
       },
       {
         type: "predict",
@@ -449,7 +449,7 @@ export const CH5_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "What does a copy contain when each item is a list? A shallow copy creates a new outer list but keeps the original row objects."
+        html: "<code>b = a.copy()</code> creates a separate outer list, so appending to a flat list <code>b</code> leaves <code>a</code> untouched:"
       },
       {
         type: "syntax",
@@ -463,7 +463,7 @@ export const CH5_LESSONS = [
       {type: "code", code: "a = [1, 2]\nb = a.copy()\nb.append(3)\nprint(a, b)"},
       {
         type: "p",
-        html: "Here the two lists have separate places for their items. Appending changes only <code>b</code>. Now replace the numbers with rows. The outer places are still separate, but what do they refer to?"
+        html: "However, <code>.copy()</code> is a <strong>shallow copy</strong>: if the list contains inner lists (rows), both outer lists still point to the <em>same</em> inner row objects. Editing inside a row (<code>b[0][1] = 9</code>) changes <code>a</code> too, whereas replacing a whole slot (<code>b[1] = [7, 8]</code>) affects only <code>b</code>:"
       },
       {
         type: "predict",
@@ -563,7 +563,7 @@ export const CH5_LESSONS = [
       {type: "code", code: "a = [8, 2, 5]\nb = sorted(a)\nprint(a, b)\nresult = a.sort()\nprint(a, result)"},
       {
         type: "p",
-        html: "The first print still shows 8 first in <code>a</code>. The second shows 2 first because <code>sort</code> rearranged <code>a</code> itself. Its return value is <code>None</code>. These are two different ways of getting access to sorted values."
+        html: "The first <code>print</code> shows <code>a</code> is still <code>[8, 2, 5]</code> because <code>sorted(a)</code> returned a new list. The second shows <code>a</code> is now <code>[2, 5, 8]</code> and <code>result</code> is <code>None</code> because <code>a.sort()</code> modified <code>a</code> in place. Use <code>sorted(a)</code> whenever you need to keep <code>a</code> unchanged."
       },
       {
         type: "p",

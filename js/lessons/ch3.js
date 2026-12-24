@@ -9,7 +9,7 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "You want to count laps. An <code>if</code> can check whether another lap is due, but who checks again after that lap? A <code>while</code> loop returns to its condition after running the indented lines. One trip through them is an iteration."
+        html: "An <code>if</code> block runs at most once. When you need to repeat an action until a condition becomes <code>False</code>, use a <code>while</code> loop: after running the indented body (one <strong>iteration</strong>), Python jumps back to the top and tests the condition again."
       },
       {
         type: "syntax",
@@ -23,20 +23,20 @@ export const CH3_LESSONS = [
       {type: "code", code: "lap = 1\nwhile lap <= 2:\n    print(lap)\n    lap += 1\nprint(\"Done\")"},
       {
         type: "p",
-        html: "The first test is <code>1 &lt;= 2</code>. Print 1 and update <code>lap</code> to 2. Go back to the test, print 2 and update it to 3. Now <code>3 &lt;= 2</code> fails, so Python continues after the loop."
+        html: "Step by step: <code>1 &lt;= 2</code> is <code>True</code> → prints <code>1</code> and updates <code>lap</code> to <code>2</code>. Next check: <code>2 &lt;= 2</code> is <code>True</code> → prints <code>2</code> and updates <code>lap</code> to <code>3</code>. Next check: <code>3 &lt;= 2</code> is <code>False</code> → exits the loop and prints <code>Done</code>."
       },
       {type: "break"},
       {
         type: "p",
-        html: "Follow the first pass below. <code>n</code> starts at 20, so <code>n &gt;= 1</code> is true. After the two indented lines, <code>n</code> is 10 and <code>steps</code> is 1. Python checks the condition again using 10."
-      },
-      {
-        type: "p",
-        html: "What happens if <code>n</code> starts at <code>0.5</code>? A loop can run zero times. If a loop never stops because its condition stays true, click Stop."
+        html: "A <code>while</code> loop checks its condition <em>before</em> every pass—so if the condition is already <code>False</code> at the start (for example, <code>n = 0.5</code> below), the body runs zero times. Conversely, if the condition never becomes <code>False</code>, the loop runs forever (click <strong>Stop</strong> to interrupt)."
       },
       {
         type: "code",
         code: "n = 20\nsteps = 0\nwhile n >= 1:\n    n = n / 2\n    steps += 1\nprint(\"Steps:\", steps, \"Final:\", n)"
+      },
+      {
+        type: "p",
+        html: "On the first pass, <code>n</code> is <code>20</code> (<code>&gt;= 1</code>), so the body halves it to <code>10.0</code> and increments <code>steps</code> to <code>1</code>. Python keeps repeating until <code>n</code> drops below <code>1</code>."
       },
       {type: "break"},
       {
@@ -141,11 +141,11 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "For laps, we knew when to stop before we started. What if someone wants to enter any number of measurements? Agree on a special stop signal, a sentinel. Try <code>3</code> then <code>end</code>. We must recognize <code>end</code> before attempting <code>float(\"end\")</code>."
+        html: "When you do not know in advance how many lines the user will enter, use a <strong>sentinel loop</strong>: repeat with <code>while True:</code> until the user enters a special stop value (the <em>sentinel</em>, such as <code>\"end\"</code>)."
       },
       {
         type: "p",
-        html: "<code>while True:</code> means \"keep repeating until I explicitly exit inside the loop.\" Two keywords control that flow: <strong><code>break</code></strong> leaves the loop immediately, while <strong><code>continue</code></strong> skips the rest of the <em>current</em> pass and jumps straight to the next pass."
+        html: "Two keywords control execution inside any loop: <strong><code>break</code></strong> exits the loop immediately, while <strong><code>continue</code></strong> skips the rest of the current pass and jumps back to the top for the next pass."
       },
       {
         type: "syntax",
@@ -164,7 +164,7 @@ export const CH3_LESSONS = [
       },
       {
         type: "p",
-        html: "After <code>3</code> the test fails, so Python doubles 3 and asks again. After <code>end</code> the test succeeds. <code>break</code> jumps past the entire loop, including the conversion. There is no further call to <code>input()</code>."
+        html: "Check for the sentinel <em>before</em> converting to a number: typing <code>3</code> skips the <code>if</code> and prints <code>6.0</code>; typing <code>end</code> hits <code>break</code> and exits immediately, so Python never tries <code>float(\"end\")</code> (which would crash with <code>ValueError</code>)."
       },
       {type: "break"},
       {
@@ -280,7 +280,7 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "For exactly three rounds, we could use <code>while</code> and remember to update a counter. Can Python take care of the counting? A <code>for</code> loop takes one value at a time. Here <code>range(3)</code> supplies 0, 1 and 2. Python assigns each to <code>i</code> and runs the indented line once per value."
+        html: "When you want to repeat a fixed number of times or visit each item in a sequence, use a <code>for</code> loop—Python updates the loop variable automatically on every pass. Here <code>range(3)</code> supplies <code>0</code>, <code>1</code>, and <code>2</code> in turn:"
       },
       {
         type: "syntax",
@@ -410,7 +410,7 @@ export const CH3_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "Python checks <code>or</code> from left to right. If the first part is true, the second part cannot change the result, so Python skips it. On the first reading this avoids comparing a number with <code>None</code>. The square brackets below hold three readings."
+        html: "Putting <code>high is None</code> first makes the loop safe thanks to <code>or</code> short-circuiting (Lesson 2.3). On the first reading, <code>high is None</code> is <code>True</code>, so Python skips <code>temp &gt; high</code>—avoiding a <code>TypeError</code> from comparing a number with <code>None</code>—and saves the first temperature:"
       },
       {
         type: "syntax",
@@ -512,11 +512,7 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "A table has a row number and a column number for each cell. To visit it row by row, what should stay fixed while you cross the first row?"
-      },
-      {
-        type: "p",
-        html: "In a <strong>nested loop</strong>, the inner loop runs from start to finish on <em>every single step</em> of the outer loop. Click <strong>Run</strong> to watch <code>row</code> stay at <code>1</code> while <code>col</code> runs <code>1, 2, 3</code>:"
+        html: "To process a 2D grid (rows and columns), place one loop inside another (a <strong>nested loop</strong>). The outer loop picks one <code>row</code>, and while <code>row</code> stays fixed, the inner loop runs through every <code>col</code> from start to finish:"
       },
       {
         type: "syntax",
@@ -533,21 +529,17 @@ export const CH3_LESSONS = [
       },
       {
         type: "p",
-        html: "Here <code>line</code> is text. Each <code>+=</code> joins another piece onto its end. While <code>row</code> is 1, the first two pieces are <code>\"(1,1) \"</code> and <code>\"(1,2) \"</code>. The space after each closing parenthesis keeps neighboring pairs apart."
+        html: "Because <code>line = \"\"</code> and <code>print(line)</code> are indented 4 spaces (aligned with the inner <code>for</code>), each row starts fresh and prints once after all 3 columns finish. Inside the inner loop (8 spaces), <code>line += ...</code> appends each cell onto the current row string."
       },
       {type: "break"},
       {
         type: "p",
-        html: "<code>line = \"\"</code> starts a fresh row. <code>print(line)</code> lines up with the inner <code>for</code>, so it runs after the columns are complete. To repeat text, write <code>\"#\" * 4</code> for <code>\"####\"</code>."
+        html: "Indentation decides how many times a statement runs. With <code>print(line)</code> at 4 spaces, it runs 3 times (once per row). Indenting it to 8 spaces would move it inside the inner loop and print 9 times (once per cell). For repeated characters, Python also supports string multiplication: <code>\"#\" * 4</code> produces <code>\"####\"</code>."
       },
       {
         type: "table",
         headers: ["row", "col values in order", "times print runs"],
         rows: [["1", "1, 2, 3", "1"], ["2", "1, 2, 3", "1"], ["3", "1, 2, 3", "1"]]
-      },
-      {
-        type: "p",
-        html: "Move <code>print(line)</code> one indentation level deeper. It now runs nine times. Each row appears as three partial results because printing happens after each cell."
       },
       {
         type: "predict",
@@ -633,12 +625,12 @@ export const CH3_LESSONS = [
     body: [
       {
         type: "p",
-        html: "In rock, paper, scissors a fresh move each round makes sense. In a guessing game, what would happen if the secret changed after every guess? Compare drawing a number with reading it again. <code>random.randint(1, 6)</code> picks an integer from 1 through 6, including both ends."
+        html: "<code>random.randint(a, b)</code> returns a random integer from <code>a</code> through <code>b</code>, <strong>including both endpoints</strong>. In a guessing game, call it <em>once before the loop</em> so the secret stays fixed while the player guesses:"
       },
       {type: "code", code: "import random\nroll = random.randint(1, 6)\nprint(roll, roll)"},
       {
         type: "p",
-        html: "This example rolls once. Both printed numbers come from that same roll. In Practice, run your own program and enter each guess when prompted. Check uses a fixed secret for each test; Run can choose a different one each time."
+        html: "Here <code>random.randint(1, 6)</code> runs once and stores the number in <code>roll</code>, so both printed values match. In Practice, <strong>Run</strong> draws a fresh secret each time, while <strong>Check</strong> fixes the secret per test case."
       }
     ],
     task: {
