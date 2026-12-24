@@ -28,75 +28,127 @@ def _normalize_output(text):
         lines.pop()
     return "\\n".join(line.rstrip() for line in lines)
 
-def _diagnosis_key(t, m):
+def _diagnosis_key(t, m, code_line=""):
+    m = str(m)
+    if t == "IndentationError":
+        return "indentation"
+    if t == "TabError":
+        return "tabError"
+    if t == "SyntaxError":
+        if "expected ':'" in m:
+            return "syntaxColon"
+        if "unterminated string" in m or "EOL while scanning" in m:
+            return "syntaxQuote"
+        if "was never closed" in m or "EOF" in m:
+            return "syntaxBracket"
+        if ("cannot assign to" in m or "invalid syntax" in m) and "=" in code_line and "==" not in code_line and code_line.strip().startswith(("if ", "elif ", "while ")):
+            return "syntaxAssignInCond"
+        return "syntaxGeneric"
+    if t == "NameError":
+        return "nameError"
     if t == "TypeError":
         text_add = "concatenate str" in m or ("unsupported operand type(s) for +" in m and "'str'" in m)
         if text_add and ("int" in m or "float" in m):
             return "textPlusNumber"
         if "NoneType" in m and "unsupported operand" in m:
             return "noneOperand"
-    if t == "ValueError" and "values to unpack" in m:
-        return "unpackMismatch"
+        if "concatenate str" in m or "unsupported operand" in m:
+            return "typeMismatch"
+        if "not callable" in m:
+            return "notCallable"
+        if "unhashable type" in m:
+            return "unhashable"
+        return "typeGeneric"
+    if t == "ValueError":
+        if "values to unpack" in m:
+            return "unpackMismatch"
+        if "invalid literal for int()" in m:
+            return "invalidInt"
+        if "could not convert string to float" in m:
+            return "invalidFloat"
+        return "valueGeneric"
+    if t == "ZeroDivisionError":
+        return "zeroDivision"
+    if t == "IndexError":
+        return "indexError"
+    if t == "KeyError":
+        return "keyError"
+    if t == "AttributeError":
+        return "attributeError"
+    if t == "FileNotFoundError":
+        return "fileNotFound"
+    if t == "UnboundLocalError":
+        return "unboundLocal"
+    if t == "EOFError":
+        return "eofError"
+    if t == "RecursionError":
+        return "recursionError"
+    if t == "AssertionError":
+        return "assertionError"
+    if t in ("ModuleNotFoundError", "ImportError"):
+        return "importError"
     return None
 
 def _diagnose_error(exc_type, msg, code_line="", key=None):
     t = exc_type
     m = str(msg)
-    if t == "IndentationError":
+    if key is None:
+        key = _diagnosis_key(t, m, code_line)
+    if key == "indentation":
         return "Python uses indentation (4 spaces) to mark code blocks. Check that lines inside an if, loop, function, or class are indented evenly."
-    if t == "TabError":
+    if key == "tabError":
         return "Tabs and spaces are mixed in your indentation. Use 4 spaces per indentation level consistently."
-    if t == "SyntaxError":
-        if "expected ':'" in m:
-            return "A colon (:) is missing at the end of a header line (such as if, elif, else, for, while, def, with, try, or class)."
-        if "unterminated string" in m or "EOL while scanning" in m:
-            return "A string quote was opened but never closed on that line."
-        if "was never closed" in m or "EOF" in m:
-            return "An opening parenthesis (, bracket [, or brace { is missing its matching closing symbol."
-        if ("cannot assign to" in m or "invalid syntax" in m) and "=" in code_line and "==" not in code_line and code_line.strip().startswith(("if ", "elif ", "while ")):
-            return "Use == to compare two values in a condition; single = is only for assigning a variable."
+    if key == "syntaxColon":
+        return "A colon (:) is missing at the end of a header line (such as if, elif, else, for, while, def, with, try, or class)."
+    if key == "syntaxQuote":
+        return "A string quote was opened but never closed on that line."
+    if key == "syntaxBracket":
+        return "An opening parenthesis (, bracket [, or brace { is missing its matching closing symbol."
+    if key == "syntaxAssignInCond":
+        return "Use == to compare two values in a condition; single = is only for assigning a variable."
+    if key == "syntaxGeneric":
         return "Python could not parse this line. Check for missing colons, unmatched parentheses or quotes, or a typo in a keyword."
-    if t == "NameError":
+    if key == "nameError":
         return f"Python does not recognize a variable or function name here ({m}). Check spelling, capitalization, and make sure it is defined before use."
-    if t == "TypeError":
-        if key == "textPlusNumber":
-            return 'The + operator received text and a number. input() returns text: int("5") + 1 gives 6, while "5" + str(1) gives "51".'
-        if key == "noneOperand":
-            return "One operand is None. Check the value returned by the preceding call. print(), list.append() and list.sort() return None."
-        if "concatenate str" in m or "unsupported operand" in m:
-            return "You mixed incompatible types in an operation (for example, adding a string and a number, or operating on None returned by a function without a return statement)."
-        if "not callable" in m:
-            return "You used parentheses () on something that is not a function — check whether you accidentally overwrote a built-in name like list, sum, str, or int."
-        if "unhashable type" in m:
-            return "You tried to use an unhashable object (like a list or dict) as a dictionary key or set element. Only hashable objects (such as str, int, or a tuple of immutables) can be hashed."
+    if key == "textPlusNumber":
+        return 'The + operator received text and a number. input() returns text: int("5") + 1 gives 6, while "5" + str(1) gives "51".'
+    if key == "noneOperand":
+        return "One operand is None. Check the value returned by the preceding call. print(), list.append() and list.sort() return None."
+    if key == "typeMismatch":
+        return "You mixed incompatible types in an operation (for example, adding a string and a number, or operating on None returned by a function without a return statement)."
+    if key == "notCallable":
+        return "You used parentheses () on something that is not a function — check whether you accidentally overwrote a built-in name like list, sum, str, or int."
+    if key == "unhashable":
+        return "You tried to use an unhashable object (like a list or dict) as a dictionary key or set element. Only hashable objects (such as str, int, or a tuple of immutables) can be hashed."
+    if key == "typeGeneric":
         return f"An operation received a value of the wrong type ({m}). Check the types of each value involved."
-    if t == "ValueError":
-        if key == "unpackMismatch":
-            return "The number of values does not match the names on the left. Inspect the sequence before unpacking it. For example, a, b expects exactly two values."
-        if "invalid literal for int()" in m:
-            return 'int() needs one whole number. For example, "12" works, but "12.5" and "12 15" do not. Use float() for decimals or split() to separate multiple values.'
-        if "could not convert string to float" in m:
-            return 'float() needs a number such as "12.5". Check for an empty line, a comma, or units such as "km" in the text.'
+    if key == "unpackMismatch":
+        return "The number of values does not match the names on the left. Inspect the sequence before unpacking it. For example, a, b expects exactly two values."
+    if key == "invalidInt":
+        return 'int() needs one whole number. For example, "12" works, but "12.5" and "12 15" do not. Use float() for decimals or split() to separate multiple values.'
+    if key == "invalidFloat":
+        return 'float() needs a number such as "12.5". Check for an empty line, a comma, or units such as "km" in the text.'
+    if key == "valueGeneric":
         return f"A function received the right type but an invalid value ({m})."
-    if t == "ZeroDivisionError":
+    if key == "zeroDivision":
         return "Division or modulo by zero is undefined. Guard the denominator (such as b != 0) or catch ZeroDivisionError."
-    if t == "IndexError":
+    if key == "indexError":
         return "You tried to access an index outside the valid range. Remember indices start at 0, so a sequence of length n only has indices 0 to n - 1."
-    if t == "KeyError":
-        return f"That key does not exist in the dictionary ({m}). Check spelling, test with \`in\`, or use \`.get(key, default)\`."
-    if t == "AttributeError":
+    if key == "keyError":
+        return f"That key does not exist in the dictionary ({m}). Check spelling, test with in, or use .get(key, default)."
+    if key == "attributeError":
         return f"That object does not have the method or attribute you called ({m}). Check the object's type and method spelling."
-    if t == "FileNotFoundError":
+    if key == "fileNotFound":
         return f"Could not find that file ({m}). Check the exact filename and mode ('r' requires the file to exist; 'w' creates it)."
-    if t == "UnboundLocalError":
+    if key == "unboundLocal":
         return "You read a local variable inside a function before assigning to it. Remember assigning anywhere in a function makes that name local."
-    if t == "EOFError":
+    if key == "eofError":
         return "Your program asked for another line after reading all the test inputs. Check the number of input() calls and the condition that ends your loop. Check uses its own inputs, not your preset."
-    if t == "RecursionError":
+    if key == "recursionError":
         return "A function called itself too many times without reaching a base case."
-    if t == "AssertionError":
+    if key == "assertionError":
         return f"An assert check failed ({m or 'condition evaluated to False'}). Inspect the values right before the assert statement."
-    if t in ("ModuleNotFoundError", "ImportError"):
+    if key == "importError":
         return f"Python could not import that module or name ({m}). Check the spelling of the package and imported names."
     return f"{t}: {m}"
 
@@ -113,12 +165,14 @@ def _extract_error_info(exc, code):
         if exc.offset and code_line:
             pointer = "\\n    " + (" " * max(0, exc.offset - 1)) + "^"
         tb_text = f'  File "<main.py>", line {user_line}\\n    {code_line}{pointer}\\n{exc_type}: {exc.msg}'
+        key = _diagnosis_key(exc_type, exc.msg or msg, code_line)
         return {
             "type": exc_type,
             "message": exc.msg or msg,
             "line": user_line,
             "traceback": tb_text,
-            "diagnosis": _diagnose_error(exc_type, exc.msg or msg, code_line),
+            "diagnosisKey": key,
+            "diagnosis": _diagnose_error(exc_type, exc.msg or msg, code_line, key),
         }
 
     tb_frames = traceback.extract_tb(exc.__traceback__)
@@ -131,8 +185,8 @@ def _extract_error_info(exc, code):
         if src:
             formatted.append(f"    {src}")
     formatted.append(f"{exc_type}: {msg}")
-    key = _diagnosis_key(exc_type, msg)
     code_line = lines[user_line - 1] if user_line and 1 <= user_line <= len(lines) else ""
+    key = _diagnosis_key(exc_type, msg, code_line)
     return {
         "type": exc_type,
         "message": msg,

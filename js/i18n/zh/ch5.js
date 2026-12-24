@@ -2,33 +2,75 @@
 
 export const ZH_CH5 = {
   "5.1": {
-    title: "索引与切片",
-    body: {
-      0: "循环可以逐个读完 <code>\"ORBIT\"</code>。可如果只想看首尾两个字母呢？用来标明位置的编号叫索引（index）。<code>word[0]</code> 里的方括号表示按位置取字符，0 代表第一个位置。<code>len(word)</code> 则告诉你总共有几个字符。",
-      1: {
-        headers: ["字符", "O", "R", "B", "I", "T"],
-        rows: [["下标", "0", "1", "2", "3", "4"], ["从末尾数", "-5", "-4", "-3", "-2", "-1"]]
+    "title": "索引与切片",
+    "body": {
+      "0": "循环可以逐个读完 <code>\"ORBIT\"</code>。可如果只想看首尾两个字母呢？用来标明位置的编号叫索引（index）。<code>word[0]</code> 里的方括号表示按位置取字符，0 代表第一个位置。<code>len(word)</code> 则告诉你总共有几个字符。",
+      "1": {
+        "headers": [
+          "字符",
+          "O",
+          "R",
+          "B",
+          "I",
+          "T"
+        ],
+        "rows": [
+          [
+            "下标",
+            "0",
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          [
+            "从末尾数",
+            "-5",
+            "-4",
+            "-3",
+            "-2",
+            "-1"
+          ]
+        ]
       },
-      3: "一共五个字符，但从 0 开始编号，所以最后一个下标是 4。负下标从另一端数：<code>word[-1]</code> 和 <code>word[4]</code> 取到的都是 <code>\"T\"</code>。",
-      5: "切片可以取出一段连续的字符。<code>word[1:4]</code> 从下标 1 开始，在下标 4 之前停下。实际取到的是 1、2、3 三个位置，结果为 <code>\"RBI\"</code>。",
-      6: "<code>[:2]</code> 省略起点，从头开始。<code>[2:]</code> 省略终点，一直取到末尾。第二个冒号后面是步长。<code>[::-1]</code> 省略了两端，步长为 −1，所以从最后一个字符开始，逐个向前读完整个字符串。",
-      9: "对于 <code>word = \"ORBIT\"</code>，<code>word[10]</code> 会报 <code>IndexError</code>，因为那个位置没有字符。切片可以在末尾停下，<code>word[2:99]</code> 得到 <code>\"BIT\"</code>。<code>replace</code> 可以替换文字，替换成空字符串就能删除所有匹配的片段。"
+      "3": "一共五个字符，但从 0 开始编号，所以最后一个下标是 4。负下标从另一端数：<code>word[-1]</code> 和 <code>word[4]</code> 取到的都是 <code>\"T\"</code>。",
+      "5": "切片可以取出一段连续的字符。<code>word[1:4]</code> 从下标 1 开始，在下标 4 之前停下。实际取到的是 1、2、3 三个位置，结果为 <code>\"RBI\"</code>。",
+      "6": "<code>[:2]</code> 省略起点，从头开始。<code>[2:]</code> 省略终点，一直取到末尾。第二个冒号后面是步长。<code>[::-1]</code> 省略了两端，步长为 −1，所以从最后一个字符开始，逐个向前读完整个字符串。",
+      "7": {
+        "title": "索引与切片格式",
+        "items": [
+          [
+            "从 0 开始",
+            "第一个元素下标是 0，最后一个元素下标是 -1（或 len(s) - 1）。"
+          ],
+          [
+            "不含终点",
+            "s[1:4] 取出下标 1、2、3，在 4 之前停下。"
+          ]
+        ]
+      },
+      "10": "对于 <code>word = \"ORBIT\"</code>，<code>word[10]</code> 会报 <code>IndexError</code>，因为那个位置没有字符。切片可以在末尾停下，<code>word[2:99]</code> 得到 <code>\"BIT\"</code>。<code>replace</code> 可以替换文字，替换成空字符串就能删除所有匹配的片段。"
     },
-    task: {
-      title: "回文判断器",
-      prompt: "这段文字正着读和倒着读一样吗？",
-      specs: [
+    "task": {
+      "title": "回文判断器",
+      "prompt": "这段文字正着读和倒着读一样吗？",
+      "specs": [
         "<code>is_palindrome(text)</code> 返回 <code>True</code> 或 <code>False</code>。忽略空格和字母大小写，保留标点。",
         "空字符串和全是空格的字符串也算回文。"
       ],
-      syntaxNote: "第一次输出 <code>AbCd</code>，第二次反转的是包含空格的原字符串。",
-      reflection: ["反转两次能还原原文吗？", "能。每个字符移到对面，再移回原位置。"],
-      hints: ["逗号也应该和空格一起被忽略吗？"],
-      explain: [
+      "syntaxNote": "<code>lower()</code> 把字母转成小写，<code>replace(\" \", \"\")</code> 去掉空格，得到 <code>abcd</code>。<code>[::-1]</code> 反转字符串。",
+      "reflection": [
+        "反转两次能还原原文吗？",
+        "能。每个字符移到对面，再移回原位置。"
+      ],
+      "hints": [
+        "逗号也应该和空格一起被忽略吗？"
+      ],
+      "explain": [
         "<code>\"Never odd or even\"</code> 忽略大小写和空格后变成 <code>\"neveroddoreven\"</code>。",
         "步长为 −1 的切片逆序读取清理后的字符。比较清理后正反两个方向的文本，空格就不会影响结果。"
       ],
-      testLabels: [
+      "testLabels": [
         "Race car -> True",
         "level -> True",
         "Never odd or even -> True",
@@ -36,19 +78,22 @@ export const ZH_CH5 = {
         "空字符串 -> True"
       ]
     },
-    variant: {
-      title: "银行卡号脱敏",
-      prompt: "隐藏卡号中最后四位以外的所有数字。",
-      specs: [
+    "variant": {
+      "title": "银行卡号脱敏",
+      "prompt": "隐藏卡号中最后四位以外的所有数字。",
+      "specs": [
         "<code>mask_card(number)</code> 接收字符串，返回同样长的字符串。每个隐藏的数字显示为 <code>*</code>。",
         "卡号不超过四位时原样返回。"
       ],
-      syntaxNote: "<code>[-2:]</code> 取最后两个字符 <code>EF</code>。重复三个问号得到 <code>???</code>。",
-      hints: [
+      "syntaxNote": "<code>[-2:]</code> 取最后两个字符 <code>EF</code>。重复三个问号得到 <code>???</code>。",
+      "hints": [
         "五位卡号的结果一共应该有几个字符？"
       ],
-      explain: ["<code>\"123456\"</code> 的末四位是 <code>\"3456\"</code>，前两个位置用星号替代。", "不足四位就没有要隐藏的位置。全程使用文本还可以保留开头的零。"],
-      testLabels: [
+      "explain": [
+        "<code>\"123456\"</code> 的末四位是 <code>\"3456\"</code>，前两个位置用星号替代。",
+        "不足四位就没有要隐藏的位置。全程使用文本还可以保留开头的零。"
+      ],
+      "testLabels": [
         "16 位卡号",
         "6 位编号",
         "4 位保持不变",
@@ -56,220 +101,338 @@ export const ZH_CH5 = {
       ]
     }
   },
-
   "5.2": {
-    title: "字符串不可变性、split() 与 join()",
-    body: {
-      0: "还记得用 <code>lower()</code> 整理输入吗？如果还想保留原来的写法，原文是不是已经丢了？字符串不可变，也就是说原来的字符不能被直接改掉。<code>word.title()</code> 会生成新的文本。看看下面两行各自打印了哪个版本。",
-      1: "<code>s.upper()</code> 返回大写文字，<code>s.title()</code> 把每个单词的首字母变成大写。要保留结果，就赋给一个变量。方法的返回类型也可以不同：<code>s.split()</code> 返回列表，也就是用方括号表示的一串值。",
-      3: "这里的新文本直接交给了 <code>print</code>，没有重新赋给 <code>word</code>，所以下一次仍打印 <code>aDa</code>。想同时保存两个版本，可以写 <code>fixed = word.title()</code>。",
-      5: "<code>split()</code> 把连续的空格或制表符视为一个分隔符。指定了分隔符则不同，<code>\"a,,b\".split(\",\")</code> 会保留中间的空项。<code>\"-\".join(words)</code> 在相邻的字符串之间放入连字符。",
-      7: "读 <code>\"-\".join(words)</code> 时，以点号为界。左边是分隔符，括号里是要连接的各段文字。两个单词中间只有一个空隙，所以只出现一个连字符。换成 <code>\"\".join(words)</code>，分隔符为空，两个单词就紧贴在一起。",
-      9: "一行里可以有多个值。<code>input()</code> 仍然读出一个字符串。对它调用 <code>.split()</code> 会得到列表，也就是用方括号表示的有序序列。和字符串一样，第一个元素的位置是 0。",
-      11: "在同一行输入 <code>12  5</code>。拆出的两项仍然是字符串，所以第一次相加得到 <code>125</code>。把两项分别转成整数后，和才是 <code>17</code>。",
-      12: "方法也可以接收参数。<code>strip(\"!?\")</code> 会从两端不断移除指定集合里的字符，但保留中间的标点。"
+    "title": "字符串不可变性、split() 与 join()",
+    "body": {
+      "0": "还记得用 <code>lower()</code> 整理输入吗？如果还想保留原来的写法，原文是不是已经丢了？字符串不可变，也就是说原来的字符不能被直接改掉。<code>word.title()</code> 会生成新的文本。看看下面两行各自打印了哪个版本。",
+      "1": "<code>s.upper()</code> 返回大写文字，<code>s.title()</code> 把每个单词的首字母变成大写。要保留结果，就赋给一个变量。方法的返回类型也可以不同：<code>s.split()</code> 返回列表，也就是用方括号表示的一串值。",
+      "3": "这里的新文本直接交给了 <code>print</code>，没有重新赋给 <code>word</code>，所以下一次仍打印 <code>aDa</code>。想同时保存两个版本，可以写 <code>fixed = word.title()</code>。",
+      "5": "<code>split()</code> 把连续的空格或制表符视为一个分隔符。指定了分隔符则不同，<code>\"a,,b\".split(\",\")</code> 会保留中间的空项。<code>\"-\".join(words)</code> 在相邻的字符串之间放入连字符。",
+      "6": {
+        "title": "拆分与拼接字符串",
+        "items": [
+          [
+            "sep.join(list)",
+            "分隔符写在 .join() 前面；列表中的每一项都必须是字符串。"
+          ],
+          [
+            "不可变",
+            "字符串方法会返回新文本，想保留结果需要赋给变量。"
+          ]
+        ]
+      },
+      "8": "读 <code>\"-\".join(words)</code> 时，以点号为界。左边是分隔符，括号里是要连接的各段文字。两个单词中间只有一个空隙，所以只出现一个连字符。换成 <code>\"\".join(words)</code>，分隔符为空，两个单词就紧贴在一起。",
+      "10": "一行里可以有多个值。<code>input()</code> 仍然读出一个字符串。对它调用 <code>.split()</code> 会得到列表，也就是用方括号表示的有序序列。和字符串一样，第一个元素的位置是 0。",
+      "12": "在同一行输入 <code>12  5</code>。拆出的两项仍然是字符串，所以第一次相加得到 <code>125</code>。把两项分别转成整数后，和才是 <code>17</code>。",
+      "13": "方法也可以接收参数。<code>strip(\"!?\")</code> 会从两端不断移除指定集合里的字符，但保留中间的标点。"
     },
-    task: {
-      title: "规范化英文姓名",
-      prompt: "把姓名整理成适合打印在邮寄标签上的格式。",
-      specs: [
+    "task": {
+      "title": "规范化英文姓名",
+      "prompt": "把姓名整理成适合打印在邮寄标签上的格式。",
+      "specs": [
         "<code>normalize_name(raw)</code> 返回整理后的姓名。原文的单词由空格或制表符分隔，结果中单词间只有一个空格，首尾无空格。",
         "每个单词首字母大写，其余字母小写。空白输入返回 <code>\"\"</code>。"
       ],
-      syntaxNote: "<code>split()</code> 返回单词列表，<code>join</code> 在单词之间插入分隔符。<code>title()</code> 把 <code>bLUE</code> 变为 <code>Blue</code>。",
-      reflection: ["拆成单词再拼接，能恢复原来所有空格吗？", "默认的 <code>split()</code> 做不到。一个空格和多个空格都可能拆出同一组单词。"],
-      hints: [
+      "syntaxNote": "<code>split()</code> 返回单词列表，<code>join</code> 在单词之间插入分隔符。<code>title()</code> 把 <code>bLUE</code> 变为 <code>Blue</code>。",
+      "reflection": [
+        "拆成单词再拼接，能恢复原来所有空格吗？",
+        "默认的 <code>split()</code> 做不到。一个空格和多个空格都可能拆出同一组单词。"
+      ],
+      "hints": [
         "原来由三个制表符隔开的两个单词之间，最后应该剩下什么？"
       ],
-      explain: [
+      "explain": [
         "拆分 <code>\"  aDA   loVELAce \"</code> 得到两个单词，连接时只在两个单词中间放一个空格。",
         "<code>title()</code> 返回 <code>\"Ada Lovelace\"</code>。空白输入拆不出单词，连接结果就是空字符串。"
       ],
-      testLabels: [
+      "testLabels": [
         "多余空格与大小写混杂",
         "全小写双词姓名",
         "制表符与多个空格",
         "空白输入 -> ''"
       ]
     },
-    variant: {
-      title: "提取姓名首字母缩写",
-      prompt: "把姓名缩写成首字母。",
-      specs: ["<code>initials(full_name)</code> 按原顺序返回每个单词的大写首字母，每个字母后面都有一个英文句点。", "忽略多余空格。空白姓名返回 <code>\"\"</code>。"],
-      syntaxNote: "下标 <code>0</code> 取第一个字符。两行分别输出 <code>R</code> 和 <code>A B</code>。",
-      hints: [
+    "variant": {
+      "title": "提取姓名首字母缩写",
+      "prompt": "把姓名缩写成首字母。",
+      "specs": [
+        "<code>initials(full_name)</code> 按原顺序返回每个单词的大写首字母，每个字母后面都有一个英文句点。",
+        "忽略多余空格。空白姓名返回 <code>\"\"</code>。"
+      ],
+      "syntaxNote": "下标 <code>0</code> 取第一个字符。两行分别输出 <code>R</code> 和 <code>A B</code>。",
+      "hints": [
         "最后一个首字母后面也要有句点吗？"
       ],
-      explain: ["<code>\"ada  lovelace\"</code> 拆成两个非空单词，每个提供首字母的大写形式和一个句点。", "每个单词都带句点，包括最后一个。空输入则保留初始的空字符串。"],
-      testLabels: [
+      "explain": [
+        "<code>\"ada  lovelace\"</code> 拆成两个非空单词，每个提供首字母的大写形式和一个句点。",
+        "每个单词都带句点，包括最后一个。空输入则保留初始的空字符串。"
+      ],
+      "testLabels": [
         "Albert Einstein -> A.E.",
         "三个单词的姓名",
         "空白输入 -> ''"
       ]
     }
   },
-
   "5.3": {
-    title: "列表与集合数据变换",
-    body: {
-      0: "如果要记录 100 份测验成绩或不断变化的购物车，给每个值单独起变量名（<code>score1</code>、<code>score2</code>、...、<code>score100</code>）根本行不通。<strong>列表（<code>list</code>）</strong>用方括号把一组有序数据收在一个变量名下：<code>scores = [88, 92, 79]</code>。",
-      1: "<code>scores[0]</code> 读取第一个分数。<code>len(scores)</code> 统计个数，<code>sum(scores)</code> 求和，<code>min</code> 和 <code>max</code> 分别求最小值和最大值。列表切片的写法和字符串相同。",
-      4: "与字符串不同，<strong>列表是可变的（mutable）</strong>，你可以就地修改它的内容：替换指定位置的元素（<code>scores[0] = 95</code>）、在末尾追加元素（<code>scores.append(100)</code>），或移除并返回末尾元素（<code>scores.pop()</code>）。",
-      6: "给位置 0 赋值把 8 换成了 9。追加 7 后列表变长。<code>pop()</code> 又取走末尾的 7 并返回它，所以 <code>last</code> 保存了 7，列表现在以 6 结尾。",
-      7: "改变列表和返回一个值是两件事。下面这次赋值会把什么存进 <code>nums</code>？",
-      8: {
-        question: "下面这段有 bug 的代码会打印什么？",
-        options: ["[1, 2, 3]", "[1, 2]", "None", "报错"],
-        explanation: "<code>nums.append(3)</code> 会就地修改列表并返回 <code>None</code>，再把返回值赋回给 <code>nums</code>，就把 <code>nums</code> 替换成了 <code>None</code>。"
+    "title": "列表与集合数据变换",
+    "body": {
+      "0": "如果要记录 100 份测验成绩或不断变化的购物车，给每个值单独起变量名（<code>score1</code>、<code>score2</code>、...、<code>score100</code>）根本行不通。<strong>列表（<code>list</code>）</strong>用方括号把一组有序数据收在一个变量名下：<code>scores = [88, 92, 79]</code>。",
+      "1": "<code>scores[0]</code> 读取第一个分数。<code>len(scores)</code> 统计个数，<code>sum(scores)</code> 求和，<code>min</code> 和 <code>max</code> 分别求最小值和最大值。列表切片的写法和字符串相同。",
+      "2": {
+        "title": "列表的创建、读取与修改",
+        "items": [
+          [
+            "可变（mutable）",
+            "列表会就地修改；切勿写成 xs = xs.append(5)，因为 append 返回 None。"
+          ],
+          [
+            "len / sum / min / max",
+            "常用的内置统计函数，可直接用于数字列表。"
+          ]
+        ]
       },
-      10: "用 <code>for x in nums:</code> 直接遍历列表中的每个元素，并将符合条件的结果收集进新列表：",
-      12: "循环开始前用 <code>big = []</code> 建一个空列表。读到 4 时不变，读到 12 时变成 <code>[12]</code>。下一个符合条件的是 19。最后的 3 仍在 <code>nums</code> 中，却没有进入 <code>big</code>。",
-      14: "可以用一个列表存放表格的各行，每行本身也是列表。读 <code>grid[1][0]</code> 时，第一个下标先选一行，第二个下标再从这一行里选一个元素。",
-      16: "这个表有两行三列。<code>len(grid)</code> 是 2，<code>len(grid[0])</code> 是 3。要选中 7，两个下标分别是多少？",
-      17: {
-        question: "这段代码会输出什么？",
-        explanation: "一次只看一对方括号。<code>grid[0]</code> 给出第一行，这行的第二个数是 1。<code>grid[1]</code> 给出第二行，这行的第一个数是 4。"
+      "5": "与字符串不同，<strong>列表是可变的（mutable）</strong>，你可以就地修改它的内容：替换指定位置的元素（<code>scores[0] = 95</code>）、在末尾追加元素（<code>scores.append(100)</code>），或移除并返回末尾元素（<code>scores.pop()</code>）。",
+      "7": "给位置 0 赋值把 8 换成了 9。追加 7 后列表变长。<code>pop()</code> 又取走末尾的 7 并返回它，所以 <code>last</code> 保存了 7，列表现在以 6 结尾。",
+      "8": "改变列表和返回一个值是两件事。下面这次赋值会把什么存进 <code>nums</code>？",
+      "9": {
+        "question": "下面这段有 bug 的代码会打印什么？",
+        "options": [
+          "[1, 2, 3]",
+          "[1, 2]",
+          "None",
+          "报错"
+        ],
+        "explanation": "<code>nums.append(3)</code> 会就地修改列表并返回 <code>None</code>，再把返回值赋回给 <code>nums</code>，就把 <code>nums</code> 替换成了 <code>None</code>。"
+      },
+      "11": "用 <code>for x in nums:</code> 直接遍历列表中的每个元素，并将符合条件的结果收集进新列表：",
+      "13": "循环开始前用 <code>big = []</code> 建一个空列表。读到 4 时不变，读到 12 时变成 <code>[12]</code>。下一个符合条件的是 19。最后的 3 仍在 <code>nums</code> 中，却没有进入 <code>big</code>。",
+      "15": "可以用一个列表存放表格的各行，每行本身也是列表。读 <code>grid[1][0]</code> 时，第一个下标先选一行，第二个下标再从这一行里选一个元素。",
+      "17": "这个表有两行三列。<code>len(grid)</code> 是 2，<code>len(grid[0])</code> 是 3。要选中 7，两个下标分别是多少？",
+      "18": {
+        "question": "这段代码会输出什么？",
+        "explanation": "一次只看一对方括号。<code>grid[0]</code> 给出第一行，这行的第二个数是 1。<code>grid[1]</code> 给出第二行，这行的第一个数是 4。"
       }
     },
-    task: {
-      title: "筛选高于平均值的数",
-      prompt: "哪些数严格大于整组数的平均值？",
-      specs: ["<code>above_average(nums)</code> 返回新列表。保留原来的顺序，符合条件的重复值也要保留。", "输入为空列表时返回 <code>[]</code>。"],
-      syntaxNote: "前两个函数分别求总和和元素个数。<code>append</code> 在末尾添加一项。",
-      reflection: ["所有数能都高于平均值吗？", "不能。全相等时没有数严格大于平均值；不全相等时至少有一个低于平均值。"],
-      hints: ["三个数完全相同时，有几个数大于平均值？"],
-      explain: ["<code>[2, 4, 6]</code> 的平均数是 4，只有 6 严格大于它。", "先用全部数据得到比较标准，再筛选。空列表没有平均数，提前返回可以避免除以零。"],
-      testLabels: [
+    "task": {
+      "title": "筛选高于平均值的数",
+      "prompt": "哪些数严格大于整组数的平均值？",
+      "specs": [
+        "<code>above_average(nums)</code> 返回新列表。保留原来的顺序，符合条件的重复值也要保留。",
+        "输入为空列表时返回 <code>[]</code>。"
+      ],
+      "syntaxNote": "前两个函数分别求总和和元素个数。<code>append</code> 在末尾添加一项。",
+      "reflection": [
+        "所有数能都高于平均值吗？",
+        "不能。全相等时没有数严格大于平均值；不全相等时至少有一个低于平均值。"
+      ],
+      "hints": [
+        "三个数完全相同时，有几个数大于平均值？"
+      ],
+      "explain": [
+        "<code>[2, 4, 6]</code> 的平均数是 4，只有 6 严格大于它。",
+        "先用全部数据得到比较标准，再筛选。空列表没有平均数，提前返回可以避免除以零。"
+      ],
+      "testLabels": [
         "[10, 20, 30, 40] -> [30, 40]",
         "全部相等 -> []",
         "负数 [-10, -2, -6] -> [-2]",
         "空列表 -> []"
       ]
     },
-    variant: {
-      title: "前缀累计和",
-      prompt: "每收到一个数，当前累计总和是多少？",
-      specs: ["<code>running_sum(nums)</code> 返回一个等长列表，每个位置的值等于从开头到该位置的所有数之和。", "空列表返回 <code>[]</code>。"],
-      syntaxNote: "每次调用添加一个值。最后得到 <code>[4, 9]</code>。",
-      hints: [
+    "variant": {
+      "title": "前缀累计和",
+      "prompt": "每收到一个数，当前累计总和是多少？",
+      "specs": [
+        "<code>running_sum(nums)</code> 返回一个等长列表，每个位置的值等于从开头到该位置的所有数之和。",
+        "空列表返回 <code>[]</code>。"
+      ],
+      "syntaxNote": "每次调用添加一个值。最后得到 <code>[4, 9]</code>。",
+      "hints": [
         "累计总和有可能减小吗？"
       ],
-      explain: ["输入 <code>[3, -1, 5]</code> 时，累计值依次是 3、2、7。", "每次更新后就追加，能保存三个阶段的结果。若循环结束才追加，只剩下 7。"],
-      testLabels: [
+      "explain": [
+        "输入 <code>[3, -1, 5]</code> 时，累计值依次是 3、2、7。",
+        "每次更新后就追加，能保存三个阶段的结果。若循环结束才追加，只剩下 7。"
+      ],
+      "testLabels": [
         "[2, 5, -1, 4] -> [2, 7, 6, 10]",
         "单个元素",
         "空列表"
       ]
     }
   },
-
   "5.4": {
-    title: "可变性、别名共享与安全拷贝",
-    body: {
-      0: "假设 <code>a</code> 是原始购物清单。你写了 <code>b = a</code>，打算在 <code>b</code> 上试着改几项。原清单就安全了吗？之前对字符串调用 <code>lower()</code> 会得到新文本，列表的 <code>append</code> 却不一样。",
-      1: "列表<em>可以</em>就地修改。当两个变量名指向同一个列表时（称为<strong>别名，aliasing</strong>），通过其中一个变量修改列表，另一个变量看到的也会跟着变：",
-      2: {
-        question: "这段代码会打印什么？",
-        options: ["[1, 2]", "[1, 2, 3]", "[3]", "报错"],
-        explanation: "两个名字指向同一个列表，都能看到新添加的元素。<code>b = a.copy()</code> 新建一份外层列表。如果里面还有列表，内层列表仍是共用的。"
+    "title": "可变性、别名共享与安全拷贝",
+    "body": {
+      "0": "假设 <code>a</code> 是原始购物清单。你写了 <code>b = a</code>，打算在 <code>b</code> 上试着改几项。原清单就安全了吗？之前对字符串调用 <code>lower()</code> 会得到新文本，列表的 <code>append</code> 却不一样。",
+      "1": "列表<em>可以</em>就地修改。当两个变量名指向同一个列表时（称为<strong>别名，aliasing</strong>），通过其中一个变量修改列表，另一个变量看到的也会跟着变：",
+      "2": {
+        "question": "这段代码会打印什么？",
+        "options": [
+          "[1, 2]",
+          "[1, 2, 3]",
+          "[3]",
+          "报错"
+        ],
+        "explanation": "两个名字指向同一个列表，都能看到新添加的元素。<code>b = a.copy()</code> 新建一份外层列表。如果里面还有列表，内层列表仍是共用的。"
       },
-      4: "第二个常见陷阱：<strong>永远不要在遍历一个列表的同时从这个列表里删除元素</strong>。当 <code>bad.remove(x)</code> 删掉第一个匹配的值 <code>x</code> 后，后面的每个元素都会向左挪一位，而 Python 的循环指针继续向右前进一步，导致紧接着的下一个元素被悄悄跳过：",
-      6: "删除 −1 后，列表变为 <code>[1, -2, 3]</code>。循环刚访问过下标 1，接下来去下标 2，看到的是 3。−2 已移到刚访问过的位置，因此漏掉了。把结果收集到另一个列表就不会发生这种移动。",
-      8: "如果列表里的元素还是列表，复制后会得到什么？浅拷贝会新建外层列表，里面的各行仍然是原来的列表。",
-      10: "这两个列表分别存放自己的元素，追加只改变 <code>b</code>。现在把元素从数字换成一行行列表。外层的位置仍然分开，但它们指向哪些行呢？",
-      11: {question: "这段代码会输出什么？", explanation: "第一次赋值修改了共用行中的一个元素。第二次赋值只替换了 <code>b</code> 的一整行。"},
-      13: "重复一个列表时，重复的是对元素的引用。<code>[[0, 0]] * 3</code> 的三个位置指向同一行。每次循环新建一行，才能让各行彼此独立。"
+      "4": "第二个常见陷阱：<strong>永远不要在遍历一个列表的同时从这个列表里删除元素</strong>。当 <code>bad.remove(x)</code> 删掉第一个匹配的值 <code>x</code> 后，后面的每个元素都会向左挪一位，而 Python 的循环指针继续向右前进一步，导致紧接着的下一个元素被悄悄跳过：",
+      "6": "删除 −1 后，列表变为 <code>[1, -2, 3]</code>。循环刚访问过下标 1，接下来去下标 2，看到的是 3。−2 已移到刚访问过的位置，因此漏掉了。把结果收集到另一个列表就不会发生这种移动。",
+      "8": "如果列表里的元素还是列表，复制后会得到什么？浅拷贝会新建外层列表，里面的各行仍然是原来的列表。",
+      "9": {
+        "title": "避免别名共享与安全筛选",
+        "items": [
+          [
+            "b = a 与 b = a.copy()",
+            "b = a 让两个名字指向同一个列表；.copy() 会创建独立的外层列表。"
+          ],
+          [
+            "安全筛选",
+            "把符合条件的元素收集到新列表里，避免边遍历边删除导致漏项。"
+          ]
+        ]
+      },
+      "11": "这两个列表分别存放自己的元素，追加只改变 <code>b</code>。现在把元素从数字换成一行行列表。外层的位置仍然分开，但它们指向哪些行呢？",
+      "12": {
+        "question": "这段代码会输出什么？",
+        "explanation": "第一次赋值修改了共用行中的一个元素。第二次赋值只替换了 <code>b</code> 的一整行。"
+      },
+      "14": "重复一个列表时，重复的是对元素的引用。<code>[[0, 0]] * 3</code> 的三个位置指向同一行。每次循环新建一行，才能让各行彼此独立。"
     },
-    task: {
-      title: "不修改原列表地移除负数",
-      prompt: "保留所有非负读数。",
-      specs: ["<code>remove_negatives(nums)</code> 按原顺序返回一个新列表，零也要保留。原列表保持不变。"],
-      syntaxNote: "<code>copy()</code> 生成另一个列表。原来的 <code>a</code> 仍是 <code>[4, 5]</code>。",
-      reflection: ["两个不同列表怎么会看起来一样？", "相等比较的是内容。改动一份再看另一份，才能发现两个名字是不是指向同一个列表。"],
-      hints: ["连续放两个负数，检查它们是否都消失了。"],
-      explain: ["处理 <code>[-2, -1, 0, 3]</code> 时，只有 0 和 3 加入新列表。", "遍历时没有从原列表删除元素，连续负数不会因位置移动而漏掉，调用者的列表也保持不变。"],
-      testLabels: [
+    "task": {
+      "title": "不修改原列表地移除负数",
+      "prompt": "保留所有非负读数。",
+      "specs": [
+        "<code>remove_negatives(nums)</code> 按原顺序返回一个新列表，零也要保留。原列表保持不变。"
+      ],
+      "syntaxNote": "把符合条件的数收集到新列表里，原列表不受影响，也不会漏掉元素。这里输出 <code>[4, 6]</code>。",
+      "reflection": [
+        "两个不同列表怎么会看起来一样？",
+        "相等比较的是内容。改动一份再看另一份，才能发现两个名字是不是指向同一个列表。"
+      ],
+      "hints": [
+        "连续放两个负数，检查它们是否都消失了。"
+      ],
+      "explain": [
+        "处理 <code>[-2, -1, 0, 3]</code> 时，只有 0 和 3 加入新列表。",
+        "遍历时没有从原列表删除元素，连续负数不会因位置移动而漏掉，调用者的列表也保持不变。"
+      ],
+      "testLabels": [
         "包含连续负数",
         "全是负数 -> []",
         "没有负数",
         "空列表"
       ]
     },
-    variant: {
-      title: "按原顺序去重",
-      prompt: "每个元素只保留第一次出现的那一项。",
-      specs: [
+    "variant": {
+      "title": "按原顺序去重",
+      "prompt": "每个元素只保留第一次出现的那一项。",
+      "specs": [
         "<code>unique_in_order(items)</code> 返回新列表，顺序按元素首次出现的先后排列。原列表保持不变。"
       ],
-      syntaxNote: "两个成员判断都输出 <code>True</code>。",
-      hints: [
+      "syntaxNote": "两个成员判断都输出 <code>True</code>。",
+      "hints": [
         "在 <code>[3, 1, 3]</code> 中，哪个 3 决定它在结果中的位置？"
       ],
-      explain: ["处理 <code>[3, 1, 3, 2]</code> 时，第二个 3 已经出现过，所以 1 后面只加入 2。", "在已收集的结果中检查重复，就能保留首次出现的顺序。"],
-      testLabels: [
+      "explain": [
+        "处理 <code>[3, 1, 3, 2]</code> 时，第二个 3 已经出现过，所以 1 后面只加入 2。",
+        "在已收集的结果中检查重复，就能保留首次出现的顺序。"
+      ],
+      "testLabels": [
         "整数列表",
         "字符串列表",
         "空列表"
       ]
     }
   },
-
   "5.5": {
-    title: "排错练习：列表循环陷阱",
-    body: {
-      0: "既想保留选手原来的完赛顺序，又想看按用时排序的结果，怎么办？<code>sorted(a)</code> 给你一份排好序的新列表。如果不再需要原顺序，<code>a.sort()</code> 可以直接把原列表重新排列。",
-      2: "第一次打印时，<code>a</code> 的首项仍是 8。第二次首项变成 2，因为 <code>sort</code> 直接重新排列了 <code>a</code>，它的返回值是 <code>None</code>。要分清排序结果是在新列表里，还是在原列表里。",
-      3: "用第一个示例单步运行初始代码。<code>i</code> 等于多少时，<code>nums[i + 1]</code> 第一次指向不存在的元素？“检查”还会比较调用前后的输入列表。"
+    "title": "排错练习：列表循环陷阱",
+    "body": {
+      "0": "既想保留选手原来的完赛顺序，又想看按用时排序的结果，怎么办？<code>sorted(a)</code> 给你一份排好序的新列表。如果不再需要原顺序，<code>a.sort()</code> 可以直接把原列表重新排列。",
+      "2": "第一次打印时，<code>a</code> 的首项仍是 8。第二次首项变成 2，因为 <code>sort</code> 直接重新排列了 <code>a</code>，它的返回值是 <code>None</code>。要分清排序结果是在新列表里，还是在原列表里。",
+      "3": "用第一个示例单步运行初始代码。<code>i</code> 等于多少时，<code>nums[i + 1]</code> 第一次指向不存在的元素？“检查”还会比较调用前后的输入列表。"
     },
-    task: {
-      title: "修复 sorted_gaps(nums)",
-      prompt: "修好 <code>sorted_gaps(nums)</code>。把数从小到大排列后，相邻两数之间各差多少？",
-      specs: ["按这个顺序返回差值列表。相等的两个数之间差为零。原列表保持不变。", "不足两个数时返回 <code>[]</code>。"],
-      syntaxNote: "两行分别输出 <code>[3, 5, 8]</code> 和 <code>[8, 3, 5]</code>。",
-      reflection: ["非空列表为什么间隔比数字少一个？", "第一个数没有前一个数。从第二个开始，每多一个数就多一对邻居。"],
-      hints: [
+    "task": {
+      "title": "修复 sorted_gaps(nums)",
+      "prompt": "修好 <code>sorted_gaps(nums)</code>。把数从小到大排列后，相邻两数之间各差多少？",
+      "specs": [
+        "按这个顺序返回差值列表。相等的两个数之间差为零。原列表保持不变。",
+        "不足两个数时返回 <code>[]</code>。"
+      ],
+      "syntaxNote": "两行分别输出 <code>[3, 5, 8]</code> 和 <code>[8, 3, 5]</code>。",
+      "reflection": [
+        "非空列表为什么间隔比数字少一个？",
+        "第一个数没有前一个数。从第二个开始，每多一个数就多一对邻居。"
+      ],
+      "hints": [
         "三个数之间有几个间隔？",
         "函数返回后，哪个列表的顺序应该保持不变？"
       ],
-      explain: [
+      "explain": [
         "<code>sorted([9, 2, 5])</code> 新建 <code>[2, 5, 9]</code>，不修改原列表。相邻差是 3 和 4。",
         "三个值只有两对相邻项。左端下标最大为 1，这时右邻居仍在列表里。"
       ],
-      testLabels: ["[10, 3, 7, 15] -> [4, 3, 5]", "单个元素 -> []", "空列表 -> []", "相邻值相同"]
+      "testLabels": [
+        "[10, 3, 7, 15] -> [4, 3, 5]",
+        "单个元素 -> []",
+        "空列表 -> []",
+        "相邻值相同"
+      ]
     }
   },
-
   "5.6": {
-    title: "猜词游戏核心（Hangman）",
-    body: {
-      0: "谜底是 <code>moon</code> 时，猜一次 <code>o</code>，中间两个位置都会显示。连续两次猜 <code>z</code> 只算一次错误。单词中的位置数和猜过的不同字母数是两个不同的量。",
-      1: "这个游戏可以清晰地拆成两个函数：<code>mask_word(secret, guessed)</code> 负责生成当前已揭晓的字母掩码，<code>game_status(secret, guessed, max_wrong=6)</code> 负责统计不重复的猜错字母数，并报告 <code>\"won\"</code>、<code>\"lost\"</code> 或 <code>\"playing\"</code>：",
-      2: {
-        headers: ["secret", "guessed", "mask_word", "不重复猜错次数"],
-        rows: [
-          ["\"python\"", "['p', 'z', 't', 'z']", "\"p _ t _ _ _\"", "1（'z' 只计一次）"],
-          ["\"mars\"", "['m', 'a', 'r', 's']", "\"m a r s\"", "0 -> \"won\""]
+    "title": "猜词游戏核心（Hangman）",
+    "body": {
+      "0": "谜底是 <code>moon</code> 时，猜一次 <code>o</code>，中间两个位置都会显示。连续两次猜 <code>z</code> 只算一次错误。单词中的位置数和猜过的不同字母数是两个不同的量。",
+      "1": "这个游戏可以清晰地拆成两个函数：<code>mask_word(secret, guessed)</code> 负责生成当前已揭晓的字母掩码，<code>game_status(secret, guessed, max_wrong=6)</code> 负责统计不重复的猜错字母数，并报告 <code>\"won\"</code>、<code>\"lost\"</code> 或 <code>\"playing\"</code>：",
+      "2": {
+        "headers": [
+          "secret",
+          "guessed",
+          "mask_word",
+          "不重复猜错次数"
+        ],
+        "rows": [
+          [
+            "\"python\"",
+            "['p', 'z', 't', 'z']",
+            "\"p _ t _ _ _\"",
+            "1（'z' 只计一次）"
+          ],
+          [
+            "\"mars\"",
+            "['m', 'a', 'r', 's']",
+            "\"m a r s\"",
+            "0 -> \"won\""
+          ]
         ]
       },
-      3: "每一行描述某一时刻的游戏状态。在 <code>python</code> 这行，猜测记录中 z 出现两次，却只算一种错误。只要一个字母猜中过，它在原词里的所有位置都会显示。"
+      "3": "每一行描述某一时刻的游戏状态。在 <code>python</code> 这行，猜测记录中 z 出现两次，却只算一种错误。只要一个字母猜中过，它在原词里的所有位置都会显示。"
     },
-    task: {
-      title: "Hangman 核心引擎",
-      prompt: "猜词游戏中，哪些字母已经显示出来？游戏结束了吗？谜底是小写单词，<code>guessed</code> 是已猜过的小写字母列表。",
-      specs: [
+    "task": {
+      "title": "Hangman 核心引擎",
+      "prompt": "猜词游戏中，哪些字母已经显示出来？游戏结束了吗？谜底是小写单词，<code>guessed</code> 是已猜过的小写字母列表。",
+      "specs": [
         "<code>mask_word(secret, guessed)</code> 返回用空格分隔的字符。猜中的字母在所有对应位置显示，其余位置显示 <code>_</code>。",
         "<code>game_status(secret, guessed, max_wrong=6)</code> 在所有字母都显示时返回 <code>\"won\"</code>。",
         "否则，猜错的不同字母达到 <code>max_wrong</code> 个时返回 <code>\"lost\"</code>，还有机会则返回 <code>\"playing\"</code>。重复猜同一个字母不重复扣分。",
         "若给出的记录既包含所有正确字母，猜错的种类又已达到上限，按猜中处理。"
       ],
-      syntaxNote: "第一行输出 <code>True</code>，第二行输出 <code>b-a-b</code>。",
-      reflection: ["<code>moon</code> 有几个位置、几种字母？", "四个位置，三种字母。猜一次 o 就会显示两个位置。"],
-      hints: ["谜底是 <code>moon</code> 时，猜一次 <code>o</code> 会显示几个位置？", "重复猜错同一个字母时，机会数应该怎么变？"],
-      explain: [
+      "syntaxNote": "第一行输出 <code>True</code>，第二行输出 <code>b-a-b</code>。",
+      "reflection": [
+        "<code>moon</code> 有几个位置、几种字母？",
+        "四个位置，三种字母。猜一次 o 就会显示两个位置。"
+      ],
+      "hints": [
+        "谜底是 <code>moon</code> 时，猜一次 <code>o</code> 会显示几个位置？",
+        "重复猜错同一个字母时，机会数应该怎么变？"
+      ],
+      "explain": [
         "单词是 <code>\"moon\"</code>，猜过 <code>\"o\"</code>、<code>\"x\"</code>、<code>\"x\"</code>，两个 o 都会显示，重复的 x 只算一次错误。",
         "遮盖结果按原单词的位置生成，判负则按不同的错误字母计数。若已全部猜出，就先判胜。"
       ],
-      testLabels: [
+      "testLabels": [
         "部分字母已猜中",
         "尚未猜中任何字母",
         "重复字母同时揭晓",
@@ -281,37 +444,52 @@ export const ZH_CH5 = {
       ]
     }
   },
-
   "5.7": {
-    title: "第 5 章复习",
-    body: {},
-    task: {
-      title: "各列合计",
-      prompt: "收到一张按行记录的文本表格。每一列的总和是多少？",
-      specs: ["<code>column_totals(lines)</code> 的参数是字符串列表。每个字符串是一行由空白分隔的整数。每行的整数个数相同，且至少有一个。", "按从左到右的顺序返回各列整数和组成的列表。没有任何行时返回 <code>[]</code>。"],
-      syntaxNote: "<code>split()</code> 合并连续空白。下标 0 取到文本 <code>\"7\"</code>，下标 1 取到 <code>\"12\"</code>，要先转成数才能加 1。最后用 <code>* 3</code> 重复只有一项的列表，得到三项。",
-      reflection: ["把所有行的先后顺序颠倒会怎样？", "各列总和不变。若颠倒每行内部的数字顺序，总和的排列才会反过来。"],
-      hints: ["第一个例子中，哪些数字计入中间那一列？"],
-      explain: [
+    "title": "第 5 章复习",
+    "body": {},
+    "task": {
+      "title": "各列合计",
+      "prompt": "收到一张按行记录的文本表格。每一列的总和是多少？",
+      "specs": [
+        "<code>column_totals(lines)</code> 的参数是字符串列表。每个字符串是一行由空白分隔的整数。每行的整数个数相同，且至少有一个。",
+        "按从左到右的顺序返回各列整数和组成的列表。没有任何行时返回 <code>[]</code>。"
+      ],
+      "syntaxNote": "<code>split()</code> 合并连续空白。下标 0 取到文本 <code>\"7\"</code>，下标 1 取到 <code>\"12\"</code>，要先转成数才能加 1。最后用 <code>* 3</code> 重复只有一项的列表，得到三项。",
+      "reflection": [
+        "把所有行的先后顺序颠倒会怎样？",
+        "各列总和不变。若颠倒每行内部的数字顺序，总和的排列才会反过来。"
+      ],
+      "hints": [
+        "第一个例子中，哪些数字计入中间那一列？"
+      ],
+      "explain": [
         "第一行有三项，所以先准备三个零。读完 <code>\"2 3 5\"</code> 后，累计值为 <code>[2, 3, 5]</code>。",
         "下一行在对应位置分别加 1、4、0。每一项先转成整数，得到 <code>[3, 7, 5]</code>，不会变成字符串拼接。"
       ],
-      testLabels: ["宽表", "单列", "多余空白", "单行", "没有行"]
+      "testLabels": [
+        "宽表",
+        "单列",
+        "多余空白",
+        "单行",
+        "没有行"
+      ]
     },
-    variant: {
-      title: "去掉最高分与最低分",
-      prompt: "去掉一个最小值和一个最大值。",
-      specs: [
+    "variant": {
+      "title": "去掉最高分与最低分",
+      "prompt": "去掉一个最小值和一个最大值。",
+      "specs": [
         "<code>trimmed(values)</code> 按原顺序返回剩余数值的新列表。最小值和最大值各去掉第一次出现的那一项。如果所有数相同，去掉两项。",
         "原列表保持不变。不足三项时返回 <code>[]</code>。"
       ],
-      syntaxNote: "<code>remove</code> 删除第一个匹配的值。这里输出 <code>[3, 2]</code>。",
-      hints: ["<code>[7, 7, 7]</code> 最终应该剩下几项？"],
-      explain: [
+      "syntaxNote": "<code>remove</code> 删除第一个匹配的值。这里输出 <code>[3, 2]</code>。",
+      "hints": [
+        "<code>[7, 7, 7]</code> 最终应该剩下几项？"
+      ],
+      "explain": [
         "从 <code>[4, 1, 1, 6]</code> 删除一个 1 和一个 6，留下 <code>[4, 1]</code>。若删除所有最小值，就会多删一个 1。",
         "<code>remove</code> 只删除首个匹配项。在副本上操作，不改变原列表，也保留剩余项的顺序。"
       ],
-      testLabels: [
+      "testLabels": [
         "[5, 1, 9, 3]",
         "最大值重复出现",
         "全部相等",

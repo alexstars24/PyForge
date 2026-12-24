@@ -107,6 +107,15 @@ export const CH7_LESSONS = [
         html: "<code>try</code> marks the code to attempt. <code>except ValueError</code> says what to do if that particular error occurs. Start with one entry."
       },
       {
+        type: "syntax",
+        title: "Catching exceptions with try / except",
+        code: "try:\n    risky_code\nexcept ValueError:\n    handle_value_error\nexcept ZeroDivisionError:\n    handle_zero_division",
+        items: [
+          ["try:", "Runs normally until an error happens; skips the rest of try on error."],
+          ["except ErrorType:", "Name the specific exception so unrelated bugs are not hidden."]
+        ]
+      },
+      {
         type: "code",
         code: "try:\n    n = int(\"ten\")\n    print(n)\nexcept ValueError:\n    print(\"Not a number\")\nprint(\"Done\")"
       },
@@ -126,11 +135,7 @@ export const CH7_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "The result is <code>[3]</code>. The first append finishes. Conversion of <code>\"x\"</code> fails before append can run again. To reach <code>except</code>, Python leaves the entire loop, so it never attempts <code>\"5\"</code>. Handling an error does not restart the interrupted line."
-      },
-      {
-        type: "p",
-        html: "Which items survive a conversion error? A <code>try</code> inside the loop handles each item separately. Here the loop is inside <code>try</code>. The line <code>pass</code> does nothing; it makes the handler a valid block."
+        html: "Which items survive a conversion error? A <code>try</code> inside the loop handles each item separately. Here the loop is placed <em>inside</em> <code>try</code> instead. The statement <code>pass</code> does nothing; it serves as an empty valid block."
       },
       {
         type: "predict",
@@ -138,7 +143,7 @@ export const CH7_LESSONS = [
         code: "values = []\ntry:\n    for s in [\"3\", \"x\", \"5\"]:\n        values.append(int(s))\nexcept ValueError:\n    pass\nprint(values)",
         options: ["[3, 5]", "[3]", "[]"],
         correctIndex: 1,
-        explanation: "<code>pass</code> does nothing. Execution resumes after the handler. The loop was inside the abandoned <code>try</code> block, so Python never reaches <code>\"5\"</code>."
+        explanation: "The result is <code>[3]</code>. Appending 3 succeeds, then <code>int(\"x\")</code> fails and jumps out of the entire loop to <code>except</code>, so <code>\"5\"</code> is never reached. Handling an error does not restart the interrupted loop."
       }
     ],
     task: {
@@ -225,6 +230,16 @@ export const CH7_LESSONS = [
       {
         type: "p",
         html: "<code>class Probe:</code> begins the definition. Indent a function inside the class to define a method. The special method <code>__init__</code> (two underscores on each side) sets up a new instance. Its own instructions are indented one level further."
+      },
+      {
+        type: "syntax",
+        title: "Defining a class, __init__ & methods",
+        code: "class Probe:\n    def __init__(self, name, fuel):\n        self.name = name\n        self.fuel = fuel\n\n    def burn(self, amount):\n        self.fuel -= amount\n\np = Probe(\"Voyager\", 80)\np.burn(10)",
+        items: [
+          ["class Name:", "Class names conventionally use CapWords (like Probe or BankAccount)."],
+          ["__init__(self, ...)", "Double underscores on both sides; sets up a new object's starting attributes."],
+          ["self", "Refers to the specific object being created or called; Python fills it in automatically."]
+        ]
       },
       {
         type: "code",
@@ -343,7 +358,7 @@ export const CH7_LESSONS = [
       astConstraints: [
         { kind: "require_node", node: "ClassDef", message: "Define Rectangle using class." }
       ],
-      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nlamp = Lamp(\"red\")\nlamp = Lamp(\"red\")\nprint(lamp.label())",
+      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nlamp = Lamp(\"red\")\nprint(lamp.label())",
       syntaxNote: "<code>lamp = Lamp(\"red\")</code> creates an object and saves its color. In <code>lamp.label()</code> the object before the dot becomes <code>self</code>. No argument is needed inside the parentheses. The method returns the color for <code>print</code> to display.",
       syntaxOutput: "red",
       hints: [
@@ -370,6 +385,15 @@ export const CH7_LESSONS = [
         html: "What should <code>print(battery)</code> show? By default you might see a type name and an identifier. Define <code>__str__(self)</code> to return readable text instead. Both <code>str(battery)</code> and <code>print(battery)</code> use that text."
       },
       {
+        type: "syntax",
+        title: "Custom display text with __str__",
+        code: "class Battery:\n    def __str__(self):\n        return f\"{self.charge}%\"",
+        items: [
+          ["__str__(self)", "Called automatically by str(obj) and print(obj)."],
+          ["return ...", "Always return the formatted string rather than calling print() inside __str__."]
+        ]
+      },
+      {
         type: "code",
         code: "class Battery:\n    def __init__(self, charge):\n        self.charge = charge\n\n    def __str__(self):\n        return f\"{self.charge}%\"\n\nb = Battery(80)\nlabel = str(b)\nprint(\"Charge:\", label)"
       },
@@ -380,15 +404,15 @@ export const CH7_LESSONS = [
       {type: "break"},
       {
         type: "p",
-        html: "<code>min(80, 30)</code> picks the smaller amount, 30. Subtracting it leaves Main with 50. Adding the same amount brings Backup to 50. The final line displays <code>Main: 50% | Backup: 50%</code> using each object’s own text."
-      },
-      {
-        type: "p",
         html: "When you call <code>a.transfer_to(b, 30)</code>, Python supplies <code>a</code> as <code>self</code>. The next two parameters receive <code>b</code> and <code>30</code>. That is why the method can change both batteries in one call."
       },
       {
         type: "code",
         code: "class Battery:\n    def __init__(self, name, charge):\n        self.name = name\n        self.charge = charge\n\n    def transfer_to(self, other, amount):\n        moved = min(self.charge, amount)\n        self.charge -= moved\n        other.charge += moved\n\n    def __str__(self):\n        return f\"{self.name}: {self.charge}%\"\n\na = Battery(\"Main\", 80)\nb = Battery(\"Backup\", 20)\na.transfer_to(b, 30)\nprint(a, \"|\", b)"
+      },
+      {
+        type: "p",
+        html: "<code>min(80, 30)</code> picks the smaller amount, 30. Subtracting it leaves Main with 50. Adding the same amount brings Backup to 50. The final line displays <code>Main: 50% | Backup: 50%</code> using each object’s own text."
       },
       {type: "break"},
       {

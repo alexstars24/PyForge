@@ -2,83 +2,135 @@
 
 export const ZH_CH7 = {
   "7.1": {
-    title: "读懂报错信息（Traceback）与调试",
-    body: {
-      0: "程序等着你输入数字，你却输入了 <code>\"blue\"</code>。假设中间调用了三个函数，究竟是哪一个在尝试 <code>int(\"blue\")</code>？Python 会把通向错误的调用过程列出来，这就是回溯信息（traceback）。这里写法合法，但值无法转换，Python 把这种错误叫作 <code>ValueError</code>。",
-      1: "从底部往上看。最后一行给出异常类型和原因。往上找自己代码中的文件名和行号，就能找到出错的位置。下面是几种常见的异常：",
-      2: {
-        headers: ["异常类型", "含义"],
-        rows: [
-          ["NameError", "变量名或函数名未定义，或拼写有误"],
-          ["TypeError", "运算使用了不兼容的类型（如 str + int 或 None + 1）"],
-          ["ValueError", "类型正确但取值无效（如 int('abc')）"],
-          ["IndexError / KeyError", "列表下标越界，或字典中不存在该键"],
-          ["ZeroDivisionError", "除以零或对零取模"]
+    "title": "读懂报错信息（Traceback）与调试",
+    "body": {
+      "0": "程序等着你输入数字，你却输入了 <code>\"blue\"</code>。假设中间调用了三个函数，究竟是哪一个在尝试 <code>int(\"blue\")</code>？Python 会把通向错误的调用过程列出来，这就是回溯信息（traceback）。这里写法合法，但值无法转换，Python 把这种错误叫作 <code>ValueError</code>。",
+      "1": "从底部往上看。最后一行给出异常类型和原因。往上找自己代码中的文件名和行号，就能找到出错的位置。下面是几种常见的异常：",
+      "2": {
+        "headers": [
+          "异常类型",
+          "含义"
+        ],
+        "rows": [
+          [
+            "NameError",
+            "变量名或函数名未定义，或拼写有误"
+          ],
+          [
+            "TypeError",
+            "运算使用了不兼容的类型（如 str + int 或 None + 1）"
+          ],
+          [
+            "ValueError",
+            "类型正确但取值无效（如 int('abc')）"
+          ],
+          [
+            "IndexError / KeyError",
+            "列表下标越界，或字典中不存在该键"
+          ],
+          [
+            "ZeroDivisionError",
+            "除以零或对零取模"
+          ]
         ]
       },
-      4: "先运行下面的正确版本，再按代码下方的说明改一处。改完出现报错时，找一找表里这几行。",
-      5: {
-        headers: ["报错片段", "含义"],
-        rows: [
-          ["line 6, in <module>", "程序在这里调用函数。"],
-          ["line 3, in last", "失败的操作发生在 last 函数里。"],
-          ["IndexError: list index out of range", "要读取的位置不存在。"]
+      "4": "先运行下面的正确版本，再按代码下方的说明改一处。改完出现报错时，找一找表里这几行。",
+      "5": {
+        "headers": [
+          "报错片段",
+          "含义"
+        ],
+        "rows": [
+          [
+            "line 6, in <module>",
+            "程序在这里调用函数。"
+          ],
+          [
+            "line 3, in last",
+            "失败的操作发生在 last 函数里。"
+          ],
+          [
+            "IndexError: list index out of range",
+            "要读取的位置不存在。"
+          ]
         ]
       },
-      7: "这个版本能运行。在练习场中删掉第 2 行的 <code>- 1</code>。报错指向第 3 行，但错误的下标是在上一行算出来的。",
-      8: "列表只有两个元素，位置是 0 和 1。减去 1 时，<code>index</code> 是 1，函数返回 <code>\"blue\"</code>。去掉减法后，<code>items[2]</code> 要读第三个元素，但列表里没有第三个。"
+      "7": "这个版本能运行。在演练场中删掉第 2 行的 <code>- 1</code>。报错指向第 3 行，但错误的下标是在上一行算出来的。",
+      "8": "列表只有两个元素，位置是 0 和 1。减去 1 时，<code>index</code> 是 1，函数返回 <code>\"blue\"</code>。去掉减法后，<code>items[2]</code> 要读第三个元素，但列表里没有第三个。"
     },
-    task: {
-      title: "修复 average_scores 中的三个 Bug",
-      prompt: "修复给出的函数，让它能算出全班平均分。",
-      specs: [
+    "task": {
+      "title": "修复 average_scores 中的三个 Bug",
+      "prompt": "修复给出的函数，让它能算出全班平均分。",
+      "specs": [
         "<code>average_scores(entries)</code> 接收一个字符串列表，每项格式为 <code>姓名:分数</code>，分数是整数。",
         "返回平均分，舍入到小数点后两位。空列表返回 <code>0.0</code>。"
       ],
-      syntaxNote: "<code>split</code> 返回字符串列表，下标从零开始。",
-      reflection: ["为什么报错的行不一定是该改的行？", "前一行可能算出了错误的索引，直到后一行真的去取值时才出错。"],
-      hints: ["一条记录拆开后有几项？", "刚拆开的分数是什么类型？"],
-      explain: [
+      "syntaxNote": "<code>split</code> 返回字符串列表，下标从零开始。",
+      "reflection": [
+        "为什么报错的行不一定是该改的行？",
+        "前一行可能算出了错误的索引，直到后一行真的去取值时才出错。"
+      ],
+      "hints": [
+        "一条记录拆开后有几项？",
+        "刚拆开的分数是什么类型？"
+      ],
+      "explain": [
         "把 <code>\"Ada:92\"</code> 拆成两段后，下标 1 对应文本 <code>\"92\"</code>。转成整数才能往总和里加 92。",
         "再读到 80，总和变为 172，平均数为 86。空列表会让分母为零，所以提前返回。"
       ],
-      testLabels: [
+      "testLabels": [
         "两条记录 -> 86.0",
         "三条记录 -> 84.33",
         "空列表 -> 0.0"
       ]
     }
   },
-
   "7.2": {
-    title: "用 try / except 捕获异常",
-    body: {
-      0: "刚才我们靠回溯找到了失败的转换。但一长串成绩中只有一行写成了 <code>\"ten\"</code>，难道后面的成绩就都不读了吗？",
-      1: "<code>try</code> 标出要尝试执行的代码。<code>except ValueError</code> 说明遇到这种错误时改做什么。先看一条记录。",
-      3: "<code>except</code> 和 <code>try</code> 对齐。缩进表示哪些语句归它们管。<code>\"ten\"</code> 转换失败，赋值还没完成就跳过了 <code>print(n)</code>。换成 <code>\"10\"</code>，会输出 10，跳过错误处理。不论哪条路径，最后都会输出 <code>Done</code>，因为最后一行已经退回到两个代码块之外。",
-      5: "跟着下面三个值走一遍。<code>42</code> 可以转换。读到 <code>oops</code> 时，<code>int</code> 抛出 <code>ValueError</code>，于是跳过 <code>try</code> 剩余部分，进入匹配的 <code>except</code>。循环仍然会执行到 <code>7</code>。其他类型的异常需要对应的处理分支。",
-      8: "结果是 <code>[3]</code>。第一次追加已完成。第二次还没追加，<code>\"x\"</code> 就转换失败了。要去执行 <code>except</code>，Python 得离开整个循环，因此根本没有尝试转换 <code>\"5\"</code>。处理完错误不会回到出错那一行重试。",
-      9: "转换出错后，哪些数据还会被处理？把 <code>try</code> 放在循环里，每项可以分别处理。下面反过来把循环放在 <code>try</code> 里面。<code>pass</code> 用来占位，让异常处理部分符合语法，本身不做任何事。",
-      10: {
-        question: "这段代码会输出什么？",
-        explanation: "<code>pass</code> 表示不执行任何操作。异常处理结束后继续执行下方的代码。循环在已经退出的 <code>try</code> 块内，所以 <code>\"5\"</code> 没有被处理。"
+    "title": "用 try / except 捕获异常",
+    "body": {
+      "0": "刚才我们靠回溯找到了失败的转换。但一长串成绩中只有一行写成了 <code>\"ten\"</code>，难道后面的成绩就都不读了吗？",
+      "1": "<code>try</code> 标出要尝试执行的代码。<code>except ValueError</code> 说明遇到这种错误时改做什么。先看一条记录。",
+      "2": {
+        "title": "用 try / except 捕获异常",
+        "items": [
+          [
+            "try:",
+            "正常执行里面的代码；一旦报错就跳过 try 剩下的行。"
+          ],
+          [
+            "except ErrorType:",
+            "明确写出要捕获的异常类型，避免掩盖其他无关错误。"
+          ]
+        ]
+      },
+      "4": "<code>except</code> 和 <code>try</code> 对齐。缩进表示哪些语句归它们管。<code>\"ten\"</code> 转换失败，赋值还没完成就跳过了 <code>print(n)</code>。换成 <code>\"10\"</code>，会输出 10，跳过错误处理。不论哪条路径，最后都会输出 <code>Done</code>，因为最后一行已经退回到两个代码块之外。",
+      "6": "跟着下面三个值走一遍。<code>42</code> 可以转换。读到 <code>oops</code> 时，<code>int</code> 抛出 <code>ValueError</code>，于是跳过 <code>try</code> 剩余部分，进入匹配的 <code>except</code>。循环仍然会执行到 <code>7</code>。其他类型的异常需要对应的处理分支。",
+      "9": "转换出错后，哪些数据还会被处理？把 <code>try</code> 放在循环里，每项可以分别处理。下面反过来把循环放进了 <code>try</code> <em>里面</em>。<code>pass</code> 用来占位，让异常处理块符合语法，本身不做任何事。",
+      "10": {
+        "question": "这段代码会输出什么？",
+        "explanation": "结果是 <code>[3]</code>。第一项 3 追加成功，接着 <code>int(\"x\")</code> 报错，Python 直接跳出整个循环进入 <code>except</code>，根本不会再处理 <code>\"5\"</code>。处理完异常不会回到出错那一行继续循环。"
       }
     },
-    task: {
-      title: "安全的字符串除法",
-      prompt: "计算器收到两个用文字表示的数。返回第一个数除以第二个数的结果，或相应的错误信息。",
-      specs: [
+    "task": {
+      "title": "安全的字符串除法",
+      "prompt": "计算器收到两个用文字表示的数。返回第一个数除以第二个数的结果，或相应的错误信息。",
+      "specs": [
         "<code>safe_divide(a_str, b_str)</code> 在两个数都有效且除数非零时返回商，舍入到小数点后四位。",
         "任一字符串不是数字时返回 <code>\"invalid number\"</code>。两个数都有效但除数是零时返回 <code>\"division by zero\"</code>。"
       ],
-      syntaxNote: "<code>int(\"unknown\")</code> 在给 <code>age</code> 赋值前就失败了。Python 跳过 <code>print(age)</code>，转去执行 <code>except ValueError</code>。把 <code>\"unknown\"</code> 换成 <code>\"12\"</code>，就只会输出 12。",
-      reflection: ["除数是 <code>\"0\"</code> 和 <code>\"zero\"</code> 时，问题一样吗？", "不一样。前者转换成功，除法才出错。后者没到除法就已经转换失败了。"],
-      hints: ["用 <code>\"bad\"</code> 除以 <code>\"0\"</code> 时，应该报告数字无效还是除数为零？"],
-      explain: [
+      "syntaxNote": "<code>int(\"unknown\")</code> 在给 <code>age</code> 赋值前就失败了。Python 跳过 <code>print(age)</code>，转去执行 <code>except ValueError</code>。把 <code>\"unknown\"</code> 换成 <code>\"12\"</code>，就只会输出 12。",
+      "reflection": [
+        "除数是 <code>\"0\"</code> 和 <code>\"zero\"</code> 时，问题一样吗？",
+        "不一样。前者转换成功，除法才出错。后者没到除法就已经转换失败了。"
+      ],
+      "hints": [
+        "用 <code>\"bad\"</code> 除以 <code>\"0\"</code> 时，应该报告数字无效还是除数为零？"
+      ],
+      "explain": [
         "<code>\"six\"</code> 在转换时失败。<code>\"0\"</code> 能转换成功，但用作除数时才出错。",
         "异常类型区分了失败的步骤。转换成功且除数非零时，直接在 <code>try</code> 中返回商。"
       ],
-      testLabels: [
+      "testLabels": [
         "10 / 4 -> 2.5",
         "1 / 3 -> 0.3333",
         "除以零",
@@ -86,158 +138,229 @@ export const ZH_CH7 = {
         "分母格式无效"
       ]
     },
-    variant: {
-      title: "解析有效整数",
-      prompt: "哪些字符串表示整数？",
-      specs: [
+    "variant": {
+      "title": "解析有效整数",
+      "prompt": "哪些字符串表示整数？",
+      "specs": [
         "<code>parse_ints(items)</code> 接收字符串列表，按原顺序返回其中有效的整数，保留重复项。",
         "允许正负号和首尾空格。跳过空字符串、单词和 <code>\"4.0\"</code> 这样的小数写法。"
       ],
-      syntaxNote: "<code>int(\"unknown\")</code> 在给 <code>age</code> 赋值前就失败了。Python 跳过 <code>print(age)</code>，转去执行 <code>except ValueError</code>。把 <code>\"unknown\"</code> 换成 <code>\"12\"</code>，就只会输出 12。",
-      hints: [
+      "syntaxNote": "<code>int(\"unknown\")</code> 在给 <code>age</code> 赋值前就失败了。Python 跳过 <code>print(age)</code>，转去执行 <code>except ValueError</code>。把 <code>\"unknown\"</code> 换成 <code>\"12\"</code>，就只会输出 12。",
+      "hints": [
         "遇到一个无效项后，后面的有效项还应该出现吗？"
       ],
-      explain: [
+      "explain": [
         "对于 <code>[\"3\", \"x\", \"5\"]</code>，首次转换加入 3，第二次引发 <code>ValueError</code>，第三次仍能加入 5。",
         "异常处理在循环内部，只跳过出错的这一项，结果为 <code>[3, 5]</code>。"
       ],
-      testLabels: [
+      "testLabels": [
         "有效项与无效项混杂",
         "全部无效 -> []"
       ]
     }
   },
-
   "7.3": {
-    title: "类、__init__ 与 self",
-    body: {
-      0: "两艘探测器各有名字，但我们希望用同一种方式创建它们。类（class）定义一种新类型，这里叫 <code>Probe</code>。用这个类创建出来的每一艘具体的探测器，都叫这个类的一个实例（instance）。",
-      1: "<code>class Probe:</code> 开始定义类。往里缩进一级定义的函数叫方法。特殊方法 <code>__init__</code>（两边各两个下划线）负责给新实例设置初始值。方法里的指令还要再缩进一级。",
-      3: "执行 <code>Probe(\"Voyager\")</code> 时，Python 自动把新对象交给 <code>self</code>，把 <code>\"Voyager\"</code> 交给 <code>name</code>。<code>p</code> 指向这个新对象。<code>p.name</code> 的点号表示读取这个对象保存的名字，所以输出 <code>Voyager</code>。",
-      5: "调用 <code>Probe(\"Voyager\", 80)</code> 时会创建一个对象。Python 把这个对象作为 <code>self</code> 传给 <code>__init__</code>，后面跟着 <code>\"Voyager\"</code> 和 <code>80</code>。在 <code>self.fuel = fuel</code> 中，右侧是传入的值，左侧则把这个值保存到这台探测器上。",
-      7: "读 <code>self.name = name</code> 时先看右边。参数 <code>name</code> 只在这次调用中使用，左边的属性 <code>self.name</code> 在方法结束后仍保存在实例上。再调用类一次，就给另一个实例设置它自己的属性。",
-      9: "两艘探测器的初始燃料不同。先看每个点号左边的名字。减法改的是哪一艘的燃料？最后一行问的又是哪一艘？",
-      10: {
-        question: "如果接着执行 p1.fuel -= 30，此时 p2.fuel 的值是多少？",
-        options: ["20", "50", "80", "报错"],
-        explanation: "只有第一艘变了。现在两艘刚好都是 50，反而看不出区别。到练习场把减去的量改成 10，一起打印 <code>p1.fuel, p2.fuel</code>，会看到 <code>70 50</code>。"
+    "title": "类、__init__ 与 self",
+    "body": {
+      "0": "两艘探测器各有名字，但我们希望用同一种方式创建它们。类（class）定义一种新类型，这里叫 <code>Probe</code>。用这个类创建出来的每一艘具体的探测器，都叫这个类的一个实例（instance）。",
+      "1": "<code>class Probe:</code> 开始定义类。往里缩进一级定义的函数叫方法。特殊方法 <code>__init__</code>（两边各两个下划线）负责给新实例设置初始值。方法里的指令还要再缩进一级。",
+      "2": {
+        "title": "定义类、__init__ 与方法",
+        "items": [
+          [
+            "class Name:",
+            "类名通常采用首字母大写的驼峰写法（如 Probe、BankAccount）。"
+          ],
+          [
+            "__init__(self, ...)",
+            "两边各两个下划线，在创建新对象时设置初始属性。"
+          ],
+          [
+            "self",
+            "指代当前正在创建或调用方法的那个具体对象，由 Python 自动传入。"
+          ]
+        ]
       },
-      12: "和列表一样，两个名字可以指向同一个实例。再调用一次类，即使初始值相同，也会创建另一个实例。",
-      14: "<code>b.tick()</code> 修改的是 <code>a</code> 和 <code>b</code> 共用的对象，所以输出 <code>1 1 0</code>。把 <code>b = a</code> 换成 <code>b = Counter()</code>，第一个数就会改变。"
+      "4": "执行 <code>Probe(\"Voyager\")</code> 时，Python 自动把新对象交给 <code>self</code>，把 <code>\"Voyager\"</code> 交给 <code>name</code>。<code>p</code> 指向这个新对象。<code>p.name</code> 的点号表示读取这个对象保存的名字，所以输出 <code>Voyager</code>。",
+      "6": "调用 <code>Probe(\"Voyager\", 80)</code> 时会创建一个对象。Python 把这个对象作为 <code>self</code> 传给 <code>__init__</code>，后面跟着 <code>\"Voyager\"</code> 和 <code>80</code>。在 <code>self.fuel = fuel</code> 中，右侧是传入的值，左侧则把这个值保存到这台探测器上。",
+      "8": "读 <code>self.name = name</code> 时先看右边。参数 <code>name</code> 只在这次调用中使用，左边的属性 <code>self.name</code> 在方法结束后仍保存在实例上。再调用类一次，就给另一个实例设置它自己的属性。",
+      "10": "两艘探测器的初始燃料不同。先看每个点号左边的名字。减法改的是哪一艘的燃料？最后一行问的又是哪一艘？",
+      "11": {
+        "question": "如果接着执行 p1.fuel -= 30，此时 p2.fuel 的值是多少？",
+        "options": [
+          "20",
+          "50",
+          "80",
+          "报错"
+        ],
+        "explanation": "只有第一艘变了。现在两艘刚好都是 50，反而看不出区别。到演练场把减去的量改成 10，一起打印 <code>p1.fuel, p2.fuel</code>，会看到 <code>70 50</code>。"
+      },
+      "13": "和列表一样，两个名字可以指向同一个实例。再调用一次类，即使初始值相同，也会创建另一个实例。",
+      "15": "<code>b.tick()</code> 修改的是 <code>a</code> 和 <code>b</code> 共用的对象，所以输出 <code>1 1 0</code>。把 <code>b = a</code> 换成 <code>b = Counter()</code>，第一个数就会改变。"
     },
-    task: {
-      title: "BankAccount 银行账户类",
-      prompt: "创建一个能存取款、不能透支的账户。",
-      specs: [
+    "task": {
+      "title": "BankAccount 银行账户类",
+      "prompt": "创建一个能存取款、不能透支的账户。",
+      "specs": [
         "<code>BankAccount(owner, balance=0)</code> 创建账户，可以读取 <code>owner</code> 和 <code>balance</code> 两个属性。",
         "<code>deposit(amount)</code> 只接受正数。<code>withdraw(amount)</code> 只接受不超过当前余额的正数。",
         "成功时更新余额并返回 <code>True</code>。失败时返回 <code>False</code>，余额保持不变。"
       ],
-      syntaxNote: "<code>lamp = Lamp(\"red\")</code> 创建对象并保存颜色。调用 <code>lamp.label()</code> 时，点号前的对象自动传给 <code>self</code>，所以括号里不用再写参数。方法返回颜色，再由 <code>print</code> 显示。",
-      reflection: ["两个账户初始余额相同，后来也会一起变化吗？", "不会。金额相同不代表两次独立创建的账户是同一个对象。"],
-      hints: ["取款失败后，余额应该是多少？"],
-      explain: [
+      "syntaxNote": "<code>lamp = Lamp(\"red\")</code> 创建对象并保存颜色。调用 <code>lamp.label()</code> 时，点号前的对象自动传给 <code>self</code>，所以括号里不用再写参数。方法返回颜色，再由 <code>print</code> 显示。",
+      "reflection": [
+        "两个账户初始余额相同，后来也会一起变化吗？",
+        "不会。金额相同不代表两次独立创建的账户是同一个对象。"
+      ],
+      "hints": [
+        "取款失败后，余额应该是多少？"
+      ],
+      "explain": [
         "初始余额为 100。取 120 会在改变余额前返回 <code>False</code>，接着取 40 时余额仍是 100，取完剩 60。",
         "每个方法需要检查两件事：返回的布尔值，以及账户保存的余额。"
       ],
-      testLabels: [
+      "testLabels": [
         "存款与合法取款",
         "拒绝透支与非正数存款",
         "两个账户相互独立"
       ]
     },
-    variant: {
-      title: "Rectangle 矩形类",
-      prompt: "创建一个可以分别查询面积和周长的矩形对象。",
-      specs: [
+    "variant": {
+      "title": "Rectangle 矩形类",
+      "prompt": "创建一个可以分别查询面积和周长的矩形对象。",
+      "specs": [
         "<code>Rectangle(width, height)</code> 把两条边长保存在 <code>width</code> 和 <code>height</code> 属性中。",
         "<code>area()</code> 返回面积，<code>perimeter()</code> 返回四条边的总长度。"
       ],
-      syntaxNote: "<code>lamp = Lamp(\"red\")</code> 创建对象并保存颜色。调用 <code>lamp.label()</code> 时，点号前的对象自动传给 <code>self</code>，所以括号里不用再写参数。方法返回颜色，再由 <code>print</code> 显示。",
-      hints: [
+      "syntaxNote": "<code>lamp = Lamp(\"red\")</code> 创建对象并保存颜色。调用 <code>lamp.label()</code> 时，点号前的对象自动传给 <code>self</code>，所以括号里不用再写参数。方法返回颜色，再由 <code>print</code> 显示。",
+      "hints": [
         "两个不同尺寸的矩形应该共用同一对边长吗？"
       ],
-      explain: ["宽 3、高 5 时，面积为 15，周长为 16。", "两个方法读取同一组属性，返回计算结果，不改变矩形尺寸。"],
-      testLabels: [
+      "explain": [
+        "宽 3、高 5 时，面积为 15，周长为 16。",
+        "两个方法读取同一组属性，返回计算结果，不改变矩形尺寸。"
+      ],
+      "testLabels": [
         "3 x 4 -> 面积 12，周长 14",
         "2.5 x 4 -> 面积 10.0，周长 13.0"
       ]
     }
   },
-
   "7.4": {
-    title: "方法、对象交互与 __str__",
-    body: {
-      0: "<code>print(battery)</code> 应该显示什么？默认情况下你可能只看到类型名和标识符。定义 <code>__str__(self)</code> 并返回一段可读文字，就能决定 <code>str(battery)</code> 和 <code>print(battery)</code> 展示的内容。",
-      2: "<code>str(b)</code> 向电池对象要一段文字。<code>__str__</code> 拼出 <code>\"80%\"</code> 并交还给调用处。到最后一行才会显示 <code>Charge: 80%</code>。如果方法只打印而不返回，交回去的就是 <code>None</code>，不是这里必须返回的字符串。",
-      4: "<code>min(80, 30)</code> 取较小的 30。Main 减去 30 剩 50，Backup 加上这 30 也变成 50。最后一行分别取两个对象的文字，显示 <code>Main: 50% | Backup: 50%</code>。",
-      5: "调用 <code>a.transfer_to(b, 30)</code> 时，Python 自动把 <code>a</code> 作为 <code>self</code> 传入，后两个参数分别接收 <code>b</code> 和 <code>30</code>。所以一次调用就能改变两块电池的电量。",
-      8: "注意一个常见错误：<code>__str__</code> 必须<strong>返回（<code>return</code>）</strong>一个字符串，而不是在里面调用 <code>print()</code>。看看下面两个对象交互时会输出什么：",
-      9: {
-        question: "这段代码会打印什么？",
-        options: ["Box(7) Box(7)", "Box(10) Box(7)", "Box(7) Box(4)", "报错"],
-        explanation: "<code>x.give(y, 3)</code> 从 <code>x.n</code> 减掉 3（10 → 7）并给 <code>y.n</code> 加上 3（4 → 7），然后 <code>print</code> 分别调用两者的 <code>__str__</code>。"
+    "title": "方法、对象交互与 __str__",
+    "body": {
+      "0": "<code>print(battery)</code> 应该显示什么？默认情况下你可能只看到类型名和标识符。定义 <code>__str__(self)</code> 并返回一段可读文字，就能决定 <code>str(battery)</code> 和 <code>print(battery)</code> 展示的内容。",
+      "1": {
+        "title": "用 __str__ 自定义显示文本",
+        "items": [
+          [
+            "__str__(self)",
+            "在调用 str(obj) 或 print(obj) 时由 Python 自动调用。"
+          ],
+          [
+            "return ...",
+            "必须返回格式化好的字符串，不要在 __str__ 里面写 print()。"
+          ]
+        ]
+      },
+      "3": "<code>str(b)</code> 向电池对象要一段文字。<code>__str__</code> 拼出 <code>\"80%\"</code> 并交还给调用处。到最后一行才会显示 <code>Charge: 80%</code>。如果方法只打印而不返回，交回去的就是 <code>None</code>，不是这里必须返回的字符串。",
+      "5": "调用 <code>a.transfer_to(b, 30)</code> 时，Python 自动把 <code>a</code> 作为 <code>self</code> 传入，后两个参数分别接收 <code>b</code> 和 <code>30</code>。所以一次调用就能改变两块电池的电量。",
+      "7": "<code>min(80, 30)</code> 取较小的 30。Main 减去 30 剩 50，Backup 加上这 30 也变成 50。最后一行分别取两个对象的文字，显示 <code>Main: 50% | Backup: 50%</code>。",
+      "9": "注意一个常见错误：<code>__str__</code> 必须<strong>返回（<code>return</code>）</strong>一个字符串，而不是在里面调用 <code>print()</code>。看看下面两个对象交互时会输出什么：",
+      "10": {
+        "question": "这段代码会打印什么？",
+        "options": [
+          "Box(7) Box(7)",
+          "Box(10) Box(7)",
+          "Box(7) Box(4)",
+          "报错"
+        ],
+        "explanation": "<code>x.give(y, 3)</code> 从 <code>x.n</code> 减掉 3（10 → 7）并给 <code>y.n</code> 加上 3（4 → 7），然后 <code>print</code> 分别调用两者的 <code>__str__</code>。"
       }
     },
-    task: {
-      title: "轨道探测器类 SpaceProbe",
-      prompt: "记录探测器的燃料余量，并显示当前状态。",
-      specs: [
+    "task": {
+      "title": "轨道探测器类 SpaceProbe",
+      "prompt": "记录探测器的燃料余量，并显示当前状态。",
+      "specs": [
         "<code>SpaceProbe(name, fuel, max_fuel=100)</code> 保存这三个属性。消耗和补充的数量均为非负数。",
         "<code>burn(amount)</code> 在燃料足够时扣除相应数量并返回 <code>True</code>，否则返回 <code>False</code> 且余量不变。",
         "<code>refuel(amount)</code> 补充燃料，最多加到容量上限。<code>str(probe)</code> 显示 <code>&lt;名称&gt; (&lt;余量&gt;/&lt;容量&gt; fuel)</code>。"
       ],
-      syntaxNote: "<code>print</code> 会显示 <code>__str__</code> 返回的字符串，这里是 <code>Seat 8</code>。",
-      reflection: ["为什么不用 <code>print</code> 时，<code>str(probe)</code> 也应该能工作？", "调用者可能想把描述存下来写报告，而不是马上显示。"],
-      hints: ["燃料不足、消耗失败后，状态应该显示什么？"],
-      explain: [
+      "syntaxNote": "<code>print</code> 会显示 <code>__str__</code> 返回的字符串，这里是 <code>Seat 8</code>。",
+      "reflection": [
+        "为什么不用 <code>print</code> 时，<code>str(probe)</code> 也应该能工作？",
+        "调用者可能想把描述存下来写报告，而不是马上显示。"
+      ],
+      "hints": [
+        "燃料不足、消耗失败后，状态应该显示什么？"
+      ],
+      "explain": [
         "余量 20 时请求消耗 25 会失败，仍剩 20。容量为 100 时再补给 90，最终得到 100 而非 110。",
         "<code>burn</code> 拒绝无法执行的请求，<code>refuel</code> 只补到容量上限。调用 <code>__str__</code> 时读取的是更新后的数值。"
       ],
-      testLabels: [
+      "testLabels": [
         "点火消耗与 __str__ 输出",
         "拒绝超出剩余燃料的点火",
         "加注燃料不超过 max_fuel"
       ]
     }
   },
-
   "7.5": {
-    title: "回合制战斗模拟器",
-    body: {
-      0: "一次行动属于一个角色。一回合从先手行动时开始，后手还在场才有机会行动。计算回合数时，这两个概念要分清。",
-      1: "这个例子里双方都不会恢复。Knight 初始生命值 50，每次造成 15 点伤害。Goblin 初始生命值 30，每次造成 10 点伤害。为什么第二回合只有一次行动？",
-      2: {
-        headers: ["回合", "f1（Knight）行动", "f2（Goblin）行动", "回合结束时状态"],
-        rows: [
-          ["1", "攻击 Goblin (-15)", "攻击 Knight (-10)", "Knight 40, Goblin 15"],
-          ["2", "攻击 Goblin (-15)", "（跳过 — 0 HP）", "返回 ('Knight', 2)"]
+    "title": "回合制战斗模拟器",
+    "body": {
+      "0": "一次行动属于一个角色。一回合从先手行动时开始，后手还在场才有机会行动。计算回合数时，这两个概念要分清。",
+      "1": "这个例子里双方都不会恢复。Knight 初始生命值 50，每次造成 15 点伤害。Goblin 初始生命值 30，每次造成 10 点伤害。为什么第二回合只有一次行动？",
+      "2": {
+        "headers": [
+          "回合",
+          "f1（Knight）行动",
+          "f2（Goblin）行动",
+          "回合结束时状态"
+        ],
+        "rows": [
+          [
+            "1",
+            "攻击 Goblin (-15)",
+            "攻击 Knight (-10)",
+            "Knight 40, Goblin 15"
+          ],
+          [
+            "2",
+            "攻击 Goblin (-15)",
+            "（跳过 — 0 HP）",
+            "返回 ('Knight', 2)"
+          ]
         ]
       },
-      3: "第二轮的第一次行动使 Goblin 的生命值从 15 降到 0，游戏立刻结束，Knight 仍有 40 点生命值。总共行动三次，却只经过两轮，因为没打完的这一轮也算一轮。",
-      4: {
-        question: "这段代码会输出什么？",
-        explanation: "回合开始时还有 14 点生命值，但轮到自己行动时只有 10 点。40 的四分之一恰好是 10，等号也算，所以如果具有恢复能力，这时就会恢复。"
+      "3": "第二轮的第一次行动使 Goblin 的生命值从 15 降到 0，游戏立刻结束，Knight 仍有 40 点生命值。总共行动三次，却只经过两轮，因为没打完的这一轮也算一轮。",
+      "4": {
+        "question": "这段代码会输出什么？",
+        "explanation": "回合开始时还有 14 点生命值，但轮到自己行动时只有 10 点。40 的四分之一恰好是 10，等号也算，所以如果具有恢复能力，这时就会恢复。"
       }
     },
-    task: {
-      title: "Fighter 类与战斗模拟器",
-      prompt: "模拟一场回合制对决，报告赢家和回合数。",
-      specs: [
+    "task": {
+      "title": "Fighter 类与战斗模拟器",
+      "prompt": "模拟一场回合制对决，报告赢家和回合数。",
+      "specs": [
         "<code>Fighter(name, max_hp, attack, heal_amount)</code> 保存这四个属性。生命值 <code>hp</code> 初始为 <code>max_hp</code>。<code>is_alive()</code> 返回生命值是否大于零。",
         "<code>hit(other)</code> 使对方失去 <code>attack</code> 点生命值，最低为零。<code>heal()</code> 恢复 <code>heal_amount</code> 点生命值，最高不超过上限。",
         "在 <code>run_battle(f1, f2)</code> 中，每回合 <code>f1</code> 先行动，<code>f2</code> 还活着才行动。生命值不超过上限的 25% 且恢复量为正时选择恢复，否则攻击。",
         "一方生命值归零时立即返回 <code>(胜者姓名, 回合数)</code>，包含本回合。100 回合后双方都存活则返回 <code>(\"Draw\", 100)</code>。",
         "每个人都在自己行动前按当时的生命值决定是否恢复，不是两个人一起在每轮开始时做决定。"
       ],
-      syntaxNote: "在 <code>a.greet(b)</code> 中，<code>self</code> 是 <code>a</code>，<code>other</code> 是 <code>b</code>。",
-      reflection: ["一轮里只有一方行动，什么时候仍要算这一轮？", "第一方的行动结束了游戏。这一轮已经开始，只是第二方没有行动机会。"],
-      hints: ["回合中的第一次行动就结束了对决，还会发生什么？", "生命值刚好剩四分之一时，该做哪种动作？"],
-      explain: [
+      "syntaxNote": "在 <code>a.greet(b)</code> 中，<code>self</code> 是 <code>a</code>，<code>other</code> 是 <code>b</code>。",
+      "reflection": [
+        "一轮里只有一方行动，什么时候仍要算这一轮？",
+        "第一方的行动结束了游戏。这一轮已经开始，只是第二方没有行动机会。"
+      ],
+      "hints": [
+        "回合中的第一次行动就结束了对决，还会发生什么？",
+        "生命值刚好剩四分之一时，该做哪种动作？"
+      ],
+      "explain": [
         "第一轮骑士把对方生命值从 30 降至 15，自己受到 10 点伤害。第二轮对方还没行动，生命值就到了零。",
         "辅助函数的第一个参数是行动方。两次行动之间检查生命值，就不会让落败方继续行动。回合上限则处理无法分出胜负的情况。"
       ],
-      testLabels: [
+      "testLabels": [
         "hit() 将 HP 下限卡在 0 且更新 is_alive()",
         "heal() 不超过 max_hp 上限",
         "Knight 两回合击败 Goblin（无治疗）",
@@ -246,46 +369,52 @@ export const ZH_CH7 = {
       ]
     }
   },
-
   "7.6": {
-    title: "第 7 章复习",
-    body: {},
-    task: {
-      title: "计算有效读数的平均值",
-      prompt: "一条传感器记录中混有数字和损坏的内容。有效数字的平均值是多少？",
-      specs: [
+    "title": "第 7 章复习",
+    "body": {},
+    "task": {
+      "title": "计算有效读数的平均值",
+      "prompt": "一条传感器记录中混有数字和损坏的内容。有效数字的平均值是多少？",
+      "specs": [
         "<code>parse_average(text)</code> 接收一个用逗号分隔的字符串。空项和不能表示数值的项不参与计算。",
         "返回平均值，不舍入。没有有效数字时返回 <code>None</code>。"
       ],
-      syntaxNote: "<code>int(\"unknown\")</code> 在给 <code>age</code> 赋值前就失败了。Python 跳过 <code>print(age)</code>，转去执行 <code>except ValueError</code>。把 <code>\"unknown\"</code> 换成 <code>\"12\"</code>，就只会输出 12。",
-      reflection: ["一条损坏记录和有效的零有什么区别？", "零要计入读数个数。坏记录既不贡献数值，也不计入个数。"],
-      hints: ["<code>4,,8</code> 中有几项参与平均值的计算？"],
-      explain: [
+      "syntaxNote": "<code>int(\"unknown\")</code> 在给 <code>age</code> 赋值前就失败了。Python 跳过 <code>print(age)</code>，转去执行 <code>except ValueError</code>。把 <code>\"unknown\"</code> 换成 <code>\"12\"</code>，就只会输出 12。",
+      "reflection": [
+        "一条损坏记录和有效的零有什么区别？",
+        "零要计入读数个数。坏记录既不贡献数值，也不计入个数。"
+      ],
+      "hints": [
+        "<code>4,,8</code> 中有几项参与平均值的计算？"
+      ],
+      "explain": [
         "<code>\"4,bad,8\"</code> 中只有 4 和 8 进入列表。分母是两个有效项，所以平均数为 6。",
         "空列表没有平均数。用 <code>None</code> 可以区分无有效数据和平均数恰好为零。"
       ],
-      testLabels: [
+      "testLabels": [
         "含一条损坏数据",
         "小数与负数",
         "全部无效",
         "空文本"
       ]
     },
-    variant: {
-      title: "Vector2 二维向量类",
-      prompt: "用一个对象表示二维向量，支持求长度和向量相加。",
-      specs: [
+    "variant": {
+      "title": "Vector2 二维向量类",
+      "prompt": "用一个对象表示二维向量，支持求长度和向量相加。",
+      "specs": [
         "<code>Vector2(x, y)</code> 保存坐标 <code>x</code> 和 <code>y</code>。<code>length()</code> 返回 √(x² + y²)。",
         "<code>add(other)</code> 返回一个新向量，坐标是对应分量之和。两个原向量保持不变。",
         "<code>str(v)</code> 显示 <code>(x, y)</code>，逗号后有一个空格。"
       ],
-      syntaxNote: "<code>print</code> 会显示 <code>__str__</code> 返回的字符串，这里是 <code>Seat 8</code>。",
-      hints: ["两个向量相加后，原向量的坐标应该怎样？"],
-      explain: [
+      "syntaxNote": "<code>print</code> 会显示 <code>__str__</code> 返回的字符串，这里是 <code>Seat 8</code>。",
+      "hints": [
+        "两个向量相加后，原向量的坐标应该怎样？"
+      ],
+      "explain": [
         "<code>(3, 4)</code> 的长度是 5。加上 <code>(1, -2)</code> 得到坐标 <code>(4, 2)</code>。",
         "<code>add</code> 创建新向量，原来两个向量的坐标不变。<code>__str__</code> 把格式化后的文本返回给调用者。"
       ],
-      testLabels: [
+      "testLabels": [
         "(3, 4) 的模长",
         "add 返回新向量且不改动原向量",
         "str() 格式化输出"

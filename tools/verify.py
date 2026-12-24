@@ -149,6 +149,18 @@ def verify_zh_bundle(lessons, roadmap, reference, zh_bundle, problems):
                     problems.append(f"i18n/zh {lid}: body[{idx}] prose missing Chinese text")
                 elif patch.count("<code>") != patch.count("</code>"):
                     problems.append(f"i18n/zh {lid}: body[{idx}] unbalanced <code> tags")
+            elif btype == "syntax":
+                if not isinstance(patch, dict) or not patch.get("title") or not CJK_RE.search(patch["title"]):
+                    problems.append(f"i18n/zh {lid}: body[{idx}] syntax missing Chinese title")
+                else:
+                    en_items = blk.get("items") or []
+                    zh_items = patch.get("items") or []
+                    if len(zh_items) != len(en_items):
+                        problems.append(f"i18n/zh {lid}: body[{idx}] syntax items length mismatch")
+                    else:
+                        for si, pair in enumerate(zh_items):
+                            if not isinstance(pair, list) or len(pair) != 2 or not CJK_RE.search(str(pair[1])):
+                                problems.append(f"i18n/zh {lid}: body[{idx}] syntax item {si} missing Chinese text")
             elif btype == "table":
                 if not isinstance(patch, dict):
                     problems.append(f"i18n/zh {lid}: body[{idx}] table must be an object")
@@ -254,7 +266,10 @@ def verify_workbench(data, harness, problems):
         problems.append("Step: exception unwinding must not be shown as a normal return")
     for source, key in [("print(input() + 1)", "textPlusNumber"),
                         ("print([].append(3) + 1)", "noneOperand"),
-                        ("x, y = [2]", "unpackMismatch")]:
+                        ("x, y = [2]", "unpackMismatch"),
+                        ("if True\n    print(1)", "syntaxColon"),
+                        ("print(unknown_var)", "nameError"),
+                        ("print(1 / 0)", "zeroDivision")]:
         error = json.loads(run(source, '["5"]'))["error"] or {}
         if error.get("diagnosisKey") != key:
             problems.append(f"Run: missing specific explanation for {key}")

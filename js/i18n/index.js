@@ -117,6 +117,7 @@ export const UI_EN = {
   inputLabel: "Input",
   sampleInputLabel: "Sample input",
   sampleOutputLabel: "Sample output",
+  syntaxCardTag: "Syntax",
   syntaxExample: "Syntax example",
   resultLabel: "Result",
   callLabel: "Call",
@@ -276,6 +277,13 @@ export function localizeLesson(lesson, lang, zhBundle = zhBundleCache) {
     if (patch === undefined || patch === null) return block;
     if (block.type === "p" && typeof patch === "string") {
       return { ...block, html: patch };
+    }
+    if (block.type === "syntax" && typeof patch === "object") {
+      return {
+        ...block,
+        title: patch.title ?? block.title,
+        items: patch.items ?? block.items,
+      };
     }
     if (block.type === "table" && typeof patch === "object") {
       return {

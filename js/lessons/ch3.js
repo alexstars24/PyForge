@@ -11,6 +11,15 @@ export const CH3_LESSONS = [
         type: "p",
         html: "You want to count laps. An <code>if</code> can check whether another lap is due, but who checks again after that lap? A <code>while</code> loop returns to its condition after running the indented lines. One trip through them is an iteration."
       },
+      {
+        type: "syntax",
+        title: "Three parts of a while loop",
+        code: "count = 1\nwhile count <= 3:\n    print(count)\n    count += 1",
+        items: [
+          ["while condition:", "Keeps repeating the indented block while condition is True."],
+          ["Update inside", "If the loop never changes the variable in condition, it runs forever."]
+        ]
+      },
       {type: "code", code: "lap = 1\nwhile lap <= 2:\n    print(lap)\n    lap += 1\nprint(\"Done\")"},
       {
         type: "p",
@@ -107,9 +116,10 @@ export const CH3_LESSONS = [
         { label: "2.5 -> 20 takes 3 doublings", inputs: ["2.5", "20"], expected: "3" }
       ],
       astConstraints: [],
-      syntax: "lap = 1\nwhile lap <= 3:\n    print(lap)\n    lap += 1",
-      syntaxNote: "The indented lines repeat for laps 1, 2 and 3. At 4 the condition becomes false.",
-      syntaxOutput: "1\n2\n3",
+      syntax: "value = float(input())\nwhile value < 10:\n    value *= 2\nprint(value)",
+      syntaxNote: "<code>*= 2</code> doubles <code>value</code> on each pass until it reaches or passes 10.",
+      syntaxInputs: ["3"],
+      syntaxOutput: "12.0",
       hints: [
         "If the initial value is below the target, should it count as a doubling?"
       ],
@@ -136,6 +146,16 @@ export const CH3_LESSONS = [
       {
         type: "p",
         html: "<code>while True:</code> means \"keep repeating until I explicitly exit inside the loop.\" Two keywords control that flow: <strong><code>break</code></strong> leaves the loop immediately, while <strong><code>continue</code></strong> skips the rest of the <em>current</em> pass and jumps straight to the next pass."
+      },
+      {
+        type: "syntax",
+        title: "Sentinel loop with break & continue",
+        code: "while True:\n    line = input()\n    if line == \"end\":\n        break\n    if skip_condition:\n        continue\n    process(line)",
+        items: [
+          ["while True:", "Repeats until a break statement inside exits the loop."],
+          ["break", "Jumps straight past the loop."],
+          ["continue", "Skips the remaining lines in this pass and starts the next pass."]
+        ]
       },
       {
         type: "code",
@@ -262,6 +282,15 @@ export const CH3_LESSONS = [
         type: "p",
         html: "For exactly three rounds, we could use <code>while</code> and remember to update a counter. Can Python take care of the counting? A <code>for</code> loop takes one value at a time. Here <code>range(3)</code> supplies 0, 1 and 2. Python assigns each to <code>i</code> and runs the indented line once per value."
       },
+      {
+        type: "syntax",
+        title: "for loop & range()",
+        code: "for i in range(stop):\nfor i in range(start, stop):\nfor i in range(start, stop, step):\nfor ch in text:",
+        items: [
+          ["for var in ...:", "Assigns each item in turn to var and runs the indented block."],
+          ["stop excluded", "range(1, n + 1) is how you include n itself."]
+        ]
+      },
       {type: "code", code: "for i in range(3):\n    print(\"Round\", i)"},
       {
         type: "p",
@@ -384,6 +413,15 @@ export const CH3_LESSONS = [
         html: "Python checks <code>or</code> from left to right. If the first part is true, the second part cannot change the result, so Python skips it. On the first reading this avoids comparing a number with <code>None</code>. The square brackets below hold three readings."
       },
       {
+        type: "syntax",
+        title: "Safe extreme tracking with None",
+        code: "best = None\nfor value in data:\n    if best is None or value > best:\n        best = value",
+        items: [
+          ["best = None", "Marks 'no reading seen yet' (works even if all values are negative)."],
+          ["best is None", "Always test None with is / is not; put it first so or short-circuits."]
+        ]
+      },
+      {
         type: "code",
         code: "high = None\nfor temp in [-12.5, -3.0, -8.2]:\n    if high is None or temp > high:\n        high = temp\nprint(\"Highest:\", high)"
       },
@@ -479,6 +517,15 @@ export const CH3_LESSONS = [
       {
         type: "p",
         html: "In a <strong>nested loop</strong>, the inner loop runs from start to finish on <em>every single step</em> of the outer loop. Click <strong>Run</strong> to watch <code>row</code> stay at <code>1</code> while <code>col</code> runs <code>1, 2, 3</code>:"
+      },
+      {
+        type: "syntax",
+        title: "Nested loops (indentation controls timing)",
+        code: "for row in range(1, 4):\n    line = \"\"\n    for col in range(1, 4):\n        line += cell\n    print(line)",
+        items: [
+          ["8 spaces", "Runs for every (row, col) pair inside the inner loop."],
+          ["4 spaces", "Lines aligned with the inner for run once per row."]
+        ]
       },
       {
         type: "code",

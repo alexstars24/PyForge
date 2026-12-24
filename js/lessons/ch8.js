@@ -358,7 +358,7 @@ export const CH8_LESSONS = [
         },
       ],
       astConstraints: [],
-      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nlamp = Lamp(\"red\")\nlamp = Lamp(\"red\")\nprint(lamp.label())",
+      syntax: "class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return self.color\n\nlamp = Lamp(\"red\")\nprint(lamp.label())",
       syntaxNote: "<code>lamp = Lamp(\"red\")</code> creates an object and saves its color. In <code>lamp.label()</code> the object before the dot becomes <code>self</code>. No argument is needed inside the parentheses. The method returns the color for <code>print</code> to display.",
       syntaxOutput: "red",
       reflection: [

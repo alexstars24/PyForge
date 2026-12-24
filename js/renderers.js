@@ -69,6 +69,28 @@ export function renderSingleBlock(lesson, block, idx, ctx) {
       </div>`;
   }
 
+  if (block.type === "syntax") {
+    const tag = escapeHtml(ui.syntaxCardTag || "Syntax");
+    const titleHtml = block.title ? `<span class="syntax-card-title">${escapeHtml(block.title)}</span>` : "";
+    const itemsHtml = (block.items || []).length
+      ? `<dl class="syntax-card-parts">${block.items
+          .map(
+            ([part, desc]) =>
+              `<div class="syntax-card-row"><dt><code>${escapeHtml(part)}</code></dt><dd>${formatInlineBackticks(desc)}</dd></div>`
+          )
+          .join("")}</dl>`
+      : "";
+    return `
+      <div class="syntax-card">
+        <div class="syntax-card-head">
+          <span class="syntax-card-tag">${tag}</span>
+          ${titleHtml}
+        </div>
+        <pre class="syntax-card-code">${escapeHtml(block.code)}</pre>
+        ${itemsHtml}
+      </div>`;
+  }
+
   if (block.type === "table") {
     const ths = block.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
     const trs = block.rows

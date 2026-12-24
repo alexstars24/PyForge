@@ -228,7 +228,7 @@ function splitBodyIntoBeats(body = []) {
       }
       current.push({ block, idx });
       proseCount++;
-    } else if (block.type === "code" || block.type === "table" || block.type === "predict" || block.type === "lab") {
+    } else if (block.type === "code" || block.type === "table" || block.type === "predict" || block.type === "lab" || block.type === "syntax") {
       current.push({ block, idx });
       beats.push(current);
       current = [];
@@ -438,11 +438,26 @@ class PyForgeApp {
         ? this.ui.waitingForInput : translateRuntimeStatus(label, this.state.lang);
     });
 
-    // Respect initial URL hash (#1.4, #curriculum, #playground) if present
+    // Respect explicit deep-link hashes (#4.2, #curriculum, #playground),
+    // but never let a stale #1.1 bookmark or address-bar autocomplete reset saved progress.
     const initialRoute = this._parseHash();
+    const savedLessonId = this.state.currentLessonId;
+    let routeAdjusted = false;
     if (initialRoute.mode === "lesson" && initialRoute.lessonId) {
-      this.state.currentLessonId = initialRoute.lessonId;
+      if (initialRoute.lessonId === "1.1") {
+        if (savedLessonId === "1.1" && this.isLessonDone(LESSON_MAP.get("1.1"))) {
+          const nextUnfinished = LESSONS.find((l) => !isStage2(l) && !this.isLessonDone(l));
+          if (nextUnfinished) {
+            this.state.currentLessonId = nextUnfinished.id;
+            routeAdjusted = true;
+          }
+        }
+      } else if (initialRoute.lessonId !== savedLessonId) {
+        this.state.currentLessonId = initialRoute.lessonId;
+        routeAdjusted = true;
+      }
     }
+    if (routeAdjusted) this.saveState();
 
     const current = this.getCurrentLesson();
     this.taskMode = current.variant && this.getLessonRecord(current.id).onExtra ? "variant" : "main";
@@ -462,8 +477,8 @@ class PyForgeApp {
 
     if (initialRoute.mode === "roadmap" || initialRoute.mode === "playground") {
       this.setViewMode(initialRoute.mode, { updateHash: false });
-    } else {
-      this._updateHash(`#${this.state.currentLessonId}`, true);
+    } else if (window.location.hash) {
+      this._clearHash();
     }
   }
 
@@ -576,6 +591,20 @@ class PyForgeApp {
     if (raw === "playground") return { mode: "playground" };
     if (LESSON_MAP.has(raw)) return { mode: "lesson", lessonId: raw };
     return { mode: "lesson", lessonId: null };
+  }
+
+  _clearHash() {
+    if (!window.location.hash) return;
+    this._syncingHash = true;
+    try {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    } catch {
+      // Ignore history API restrictions
+    } finally {
+      setTimeout(() => {
+        this._syncingHash = false;
+      }, 0);
+    }
   }
 
   _updateHash(targetHash, replace = false) {
@@ -740,7 +769,7 @@ class PyForgeApp {
         this.editor.setTheme(this.state.theme);
         this.editor.setAutocomplete(this.state.autocomplete);
         this.updateAutocompleteButton();
-        this.openLesson("1.1", "main");
+        this.openLesson("1.1");
         this.toggleSidebar(false);
       }
     });
@@ -779,9 +808,11 @@ class PyForgeApp {
       } else if (route.mode === "playground") {
         this.setViewMode("playground", { updateHash: false });
       } else if (route.lessonId && route.lessonId !== this.state.currentLessonId) {
-        this.openLesson(route.lessonId, null, { updateHash: false });
+        this.openLesson(route.lessonId, null, { updateHash: true });
       } else if (this.viewMode !== "lesson") {
-        this.setViewMode("lesson", { updateHash: false });
+        this.setViewMode("lesson", { updateHash: true });
+      } else if (window.location.hash) {
+        this._clearHash();
       }
     });
 
@@ -1072,7 +1103,7 @@ class PyForgeApp {
     if (mode === "roadmap") {
       this.renderRoadmapView();
       this.renderTopbar();
-      if (updateHash) this._updateHash("#curriculum");
+      if (updateHash && window.location.hash) this._clearHash();
     } else if (mode === "playground") {
       if (this.editorTarget !== "playground") {
         this.editorTarget = "playground";
@@ -1082,7 +1113,7 @@ class PyForgeApp {
       this.syncSampleInputBar();
       this.renderTopbar();
       this.editor.focus();
-      if (updateHash) this._updateHash("#playground");
+      if (updateHash && window.location.hash) this._clearHash();
     } else {
       if (this.editorTarget !== "lesson") {
         this.editorTarget = "lesson";
@@ -1091,7 +1122,7 @@ class PyForgeApp {
       }
       this.syncSampleInputBar();
       this.renderTopbar();
-      if (updateHash) this._updateHash(`#${this.state.currentLessonId}`);
+      if (updateHash && window.location.hash) this._clearHash();
     }
   }
 
@@ -1128,7 +1159,7 @@ class PyForgeApp {
     this.clearOutput();
     this.renderAll();
     this.$.lessonPane.scrollTop = 0;
-    if (updateHash) this._updateHash(`#${lessonId}`);
+    if (updateHash && window.location.hash) this._clearHash();
   }
 
   handleCodeChange(code) {
@@ -2237,7 +2268,9 @@ class PyForgeApp {
   }
 
   diagnosis(error) {
-    return this.ui.diagnostics?.[error.diagnosisKey] ?? error.diagnosis;
+    const entry = this.ui.diagnostics?.[error.diagnosisKey];
+    if (typeof entry === "function") return entry(error.message || "");
+    return entry ?? error.diagnosis;
   }
 
   renderConsoleOutput(res, example = "") {
@@ -2385,7 +2418,7 @@ class PyForgeApp {
       this.$.panelTests.innerHTML = `
         <div class="error-card">
           <div class="error-diagnosis">
-            <strong>${escapeHtml(res.syntaxError.type)}</strong>${res.syntaxError.line ? ` <button class="error-line-btn" data-goto-line="${res.syntaxError.line}" title="${escapeHtml(u.jumpToLine(res.syntaxError.line))}">${escapeHtml(u.lineParen(res.syntaxError.line))}</button>` : ""} — ${escapeHtml(res.syntaxError.diagnosis)}
+            <strong>${escapeHtml(res.syntaxError.type)}</strong>${res.syntaxError.line ? ` <button class="error-line-btn" data-goto-line="${res.syntaxError.line}" title="${escapeHtml(u.jumpToLine(res.syntaxError.line))}">${escapeHtml(u.lineParen(res.syntaxError.line))}</button>` : ""} — ${escapeHtml(this.diagnosis(res.syntaxError))}
           </div>
           <pre class="error-traceback">${escapeHtml(res.syntaxError.traceback)}</pre>
         </div>`;

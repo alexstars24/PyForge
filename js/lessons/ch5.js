@@ -31,6 +31,15 @@ export const CH5_LESSONS = [
         html: "Omit the start in <code>[:2]</code> to read from the beginning. Omit the stop in <code>[2:]</code> to continue to the end. A second colon introduces a step. In <code>[::-1]</code> both ends are omitted and the step is −1, so Python traverses the entire string backward."
       },
       {
+        type: "syntax",
+        title: "Indexing & slicing sequences",
+        code: "s[index]\ns[start:stop]\ns[:stop]   /   s[start:]\ns[start:stop:step]   /   s[::-1]",
+        items: [
+          ["0-based", "First item is index 0; last item is index -1 (or len(s) - 1)."],
+          ["stop excluded", "s[1:4] takes indices 1, 2, 3 and stops before 4."]
+        ]
+      },
+      {
         type: "code",
         code: "word = \"ORBIT\"\nprint(word[0], word[-1])    # O T\nprint(word[1:4])            # RBI\nprint(word[:2] + word[2:])  # ORBIT\nprint(word[::-1])           # TIBRO"
       },
@@ -62,9 +71,9 @@ export const CH5_LESSONS = [
         { label: "Empty string -> True", call: "is_palindrome", args: [""], expectedReturn: true }
       ],
       astConstraints: [],
-      syntax: "word = \"Ab Cd\"\nprint(word.replace(\" \", \"\"))\nprint(word[::-1])",
-      syntaxNote: "The first line of output is <code>AbCd</code>. The second reverses the original text, including the space.",
-      syntaxOutput: "AbCd\ndC bA",
+      syntax: "word = \"Ab Cd\"\nprint(word.lower().replace(\" \", \"\"))\nprint(word[::-1])",
+      syntaxNote: "<code>lower()</code> lowercases letters and <code>replace(\" \", \"\")</code> removes spaces, giving <code>abcd</code>. <code>[::-1]</code> reverses a string.",
+      syntaxOutput: "abcd\ndC bA",
       reflection: [
         "Does reversing twice recover the original string?",
         "Yes. Each character moves to the opposite position and then back again."
@@ -136,6 +145,15 @@ export const CH5_LESSONS = [
       {
         type: "p",
         html: "<code>split()</code> treats consecutive spaces or tabs as one separator. With an explicit separator, <code>\"a,,b\".split(\",\")</code> keeps the empty middle field. <code>\"-\".join(words)</code> puts a hyphen between neighboring strings."
+      },
+      {
+        type: "syntax",
+        title: "Splitting and joining strings",
+        code: "words = text.split()\nfields = text.split(\",\")\n\"-\".join(words)\ntext.strip(\"!?\")",
+        items: [
+          ["sep.join(list)", "Separator goes before .join(); every item in the list must be a str."],
+          ["Immutable", "String methods return a new value; assign it if you want to keep it."]
+        ]
       },
       {
         type: "code",
@@ -249,6 +267,15 @@ export const CH5_LESSONS = [
       {
         type: "p",
         html: "<code>scores[0]</code> reads the first score. <code>len(scores)</code> counts the scores, <code>sum(scores)</code> adds them, and <code>min</code> and <code>max</code> give the smallest and largest values. Slices work just as they did for strings."
+      },
+      {
+        type: "syntax",
+        title: "List creation, reading & editing",
+        code: "xs = [8, 6, 7]\nxs[0] = 9\nxs.append(5)\nlast = xs.pop()\ngrid[row][col]",
+        items: [
+          ["Mutable", "Lists change in place; never write xs = xs.append(5)."],
+          ["len / sum / min / max", "Built-in functions that summarize any list of numbers."]
+        ]
       },
       {
         type: "code",
@@ -424,6 +451,15 @@ export const CH5_LESSONS = [
         type: "p",
         html: "What does a copy contain when each item is a list? A shallow copy creates a new outer list but keeps the original row objects."
       },
+      {
+        type: "syntax",
+        title: "Avoiding aliasing & safe filtering",
+        code: "b = a.copy()\n\nkept = []\nfor x in nums:\n    if x >= 0:\n        kept.append(x)",
+        items: [
+          ["b = a vs b = a.copy()", "b = a shares one list; .copy() creates a new outer list."],
+          ["Safe filtering", "Collect matching items in a new list so looping never skips elements."]
+        ]
+      },
       {type: "code", code: "a = [1, 2]\nb = a.copy()\nb.append(3)\nprint(a, b)"},
       {
         type: "p",
@@ -465,9 +501,9 @@ export const CH5_LESSONS = [
         { label: "Empty", call: "remove_negatives", args: [[]], expectedReturn: [], checkUnmutated: true }
       ],
       astConstraints: [],
-      syntax: "a = [4, 5]\nb = a.copy()\nb.append(6)\nprint(a)",
-      syntaxNote: "<code>copy()</code> creates a separate list. <code>a</code> is still <code>[4, 5]</code>.",
-      syntaxOutput: "[4, 5]",
+      syntax: "kept = []\nfor x in [4, -1, 6]:\n    if x > 0:\n        kept.append(x)\nprint(kept)",
+      syntaxNote: "Collecting into a new list leaves the original untouched and avoids skipping elements. This prints <code>[4, 6]</code>.",
+      syntaxOutput: "[4, 6]",
       reflection: [
         "How can two different lists look identical?",
         "Equality compares contents. Editing one and checking the other can reveal whether they share the same list."

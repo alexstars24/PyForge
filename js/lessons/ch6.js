@@ -53,6 +53,15 @@ export const CH6_LESSONS = [
         html: "Read <code>\"Mars\": 0.107</code> as a key paired with its value. On the right side of an assignment, <code>masses[\"Mars\"]</code> reads the value. On the left side, <code>masses[\"Venus\"] = 0.815</code> adds a new pair or replaces an existing value."
       },
       {
+        type: "syntax",
+        title: "Dictionary creation, lookup & updates",
+        code: "d = {\"Earth\": 1.0, \"Mars\": 0.107}\nd[\"Mars\"]\nd[\"Venus\"] = 0.815\nd.get(\"Pluto\", 0)\n\"Venus\" in d",
+        items: [
+          ["{key: value}", "Colon pairs each key with its value; commas separate entries."],
+          ["d.get(k, default)", "Returns default when k is missing without modifying d."]
+        ]
+      },
+      {
         type: "code",
         code: "masses = {\"Earth\": 1.0, \"Mars\": 0.107}\nmasses[\"Venus\"] = 0.815\nprint(masses[\"Mars\"], \"Venus\" in masses)"
       },
@@ -174,6 +183,14 @@ export const CH6_LESSONS = [
         html: "A dictionary lets you look up one price. How would you print the whole menu without knowing the names in advance? <code>for item in prices:</code> gives just the keys. <code>prices.values()</code> provides just the prices. For a menu, we want each name together with its price. <code>prices.items()</code> supplies those pairs."
       },
       {
+        type: "syntax",
+        title: "Looping over a dictionary",
+        code: "for key in d:\nfor val in d.values():\nfor key, val in d.items():",
+        items: [
+          ["d.items()", "Supplies each (key, value) pair so you can unpack both in one line."]
+        ]
+      },
+      {
         type: "code",
         code: "prices = {\"water\": 150, \"coffee\": 250, \"tea\": 200}\nfor item, cents in prices.items():\n    print(f\"{item}: ${cents / 100:.2f}\")"
       },
@@ -185,6 +202,14 @@ export const CH6_LESSONS = [
       {
         type: "p",
         html: "The value associated with a key can itself be a list. In the example, <code>cat</code> creates the first group, <code>\"c\"</code>. When <code>car</code> arrives, the group already exists. <code>groups[\"c\"]</code> is now the list that receives <code>car</code>."
+      },
+      {
+        type: "syntax",
+        title: "Grouping items into a dict of lists",
+        code: "groups = {}\nfor item in items:\n    key = ...\n    if key not in groups:\n        groups[key] = []\n    groups[key].append(item)",
+        items: [
+          ["if key not in groups:", "Initializes the list once so later items append instead of overwriting."]
+        ]
       },
       {
         type: "code",
@@ -282,6 +307,15 @@ export const CH6_LESSONS = [
         type: "p",
         html: "Read a tuple by position just like a list. For one item, keep the comma: <code>(5,)</code> is a tuple while <code>(5)</code> is the number 5. A pair of numbers can be a dictionary key; a tuple containing a list cannot."
       },
+      {
+        type: "syntax",
+        title: "Tuples, unpacking & map()",
+        code: "pair = (3, 4)\nsingle = (5,)\nx, y = pair\na, b = map(int, input().split())",
+        items: [
+          ["(5,)", "Comma makes the tuple; (5) without a comma is just the integer 5."],
+          ["map(int, seq)", "Applies int (no parentheses!) to each item as it is unpacked."]
+        ]
+      },
       {type: "code", code: "point = (3, 4)\nprint(point[0], point[1])\nprint(type((5,)), type((5)))"},
       {type: "break"},
       {
@@ -341,9 +375,9 @@ export const CH6_LESSONS = [
         { label: "Single element [4]", call: "stats", args: [[4]], expectedReturnPy: "(4, 4, 4.0)" }
       ],
       astConstraints: [],
-      syntax: "values = [8, 2, 5]\npair = (len(values), sum(values))\nprint(pair)",
-      syntaxNote: "A comma separates the two tuple entries. Here the result is <code>(3, 15)</code>.",
-      syntaxOutput: "(3, 15)",
+      syntax: "def bounds(values):\n    return (min(values), max(values))\n\nprint(bounds([8, 2, 5]))",
+      syntaxNote: "<code>return (a, b)</code> returns a tuple. This prints <code>(2, 8)</code>.",
+      syntaxOutput: "(2, 8)",
       reflection: [
         "If every measurement increases by 2, does the mean increase by 2 as well?",
         "Yes. With three measurements the total rises by 6, but it is still divided by 3."
@@ -404,6 +438,15 @@ export const CH6_LESSONS = [
       {
         type: "p",
         html: "Note: write <code>set()</code> for an empty set — empty braces <code>{}</code> always create an empty dictionary."
+      },
+      {
+        type: "syntax",
+        title: "Creating and using sets",
+        code: "empty = set()\ns = {1, 2, 3}\ns.add(4)\n2 in s\nsorted(s)",
+        items: [
+          ["set()", "Always use set() for an empty set; {} is an empty dictionary."],
+          ["Unordered", "Sets keep unique items with no fixed order; wrap in sorted(s) when order matters."]
+        ]
       },
       {
         type: "code",

@@ -189,6 +189,12 @@ def render_lesson(les, include_solutions):
                             out.append(f"*File `{fname}`:*")
                             out.append("```text\n" + fcontent.rstrip("\n") + "\n```")
                     out.append("```python\n" + b["code"].rstrip("\n") + "\n```\n")
+                elif btype == "syntax":
+                    out.append(f"**Syntax — {html_to_md(b.get('title', ''))}**")
+                    out.append("```python\n" + b["code"].rstrip("\n") + "\n```")
+                    for part, desc in b.get("items") or []:
+                        out.append(f"- `{part}`: {html_to_md(desc)}")
+                    out.append("")
                 elif btype == "table":
                     out.append(render_table(b["headers"], b["rows"]))
                     out.append("")

@@ -15,6 +15,17 @@ export const CH1_LESSONS = [
         type: "p",
         html: "A function is a named operation. Python already knows a function called <code>print</code>. Writing parentheses after its name asks Python to run it. This is called a function call. Inside the parentheses, put what you want displayed."
       },
+      {
+        type: "syntax",
+        title: "Displaying output with print()",
+        code: "print(\"literal text\")\nprint(value1, value2)\n# comment",
+        items: [
+          ["print(...)", "Built-in function; parentheses () tell Python to run it."],
+          ["\"...\" or '...'", "Matching quotes mark literal text (a string)."],
+          [",", "Separates multiple values on one line with a space."],
+          ["#", "Starts a comment outside quotes; Python skips the rest of the line."]
+        ]
+      },
       {type: "code", code: "print(\"Hello, Python!\")"},
       {
         type: "p",
@@ -73,7 +84,7 @@ export const CH1_LESSONS = [
         "What changes if you put quotes around <code>60 * 60</code>?",
         "Python prints the characters instead of multiplying. The quotes themselves do not appear."
       ],
-      hints: ["Which part of the message should Python calculate?"],
+      hints: ["Use one <code>print()</code> per line. Put quotes around literal text, and leave quotes off the calculation so Python computes the number."],
       solution: {
         code: "print(\"Python is ready.\")\nprint(\"Seconds in an hour:\")\nprint(60 * 60)",
         explain: [
@@ -122,6 +133,16 @@ export const CH1_LESSONS = [
       {
         type: "p",
         html: "A variable is a name that refers to a value. Read <code>frames = 4</code> as “let the name frames refer to 4.” Later, <code>frames</code> retrieves 4, whereas <code>\"frames\"</code> would mean the six letters themselves."
+      },
+      {
+        type: "syntax",
+        title: "Assigning and updating variables",
+        code: "name = value\nname += 1\na, b = b, a",
+        items: [
+          ["name", "Variable name you choose (letters, digits, underscores; cannot start with a digit)."],
+          ["=", "Evaluates the right side first, then assigns that value to the name on the left."],
+          ["+=", "Adds to the variable's current value and stores the result back."]
+        ]
       },
       {type: "code", code: "frames = 4\nseconds = 30\ntotal = frames * seconds\nprint(total)"},
       {
@@ -335,6 +356,16 @@ export const CH1_LESSONS = [
         type: "p",
         html: "Write <code>import math</code> once at the top of your file. After that, write <code>math.</code> followed by the name you need: <code>math.sqrt(x)</code>, <code>math.pi</code>, <code>math.sin(x)</code>. Trigonometric functions expect angles in radians."
       },
+      {
+        type: "syntax",
+        title: "Loading and using the math module",
+        code: "import math\nmath.sqrt(x)\nmath.pi",
+        items: [
+          ["import math", "Loads Python's built-in math module into your program."],
+          ["math.", "Dot selects a function or value stored inside the module."],
+          ["math.sqrt(x)", "Functions take inputs in parentheses (); constants like math.pi do not."]
+        ]
+      },
       {type: "code", code: "import math\n\nprint(math.sqrt(16))\nprint(math.pi)\nprint(math.sin(math.pi / 2))"},
       {
         type: "p",
@@ -361,7 +392,7 @@ export const CH1_LESSONS = [
         "What happens at exactly 180 minutes?",
         "Three complete hours use every minute. The remainder is zero, not 60."
       ],
-      hints: ["Could you reconstruct the original duration from your two answers?"],
+      hints: ["Use floor division <code>// 60</code> for full hours and modulo <code>% 60</code> for the remaining minutes."],
       solution: {
         code: "total_minutes = 195\nhours = total_minutes // 60\nminutes = total_minutes % 60\nprint(hours)\nprint(minutes)",
         explain: [
@@ -384,7 +415,7 @@ export const CH1_LESSONS = [
       syntax: "stickers = 17\nprint(stickers // 5)\nprint(stickers % 5)",
       syntaxNote: "<code>//</code> gives 3 full packs of five. <code>%</code> gives the 2 stickers left over.",
       syntaxOutput: "3\n2",
-      hints: ["Could you reconstruct the original duration from your two answers?"],
+      hints: ["Use floor division <code>// 24</code> for full days and modulo <code>% 24</code> for the remaining hours."],
       solution: {
         code: "total_hours = 100\ndays = total_hours // 24\nhours = total_hours % 24\nprint(days)\nprint(hours)",
         explain: [
@@ -442,8 +473,18 @@ export const CH1_LESSONS = [
         html: "<code>int(raw)</code> gives you a new number. The original <code>raw</code> remains text. Enter <code>007</code> once and compare the three calculations."
       },
       {
+        type: "syntax",
+        title: "Reading input and converting types",
+        code: "text = input()\nn = int(input())\nx = float(input())\nround(x, 2)",
+        items: [
+          ["input()", "Waits for one line and always returns text (str)."],
+          ["int(...) / float(...)", "Converts numeric text into a whole number or decimal."],
+          ["str(...)", "Converts a number back into text when needed."]
+        ]
+      },
+      {
         type: "code",
-        inputs: ["25"],
+        inputs: ["007"],
         code: "raw = input(\"Whole number: \")\nprint(raw + raw)\nprint(int(raw) + int(raw))\nprint(round(int(raw) / 3, 2))"
       },
       {
@@ -594,6 +635,16 @@ export const CH1_LESSONS = [
       {
         type: "p",
         html: "How can we display <code>3.50</code> instead of <code>3.5</code>? Inside a pair of braces, a colon separates the value on its left from instructions for displaying it on its right."
+      },
+      {
+        type: "syntax",
+        title: "f-strings and decimal formatting",
+        code: "f\"text {expression}\"\nf\"{number:.2f}\"",
+        items: [
+          ["f\"...\"", "Put f right before the opening quote (no space) to activate { }."],
+          ["{expression}", "Computes the expression inside braces and inserts the result."],
+          [":.2f", "Inside braces, : starts the format rule; .2f means fixed-point with 2 decimals."]
+        ]
       },
       {
         type: "code",

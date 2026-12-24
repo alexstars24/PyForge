@@ -15,6 +15,16 @@ export const CH4_LESSONS = [
         type: "p",
         html: "Read <code>def double(n):</code> as “define a function called double with one parameter named n.” A parameter is a name for a value the caller will supply. The colon starts the indented body. <code>return</code> sends the calculated value back to the call."
       },
+      {
+        type: "syntax",
+        title: "Defining and calling a function",
+        code: "def function_name(param1, param2):\n    ...\n    return result\n\nanswer = function_name(arg1, arg2)",
+        items: [
+          ["def", "Keyword ('define') that creates a function; end the header line with :."],
+          ["param1, param2", "Input parameter names; write () if the function takes no inputs."],
+          ["return result", "Sends a value back to the caller and exits the function immediately."]
+        ]
+      },
       {type: "code", code: "def double(n):\n    return n * 2\n\nprint(double(4))\nprint(double(7))"},
       {
         type: "p",
@@ -193,9 +203,9 @@ export const CH4_LESSONS = [
         { label: "123456 -> 21", call: "sum_digits", args: [123456], expectedReturn: 21 }
       ],
       astConstraints: [],
-      syntax: "n = abs(-47)\nprint(n // 10, n % 10)",
-      syntaxNote: "<code>abs</code> removes the sign. This prints <code>4 7</code>.",
-      syntaxOutput: "4 7",
+      syntax: "def last_digit(n):\n    n = abs(n)\n    return n % 10\n\nprint(last_digit(-47), 47 // 10)",
+      syntaxNote: "<code>abs</code> removes the minus sign, <code>% 10</code> gives the last digit (<code>7</code>), and <code>// 10</code> drops it (<code>4</code>). <code>return</code> hands the value back to the caller.",
+      syntaxOutput: "7 4",
       reflection: [
         "What would go wrong if the function printed the sum instead?",
         "A caller trying to add 1 would receive <code>None</code> instead of the sum."
@@ -258,6 +268,15 @@ export const CH4_LESSONS = [
       {
         type: "p",
         html: "A default is the value a parameter receives when the caller leaves it out. In <code>def greet(name, mark=\"!\"):</code>, <code>name</code> is required and <code>mark</code> is optional. Put required positional parameters first."
+      },
+      {
+        type: "syntax",
+        title: "Default values & keyword arguments",
+        code: "def greet(name, greeting=\"Hello\", mark=\"!\"):\n    return f\"{greeting}, {name}{mark}\"\n\ngreet(\"Ada\")\ngreet(\"Ada\", mark=\".\")",
+        items: [
+          ["param=default", "Optional parameter; required parameters must always come before optional ones."],
+          ["name=value", "Keyword argument in a call lets you pass a parameter by name in any order."]
+        ]
       },
       {
         type: "code",

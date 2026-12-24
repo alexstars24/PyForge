@@ -1188,6 +1188,97 @@ button:active:not(:disabled) {
   color: var(--text);
 }
 
+/* Explicit Syntax Pattern Card */
+.syntax-card {
+  margin: 16px 0 18px;
+  padding: 13px 15px 14px;
+  border: 1px solid var(--accent-border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.syntax-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 9px;
+  font-family: var(--font-sans);
+}
+
+.syntax-card-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.syntax-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.syntax-card-code {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.58;
+  color: var(--text);
+  overflow-x: auto;
+}
+
+.syntax-card-parts {
+  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  align-items: baseline;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.syntax-card-row {
+  display: contents;
+}
+
+.syntax-card-row dt {
+  margin: 0;
+}
+
+.syntax-card-row dt code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.syntax-card-row dd {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.syntax-card-row dd code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
 /* Clean Inline Runnable Code Block */
 .code-block {
   position: relative;

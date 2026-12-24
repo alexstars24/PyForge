@@ -57,6 +57,16 @@ export const CH2_LESSONS = [
         html: "The optional <code>else</code> runs when the condition is false. Run this with 19, then 20. Which line appears both times?"
       },
       {
+        type: "syntax",
+        title: "if / else structure",
+        code: "if condition:\n    action_if_true\nelse:\n    action_if_false\nafter_block",
+        items: [
+          ["condition", "Any expression that evaluates to True or False (e.g. battery < 20)."],
+          [":", "Required at the end of both the if line and the else line."],
+          ["4 spaces", "Indentation marks which lines belong inside each branch."]
+        ]
+      },
+      {
         type: "code",
         code: "battery = int(input(\"Battery (%): \"))\nif battery < 20:\n    print(\"Low battery\")\nelse:\n    print(\"Battery OK\")\nprint(\"Check complete\")",
         inputs: ["20"]
@@ -131,10 +141,10 @@ export const CH2_LESSONS = [
         {label: "Just above zero", inputs: ["0.1"], expected: "Above freezing"}
       ],
       astConstraints: [],
-      syntax: "age = int(input())\nif age < 12:\n    print(\"Child\")\nelse:\n    print(\"Standard\")",
-      syntaxNote: "The colon starts a block. Indentation marks the lines that belong to it.",
-      syntaxInputs: ["14"],
-      syntaxOutput: "Standard",
+      syntax: "temp = float(input())\nif temp <= 10.0:\n    print(\"Cold\")\nelse:\n    print(\"Warm\")",
+      syntaxNote: "Use <code>float(input())</code> for decimal numbers. The colon starts each indented branch.",
+      syntaxInputs: ["10.5"],
+      syntaxOutput: "Warm",
       hints: [
         "Which label includes zero?"
       ],
@@ -167,6 +177,15 @@ export const CH2_LESSONS = [
       {
         type: "p",
         html: "Use <code>elif</code> (short for “else if”) when only one outcome should apply. Python checks it only if the earlier test failed."
+      },
+      {
+        type: "syntax",
+        title: "if / elif / else chain",
+        code: "if condition_1:\n    branch_1\nelif condition_2:\n    branch_2\nelse:\n    fallback_branch",
+        items: [
+          ["elif", "Short for 'else if'. Add as many elif branches as needed."],
+          ["Top to bottom", "Python runs only the first matching branch and skips the rest."]
+        ]
       },
       {
         type: "code",
@@ -323,6 +342,15 @@ export const CH2_LESSONS = [
         html: "A visitor needs a ticket <em>or</em> a pass. <code>or</code> accepts either one, including both. <code>not</code> reverses a truth value."
       },
       {
+        type: "syntax",
+        title: "Combining conditions with and, or, not",
+        code: "a and b\na or b\nnot a\nlow <= x <= high",
+        items: [
+          ["Precedence", "Python evaluates not first, then and, then or. Use () when mixing and/or."],
+          ["Short-circuit", "Stops evaluating the right side as soon as the left side decides the answer."]
+        ]
+      },
+      {
         type: "code",
         code: "ticket = False\nmember_pass = True\nallowed = ticket or member_pass\nprint(allowed)\nprint(not allowed)"
       },
@@ -460,6 +488,16 @@ export const CH2_LESSONS = [
       {
         type: "p",
         html: "An <code>if</code> can test a string directly. An empty string counts as false. Any nonempty string counts as true, even <code>\"0\"</code> or <code>\"no\"</code>. This is called <strong>truthiness</strong>."
+      },
+      {
+        type: "syntax",
+        title: "Cleaning text and checking membership",
+        code: "reply = input().strip().lower()\nif not reply:\n    ...\nelif reply in (\"yes\", \"y\"):\n    ...",
+        items: [
+          [".strip() / .lower()", "String methods return a cleaned copy; chain them left to right."],
+          ["if not reply:", "Empty string \"\" is falsy; any non-empty string is truthy."],
+          ["x in (\"a\", \"b\")", "Tests whether x equals one of the exact options inside ()."]
+        ]
       },
       {
         type: "code",
@@ -696,7 +734,7 @@ export const CH2_LESSONS = [
       specs: [
         "Read one move: <code>rock</code>, <code>paper</code> or <code>scissors</code>. Ignore letter case and surrounding spaces.",
         "For any other input, print only <code>Invalid move</code>.",
-        "For valid moves, print `Computer: <move>` first. Check uses `random.choice` to control which of the three moves the computer plays.",
+        "For valid moves, print <code>Computer: &lt;move&gt;</code> first. Check uses <code>random.choice</code> to control which of the three moves the computer plays.",
         "Then print <code>Tie</code>, <code>You win</code> or <code>You lose</code>. Rock beats scissors, scissors beats paper, and paper beats rock."
       ],
       examples: [
