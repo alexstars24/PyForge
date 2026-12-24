@@ -113,10 +113,10 @@ export const ZH_CH7 = {
     },
     "task": {
       "title": "安全的字符串除法",
-      "prompt": "计算器收到两个用文字表示的数。返回第一个数除以第二个数的结果，或相应的错误信息。",
+      "prompt": "编写 safe_divide(a_str, b_str)，对两个数字字符串做除法并在出错时返回明确的提示文本。",
       "specs": [
-        "<code>safe_divide(a_str, b_str)</code> 在两个数都有效且除数非零时返回商，舍入到小数点后四位。",
-        "任一字符串不是数字时返回 <code>\"invalid number\"</code>。两个数都有效但除数是零时返回 <code>\"division by zero\"</code>。"
+        "把 <code>a_str</code> 和 <code>b_str</code> 转成浮点数；只要任一个转换失败，返回 <code>\"invalid number\"</code>。",
+        "若两个都有效但除数为 <code>0</code>，返回 <code>\"division by zero\"</code>；否则返回 <code>a / b</code> 舍入到小数点后 4 位的结果。"
       ],
       "syntaxNote": "<code>int(\"unknown\")</code> 在给 <code>age</code> 赋值前就失败了。Python 跳过 <code>print(age)</code>，转去执行 <code>except ValueError</code>。把 <code>\"unknown\"</code> 换成 <code>\"12\"</code>，就只会输出 12。",
       "reflection": [
@@ -200,11 +200,11 @@ export const ZH_CH7 = {
     },
     "task": {
       "title": "BankAccount 银行账户类",
-      "prompt": "创建一个能存取款、不能透支的账户。",
+      "prompt": "编写 BankAccount 类，支持存款与取款，并拒绝透支。",
       "specs": [
-        "<code>BankAccount(owner, balance=0)</code> 创建账户，可以读取 <code>owner</code> 和 <code>balance</code> 两个属性。",
-        "<code>deposit(amount)</code> 只接受正数。<code>withdraw(amount)</code> 只接受不超过当前余额的正数。",
-        "成功时更新余额并返回 <code>True</code>。失败时返回 <code>False</code>，余额保持不变。"
+        "<code>BankAccount(owner, balance=0)</code>：保存 <code>self.owner</code> 和 <code>self.balance</code>。",
+        "<code>deposit(amount)</code>：若 <code>amount &gt; 0</code>，加到 <code>balance</code> 并返回 <code>True</code>；否则余额不变并返回 <code>False</code>。",
+        "<code>withdraw(amount)</code>：若 <code>0 &lt; amount &lt;= self.balance</code>，从余额扣除并返回 <code>True</code>；否则余额不变并返回 <code>False</code>。"
       ],
       "syntaxNote": "<code>lamp = Lamp(\"red\")</code> 创建对象并保存颜色。调用 <code>lamp.label()</code> 时，点号前的对象自动传给 <code>self</code>，所以括号里不用再写参数。方法返回颜色，再由 <code>print</code> 显示。",
       "reflection": [
@@ -279,11 +279,11 @@ export const ZH_CH7 = {
     },
     "task": {
       "title": "轨道探测器类 SpaceProbe",
-      "prompt": "记录探测器的燃料余量，并显示当前状态。",
+      "prompt": "编写 SpaceProbe 类，管理燃料余量并格式化状态字符串。",
       "specs": [
-        "<code>SpaceProbe(name, fuel, max_fuel=100)</code> 保存这三个属性。消耗和补充的数量均为非负数。",
-        "<code>burn(amount)</code> 在燃料足够时扣除相应数量并返回 <code>True</code>，否则返回 <code>False</code> 且余量不变。",
-        "<code>refuel(amount)</code> 补充燃料，最多加到容量上限。<code>str(probe)</code> 显示 <code>&lt;名称&gt; (&lt;余量&gt;/&lt;容量&gt; fuel)</code>。"
+        "<code>SpaceProbe(name, fuel, max_fuel=100)</code>：保存 <code>self.name</code>、<code>self.fuel</code> 和 <code>self.max_fuel</code>（传入方法的数量均 <code>&gt;= 0</code>）。",
+        "<code>burn(amount)</code>：若 <code>amount &lt;= self.fuel</code>，扣除 <code>amount</code> 并返回 <code>True</code>；否则燃料不变并返回 <code>False</code>。",
+        "<code>refuel(amount)</code>：补充燃料但不超过 <code>self.max_fuel</code>。<code>__str__()</code>：返回 <code>&lt;name&gt; (&lt;fuel&gt;/&lt;max_fuel&gt; fuel)</code>。"
       ],
       "syntaxNote": "<code>print</code> 会显示 <code>__str__</code> 返回的字符串，这里是 <code>Seat 8</code>。",
       "reflection": [
@@ -339,13 +339,13 @@ export const ZH_CH7 = {
     },
     "task": {
       "title": "Fighter 类与战斗模拟器",
-      "prompt": "模拟一场回合制对决，报告赢家和回合数。",
+      "prompt": "实现 Fighter 类和 run_battle(f1, f2)，模拟回合制对决。",
       "specs": [
-        "<code>Fighter(name, max_hp, attack, heal_amount)</code> 保存这四个属性。生命值 <code>hp</code> 初始为 <code>max_hp</code>。<code>is_alive()</code> 返回生命值是否大于零。",
-        "<code>hit(other)</code> 使对方失去 <code>attack</code> 点生命值，最低为零。<code>heal()</code> 恢复 <code>heal_amount</code> 点生命值，最高不超过上限。",
-        "在 <code>run_battle(f1, f2)</code> 中，每回合 <code>f1</code> 先行动，<code>f2</code> 还活着才行动。生命值不超过上限的 25% 且恢复量为正时选择恢复，否则攻击。",
-        "一方生命值归零时立即返回 <code>(胜者姓名, 回合数)</code>，包含本回合。100 回合后双方都存活则返回 <code>(\"Draw\", 100)</code>。",
-        "每个人都在自己行动前按当时的生命值决定是否恢复，不是两个人一起在每轮开始时做决定。"
+        "<code>Fighter(name, max_hp, attack, heal_amount)</code>：保存这四个属性，同时设 <code>self.hp = max_hp</code>。<code>is_alive()</code> 返回 <code>self.hp &gt; 0</code>。",
+        "<code>hit(other)</code>：把 <code>other.hp</code> 减去 <code>self.attack</code>（最低为 <code>0</code>）。<code>heal()</code>：把 <code>self.hp</code> 加上 <code>self.heal_amount</code>（最高不超过 <code>self.max_hp</code>）。",
+        "<strong>行动规则</strong>（在<em>每位角色自己出手前</em>判断）：若 <code>hp &lt;= 0.25 * max_hp</code> 且 <code>heal_amount &gt; 0</code>，调用 <code>heal()</code>；否则调用 <code>hit(对手)</code>。",
+        "<strong>回合循环</strong> <code>run_battle(f1, f2)</code>（最多 100 回合）：每回合先由 <code>f1</code> 行动——若 <code>f2</code> 已倒下，立刻返回 <code>(f1.name, rounds)</code>；否则由 <code>f2</code> 行动——若 <code>f1</code> 已倒下，立刻返回 <code>(f2.name, rounds)</code>。",
+        "如果 100 回合后双方都存活，返回 <code>(\"Draw\", 100)</code>。"
       ],
       "syntaxNote": "在 <code>a.greet(b)</code> 中，<code>self</code> 是 <code>a</code>，<code>other</code> 是 <code>b</code>。",
       "reflection": [

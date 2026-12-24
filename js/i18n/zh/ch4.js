@@ -50,10 +50,10 @@ export const ZH_CH4 = {
     },
     "task": {
       "title": "将数值钳制在区间内",
-      "prompt": "一个调节器只接受指定范围内的数。给定一个数，返回距离它最近的允许值。",
+      "prompt": "编写 clamp(value, low, high)，把数值限制在区间 [low, high] 内。",
       "specs": [
-        "<code>clamp(value, low, high)</code> 接收三个数，且 <code>low &lt;= high</code>。",
-        "范围内的值（包括两个端点）保持不变。范围外的值变为离它较近的端点。"
+        "<code>clamp(value, low, high)</code> 接收三个数，满足 <code>low &lt;= high</code>。",
+        "若 <code>value &lt; low</code> 返回 <code>low</code>；若 <code>value &gt; high</code> 返回 <code>high</code>；若 <code>low &lt;= value &lt;= high</code> 则原样返回 <code>value</code>。"
       ],
       "syntaxNote": "<code>def</code> 定义函数，调用时传入 3 和 4。<code>return</code> 把 12 交回给 <code>print</code>。",
       "reflection": [
@@ -207,10 +207,10 @@ export const ZH_CH4 = {
     },
     "task": {
       "title": "灵活的价格格式化函数",
-      "prompt": "生成一个带货币符号的含税价格标签。",
+      "prompt": "编写 format_price(amount, currency=\"$\", tax_rate=0.0)，返回带货币符号的含税价格字符串。",
       "specs": [
-        "<code>format_price(amount, currency=\"$\", tax_rate=0.0)</code> 接收税前价格。税率 <code>0.08</code> 表示税额是税前价格的 8%。",
-        "返回一个字符串：货币符号后紧跟含税价格，固定显示两位小数。"
+        "<code>amount</code> 是税前价，<code>tax_rate</code> 是小数税率（例如 <code>0.08</code> 表示 8% 税率，含税总价为 <code>amount * (1 + tax_rate)</code>）。",
+        "返回字符串：货币符号 <code>currency</code> 后紧跟含税总价，固定保留 2 位小数（例如 <code>\"$10.80\"</code>）。"
       ],
       "syntaxNote": "省略 <code>mark</code> 时默认用 <code>!</code>。这里按参数名传入 <code>?</code>，覆盖了默认值。",
       "reflection": [
@@ -233,10 +233,10 @@ export const ZH_CH4 = {
     },
     "variant": {
       "title": "可配置步长的区间求和",
-      "prompt": "求一个等差数列的和。",
+      "prompt": "编写 sum_range(stop, start=0, step=1)，求从 start 到 stop 的等差数列之和。",
       "specs": [
-        "<code>sum_range(stop, start=0, step=1)</code> 从 <code>start</code> 出发，每次移动 <code>step</code>。步长可以是负数，但不能为零。",
-        "沿移动方向到达或越过 <code>stop</code> 前就结束，不含终点。空数列的和为零。"
+        "从 <code>start</code> 出发，每次按非零步长 <code>step</code>（可正可负）移动，在到达或越过 <code>stop</code> 之前停止——与 <code>range(start, stop, step)</code> 的规则完全一致。",
+        "返回整数总和；数列为空时返回 <code>0</code>。"
       ],
       "syntaxNote": "省略 <code>mark</code> 时默认用 <code>!</code>。这里按参数名传入 <code>?</code>，覆盖了默认值。",
       "hints": [
@@ -288,11 +288,11 @@ export const ZH_CH4 = {
     },
     "variant": {
       "title": "一维运动步进器",
-      "prompt": "按给定的时间间隔模拟运动，经过若干步后物体在哪里？",
+      "prompt": "编写 position_after(x0, v0, a, dt, steps)，按离散时间步模拟一维运动。",
       "specs": [
-        "<code>position_after(x0, v0, a, dt, steps)</code> 的初始位置是 <code>x0</code>，初速度是 <code>v0</code>，加速度 <code>a</code> 恒定。",
-        "每个时间段长度为 <code>dt</code>。这段时间的位移等于该段初速度乘以 <code>dt</code>，段末速度变化量为 <code>a × dt</code>。",
-        "返回最终位置，舍入到小数点后四位。"
+        "初始位置 <code>x = x0</code>，初速度 <code>v = v0</code>，恒定加速度 <code>a</code>。",
+        "重复 <code>steps</code> 次：先更新位置（<code>x += v * dt</code>），再更新速度（<code>v += a * dt</code>）。",
+        "返回最终的 <code>x</code>，舍入到小数点后 4 位。"
       ],
       "syntaxNote": "每次调用都有自己的 <code>x</code>。<code>advance(3, 2)</code> 返回 <code>7</code>。",
       "hints": [
@@ -343,10 +343,10 @@ export const ZH_CH4 = {
     },
     "task": {
       "title": "日历助手：某月有多少天",
-      "prompt": "日历需要判断闰年，并给出指定月份的天数。",
+      "prompt": "编写两个日历函数：判断闰年，以及返回指定月份的天数。",
       "specs": [
-        "<code>is_leap_year(year)</code> 返回布尔值。能被 4 整除的年份是闰年，但整百年还必须能被 400 整除。",
-        "<code>days_in_month(year, month)</code> 返回该月天数，月份为 1–12。闰年 2 月有 29 天，平年 2 月有 28 天。4、6、9、11 月各有 30 天，其他月份有 31 天。"
+        "<code>is_leap_year(year)</code>：如果 <code>year</code> 能被 400 整除，<strong>或者</strong>能被 4 整除且不能被 100 整除，返回 <code>True</code>；否则返回 <code>False</code>。",
+        "<code>days_in_month(year, month)</code>（月份 <code>1</code>–<code>12</code>）：2 月在闰年返回 <code>29</code>（平年返回 <code>28</code>），<code>4、6、9、11</code> 月返回 <code>30</code>，其余月份返回 <code>31</code>。"
       ],
       "syntaxNote": "<code>cost(2)</code> 调用 <code>square(2)</code> 得到 4，然后返回 <code>12</code>。",
       "reflection": [
@@ -372,10 +372,10 @@ export const ZH_CH4 = {
     },
     "variant": {
       "title": "经过的分钟数",
-      "prompt": "一段旅程可能跨过午夜，一共用了多少分钟？",
+      "prompt": "编写两个时间函数，计算两个时刻之间经过了多少分钟（可能跨午夜）。",
       "specs": [
-        "<code>minutes(h, m)</code> 返回从零点起经过的分钟数。小时取 0 到 23，分钟取 0 到 59。",
-        "<code>elapsed(h1, m1, h2, m2)</code> 返回旅程持续的分钟数。用时不到一天，两个时刻相同表示用时为零。"
+        "<code>minutes(h, m)</code>：返回从 <code>00:00</code> 起经过的总分钟数（<code>h</code> 为 0–23，<code>m</code> 为 0–59）。",
+        "<code>elapsed(h1, m1, h2, m2)</code>：返回从 <code>(h1, m1)</code> 到 <code>(h2, m2)</code> 的分钟数；如果结束时刻早于开始时刻，说明跨过了午夜（加上 24 小时）；时刻相同返回 <code>0</code>。"
       ],
       "syntaxNote": "<code>areas(2, 3)</code> 两次调用辅助函数，返回的 4 和 9 相加得到 13。",
       "hints": [

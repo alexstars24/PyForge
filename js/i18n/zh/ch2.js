@@ -82,10 +82,10 @@ export const ZH_CH2 = {
     },
     "task": {
       "title": "限速检查器",
-      "prompt": "司机超速了吗？如果超速，超出了多少？",
+      "prompt": "读入车速和限速，判断是否超速以及超出了多少。",
       "specs": [
-        "输入两行整数：实际速度和限速，单位都是 km/h。",
-        "没有超过限速时输出 <code>OK</code>。否则输出 <code>Over by &lt;超出值&gt; km/h</code>。"
+        "输入（2 行）：<code>speed</code>（车速）和 <code>limit</code>（限速），均为整数（单位 km/h）。",
+        "若 <code>speed &lt;= limit</code>，输出 <code>OK</code>；否则输出 <code>Over by &lt;speed - limit&gt; km/h</code>。"
       ],
       "syntaxNote": "冒号后面是一组语句，缩进标出哪些行属于这一组。",
       "reflection": [
@@ -108,10 +108,10 @@ export const ZH_CH2 = {
     },
     "variant": {
       "title": "冰点警报",
-      "prompt": "判断水温是否高于冰点。",
+      "prompt": "读入一个摄氏温度，判断是结冰还是零上。",
       "specs": [
-        "读入一个摄氏温度，可能带有小数。",
-        "零度或以下输出 <code>Freezing</code>，零度以上输出 <code>Above freezing</code>。"
+        "输入（1 行）：摄氏温度（小数）。",
+        "若 <code>temp &lt;= 0</code>，输出 <code>Freezing</code>；若 <code>temp &gt; 0</code>，输出 <code>Above freezing</code>。"
       ],
       "syntaxNote": "小数请用 <code>float(input())</code>。冒号后面是缩进的代码块。",
       "hints": [
@@ -282,10 +282,10 @@ export const ZH_CH2 = {
     },
     "task": {
       "title": "闰年判断",
-      "prompt": "判断给定年份的二月是否多出一天。",
+      "prompt": "读入一个年份，输出它是闰年还是平年。",
       "specs": [
-        "读入一个正整数年份。",
-        "能被 4 整除的年份一般是闰年。末两位为 00 的年份还要能被 400 整除。",
+        "输入（1 行）：正整数年份 <code>year</code>。",
+        "满足以下任一条件即为<strong>闰年</strong>：能被 400 整除，<strong>或者</strong>能被 4 整除且<em>不能</em>被 100 整除（例如 2024、2000 是闰年；1900、2026 是平年）。",
         "输出 <code>Leap year</code> 或 <code>Common year</code>。"
       ],
       "syntaxNote": "<code>and</code> 两侧都成立时结果才为真。<code>!=</code> 表示不相等。",
@@ -309,10 +309,10 @@ export const ZH_CH2 = {
     },
     "variant": {
       "title": "合法三角形检查",
-      "prompt": "三条边能否围成一个面积大于零的三角形？",
+      "prompt": "读入三条边长，判断它们能否构成一个合法三角形。",
       "specs": [
-        "分三行读入三条边长，可以有小数。",
-        "每条边都必须大于零，且小于另外两边之和。输出 <code>Valid</code> 或 <code>Invalid</code>。"
+        "输入（3 行）：三条边长（小数），每行一个。",
+        "三条边都严格大于 0（<code>&gt; 0</code>），且任意两边之和严格大于第三边时输出 <code>Valid</code>；否则输出 <code>Invalid</code>。"
       ],
       "syntaxNote": "只有两次比较都成立，结果才是 <code>True</code>。",
       "hints": [
@@ -368,11 +368,11 @@ export const ZH_CH2 = {
     },
     "task": {
       "title": "简易命令菜单",
-      "prompt": "菜单收到一行文字，应该显示哪条回复？忽略大小写和首尾空白。",
+      "prompt": "读入一行命令（忽略大小写和首尾空格），输出对应的响应。",
       "specs": [
-        "空行或只有空格：<code>Empty</code>。",
-        "<code>start</code> 或 <code>s</code>：<code>Starting</code>。<code>quit</code> 或 <code>q</code>：<code>Stopping</code>。",
-        "其他输入：<code>Unknown</code>。只有完整命令才算匹配。"
+        "空行或全为空格 → 输出 <code>Empty</code>。",
+        "<code>start</code> 或 <code>s</code> → 输出 <code>Starting</code>；<code>quit</code> 或 <code>q</code> → 输出 <code>Stopping</code>。",
+        "其他任何内容（包括像 <code>sta</code> 这样的不完整单词）→ 输出 <code>Unknown</code>。"
       ],
       "syntaxNote": "输入 <code> Y </code>，先去掉两端空格，再把 <code>Y</code> 转成 <code>y</code>，最后输出 <code>True</code>。",
       "reflection": [
@@ -453,12 +453,12 @@ export const ZH_CH2 = {
     },
     "task": {
       "title": "修复折扣计算器",
-      "prompt": "修复编辑器里的程序。每位顾客只享受一档基础折扣，还可能有额外优惠。",
+      "prompt": "修复初始代码里的两处 bug，使它算出正确的折后价。",
       "specs": [
-        "先读入金额，再读入顾客类别。类别忽略大小写和两端空白。",
-        "满 100 减 20%；满 50 但不足 100 减 10%；其余不打折。",
-        "<code>member</code> 和 <code>vip</code> 额外减五个百分点，例如 20% 变为 25%。",
-        "输出最终价格，带美元符号并保留两位小数。"
+        "输入（2 行）：订单金额 <code>amount</code>（小数）和顾客类别（字符串，忽略大小写和首尾空格）。",
+        "基础折扣：<code>amount &gt;= 100</code> 为 <code>20%</code>，<code>50 &lt;= amount &lt; 100</code> 为 <code>10%</code>，其余为 <code>0%</code>。",
+        "会员加成：类别为 <code>member</code> 或 <code>vip</code> 时，折扣再加 <code>5%</code>（例如 20% 变为 25%）。",
+        "输出最终价格，格式为 <code>$&lt;价格&gt;</code>，固定保留 2 位小数。"
       ],
       "syntaxNote": "<code>+= 2</code> 在原值上加 2，最后输出 <code>10</code>。",
       "reflection": [
@@ -533,11 +533,11 @@ export const ZH_CH2 = {
     "body": {},
     "task": {
       "title": "夜班车票价",
-      "prompt": "在指定时刻乘车，一次要付多少钱？",
+      "prompt": "读入小时数和票种，输出公交票价或 Invalid。",
       "specs": [
-        "第一行是整数小时，第二行是票种。忽略票种两端的空白和字母大小写。",
-        "小时范围为 0 到 23。票种只有 <code>adult</code> 和 <code>student</code>。小时或票种无效时输出 <code>Invalid</code>。",
-        "从 6 点起到 22 点前，成人票价为 4，学生票价为 2。其余时段一律为 6。只输出整数票价。"
+        "输入（2 行）：整数小时 <code>hour</code> 和票种（字符串，忽略大小写和首尾空格）。",
+        "合法小时为 <code>0</code> 到 <code>23</code>，合法票种为 <code>adult</code> 和 <code>student</code>；只要有一项不合法，输出 <code>Invalid</code>。",
+        "白天（<code>6 &lt;= hour &lt;= 21</code>）：<code>adult</code> 为 <code>4</code>，<code>student</code> 为 <code>2</code>。夜间（<code>hour &lt; 6</code> 或 <code>hour &gt;= 22</code>）：一律为 <code>6</code>。输出整数票价。"
       ],
       "syntaxNote": "<code>strip()</code> 去掉两端空格，再用 <code>lower()</code> 把 RED 转为 red。第一个判断检查整个词是否在选项里。第二个判断要求 <code>2 &lt;= 5</code> 和 <code>5 &lt; 5</code> 同时成立，实际上只有前一项成立。",
       "reflection": [
@@ -566,11 +566,11 @@ export const ZH_CH2 = {
     },
     "variant": {
       "title": "三角形分类器",
-      "prompt": "根据三条边的长度判断三角形的类型。如果不能组成三角形，也要指出。",
+      "prompt": "读入三条边长，判断三角形的类型。",
       "specs": [
-        "输入三行，每行一个长度，可以带小数。",
-        "任一长度不为正，或较短两边之和不大于最长边，输出 <code>Not a triangle</code>。",
-        "否则，三边相等输出 <code>Equilateral</code>，恰好两边相等输出 <code>Isosceles</code>，三边各不相等输出 <code>Scalene</code>。"
+        "输入（3 行）：三条边长（小数），每行一个。",
+        "若有任意一边 <code>&lt;= 0</code>，或任意两边之和 <code>&lt;=</code> 第三边，输出 <code>Not a triangle</code>。",
+        "否则输出 <code>Equilateral</code>（三边相等）、<code>Isosceles</code>（恰好两边相等）或 <code>Scalene</code>（三边均不等）。"
       ],
       "syntaxNote": "第一行比较要求三个值都相等，第二行比较只要求 x 等于另一个值。",
       "hints": [

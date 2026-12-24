@@ -54,10 +54,10 @@ export const ZH_CH5 = {
     },
     "task": {
       "title": "回文判断器",
-      "prompt": "这段文字正着读和倒着读一样吗？",
+      "prompt": "编写 is_palindrome(text)，判断字符串正读和倒读是否相同。",
       "specs": [
-        "<code>is_palindrome(text)</code> 返回 <code>True</code> 或 <code>False</code>。忽略空格和字母大小写，保留标点。",
-        "空字符串和全是空格的字符串也算回文。"
+        "返回 <code>True</code> 或 <code>False</code>。忽略空格和大小写，但保留标点符号（逗号等标点参与比较）。",
+        "空字符串或全空格字符串返回 <code>True</code>。"
       ],
       "syntaxNote": "<code>lower()</code> 把字母转成小写，<code>replace(\" \", \"\")</code> 去掉空格，得到 <code>abcd</code>。<code>[::-1]</code> 反转字符串。",
       "reflection": [
@@ -128,10 +128,10 @@ export const ZH_CH5 = {
     },
     "task": {
       "title": "规范化英文姓名",
-      "prompt": "把姓名整理成适合打印在邮寄标签上的格式。",
+      "prompt": "编写 normalize_name(raw)，清理姓名里的多余空白和大小写。",
       "specs": [
-        "<code>normalize_name(raw)</code> 返回整理后的姓名。原文的单词由空格或制表符分隔，结果中单词间只有一个空格，首尾无空格。",
-        "每个单词首字母大写，其余字母小写。空白输入返回 <code>\"\"</code>。"
+        "去掉首尾空白，并把单词之间任意连续的空格或制表符替换为单个空格。",
+        "每个单词首字母大写、其余字母小写；空白输入返回 <code>\"\"</code>。"
       ],
       "syntaxNote": "<code>split()</code> 返回单词列表，<code>join</code> 在单词之间插入分隔符。<code>title()</code> 把 <code>bLUE</code> 变为 <code>Blue</code>。",
       "reflection": [
@@ -355,10 +355,10 @@ export const ZH_CH5 = {
     },
     "task": {
       "title": "修复 sorted_gaps(nums)",
-      "prompt": "修好 <code>sorted_gaps(nums)</code>。把数从小到大排列后，相邻两数之间各差多少？",
+      "prompt": "修复 sorted_gaps(nums) 中的 bug，返回排序后相邻元素的差值列表。",
       "specs": [
-        "按这个顺序返回差值列表。相等的两个数之间差为零。原列表保持不变。",
-        "不足两个数时返回 <code>[]</code>。"
+        "把数值从小到大排序（<strong>不得修改</strong>原列表 <code>nums</code>），然后返回每对相邻元素的差值列表（例如 <code>[3, 7, 10]</code> → <code>[4, 3]</code>，相等的相邻项差为 <code>0</code>）。",
+        "元素少于 2 个时返回 <code>[]</code>。"
       ],
       "syntaxNote": "两行分别输出 <code>[3, 5, 8]</code> 和 <code>[8, 3, 5]</code>。",
       "reflection": [
@@ -412,12 +412,11 @@ export const ZH_CH5 = {
     },
     "task": {
       "title": "Hangman 核心引擎",
-      "prompt": "猜词游戏中，哪些字母已经显示出来？游戏结束了吗？谜底是小写单词，<code>guessed</code> 是已猜过的小写字母列表。",
+      "prompt": "为小写字母猜词游戏（Hangman）实现两个核心函数（<code>secret</code> 是小写谜底字符串，<code>guessed</code> 是已猜过的小写字母列表）。",
       "specs": [
-        "<code>mask_word(secret, guessed)</code> 返回用空格分隔的字符。猜中的字母在所有对应位置显示，其余位置显示 <code>_</code>。",
-        "<code>game_status(secret, guessed, max_wrong=6)</code> 在所有字母都显示时返回 <code>\"won\"</code>。",
-        "否则，猜错的不同字母达到 <code>max_wrong</code> 个时返回 <code>\"lost\"</code>，还有机会则返回 <code>\"playing\"</code>。重复猜同一个字母不重复扣分。",
-        "若给出的记录既包含所有正确字母，猜错的种类又已达到上限，按猜中处理。"
+        "<code>mask_word(secret, guessed)</code>：逐位检查 <code>secret</code>，若字符在 <code>guessed</code> 中就显示该字母，否则显示 <code>_</code>，用单个空格连接成字符串返回。",
+        "<code>game_status(secret, guessed, max_wrong=6)</code>：优先判断胜利——只要 <code>secret</code> 的每个字母都在 <code>guessed</code> 里，就返回 <code>\"won\"</code>（即使同时达到了错误上限）。",
+        "否则统计 <code>guessed</code> 中不在 <code>secret</code> 里的<strong>不重复</strong>字母数（重复猜错同一字母只计一次）：若该数量 <code>&gt;= max_wrong</code> 返回 <code>\"lost\"</code>，否则返回 <code>\"playing\"</code>。"
       ],
       "syntaxNote": "第一行输出 <code>True</code>，第二行输出 <code>b-a-b</code>。",
       "reflection": [
@@ -476,10 +475,10 @@ export const ZH_CH5 = {
     },
     "variant": {
       "title": "去掉最高分与最低分",
-      "prompt": "去掉一个最小值和一个最大值。",
+      "prompt": "编写 trimmed(values)，返回去掉一个最小值和一个最大值后的新列表。",
       "specs": [
-        "<code>trimmed(values)</code> 按原顺序返回剩余数值的新列表。最小值和最大值各去掉第一次出现的那一项。如果所有数相同，去掉两项。",
-        "原列表保持不变。不足三项时返回 <code>[]</code>。"
+        "不得修改原列表 <code>values</code>。最小值和最大值各自只删除<strong>第一次</strong>出现的那一项，剩余元素保持原顺序（若全部元素相等，则删除两项）。",
+        "元素少于 3 个时返回 <code>[]</code>。"
       ],
       "syntaxNote": "<code>remove</code> 删除第一个匹配的值。这里输出 <code>[3, 2]</code>。",
       "hints": [

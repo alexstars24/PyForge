@@ -12,10 +12,10 @@ export const CH8_LESSONS = [
     task: {
       title: "Compress consecutive characters",
       prompt:
-        "A display has a long row of repeated symbols. Describe the row from left to right, recording each unbroken run of the same symbol once.",
+        "Write compress(text) to encode each consecutive run of identical characters as <char><count>.",
       specs: [
-        "<code>compress(text)</code> returns the character followed by the number of consecutive copies, in order. Include counts of 1. A character that reappears later starts a new group.",
-        "Case matters. Empty text gives <code>\"\"</code>."
+        "Process <code>text</code> from left to right. Replace each unbroken run of the same character with that character followed by its run length (including <code>1</code>; a character appearing again later starts a new run, e.g. <code>\"aaba\"</code> → <code>\"a2b1a1\"</code>).",
+        "Case-sensitive (<code>'A'</code> and <code>'a'</code> are different). Return <code>\"\"</code> for empty input."
       ],
       starterCode: "",
       usesInput: false,
@@ -80,10 +80,10 @@ export const CH8_LESSONS = [
     task: {
       title: "Validate nested brackets",
       prompt:
-        "An editor needs to warn you about misplaced brackets. Even with the same number of opening and closing brackets, the order can be wrong. Is the given text correctly nested?",
+        "Write is_balanced(text) to check whether all brackets (), [], and {} are properly opened and closed in the right order.",
       specs: [
-        "<code>is_balanced(text)</code> returns <code>True</code> or <code>False</code>. Only <code>()</code>, <code>[]</code> and <code>{}</code> matter. A closing bracket must match the most recent opening bracket that is still open.",
-        "Every opening bracket needs a partner. Text with no brackets is balanced."
+        "Ignore all characters other than <code>()</code>, <code>[]</code>, and <code>{}</code>. Every closing bracket must match the most recent unclosed opening bracket, and no opening brackets may remain unclosed at the end.",
+        "Return <code>True</code> or <code>False</code> (text with no brackets returns <code>True</code>)."
       ],
       starterCode: "",
       usesInput: false,
@@ -212,10 +212,10 @@ export const CH8_LESSONS = [
     task: {
       title: "Parse noisy score rows safely",
       prompt:
-        "Some rows in a grade book are incomplete. Find each student’s average using only valid rows. A missing score is not a score of zero.",
+        "Write summarize_scores(lines) to compute each student's average score from noisy CSV-like rows.",
       specs: [
-        "<code>summarize_scores(lines)</code> receives strings in the form <code>name,score</code>. Valid rows have exactly one comma, a nonblank name and a numeric score. Ignore invalid rows and spaces around each field.",
-        "Return a dictionary mapping each name to its average rounded to two decimal places. If no rows qualify, return <code>{}</code>."
+        "Each string in <code>lines</code> should have the form <code>name,score</code>. A row is valid only if it contains <strong>exactly one comma</strong>, a non-empty name (after stripping spaces), and a valid float score. Skip invalid rows completely (do not count them as 0).",
+        "Return a dictionary mapping each cleaned student name to their average score rounded to 2 decimal places, or <code>{}</code> if no valid rows exist."
       ],
       starterCode: "",
       usesInput: false,
@@ -305,13 +305,13 @@ export const CH8_LESSONS = [
     task: {
       title: "Track stock levels with a class",
       prompt:
-        "Keep a shop’s stock records, reject invalid orders and report items running low.",
+        "Implement an Inventory class to track item quantities, reject invalid orders, and report low-stock items.",
       specs: [
-        "<code>Inventory()</code> starts empty. <code>stock(item)</code> returns the current quantity, or zero for an unknown item.",
-        "<code>add(item, qty)</code> accepts only positive quantities. <code>remove(item, qty)</code> succeeds only for a positive quantity in stock. Success reduces stock and returns <code>True</code>. Failure leaves stock unchanged and returns <code>False</code>.",
-        "<code>low_stock(threshold)</code> returns alphabetically sorted names with quantities above zero and at most the threshold.",
-        "<code>str(inventory)</code> returns <code>Inventory(N items, M total)</code>. N counts distinct items with positive stock. M counts all units.",
-        "Adding a positive quantity increases the existing stock. Ignore zero or negative additions. Removing the last unit leaves the item out of both reports."
+        "<code>Inventory()</code>: starts empty. <code>stock(item)</code> returns the current quantity of <code>item</code>, or <code>0</code> if unknown.",
+        "<code>add(item, qty)</code>: if <code>qty &gt; 0</code>, add <code>qty</code> to that item's stock; ignore <code>qty &lt;= 0</code>.",
+        "<code>remove(item, qty)</code>: if <code>qty &gt; 0</code> and enough stock is available, subtract <code>qty</code> and return <code>True</code>; otherwise leave stock unchanged and return <code>False</code>.",
+        "<code>low_stock(threshold)</code>: return an alphabetically sorted list of item names with <code>0 &lt; quantity &lt;= threshold</code> (exclude depleted 0-stock items).",
+        "<code>__str__()</code>: return <code>Inventory(N items, M total)</code> where <code>N</code> is the number of distinct items with stock <code>&gt; 0</code> and <code>M</code> is the sum of all units."
       ],
       starterCode: "",
       usesInput: false,

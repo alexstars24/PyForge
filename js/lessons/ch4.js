@@ -61,10 +61,10 @@ export const CH4_LESSONS = [
     ],
     task: {
       title: "Clamping a Value",
-      prompt: "A control accepts values only between two limits. Return the nearest allowed value.",
+      prompt: "Write clamp(value, low, high) to keep a number within the range [low, high].",
       specs: [
         "<code>clamp(value, low, high)</code> receives three numbers with <code>low &lt;= high</code>.",
-        "A value inside the range, including either endpoint, stays unchanged. A value outside becomes the nearer endpoint."
+        "Return <code>low</code> if <code>value &lt; low</code>, return <code>high</code> if <code>value &gt; high</code>, or return <code>value</code> unchanged if <code>low &lt;= value &lt;= high</code>."
       ],
       examples: [
         { input: "clamp(15, 0, 10)", output: "10" },
@@ -298,10 +298,10 @@ export const CH4_LESSONS = [
     ],
     task: {
       title: "Flexible Price Formatter",
-      prompt: "Return a price label that includes tax and a currency symbol.",
+      prompt: "Write format_price(amount, currency=\"$\", tax_rate=0.0) to format a price including tax.",
       specs: [
-        "<code>format_price(amount, currency=\"$\", tax_rate=0.0)</code> receives a pre-tax price. A rate of <code>0.08</code> means 8% of that price.",
-        "Return the currency symbol immediately followed by the price including tax, with exactly two decimal places."
+        "<code>amount</code> is the pre-tax price and <code>tax_rate</code> is a decimal rate (e.g. <code>0.08</code> means 8% tax, so total is <code>amount * (1 + tax_rate)</code>).",
+        "Return a string with <code>currency</code> immediately followed by the total formatted to exactly 2 decimal places (e.g. <code>\"$10.80\"</code>)."
       ],
       examples: [
         { input: "format_price(10)", output: "'$10.00'" },
@@ -336,10 +336,10 @@ export const CH4_LESSONS = [
     },
     variant: {
       title: "Configurable Step Counter",
-      prompt: "Find the total of a sequence with a fixed step.",
+      prompt: "Write sum_range(stop, start=0, step=1) to sum numbers from start up to stop.",
       specs: [
-        "<code>sum_range(stop, start=0, step=1)</code> starts at <code>start</code> and moves by <code>step</code> each time. The nonzero step may be negative.",
-        "Stop before reaching or passing <code>stop</code> in the direction of travel. Return zero for an empty sequence."
+        "Start at <code>start</code> and move by <code>step</code> (nonzero; may be negative), stopping before reaching or passing <code>stop</code>—the exact same sequence as <code>range(start, stop, step)</code>.",
+        "Return the integer sum, or <code>0</code> if the sequence is empty."
       ],
       examples: [
         { input: "sum_range(5)", output: "10" },
@@ -438,11 +438,11 @@ export const CH4_LESSONS = [
     },
     variant: {
       title: "1D Motion Stepper",
-      prompt: "Where will a moving object be after a given number of time steps?",
+      prompt: "Write position_after(x0, v0, a, dt, steps) to simulate 1D motion over discrete time steps.",
       specs: [
-        "<code>position_after(x0, v0, a, dt, steps)</code> starts at position <code>x0</code> with velocity <code>v0</code>. Acceleration <code>a</code> is constant.",
-        "During each interval of length <code>dt</code>, distance traveled is the starting velocity times <code>dt</code>. The velocity changes by <code>a × dt</code> at the end of the interval.",
-        "Return the final position rounded to four decimal places."
+        "Start with position <code>x = x0</code> and velocity <code>v = v0</code>, with constant acceleration <code>a</code>.",
+        "Repeat <code>steps</code> times: first update position (<code>x += v * dt</code>), then update velocity (<code>v += a * dt</code>).",
+        "Return the final <code>x</code> rounded to 4 decimal places."
       ],
       examples: [
         { input: "position_after(0, 10, 0, 0.5, 4)", output: "20.0" }
@@ -510,10 +510,10 @@ export const CH4_LESSONS = [
     ],
     task: {
       title: "Calendar Helper: Days in a Month",
-      prompt: "A calendar needs to identify leap years and report the length of any month.",
+      prompt: "Write two calendar functions: one to check leap years, and one to return the number of days in a month.",
       specs: [
-        "<code>is_leap_year(year)</code> returns a Boolean. Leap years are divisible by 4, except that century years must be divisible by 400.",
-        "<code>days_in_month(year, month)</code> returns the number of days. February has 29 in a leap year and 28 otherwise. April, June, September and November have 30. Other months have 31. Months are numbered 1–12."
+        "<code>is_leap_year(year)</code>: return <code>True</code> if <code>year</code> is divisible by 400, <strong>or</strong> divisible by 4 and not divisible by 100; otherwise return <code>False</code>.",
+        "<code>days_in_month(year, month)</code> (months <code>1</code>–<code>12</code>): return <code>29</code> for month 2 in a leap year (<code>28</code> otherwise), <code>30</code> for months <code>4, 6, 9, 11</code>, and <code>31</code> for all other months."
       ],
       examples: [
         { input: "days_in_month(2024, 2)", output: "29" },
@@ -549,10 +549,10 @@ export const CH4_LESSONS = [
     },
     variant: {
       title: "Elapsed Minutes",
-      prompt: "How long did a journey take if it might have crossed midnight?",
+      prompt: "Write two time functions to find how many minutes elapsed between two clock times (possibly crossing midnight).",
       specs: [
-        "<code>minutes(h, m)</code> returns minutes since midnight. Hours are 0–23 and minutes are 0–59.",
-        "<code>elapsed(h1, m1, h2, m2)</code> returns the duration in minutes. Trips last less than a day. Identical times mean zero minutes."
+        "<code>minutes(h, m)</code>: return total minutes since <code>00:00</code> (<code>h</code> is 0–23, <code>m</code> is 0–59).",
+        "<code>elapsed(h1, m1, h2, m2)</code>: return minutes from <code>(h1, m1)</code> to <code>(h2, m2)</code>. If the end time is earlier than the start time, the trip crossed midnight (add 24 hours). Equal times return <code>0</code>."
       ],
       examples: [{input: "minutes(2, 15)", output: "135"}, {input: "elapsed(23, 50, 0, 10)", output: "20"}],
       usesInput: false,

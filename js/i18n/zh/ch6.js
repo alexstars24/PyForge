@@ -84,10 +84,10 @@ export const ZH_CH6 = {
     },
     "variant": {
       "title": "购物篮",
-      "prompt": "顾客所选商品的总价是多少？",
+      "prompt": "编写 basket_total(prices, items)，计算购物篮的总价（单位：分）。",
       "specs": [
-        "<code>basket_total(prices, items)</code> 接收以分为单位的商品价格字典和商品名列表。同名商品出现几次就计几次。",
-        "返回以分为单位的整数总价。只要有一件商品没有标价就返回 <code>None</code>。空购物篮总价为零，标价为零也有效。"
+        "<code>prices</code> 是“商品名 → 整数价格（分）”的字典（<code>0</code> 是合法价格）；<code>items</code> 是商品名列表（每出现一次就计一次价）。",
+        "返回整数总价（<code>items</code> 为空时返回 <code>0</code>）；如果 <code>items</code> 中有任何商品不在 <code>prices</code> 里，返回 <code>None</code>。"
       ],
       "syntaxNote": "<code>in</code> 判断键是否存在。即使存的值是 <code>0</code>，第一行输出仍是 <code>True</code>。",
       "hints": [
@@ -230,9 +230,9 @@ export const ZH_CH6 = {
     },
     "task": {
       "title": "汇总统计元组",
-      "prompt": "求一组非空数据的最小值、最大值和平均值。",
+      "prompt": "编写 stats(nums)，返回非空数字列表的最小值、最大值和平均值。",
       "specs": [
-        "<code>stats(nums)</code> 按这个顺序返回一个元组。只将平均值舍入到小数点后两位。"
+        "按固定顺序返回三元组 <code>(min_val, max_val, avg)</code>，只对 <code>avg</code> 舍入到小数点后 2 位。"
       ],
       "syntaxNote": "<code>return (a, b)</code> 返回一个元组。这里输出 <code>(2, 8)</code>。",
       "reflection": [
@@ -327,10 +327,9 @@ export const ZH_CH6 = {
     },
     "task": {
       "title": "比较两个列表",
-      "prompt": "哪些值在两个列表中都出现了，哪些值只出现在第一个列表里？",
+      "prompt": "编写 compare_lists(list_a, list_b)，找出两个列表共有的值和只在 list_a 里出现的值。",
       "specs": [
-        "<code>compare_lists(list_a, list_b)</code> 返回由两个列表组成的元组，先是共有的值，再是仅在 <code>list_a</code> 中的值。",
-        "两个列表均按升序排列，每个值只出现一次。"
+        "返回二元组 <code>(shared, only_in_a)</code>，两项都是升序排列且不含重复项的列表。"
       ],
       "syntaxNote": "<code>&amp;</code> 求交集，<code>b - a</code> 保留 b 中有而 a 中没有的值。",
       "reflection": [
@@ -467,11 +466,11 @@ export const ZH_CH6 = {
     },
     "task": {
       "title": "找出所有符合条件的点数组合",
-      "prompt": "从手里挑两张不同的牌。哪些点数组合加起来刚好等于目标数？",
+      "prompt": "编写 target_pairs(cards, target)，找出所有和等于 target 的不同牌面对。",
       "specs": [
-        "<code>target_pairs(cards, target)</code> 接收整数列表和一个整数目标。返回一个列表，每一项是一个元组，较小的点数写在前面。",
-        "两张牌点数可以相同，前提是手里确实有两张。相同的点数组合只报一次。按每对的第一项从小到大排列。",
-        "没有合适的组合就返回 <code>[]</code>。原列表保持不变。"
+        "<code>cards</code> 是整数列表，<code>target</code> 是目标整数。必须选取 <code>cards</code> 里两个<strong>不同位置</strong>的牌（所以像 <code>(4, 4)</code> 这样相等的牌对，手里至少要有两张 <code>4</code>）。",
+        "每对按 <code>(较小值, 较大值)</code> 排列，去掉重复的数值对，按升序以列表形式返回。",
+        "没有符合条件的组合时返回 <code>[]</code>，且不得修改原列表 <code>cards</code>。"
       ],
       "syntaxNote": "内层括号把两个数配成一个元组，外层括号把这个元组传给 <code>add</code>。<code>sorted</code> 返回列表，不是集合。",
       "hints": [
@@ -529,10 +528,10 @@ export const ZH_CH6 = {
     "body": {},
     "task": {
       "title": "出现频率最高的词",
-      "prompt": "出现次数最多的是哪个词？出现了几次？",
+      "prompt": "编写 most_common_word(text)，找出出现次数最多的词及其次数。",
       "specs": [
-        "<code>most_common_word(text)</code> 返回 <code>(单词, 次数)</code>。按空白分词，忽略大小写和每个词两端的 <code>.,!?</code>。去掉标点后为空的部分不算单词。",
-        "返回小写单词，并列时选字母顺序最靠前的。没有单词时返回 <code>None</code>。"
+        "按空白分词，把每个词转为小写并去掉两端的 <code>.,!?</code>（去掉后变空的直接跳过）。",
+        "返回次数最高的 <code>(word, count)</code>；次数并列时按字母顺序取靠前的（例如 <code>'ant'</code> 胜过 <code>'zoo'</code>）。没有任何有效词时返回 <code>None</code>。"
       ],
       "syntaxNote": "<code>strip(\"!?\")</code> 只移除两端的这两种字符，不动中间。<code>get</code> 只读取值，给键赋值才会保存，所以第二次查询能读到新值。",
       "reflection": [

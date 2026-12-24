@@ -86,10 +86,10 @@ export const ZH_CH3 = {
     },
     "variant": {
       "title": "翻倍直到达标",
-      "prompt": "一个数至少要翻倍多少次，才能达到或超过目标值？",
+      "prompt": "读入起始值和目标值，输出需要翻倍多少次才能达到或超过目标值。",
       "specs": [
-        "输入两行，分别是初始值和目标值，都是正数，可以带小数。",
-        "输出最少翻倍次数。初始值已达标时输出 <code>0</code>。"
+        "输入（2 行）：起始值 <code>start</code> 和目标值 <code>target</code>（均为正小数）。",
+        "不断把当前值乘以 2，直到 <code>&gt;= target</code>，输出翻倍的次数；如果一开始就已经 <code>start &gt;= target</code>，输出 <code>0</code>。"
       ],
       "syntaxNote": "<code>*= 2</code> 每轮把 <code>value</code> 翻倍，直到达到或超过 10。",
       "hints": [
@@ -140,10 +140,10 @@ export const ZH_CH3 = {
     },
     "task": {
       "title": "带噪声过滤的均值计算",
-      "prompt": "传感器偶尔会给出负数。有效读数的平均值是多少？",
+      "prompt": "持续读入传感器数值直到遇到 \"done\"，跳过负数，输出有效读数的平均值。",
       "specs": [
-        "每行是一个数字或结束标记 <code>done</code>。标记忽略大小写和两端空格。",
-        "零和正数有效。输出平均值，固定显示两位小数。没有有效数据时输出 <code>No data</code>。"
+        "输入：逐行读入直到遇到 <code>done</code>（忽略 <code>done</code> 的大小写和首尾空格），其余每行是一个数字（小数）。",
+        "跳过 <code>&lt; 0</code> 的数，保留所有 <code>&gt;= 0</code> 的数（0 有效）。输出平均值并固定保留 2 位小数；如果没有有效读数，输出 <code>No data</code>。"
       ],
       "syntaxNote": "<code>break</code> 结束整个循环。<code>continue</code> 跳过本轮剩余的语句，开始下一轮。",
       "reflection": [
@@ -365,10 +365,10 @@ export const ZH_CH3 = {
     },
     "variant": {
       "title": "首个负数的位置",
-      "prompt": "第一个负数出现在什么位置？",
+      "prompt": "先读入个数 n，再读入 n 个整数，输出第一个负数出现的位置。",
       "specs": [
-        "第一行输入数量 <code>n</code>，随后每行一个整数，共 <code>n</code> 个。第一个数的位置是 1。",
-        "输出第一个负数的位置。如果没有负数，输出 <code>None</code>。"
+        "输入：第 1 行是整数 <code>n</code>，接着分 <code>n</code> 行输入 <code>n</code> 个整数（位置从 1 开始编号：<code>1, 2, ..., n</code>）。",
+        "输出第一个 <code>&lt; 0</code> 的数所在的位置（从 1 起算）；如果所有数都 <code>&gt;= 0</code>，输出 <code>None</code>。"
       ],
       "syntaxNote": "<code>None</code> 表示还没有值。数字 <code>0</code> 本身就是一个值。",
       "hints": [
@@ -460,10 +460,10 @@ export const ZH_CH3 = {
     },
     "variant": {
       "title": "右对齐阶梯",
-      "prompt": "画一个右边缘对齐的阶梯。",
+      "prompt": "读入高度，打印一个右对齐的 # 阶梯。",
       "specs": [
-        "输入一个正整数作为高度。第一行有一个 <code>#</code>，往下每行多一个，最后一行全部是 <code>#</code>。",
-        "每行宽度等于阶梯高度，空位用空格填充。"
+        "输入（1 行）：正整数 <code>height</code>。",
+        "共打印 <code>height</code> 行，每行总宽度为 <code>height</code>：第 1 行最右侧 1 个 <code>#</code>，第 2 行 2 个 <code>#</code>，依此类推到底行 <code>height</code> 个 <code>#</code>，左侧空位用空格补齐。"
       ],
       "syntaxNote": "<code>*</code> 重复文字，<code>+</code> 将两段拼成 <code>...XX</code>。",
       "hints": [
@@ -522,10 +522,11 @@ export const ZH_CH3 = {
     "body": {},
     "task": {
       "title": "考拉兹步数（Collatz）",
-      "prompt": "从一个正整数开始，按规则变换多少次会第一次得到 1？",
+      "prompt": "读入正整数 n，输出经过多少步考拉兹变换能到达 1。",
       "specs": [
-        "输入一个正整数。每次变换，偶数减半，奇数变为原来的三倍加一。",
-        "输出变换次数。初始值为 <code>1</code> 时次数为零。"
+        "输入（1 行）：正整数 <code>n</code>。",
+        "不断重复直到 <code>n == 1</code>：若 <code>n</code> 是偶数，替换为 <code>n // 2</code>；若 <code>n</code> 是奇数，替换为 <code>3 * n + 1</code>。",
+        "输出总共进行的步数（如果 <code>n</code> 一开始就是 <code>1</code>，输出 <code>0</code>）。"
       ],
       "syntaxNote": "<code>n //= 2</code> 把整除的结果重新存入 <code>n</code>。",
       "reflection": [

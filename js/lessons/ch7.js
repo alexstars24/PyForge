@@ -148,10 +148,10 @@ export const CH7_LESSONS = [
     ],
     task: {
       title: "Safe String Division",
-      prompt: "A calculator receives two numbers as text. Return the first divided by the second, or a clear error message.",
+      prompt: "Write safe_divide(a_str, b_str) to divide two numeric strings and return clear error messages on failure.",
       specs: [
-        "<code>safe_divide(a_str, b_str)</code> returns the quotient rounded to four decimal places when both strings are valid numbers and the divisor is nonzero.",
-        "If either string is not numeric, return <code>\"invalid number\"</code>. Otherwise, a zero divisor gives <code>\"division by zero\"</code>."
+        "Convert <code>a_str</code> and <code>b_str</code> to floats. If either conversion fails, return <code>\"invalid number\"</code>.",
+        "If both are valid numbers and the divisor is <code>0</code>, return <code>\"division by zero\"</code>. Otherwise return <code>a / b</code> rounded to 4 decimal places."
       ],
       examples: [
         { input: "safe_divide('10', '4')", output: "2.5" },
@@ -291,11 +291,11 @@ export const CH7_LESSONS = [
     ],
     task: {
       title: "BankAccount Class",
-      prompt: "Model a bank account that accepts deposits and prevents overdrafts.",
+      prompt: "Write a BankAccount class that supports deposits and withdrawals without allowing overdrafts.",
       specs: [
-        "<code>BankAccount(owner, balance=0)</code> creates an account with readable <code>owner</code> and <code>balance</code> attributes.",
-        "<code>deposit(amount)</code> accepts positive amounts. <code>withdraw(amount)</code> accepts positive amounts up to and including the current balance.",
-        "A successful transaction updates the balance and returns <code>True</code>. A rejected one returns <code>False</code> and leaves the balance unchanged."
+        "<code>BankAccount(owner, balance=0)</code>: store <code>self.owner</code> and <code>self.balance</code>.",
+        "<code>deposit(amount)</code>: if <code>amount &gt; 0</code>, add to <code>balance</code> and return <code>True</code>; otherwise leave <code>balance</code> unchanged and return <code>False</code>.",
+        "<code>withdraw(amount)</code>: if <code>0 &lt; amount &lt;= self.balance</code>, subtract from <code>balance</code> and return <code>True</code>; otherwise leave <code>balance</code> unchanged and return <code>False</code>."
       ],
       examples: [
         { input: "a = BankAccount('Ada', 100)\na.withdraw(40)\na.balance", output: "60" },
@@ -430,11 +430,11 @@ export const CH7_LESSONS = [
     ],
     task: {
       title: "Orbital Probe Class",
-      prompt: "Track a probe’s fuel supply and display its current status.",
+      prompt: "Write a SpaceProbe class that tracks fuel and formats its status string.",
       specs: [
-        "<code>SpaceProbe(name, fuel, max_fuel=100)</code> stores those three attributes. Fuel requests are nonnegative.",
-        "<code>burn(amount)</code> consumes fuel and returns <code>True</code> if enough is available. Otherwise it returns <code>False</code> without changing the fuel level.",
-        "<code>refuel(amount)</code> adds fuel up to capacity. <code>str(probe)</code> shows <code>&lt;name&gt; (&lt;fuel&gt;/&lt;max_fuel&gt; fuel)</code>."
+        "<code>SpaceProbe(name, fuel, max_fuel=100)</code>: store <code>self.name</code>, <code>self.fuel</code>, and <code>self.max_fuel</code> (amounts passed to methods are <code>&gt;= 0</code>).",
+        "<code>burn(amount)</code>: if <code>amount &lt;= self.fuel</code>, subtract <code>amount</code> and return <code>True</code>; otherwise leave <code>self.fuel</code> unchanged and return <code>False</code>.",
+        "<code>refuel(amount)</code>: add <code>amount</code> without exceeding <code>self.max_fuel</code>. <code>__str__()</code>: return <code>&lt;name&gt; (&lt;fuel&gt;/&lt;max_fuel&gt; fuel)</code>."
       ],
       examples: [
         { input: "p = SpaceProbe('Cassini', 60)\np.burn(25)\nstr(p)", output: "'Cassini (35/100 fuel)'" }
@@ -519,13 +519,13 @@ export const CH7_LESSONS = [
     ],
     task: {
       title: "Fighter Class & Battle Simulator",
-      prompt: "Simulate a turn-based duel and report the winner and number of rounds.",
+      prompt: "Implement the Fighter class and run_battle(f1, f2) to simulate a turn-based duel.",
       specs: [
-        "<code>Fighter(name, max_hp, attack, heal_amount)</code> stores these attributes. Health <code>hp</code> starts at <code>max_hp</code>. <code>is_alive()</code> reports whether health is positive.",
-        "<code>hit(other)</code> reduces the opponent’s health by <code>attack</code>, down to zero. <code>heal()</code> restores <code>heal_amount</code> without exceeding maximum health.",
-        "In <code>run_battle(f1, f2)</code>, each round starts with <code>f1</code>. Only a surviving <code>f2</code> gets a turn. A fighter at or below 25% health heals if healing is positive. Otherwise the fighter attacks.",
-        "At the first knockout return <code>(winner_name, rounds)</code>, counting the current round. If both survive 100 rounds, return <code>(\"Draw\", 100)</code>.",
-        "Decide whether to heal at the start of each individual turn, not just at the beginning of the round."
+        "<code>Fighter(name, max_hp, attack, heal_amount)</code>: store these attributes plus <code>self.hp = max_hp</code>. <code>is_alive()</code> returns <code>self.hp &gt; 0</code>.",
+        "<code>hit(other)</code>: reduce <code>other.hp</code> by <code>self.attack</code> (minimum <code>0</code>). <code>heal()</code>: add <code>self.heal_amount</code> to <code>self.hp</code> (maximum <code>self.max_hp</code>).",
+        "<strong>Turn rule</strong> (checked at the start of <em>each fighter's own turn</em>): if <code>hp &lt;= 0.25 * max_hp</code> and <code>heal_amount &gt; 0</code>, call <code>heal()</code>; otherwise call <code>hit(opponent)</code>.",
+        "<strong>Round loop</strong> in <code>run_battle(f1, f2)</code> (up to 100 rounds): in each round, <code>f1</code> acts first—if <code>f2</code> is no longer alive, immediately return <code>(f1.name, rounds)</code>. Otherwise <code>f2</code> acts—if <code>f1</code> is no longer alive, immediately return <code>(f2.name, rounds)</code>.",
+        "If both fighters are still alive after 100 rounds, return <code>(\"Draw\", 100)</code>."
       ],
       examples: [
         { input: "run_battle(Fighter('Knight', 50, 15, 0), Fighter('Goblin', 30, 10, 0))", output: "('Knight', 2)" }

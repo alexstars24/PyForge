@@ -56,10 +56,10 @@ export const CH5_LESSONS = [
     ],
     task: {
       title: "Palindrome Checker",
-      prompt: "Does the text read the same forwards and backwards?",
+      prompt: "Write is_palindrome(text) to check whether text reads the same forwards and backwards.",
       specs: [
-        "<code>is_palindrome(text)</code> returns <code>True</code> or <code>False</code>. Ignore spaces and letter case. Punctuation counts.",
-        "An empty string or a string of spaces counts as a palindrome."
+        "Return <code>True</code> or <code>False</code>. Ignore spaces and letter case, but keep punctuation (so commas or symbols still count).",
+        "An empty string or a string of spaces only returns <code>True</code>."
       ],
       examples: [
         { input: "is_palindrome('Race car')", output: "True" },
@@ -185,10 +185,10 @@ export const CH5_LESSONS = [
     ],
     task: {
       title: "Normalize Full Name",
-      prompt: "Clean up a name for a mailing label.",
+      prompt: "Write normalize_name(raw) to clean spacing and capitalization in a full name.",
       specs: [
-        "<code>normalize_name(raw)</code> returns the words separated by one space, with no extra spaces at either end. Spaces and tabs separate words.",
-        "Capitalize the first letter of each word and lowercase the rest. Blank input gives <code>\"\"</code>."
+        "Remove leading/trailing whitespace and replace any run of spaces or tabs between words with a single space.",
+        "Capitalize the first letter of each word and lowercase the rest. Return <code>\"\"</code> if the input is blank."
       ],
       examples: [
         { input: "normalize_name('  ada   LOVELACE ')", output: "'Ada Lovelace'" }
@@ -573,10 +573,10 @@ export const CH5_LESSONS = [
     ],
     task: {
       title: "Fix sorted_gaps(nums)",
-      prompt: "Repair <code>sorted_gaps(nums)</code>. How far apart are neighboring values when arranged from smallest to largest?",
+      prompt: "Fix the bugs in sorted_gaps(nums) so it returns the differences between adjacent numbers after sorting.",
       specs: [
-        "Return a list of gaps in that order. Equal neighbors have a gap of zero. Leave the original list unchanged.",
-        "Fewer than two values give <code>[]</code>."
+        "Sort the values from smallest to largest <strong>without modifying</strong> the original <code>nums</code> list, then return a list of differences between consecutive items (e.g. <code>[3, 7, 10]</code> → <code>[4, 3]</code>; equal neighbors give <code>0</code>).",
+        "Return <code>[]</code> if <code>nums</code> has fewer than 2 items."
       ],
       starterCode: "def sorted_gaps(nums):\n    nums.sort()\n    gaps = []\n    for i in range(len(nums)):\n        gaps.append(nums[i + 1] - nums[i])\n    return gaps\n",
       examples: [
@@ -663,12 +663,11 @@ export const CH5_LESSONS = [
     ],
     task: {
       title: "Hangman Engine",
-      prompt: "In a word game, which letters are visible and is the game over? The secret word and guessed letters are lowercase. Both functions receive the guessed letters as a list.",
+      prompt: "Implement two functions for a lowercase Hangman game (<code>secret</code> is a string, <code>guessed</code> is a list of guessed lowercase letters).",
       specs: [
-        "<code>mask_word(secret, guessed)</code> returns one character per position, separated by spaces. Show guessed letters everywhere they occur and <code>_</code> elsewhere.",
-        "<code>game_status(secret, guessed, max_wrong=6)</code> returns <code>\"won\"</code> if every letter is visible.",
-        "Otherwise return <code>\"lost\"</code> for at least <code>max_wrong</code> distinct incorrect letters, or <code>\"playing\"</code> if guesses remain. Repeats cost nothing.",
-        "If the last correct letter and the loss limit both appear in the supplied history, the completed word wins."
+        "<code>mask_word(secret, guessed)</code>: for each character in <code>secret</code>, show the letter if it is in <code>guessed</code> or <code>_</code> otherwise, joined by single spaces.",
+        "<code>game_status(secret, guessed, max_wrong=6)</code>: return <code>\"won\"</code> first if every letter of <code>secret</code> appears in <code>guessed</code> (even if wrong guesses also reached <code>max_wrong</code>).",
+        "Otherwise count <strong>distinct</strong> letters in <code>guessed</code> that are not in <code>secret</code> (duplicate guesses count only once): return <code>\"lost\"</code> if that count is <code>&gt;= max_wrong</code>, or <code>\"playing\"</code> if fewer."
       ],
       examples: [
         { input: "mask_word('python', ['p', 't', 'h', 'n'])", output: "'p _ t h _ n'" },
@@ -797,10 +796,10 @@ export const CH5_LESSONS = [
     },
     variant: {
       title: "Trim the Extremes",
-      prompt: "Discard one lowest and one highest measurement.",
+      prompt: "Write trimmed(values) to return a new list with one minimum and one maximum removed.",
       specs: [
-        "<code>trimmed(values)</code> returns a new list of the remaining values in their original order. Remove only the first occurrence of each extreme. If all values tie, remove two copies.",
-        "Leave the input unchanged. For fewer than three values return <code>[]</code>."
+        "Leave <code>values</code> unchanged. Remove only the <strong>first</strong> occurrence of the minimum and the <strong>first</strong> occurrence of the maximum, keeping the remaining items in their original order (if all values are equal, two copies are removed).",
+        "Return <code>[]</code> if <code>values</code> has fewer than 3 items."
       ],
       starterCode: "",
       usesInput: false,

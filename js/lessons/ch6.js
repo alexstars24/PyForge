@@ -133,10 +133,10 @@ export const CH6_LESSONS = [
     },
     variant: {
       title: "Shopping Basket",
-      prompt: "What is the total cost of the items a customer requested?",
+      prompt: "Write basket_total(prices, items) to compute the total cost of a shopping basket in cents.",
       specs: [
-        "<code>basket_total(prices, items)</code> receives a dictionary of item prices in cents and a list of item names. Every occurrence counts.",
-        "Return the integer total in cents, or <code>None</code> if any item has no listed price. An empty basket costs zero. A listed price of zero is valid."
+        "<code>prices</code> is a dictionary mapping item name → integer price in cents (<code>0</code> is a valid price). <code>items</code> is a list of item names (each occurrence counts).",
+        "Return the integer total in cents (<code>0</code> for an empty <code>items</code> list), or return <code>None</code> if any item in <code>items</code> is missing from <code>prices</code>."
       ],
       examples: [
         {input: "basket_total({\"pen\": 40}, [\"pen\", \"pen\"])", output: "80"},
@@ -362,9 +362,9 @@ export const CH6_LESSONS = [
     ],
     task: {
       title: "Summary Statistics Tuple",
-      prompt: "Report the lowest value, highest value and average of a nonempty list of numbers.",
+      prompt: "Write stats(nums) to return the minimum, maximum, and rounded mean of a nonempty list of numbers.",
       specs: [
-        "<code>stats(nums)</code> returns a tuple in that order. Round only the average to two decimal places."
+        "Return the 3-tuple <code>(min_val, max_val, avg)</code> in that exact order, rounding only <code>avg</code> to 2 decimal places."
       ],
       examples: [
         { input: "stats([10, 20, 30])", output: "(10, 30, 20.0)" },
@@ -491,10 +491,9 @@ export const CH6_LESSONS = [
     ],
     task: {
       title: "Compare Two Lists",
-      prompt: "Which values appear in both lists, and which appear only in the first?",
+      prompt: "Write compare_lists(list_a, list_b) to find items in both lists and items only in list_a.",
       specs: [
-        "<code>compare_lists(list_a, list_b)</code> returns two lists in a tuple: shared values first, then values found only in <code>list_a</code>.",
-        "Each list is in ascending order and contains no duplicates."
+        "Return the 2-tuple <code>(shared, only_in_a)</code> where both elements are sorted lists in ascending order with no duplicates."
       ],
       examples: [
         { input: "compare_lists([1, 2, 2, 3], [2, 3, 4])", output: "([2, 3], [1])" }
@@ -695,11 +694,11 @@ export const CH6_LESSONS = [
     mainPages: 3,
     task: {
       title: "Find every pair that hits the target",
-      prompt: "You may pick two different cards. Which pairs of values add up to the target?",
+      prompt: "Write target_pairs(cards, target) to find all unique value pairs from two different cards that add up to target.",
       specs: [
-        "<code>target_pairs(cards, target)</code> receives a list of integers and an integer target. Return a list of pairs as tuples, with the smaller value first.",
-        "Equal values require two copies of that card. Report each value pair only once, in ascending order by its first value.",
-        "Return <code>[]</code> when no pair works. Leave the original list unchanged."
+        "<code>cards</code> is a list of integers and <code>target</code> is an integer. You must pick two <strong>different positions</strong> in <code>cards</code> (so a pair of equal values like <code>(4, 4)</code> requires at least two <code>4</code>s in <code>cards</code>).",
+        "Order each pair as <code>(smaller, larger)</code>, remove duplicate value pairs, and return them as a sorted list (ascending).",
+        "Return <code>[]</code> if no pair matches, and leave <code>cards</code> unchanged."
       ],
       usesInput: false,
       defaultSampleInputs: [],
@@ -880,10 +879,10 @@ _result = ok
     body: [],
     task: {
       title: "Most Common Word",
-      prompt: "Which word occurs most often, and how many times?",
+      prompt: "Write most_common_word(text) to find the most frequent word and its count.",
       specs: [
-        "<code>most_common_word(text)</code> returns <code>(word, count)</code>. Words are separated by whitespace. Ignore case and discard <code>.,!?</code> at either end of each word. Skip empty results.",
-        "Return the lowercase winner, breaking ties alphabetically. If no words remain, return <code>None</code>."
+        "Split <code>text</code> on whitespace, convert each word to lowercase, and strip <code>.,!?</code> from both ends (skip any word that becomes empty).",
+        "Return <code>(word, count)</code> for the word with the highest count. Break ties alphabetically (e.g. <code>'ant'</code> beats <code>'zoo'</code>). If no words remain, return <code>None</code>."
       ],
       starterCode: "",
       usesInput: false,

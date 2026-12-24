@@ -61,10 +61,11 @@ export const CH1_LESSONS = [
     ],
     task: {
       title: "First Three-Line Output",
-      prompt: "Display a three-line message about the number of seconds in an hour.",
+      prompt: "Print three lines showing the number of seconds in an hour.",
       specs: [
-        "The first two lines are <code>Python is ready.</code> and <code>Seconds in an hour:</code>.",
-        "The third line is the number of seconds in 60 minutes, with no label."
+        "Line 1: <code>Python is ready.</code>",
+        "Line 2: <code>Seconds in an hour:</code>",
+        "Line 3: the number of seconds in 60 minutes (computed by Python, no label)."
       ],
       examples: [],
       usesInput: false,
@@ -509,10 +510,10 @@ export const CH1_LESSONS = [
     ],
     task: {
       title: "Bill Splitter",
-      prompt: "A group splits a restaurant bill and the tip equally. How much does each person pay?",
+      prompt: "Read a restaurant bill, tip percentage, and number of diners, then print what each person pays.",
       specs: [
-        "Three input lines: the bill (possibly decimal), the tip percentage (an integer, e.g. <code>15</code> for 15%), and the number of diners (a positive integer).",
-        "Print one amount rounded to two decimal places. Both <code>12.5</code> and <code>12.50</code> are fine."
+        "Input (3 lines): bill amount (float), tip percentage (integer, e.g. <code>15</code> means 15%), and number of diners (positive integer).",
+        "Total with tip is <code>bill * (1 + tip_percent / 100)</code>. Divide equally among diners and print the result rounded to 2 decimal places (both <code>12.5</code> and <code>12.50</code> are accepted)."
       ],
       examples: [
         { input: "100\n20\n4", output: "30.0" }
@@ -792,13 +793,13 @@ export const CH1_LESSONS = [
     ],
     task: {
       title: "Space Mission Briefing",
-      prompt: "Report the travel time of a spacecraft and the one-way radio delay to the same destination.",
+      prompt: "Read a mission's destination, distance, and cruise speed, then print a four-line mission briefing.",
       specs: [
-        "Read the destination, distance in millions of kilometers and positive cruise speed in km/s, one per line.",
-        "Display distance to one decimal place. Use the original distance for both travel times.",
-        "Report complete days and remaining whole hours. Discard any fraction of the last hour.",
-        "Radio signals travel at 299,792.458 km/s. Report the one-way delay in minutes to two decimal places.",
-        "A distance of <code>2.5</code> means 2,500,000 km. One hour is 3,600 seconds and one day is 24 hours."
+        "Input (3 lines): destination name (text), distance in <strong>millions of km</strong> (float, e.g. <code>2.5</code> = 2,500,000 km), and cruise speed in <strong>km/s</strong> (positive float).",
+        "Convert distance to km (<code>distance_mkm * 1_000_000</code>) and use that exact unrounded value for both time calculations.",
+        "Spacecraft cruise time: compute total whole hours (1 hour = 3,600 s, discard any leftover fraction of an hour), then split into complete days (24 h/day) and remaining whole hours.",
+        "One-way radio signal delay: use speed of light <code>299,792.458 km/s</code>, convert seconds to minutes, and format to 2 decimal places.",
+        "Print the 4 lines matching the exact format below (show distance in millions of km to 1 decimal place)."
       ],
       examples: [
         {
@@ -863,10 +864,10 @@ export const CH1_LESSONS = [
     body: [],
     task: {
       title: "Circle from a Radius",
-      prompt: "Find the area and circumference of a circle of radius r.",
+      prompt: "Read a circle's radius and print its area and circumference.",
       specs: [
-        "Input: one radius, possibly decimal. The area is πr² and the circumference is 2πr.",
-        "Print <code>Area: &lt;value&gt;</code> then <code>Circumference: &lt;value&gt;</code> on separate lines, each with exactly two decimal places."
+        "Input (1 line): radius <code>r</code> (float, ≥ 0). Use <code>math.pi</code> for π (area = πr², circumference = 2πr).",
+        "Print <code>Area: &lt;value&gt;</code> on line 1 and <code>Circumference: &lt;value&gt;</code> on line 2, each formatted to exactly 2 decimal places."
       ],
       starterCode: "",
       usesInput: true,
@@ -919,10 +920,10 @@ export const CH1_LESSONS = [
     },
     variant: {
       title: "Seconds to Hours, Minutes, Seconds",
-      prompt: "Express an elapsed time in hours, minutes and seconds.",
+      prompt: "Convert a total number of seconds into hours, minutes, and seconds.",
       specs: [
-        "Input: a nonnegative integer number of seconds.",
-        "Print <code>&lt;h&gt; h &lt;m&gt; min &lt;s&gt; s</code>. Minutes and seconds must each be between 0 and 59."
+        "Input (1 line): a non-negative integer number of seconds.",
+        "Print <code>&lt;h&gt; h &lt;m&gt; min &lt;s&gt; s</code> where <code>m</code> and <code>s</code> are each from 0 to 59."
       ],
       starterCode: "",
       usesInput: true,

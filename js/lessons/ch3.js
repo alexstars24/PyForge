@@ -99,10 +99,10 @@ export const CH3_LESSONS = [
     },
     variant: {
       title: "Doubling Until Target",
-      prompt: "How many times must a value double to reach or exceed a target?",
+      prompt: "Read a starting value and a target, then print how many times you must double the value to reach or exceed the target.",
       specs: [
-        "Two input lines: the starting value and target, both positive and possibly decimal.",
-        "Print the smallest number of doublings. If the starting value already meets the target, print <code>0</code>."
+        "Input (2 lines): <code>start</code> and <code>target</code> (both positive floats).",
+        "Repeatedly multiply the value by 2 until it is <code>&gt;= target</code>, and print the number of doublings. If <code>start &gt;= target</code> already, print <code>0</code>."
       ],
       examples: [
         { input: "1\n10", output: "4" },
@@ -199,10 +199,10 @@ export const CH3_LESSONS = [
     ],
     task: {
       title: "Running Average with Noise Filter",
-      prompt: "A sensor produces occasional negative readings. What is the average of the valid readings?",
+      prompt: "Read sensor values until \"done\", ignore negative numbers, and print the average of the valid readings.",
       specs: [
-        "Each line contains a number or the end marker <code>done</code>. Ignore case and surrounding spaces in the marker.",
-        "Only readings of zero or more count. Print the average with exactly two decimal places, or <code>No data</code> if none qualify."
+        "Input: one line at a time until <code>done</code> (ignore case and outer spaces on <code>done</code>). Every other line is a number (float).",
+        "Skip numbers <code>&lt; 0</code>; include all numbers <code>&gt;= 0</code> (0 is valid). Print the average to exactly 2 decimal places, or <code>No data</code> if there were no valid readings."
       ],
       examples: [
         { input: "10\n20\n-5\n30\ndone", output: "20.00" },
@@ -471,10 +471,10 @@ export const CH3_LESSONS = [
     },
     variant: {
       title: "First Negative Position",
-      prompt: "Where does the first negative number occur?",
+      prompt: "Read a count n followed by n integers, and print the position of the first negative number.",
       specs: [
-        "Input: the count <code>n</code>, then <code>n</code> integers on separate lines. Positions start at 1.",
-        "Print the first negative position, or <code>None</code> if all numbers are nonnegative."
+        "Input: line 1 is integer <code>n</code>, followed by <code>n</code> integers on separate lines (positions are numbered <code>1, 2, ..., n</code>).",
+        "Print the 1-based position of the first number <code>&lt; 0</code>, or print <code>None</code> if every number is <code>&gt;= 0</code>."
       ],
       examples: [
         { input: "4\n5\n0\n-3\n-8", output: "3" },
@@ -586,10 +586,10 @@ export const CH3_LESSONS = [
     },
     variant: {
       title: "Right-Aligned Staircase",
-      prompt: "Draw a staircase whose right edge is straight.",
+      prompt: "Read a height and print a right-aligned staircase of # characters.",
       specs: [
-        "Input: a positive integer height. The top row has one <code>#</code>. Each row adds one more, ending with a full bottom row.",
-        "Each line is as wide as the bottom row. Fill unused positions with spaces."
+        "Input (1 line): positive integer <code>height</code>.",
+        "Print <code>height</code> lines, each of total width <code>height</code>: row 1 has 1 <code>#</code> on the right, row 2 has 2 <code>#</code>, ..., up to <code>height</code> <code>#</code> on the bottom row, padded on the left with spaces."
       ],
       examples: [
         { input: "3", output: "  #\n ##\n###" }
@@ -721,10 +721,11 @@ export const CH3_LESSONS = [
     body: [],
     task: {
       title: "Collatz Steps",
-      prompt: "How many changes does a positive integer need to reach 1?",
+      prompt: "Read a positive integer n and print how many Collatz steps it takes to reach 1.",
       specs: [
-        "Input: a positive integer. Each change halves an even number or replaces an odd number with three times its value plus one.",
-        "Print the number of changes before the first <code>1</code>. Starting at <code>1</code> takes zero changes."
+        "Input (1 line): positive integer <code>n</code>.",
+        "Repeat until <code>n == 1</code>: if <code>n</code> is even, replace it with <code>n // 2</code>; if <code>n</code> is odd, replace it with <code>3 * n + 1</code>.",
+        "Print the total number of steps taken (if <code>n</code> starts at <code>1</code>, print <code>0</code>)."
       ],
       starterCode: "",
       usesInput: true,

@@ -86,10 +86,10 @@ export const CH2_LESSONS = [
     ],
     task: {
       title: "Speed Limit Checker",
-      prompt: "Is the driver over the speed limit? If so, by how much?",
+      prompt: "Read a driver's speed and the speed limit, then report whether the driver is speeding.",
       specs: [
-        "Two input lines: speed and limit, both integers in km/h.",
-        "Print <code>OK</code> at or below the limit. Otherwise print <code>Over by &lt;difference&gt; km/h</code>."
+        "Input (2 lines): <code>speed</code> and <code>limit</code>, both integers in km/h.",
+        "If <code>speed &lt;= limit</code>, print <code>OK</code>. Otherwise print <code>Over by &lt;speed - limit&gt; km/h</code>."
       ],
       examples: [
         { input: "60\n60", output: "OK" },
@@ -123,10 +123,10 @@ export const CH2_LESSONS = [
     },
     variant: {
       title: "Freezing Point Alert",
-      prompt: "Classify a water temperature relative to its freezing point.",
+      prompt: "Read a Celsius temperature and report whether it is freezing or above freezing.",
       specs: [
-        "Read one Celsius temperature. It may have a decimal part.",
-        "Print <code>Freezing</code> at or below zero and <code>Above freezing</code> above zero."
+        "Input (1 line): temperature in °C (float).",
+        "If <code>temp &lt;= 0</code>, print <code>Freezing</code>. If <code>temp &gt; 0</code>, print <code>Above freezing</code>."
       ],
       examples: [
         { input: "0", output: "Freezing" },
@@ -384,10 +384,10 @@ export const CH2_LESSONS = [
     ],
     task: {
       title: "Leap Year Checker",
-      prompt: "Decide whether February has an extra day in the given year.",
+      prompt: "Read a year and print whether it is a leap year or a common year.",
       specs: [
-        "Read one positive integer year.",
-        "Years divisible by 4 are leap years, except that a year ending in 00 must also be divisible by 400.",
+        "Input (1 line): a positive integer <code>year</code>.",
+        "A year is a <strong>leap year</strong> if it is divisible by 400, <strong>or</strong> if it is divisible by 4 and <em>not</em> divisible by 100 (e.g. 2024 and 2000 are leap years; 1900 and 2026 are common years).",
         "Print <code>Leap year</code> or <code>Common year</code>."
       ],
       examples: [
@@ -422,10 +422,10 @@ export const CH2_LESSONS = [
     },
     variant: {
       title: "Valid Triangle Check",
-      prompt: "Could three lengths form a triangle with nonzero area?",
+      prompt: "Read three side lengths and check whether they can form a valid triangle.",
       specs: [
-        "Read three side lengths, one per line. Decimals are allowed.",
-        "Each side must be positive and shorter than the sum of the other two. Print <code>Valid</code> or <code>Invalid</code>."
+        "Input (3 lines): three side lengths (floats), one per line.",
+        "Print <code>Valid</code> if all three sides are strictly positive (<code>&gt; 0</code>) and the sum of every pair of sides is strictly greater than the third side; otherwise print <code>Invalid</code>."
       ],
       examples: [
         { input: "3\n4\n5", output: "Valid" },
@@ -529,11 +529,11 @@ export const CH2_LESSONS = [
     ],
     task: {
       title: "Simple Command Menu",
-      prompt: "A menu receives one line of text. What response should it display? Ignore case and surrounding whitespace.",
+      prompt: "Read one command line (ignoring letter case and outer spaces) and print the matching response.",
       specs: [
-        "An empty line or only spaces: <code>Empty</code>.",
-        "<code>start</code> or <code>s</code>: <code>Starting</code>. <code>quit</code> or <code>q</code>: <code>Stopping</code>.",
-        "Anything else: <code>Unknown</code>. Only whole commands count."
+        "Empty line or spaces only → print <code>Empty</code>.",
+        "<code>start</code> or <code>s</code> → print <code>Starting</code>; <code>quit</code> or <code>q</code> → print <code>Stopping</code>.",
+        "Anything else (including partial words like <code>sta</code>) → print <code>Unknown</code>."
       ],
       examples: [
         { input: "  START ", output: "Starting" },
@@ -632,12 +632,12 @@ export const CH2_LESSONS = [
     ],
     task: {
       title: "Fix the Discount Calculator",
-      prompt: "Repair the starter program. A customer gets one base discount and may also qualify for a bonus.",
+      prompt: "Fix the two bugs in the starter code so it calculates the correct discounted price.",
       specs: [
-        "Read the amount, then the customer category. Ignore case and surrounding spaces in the category.",
-        "Base discount: 20% for 100 or more, 10% from 50 up to but not including 100, otherwise 0%.",
-        "<code>member</code> and <code>vip</code> add five percentage points. A 20% discount becomes 25%.",
-        "Print the final price with a dollar sign and two decimal places."
+        "Input (2 lines): order <code>amount</code> (float) and customer category (string; ignore case and outer spaces).",
+        "Base discount: <code>20%</code> if <code>amount &gt;= 100</code>, <code>10%</code> if <code>50 &lt;= amount &lt; 100</code>, otherwise <code>0%</code>.",
+        "Bonus: if category is <code>member</code> or <code>vip</code>, add <code>5%</code> to the discount (e.g. 20% becomes 25%).",
+        "Print the final price formatted as <code>$&lt;price&gt;</code> with exactly 2 decimal places."
       ],
       starterCode: "amount = float(input())\ntier = input().strip().lower()\n\nif amount >= 50:\n    discount = 10\nelif amount >= 100:\n    discount = 20\nelse:\n    discount = 0\n\nif tier == \"member\" or \"vip\":\n    discount += 5\n\nfinal = amount * (1 - discount / 100)\nprint(f\"${final:.2f}\")\n",
       examples: [
@@ -814,11 +814,11 @@ export const CH2_LESSONS = [
     body: [],
     task: {
       title: "Night Bus Fare",
-      prompt: "How much does one ride cost at the given hour?",
+      prompt: "Read an hour and a ticket type, then print the bus fare or Invalid.",
       specs: [
-        "Input: an integer hour on the first line and a ticket type on the second. Ignore spaces around the type and differences in case.",
-        "Hours run from 0 to 23. The only ticket types are <code>adult</code> and <code>student</code>. Print <code>Invalid</code> for any other hour or type.",
-        "From 06:00 up to but not including 22:00, adults pay 4 and students pay 2. At all other hours everyone pays 6. Print the fare as an integer."
+        "Input (2 lines): integer <code>hour</code> and ticket type (string; ignore case and outer spaces).",
+        "Valid hours are <code>0</code> through <code>23</code>, and valid ticket types are <code>adult</code> and <code>student</code>. If either is invalid, print <code>Invalid</code>.",
+        "Daytime (<code>6 &lt;= hour &lt;= 21</code>): <code>adult</code> pays <code>4</code>, <code>student</code> pays <code>2</code>. Night (<code>hour &lt; 6</code> or <code>hour &gt;= 22</code>): everyone pays <code>6</code>. Print the fare as an integer."
       ],
       starterCode: "",
       usesInput: true,
@@ -859,11 +859,11 @@ export const CH2_LESSONS = [
     },
     variant: {
       title: "Triangle Classifier",
-      prompt: "Classify a triangle by its side lengths, or report that no triangle exists.",
+      prompt: "Read three side lengths and classify the triangle.",
       specs: [
-        "Three input lines, one length per line. Decimals are allowed.",
-        "Print <code>Not a triangle</code> if any length is nonpositive or the two shorter lengths sum to at most the longest.",
-        "Otherwise print <code>Equilateral</code> (three equal), <code>Isosceles</code> (exactly two equal) or <code>Scalene</code> (all different)."
+        "Input (3 lines): three side lengths (floats), one per line.",
+        "Print <code>Not a triangle</code> if any side is <code>&lt;= 0</code>, or if any two sides sum to <code>&lt;=</code> the third side.",
+        "Otherwise print <code>Equilateral</code> (all 3 sides equal), <code>Isosceles</code> (exactly 2 sides equal), or <code>Scalene</code> (all 3 different)."
       ],
       starterCode: "",
       usesInput: true,

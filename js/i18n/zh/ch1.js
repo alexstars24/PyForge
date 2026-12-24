@@ -45,10 +45,11 @@ export const ZH_CH1 = {
     },
     "task": {
       "title": "首次三行输出",
-      "prompt": "显示一条三行消息，说明一小时有多少秒。",
+      "prompt": "输出三行文字，显示一小时有多少秒。",
       "specs": [
-        "第一行是 <code>Python is ready.</code>，第二行是 <code>Seconds in an hour:</code>。",
-        "第三行只显示 60 分钟对应的秒数。"
+        "第 1 行：<code>Python is ready.</code>",
+        "第 2 行：<code>Seconds in an hour:</code>",
+        "第 3 行：60 分钟对应的秒数（由 Python 算出，不带文字标签）。"
       ],
       "syntaxNote": "引号内的文字原样输出。第二行输出 <code>24</code>。",
       "reflection": [
@@ -370,10 +371,10 @@ export const ZH_CH1 = {
     },
     "task": {
       "title": "聚餐账单均摊",
-      "prompt": "一桌人平摊餐费和小费，每人应付多少钱？",
+      "prompt": "读入餐费、小费百分比和用餐人数，输出每人应付金额。",
       "specs": [
-        "输入共三行：餐费（可带小数）、小费百分比（整数，<code>15</code> 表示 15%）、用餐人数（正整数）。",
-        "只输出每人应付的金额，舍入到小数点后两位。<code>12.5</code> 和 <code>12.50</code> 都可以。"
+        "输入（3 行）：餐费金额（小数）、小费百分比（整数，例如 <code>15</code> 表示 15%）、用餐人数（正整数）。",
+        "含小费总额为 <code>bill * (1 + tip_percent / 100)</code>。由用餐人数均摊后输出，舍入到小数点后 2 位（<code>12.5</code> 和 <code>12.50</code> 均可）。"
       ],
       "syntaxNote": "<code>input()</code> 读到的是文字。分两行输入 <code>3</code> 和 <code>1.256</code>，<code>int</code> 把第一行转成整数，<code>float</code> 把第二行转成小数，最后输出 <code>1.26</code>。",
       "reflection": [
@@ -561,13 +562,13 @@ export const ZH_CH1 = {
     },
     "task": {
       "title": "深空任务简报",
-      "prompt": "生成一份四行简报，报告飞船抵达目的地所需的时间，以及无线电信号的单程延迟。",
+      "prompt": "读入任务目标、距离和巡航速度，输出四行深空任务简报。",
       "specs": [
-        "分三行读入目的地、距离（百万千米）和正的巡航速度（千米每秒）。",
-        "距离显示一位小数。计算两段用时时都要使用原始距离。",
-        "航行时间用完整的天数和剩余的整小时数表示，不足一小时的部分舍去。",
-        "无线电信号的传播速度为 299,792.458 千米每秒。单程延迟以分钟为单位，显示两位小数。",
-        "距离输入 <code>2.5</code> 表示 2,500,000 千米。一小时有 3,600 秒，一天有 24 小时。"
+        "输入（3 行）：目标名称（文本）、距离（单位为<strong>百万千米</strong>的小数，例如 <code>2.5</code> = 2,500,000 km）、巡航速度（单位为 <strong>km/s</strong> 的正小数）。",
+        "把距离换算成千米（<code>distance_mkm * 1_000_000</code>），两次时间计算都使用这个未舍入的精确值。",
+        "飞船巡航时间：先算完整小时数（1 小时 = 3,600 秒，舍去不足一小时的小数部分），再拆成整天数（每天 24 小时）和剩余整小时数。",
+        "单程无线电信号延迟：光速取 <code>299,792.458 km/s</code>，把秒换算成分钟，保留两位小数。",
+        "按下方格式输出 4 行（其中距离以百万千米为单位，保留 1 位小数）。"
       ],
       "syntaxNote": "<code>:.1f</code> 只显示一位小数，<code>size</code> 里保存的值保持不变。",
       "reflection": [
@@ -595,10 +596,10 @@ export const ZH_CH1 = {
     "body": {},
     "task": {
       "title": "由半径求圆的面积与周长",
-      "prompt": "已知半径 r，求圆的面积和周长。",
+      "prompt": "读入圆的半径，输出它的面积和周长。",
       "specs": [
-        "输入一行半径，可以带小数。面积为 πr²，周长为 2πr。",
-        "分两行输出 <code>Area: &lt;面积&gt;</code> 和 <code>Circumference: &lt;周长&gt;</code>，都固定显示两位小数。"
+        "输入（1 行）：半径 <code>r</code>（非负小数）。用 <code>math.pi</code> 表示 π（面积 = πr²，周长 = 2πr）。",
+        "第 1 行输出 <code>Area: &lt;数值&gt;</code>，第 2 行输出 <code>Circumference: &lt;数值&gt;</code>，均固定保留 2 位小数。"
       ],
       "syntaxNote": "<code>math.pi</code> 提供圆周率。花括号里先除以 2，再按 <code>:.2f</code> 显示结果。第二行单独输出输入数的平方，不属于前面那段格式化文本。",
       "reflection": [
@@ -620,10 +621,10 @@ export const ZH_CH1 = {
     },
     "variant": {
       "title": "秒数换算为时、分、秒",
-      "prompt": "把一段时长表示成几小时几分几秒。",
+      "prompt": "把总秒数换算成小时、分钟和秒。",
       "specs": [
-        "输入一行非负整数，表示总秒数。",
-        "输出 <code>&lt;小时&gt; h &lt;分钟&gt; min &lt;秒&gt; s</code>，分钟和秒都在 0 到 59 之间。"
+        "输入（1 行）：非负整数总秒数。",
+        "输出 <code>&lt;h&gt; h &lt;m&gt; min &lt;s&gt; s</code>，其中分钟 <code>m</code> 和秒 <code>s</code> 都在 0 到 59 之间。"
       ],
       "syntaxNote": "输出 <code>4 5</code>，表示每组 6 个，分成 4 整组，还剩 5 个。",
       "hints": [
