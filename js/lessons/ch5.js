@@ -82,7 +82,9 @@ export const CH5_LESSONS = [
         "Does reversing twice recover the original string?",
         "Yes. Each character moves to the opposite position and then back again."
       ],
-      hints: ["Should a comma disappear along with a space?"],
+      hints: [
+        "Clean the string with <code>text.lower().replace(\" \", \"\")</code> (leaving punctuation intact), then compare it to its reverse <code>cleaned[::-1]</code>."
+      ],
       solution: {
         code: "def is_palindrome(text):\n    cleaned = text.lower().replace(\" \", \"\")\n    return cleaned == cleaned[::-1]",
         explain: [
@@ -114,7 +116,7 @@ export const CH5_LESSONS = [
       syntaxNote: "<code>[-2:]</code> gives the last two characters, <code>EF</code>. Repetition gives <code>???</code>.",
       syntaxOutput: "EF\n???",
       hints: [
-        "How many characters should the result contain for a five-digit number?"
+        "If <code>len(number) &lt;= 4</code>, return <code>number</code> unchanged. Otherwise combine <code>\"*\" * (len(number) - 4)</code> with the last four characters <code>number[-4:]</code>."
       ],
       solution: {
         code: "def mask_card(number):\n    if len(number) <= 4:\n        return number\n    return \"*\" * (len(number) - 4) + number[-4:]",
@@ -210,7 +212,7 @@ export const CH5_LESSONS = [
         "Not with default <code>split()</code>. One space and several spaces can produce the same list of words."
       ],
       hints: [
-        "What should be left between two words originally separated by three tabs?"
+        "<code>raw.split()</code> splits on any run of spaces/tabs and strips both ends; rejoin with <code>\" \".join(...)</code> and apply <code>.title()</code>."
       ],
       solution: {
         code: "def normalize_name(raw):\n    return \" \".join(raw.split()).title()",
@@ -242,7 +244,7 @@ export const CH5_LESSONS = [
       syntaxNote: "Index <code>0</code> selects the first character. The two lines print <code>R</code> and <code>A B</code>.",
       syntaxOutput: "R\nA B",
       hints: [
-        "Does the final initial need a period too?"
+        "Split into words with <code>full_name.split()</code>, take <code>word[0].upper() + \".\"</code> for each word, and join them."
       ],
       solution: {
         code: "def initials(full_name):\n    result = \"\"\n    for word in full_name.split():\n        result += word[0].upper() + \".\"\n    return result",
@@ -368,7 +370,9 @@ export const CH5_LESSONS = [
         "Can every value be above the average?",
         "No. If all values are equal, none is strictly above it. Otherwise at least one lies below it."
       ],
-      hints: ["With three identical numbers, how many exceed the average?"],
+      hints: [
+        "Handle empty input (<code>if not nums: return []</code>) before computing <code>sum(nums) / len(nums)</code>, then collect items strictly greater than the mean (<code>&gt;</code>)."
+      ],
       solution: {
         code: "def above_average(nums):\n    if not nums:\n        return []\n    mean = sum(nums) / len(nums)\n    result = []\n    for x in nums:\n        if x > mean:\n            result.append(x)\n    return result",
         explain: [
@@ -399,7 +403,7 @@ export const CH5_LESSONS = [
       syntaxNote: "Each call adds one value. The final list is <code>[4, 9]</code>.",
       syntaxOutput: "[4, 9]",
       hints: [
-        "Can the running total ever decrease?"
+        "Keep a running <code>total = 0</code> and an output list; on each element, add to <code>total</code> and append the updated <code>total</code> to the list."
       ],
       solution: {
         code: "def running_sum(nums):\n    total = 0\n    out = []\n    for x in nums:\n        total += x\n        out.append(total)\n    return out",
@@ -508,7 +512,9 @@ export const CH5_LESSONS = [
         "How can two different lists look identical?",
         "Equality compares contents. Editing one and checking the other can reveal whether they share the same list."
       ],
-      hints: ["Try two negative values next to each other. Do both disappear?"],
+      hints: [
+        "Do not call <code>.remove()</code> while looping over <code>nums</code>—create a new list and append every item <code>&gt;= 0</code>."
+      ],
       solution: {
         code: "def remove_negatives(nums):\n    kept = []\n    for x in nums:\n        if x >= 0:\n            kept.append(x)\n    return kept",
         explain: [
@@ -538,7 +544,7 @@ export const CH5_LESSONS = [
       syntaxNote: "Both membership tests print <code>True</code>.",
       syntaxOutput: "True\nTrue",
       hints: [
-        "In <code>[3, 1, 3]</code>, which copy of 3 sets its position?"
+        "Build a new <code>result = []</code> list and append each item only when <code>item not in result</code>."
       ],
       solution: {
         code: "def unique_in_order(items):\n    result = []\n    for item in items:\n        if item not in result:\n            result.append(item)\n    return result",
@@ -618,8 +624,8 @@ export const CH5_LESSONS = [
         "The first number has no predecessor. Each later number completes exactly one neighboring pair."
       ],
       hints: [
-        "How many gaps are there between three numbers?",
-        "Which list must still have its original order after the call?"
+        "Bug 1: <code>nums.sort()</code> mutates the caller's list; use <code>s = sorted(nums)</code> instead.",
+        "Bug 2: <code>range(len(s))</code> makes <code>s[i + 1]</code> go out of bounds on the last index; use <code>range(len(s) - 1)</code>."
       ],
       solution: {
         code: "def sorted_gaps(nums):\n    s = sorted(nums)\n    gaps = []\n    for i in range(len(s) - 1):\n        gaps.append(s[i + 1] - s[i])\n    return gaps",
@@ -730,8 +736,8 @@ export const CH5_LESSONS = [
         "Four positions but three distinct letters. Guessing o once reveals two positions."
       ],
       hints: [
-        "For the word <code>moon</code>, what should one guess of <code>o</code> reveal?",
-        "What changes after the same wrong letter is guessed twice?"
+        "In <code>mask_word</code>, build a list of characters (<code>ch</code> if <code>ch in guessed</code> else <code>\"_\"</code>) and join with <code>\" \"</code>.",
+        "In <code>game_status</code>, check whether all letters of <code>secret</code> are in <code>guessed</code> first (<code>\"won\"</code>); then collect unique wrong guesses into a list (skipping duplicates) and compare its length to <code>max_wrong</code>."
       ],
       solution: {
         code: "def mask_word(secret, guessed):\n    pieces = []\n    for ch in secret:\n        if ch in guessed:\n            pieces.append(ch)\n        else:\n            pieces.append(\"_\")\n    return \" \".join(pieces)\n\ndef game_status(secret, guessed, max_wrong=6):\n    all_found = True\n    for ch in secret:\n        if ch not in guessed:\n            all_found = False\n            break\n    if all_found:\n        return \"won\"\n\n    wrong = []\n    for g in guessed:\n        if g not in secret and g not in wrong:\n            wrong.append(g)\n    if len(wrong) >= max_wrong:\n        return \"lost\"\n    return \"playing\"",
@@ -785,7 +791,9 @@ export const CH5_LESSONS = [
         "What changes if you reverse the order of the rows?",
         "Column totals stay the same. Reversing the entries inside every row would instead reverse the order of the totals."
       ],
-      hints: ["Which numbers in the first example contribute to the middle total?"],
+      hints: [
+        "If <code>lines</code> is empty return <code>[]</code>; otherwise initialize <code>totals = [0] * num_cols</code> and add <code>int(row[i])</code> into <code>totals[i]</code> for each row."
+      ],
       solution: {
         code: "def column_totals(lines):\n    if not lines:\n        return []\n    totals = [0] * len(lines[0].split())\n    for line in lines:\n        row = line.split()\n        for i in range(len(row)):\n            totals[i] += int(row[i])\n    return totals",
         explain: [
@@ -877,7 +885,9 @@ export const CH5_LESSONS = [
       syntax: "a = [2, 3, 2]\nb = a.copy()\nb.remove(2)\nprint(b)",
       syntaxNote: "<code>remove</code> deletes the first matching value. This prints <code>[3, 2]</code>.",
       syntaxOutput: "[3, 2]",
-      hints: ["What should remain of <code>[7, 7, 7]</code>?"],
+      hints: [
+        "If <code>len(values) &lt; 3</code> return <code>[]</code>; otherwise make a copy (<code>values.copy()</code>) and remove one <code>min</code> and one <code>max</code> with <code>.remove(...)</code>."
+      ],
       solution: {
         code: "def trimmed(values):\n    if len(values) < 3:\n        return []\n    result = values.copy()\n    result.remove(min(result))\n    result.remove(max(result))\n    return result",
         explain: [

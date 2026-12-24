@@ -61,7 +61,7 @@ export const ZH_CH4 = {
         "允许的值只剩 5，原来是多少都不影响结果。"
       ],
       "hints": [
-        "恰好等于上限时，返回值是多少？"
+        "分别判断 <code>value &lt; low</code>（返回 <code>low</code>）和 <code>value &gt; high</code>（返回 <code>high</code>），其余情况直接返回 <code>value</code>。"
       ],
       "explain": [
         "<code>clamp(12, 0, 10)</code> 没有低于下限，却超过上限，因此返回 10。",
@@ -84,7 +84,7 @@ export const ZH_CH4 = {
       ],
       "syntaxNote": "<code>def</code> 定义函数，调用时传入 3 和 4。<code>return</code> 把 12 交回给 <code>print</code>。",
       "hints": [
-        "摄氏度和华氏度在 −40 度相同。你的结果符合吗？"
+        "直接返回 <code>celsius * 9 / 5 + 32</code>，不要四舍五入（可用 <code>-40</code> 验算，结果应为 <code>-40.0</code>）。"
       ],
       "explain": [
         "10 摄氏度先按 <code>9 / 5</code> 换算得到 18，再加偏移量得到 50。",
@@ -148,7 +148,7 @@ export const ZH_CH4 = {
         "调用处想把结果再加 1 时，得到的是 <code>None</code>，不是那个和。"
       ],
       "hints": [
-        "只看完一位就返回，剩下的数字会怎样？"
+        "先取 <code>n = abs(n)</code> 去掉负号，再用 <code>while n &gt; 0:</code> 不断用 <code>n % 10</code> 取末位累加、用 <code>n //= 10</code> 去掉末位。"
       ],
       "explain": [
         "<code>abs(-305)</code> 得到 305。每次对 10 取余得到末位，依次为 5、0、3。",
@@ -170,7 +170,7 @@ export const ZH_CH4 = {
       ],
       "syntaxNote": "比较会产生布尔值。这里函数返回 <code>True</code>。",
       "hints": [
-        "某一位不匹配，能说明其他位也不匹配吗？"
+        "单独处理 <code>n == 0</code>（返回 <code>digit == 0</code>）。其余情况逐位检查，一匹配就立刻返回 <code>True</code>，全部查完没找到再返回 <code>False</code>。"
       ],
       "explain": [
         "在 305 中找 0，先看到 5，再看到 0。一旦找到就可以直接返回。",
@@ -218,7 +218,7 @@ export const ZH_CH4 = {
         "不一样。省略才选择默认值，零是明确给出的值。"
       ],
       "hints": [
-        "两个可选参数都省略时，<code>format_price(5)</code> 应该返回什么？"
+        "在 <code>def</code> 函数头里写上默认参数 <code>currency=\"$\"</code> 和 <code>tax_rate=0.0</code>，算出含税价后用带 <code>:.2f</code> 的 f-string 返回。"
       ],
       "explain": [
         "<code>format_price(20)</code> 使用两个默认值，得到 <code>\"$20.00\"</code>。",
@@ -240,7 +240,7 @@ export const ZH_CH4 = {
       ],
       "syntaxNote": "省略 <code>mark</code> 时默认用 <code>!</code>。这里按参数名传入 <code>?</code>，覆盖了默认值。",
       "hints": [
-        "比较从 5 每次减 2 向 0 走，和从 0 每次加 2 向 5 走。"
+        "直接用内置的 <code>range(start, stop, step)</code> 遍历求和（注意 <code>range</code> 的参数顺序和函数头 <code>sum_range(stop, start=0, step=1)</code> 不同）。"
       ],
       "explain": [
         "<code>sum_range(8, start=2, step=2)</code> 依次取 2、4、6，总和为 12。",
@@ -274,7 +274,7 @@ export const ZH_CH4 = {
         "不会。每次从本次参数开始。想继续，就把上次结果传过去。"
       ],
       "hints": [
-        "本金 100，年利率 10%，第二年的利息是 10 还是 11？"
+        "循环 <code>years</code> 次，每年把余额乘以 <code>(1 + annual_rate)</code>，只在最后返回时舍入到两位小数。"
       ],
       "explain": [
         "本金 100、年利率 0.1，第一年末为 110。第二年以 110 为基数，增加 11。",
@@ -296,7 +296,7 @@ export const ZH_CH4 = {
       ],
       "syntaxNote": "每次调用都有自己的 <code>x</code>。<code>advance(3, 2)</code> 返回 <code>7</code>。",
       "hints": [
-        "按这道题的规则，初速度为零时，第一段的位移是多少？"
+        "循环里务必先更新位置（<code>x += v * dt</code>），再更新速度（<code>v += a * dt</code>），顺序颠倒会算错。"
       ],
       "explain": [
         "若 <code>x = 0</code>、<code>v = 2</code>、<code>a = 1</code>、<code>dt = 1</code>，第一步位置为 2，新速度为 3。",
@@ -354,7 +354,7 @@ export const ZH_CH4 = {
         "不会。二月天数随年份变化，四月始终是 30 天。"
       ],
       "hints": [
-        "哪个月的天数会随年份变化？"
+        "在 <code>days_in_month</code> 里处理 <code>month == 2</code> 时直接调用 <code>is_leap_year(year)</code>；4、6、9、11 月返回 <code>30</code>，其余返回 <code>31</code>。"
       ],
       "explain": [
         "只有二月的天数取决于年份。辅助函数对 1900 返回 <code>False</code>，对 2000 返回 <code>True</code>。",
@@ -379,7 +379,7 @@ export const ZH_CH4 = {
       ],
       "syntaxNote": "<code>areas(2, 3)</code> 两次调用辅助函数，返回的 4 和 9 相加得到 13。",
       "hints": [
-        "从 23:59 到下一个 00:00 还差几分钟？"
+        "先用 <code>minutes(h, m)</code>（<code>60 * h + m</code>）把两个时刻都转成分钟数；如果 <code>end &lt; start</code>，给 <code>end</code> 加上 <code>24 * 60</code> 再减 <code>start</code>。"
       ],
       "explain": [
         "23:50 是第 1430 分钟。次日 00:10 放在同一条时间线上就是第 1450 分钟。",
@@ -415,8 +415,8 @@ export const ZH_CH4 = {
         "每个字母正好绕一圈回到原位，就像时针走完 12 个小时。"
       ],
       "hints": [
-        "在这套规则中，<code>z</code> 之后是哪个字母？",
-        "移动 26 位后，整条消息应当不变。"
+        "小写用 <code>base = ord(\"a\")</code>、大写用 <code>base = ord(\"A\")</code>，用 <code>(ord(ch) - base + shift) % 26</code> 处理越界绕回。",
+        "在 <code>caesar(text, shift)</code> 里遍历 <code>text</code> 的每个字符，逐个调用 <code>shift_char(ch, shift)</code> 拼成结果。"
       ],
       "explain": [
         "<code>Z</code> 的编码减去 <code>A</code> 的编码得到位置 25。右移 2 得到 27，<code>27 % 26</code> 回到位置 1，也就是 <code>B</code>。",
@@ -448,7 +448,7 @@ export const ZH_CH4 = {
         "9 的一个因数恰好是它的平方根。如果跳过边界，就会漏掉 3。"
       ],
       "hints": [
-        "2 后面的质数是多少？可以返回 2 本身吗？"
+        "<code>is_prime(n)</code> 先排除 <code>n &lt; 2</code>，只要找到一个能整除 <code>n</code> 的因子就立刻返回 <code>False</code>；<code>next_prime(n)</code> 从 <code>n + 1</code> 开始往上找。"
       ],
       "explain": [
         "找到一个因数就足以否决候选数。要判定为素数，则需要检查完还没找到因数。小于 2 的数先排除。",
@@ -473,7 +473,7 @@ export const ZH_CH4 = {
       ],
       "syntaxNote": "省略 <code>mark</code> 时默认用 <code>!</code>。这里按参数名传入 <code>?</code>，覆盖了默认值。",
       "hints": [
-        "只传入温度时，默认要转换到哪种温标？"
+        "给参数写默认值 <code>to=\"F\"</code>，分别处理 <code>\"F\"</code> 和 <code>\"K\"</code>，其他情况返回 <code>None</code>。"
       ],
       "explain": [
         "零摄氏度对应 32 华氏度或 273.15 开尔文。不传目标单位时采用华氏度。",

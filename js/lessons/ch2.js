@@ -112,7 +112,9 @@ export const CH2_LESSONS = [
         "Does exactly the speed limit count as speeding?",
         "No. Equality is the one case where <code>&gt;</code> and <code>&gt;=</code> disagree."
       ],
-      hints: ["Try a speed exactly equal to the limit."],
+      hints: [
+        "Include equality in the safe branch (<code>speed &lt;= limit</code> prints <code>OK</code>); only strictly higher speeds print the excess."
+      ],
       solution: {
         code: "speed = int(input())\nlimit = int(input())\n\nif speed <= limit:\n    print(\"OK\")\nelse:\n    print(f\"Over by {speed - limit} km/h\")",
         explain: [
@@ -146,7 +148,7 @@ export const CH2_LESSONS = [
       syntaxInputs: ["10.5"],
       syntaxOutput: "Warm",
       hints: [
-        "Which label includes zero?"
+        "Convert input with <code>float(input())</code> so decimals are preserved, and include <code>0</code> in <code>Freezing</code> (<code>&lt;= 0</code>)."
       ],
       solution: {
         code: "temp_c = float(input())\nif temp_c <= 0:\n    print(\"Freezing\")\nelse:\n    print(\"Above freezing\")",
@@ -209,7 +211,7 @@ export const CH2_LESSONS = [
         code: "score = 95\nif score >= 60:\n    print(\"Pass\")\nelif score >= 90:\n    print(\"Honors\")",
         options: ["Honors", "Pass", "Pass Honors", "Error"],
         correctIndex: 1,
-        explanation: "The first test already accepts 95. Only scores below 60 reach <code>elif</code>, so nobody can get <code>Honors</code>. Which comparison should come first?"
+        explanation: "The first test already accepts 95. Only scores below 60 reach <code>elif</code>, so nobody can get <code>Honors</code>. Always put the stricter condition (<code>score &gt;= 90</code>) first."
       },
       {type: "break"},
       {
@@ -264,7 +266,9 @@ export const CH2_LESSONS = [
         "Can reversing two overlapping grade checks change the answer?",
         "Yes. An <code>elif</code> chain stops at the first match, even when a later condition would also be true."
       ],
-      hints: ["Compare <code>89</code>, <code>90</code> and <code>101</code>. Should they all receive a letter?"],
+      hints: [
+        "Check invalid scores (<code>score &lt; 0 or score &gt; 100</code>) first; otherwise a score like 105 would match <code>score &gt;= 90</code>."
+      ],
       solution: {
         code: "score = int(input())\n\nif score < 0:\n    print(\"Invalid\")\nelif score > 100:\n    print(\"Invalid\")\nelif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelif score >= 60:\n    print(\"D\")\nelse:\n    print(\"F\")",
         explain: [
@@ -305,7 +309,7 @@ export const CH2_LESSONS = [
       syntaxInputs: ["0"],
       syntaxOutput: "zero",
       hints: [
-        "Try one degree below a boundary and exactly on it."
+        "Check thresholds in descending order from <code>30000</code> down to <code>3700</code> using <code>&gt;=</code>, and finish with <code>else</code> for <code>M</code>."
       ],
       solution: {
         code: "temp_k = int(input())\n\nif temp_k >= 30000:\n    print(\"O\")\nelif temp_k >= 10000:\n    print(\"B\")\nelif temp_k >= 7500:\n    print(\"A\")\nelif temp_k >= 6000:\n    print(\"F\")\nelif temp_k >= 5200:\n    print(\"G\")\nelif temp_k >= 3700:\n    print(\"K\")\nelse:\n    print(\"M\")",
@@ -411,7 +415,9 @@ export const CH2_LESSONS = [
         "Why do 1900 and 2000 give different answers?",
         "Both are divisible by 100. Only 2000 also passes the 400-year exception."
       ],
-      hints: ["What distinguishes 1900 from 2000?"],
+      hints: [
+        "Combine the divisibility checks with <code>%</code>, <code>and</code>, <code>or</code>, and parentheses: divisible by 400, OR (divisible by 4 AND not divisible by 100)."
+      ],
       solution: {
         code: "year = int(input())\n\nif year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):\n    print(\"Leap year\")\nelse:\n    print(\"Common year\")",
         explain: [
@@ -445,7 +451,7 @@ export const CH2_LESSONS = [
       syntaxNote: "The result is <code>True</code> only when both comparisons hold.",
       syntaxOutput: "True",
       hints: [
-        "Would your answer change if the longest side came first?"
+        "Check all three positive tests (<code>a &gt; 0</code>, <code>b &gt; 0</code>, <code>c &gt; 0</code>) and all three triangle inequalities (<code>a + b &gt; c</code>, <code>a + c &gt; b</code>, <code>b + c &gt; a</code>)."
       ],
       solution: {
         code: "a = float(input())\nb = float(input())\nc = float(input())\n\nok = a > 0 and b > 0 and c > 0 and a + b > c and a + c > b and b + c > a\nif ok:\n    print(\"Valid\")\nelse:\n    print(\"Invalid\")",
@@ -560,7 +566,9 @@ export const CH2_LESSONS = [
         "Is a space the same as an empty string?",
         "A space is one character. Only after trimming does a line of spaces become empty."
       ],
-      hints: ["After trimming, what remains of a line of spaces?"],
+      hints: [
+        "Clean the line with <code>input().strip().lower()</code> first; a line of spaces becomes <code>\"\"</code>, which <code>if not cmd:</code> catches immediately."
+      ],
       solution: {
         code: "cmd = input().strip().lower()\n\nif not cmd:\n    print(\"Empty\")\nelif cmd in (\"start\", \"s\"):\n    print(\"Starting\")\nelif cmd in (\"quit\", \"q\"):\n    print(\"Stopping\")\nelse:\n    print(\"Unknown\")",
         explain: [
@@ -594,7 +602,7 @@ export const CH2_LESSONS = [
       syntaxInputs: ["a.png.old"],
       syntaxOutput: "False",
       hints: [
-        "Should <code>notes.txt.bak</code> count?"
+        "Clean the name with <code>.strip().lower()</code> and check the end of the string with <code>.endswith((\".py\", \".txt\"))</code> instead of <code>in</code> (so <code>notes.txt.bak</code> is rejected)."
       ],
       solution: {
         code: "name = input().strip().lower()\nif name.endswith((\".py\", \".txt\")):\n    print(\"Text file\")\nelse:\n    print(\"Other\")",
@@ -664,8 +672,8 @@ export const CH2_LESSONS = [
         "Compare a member and guest with identical bills. Their discount rates should differ by five percentage points."
       ],
       hints: [
-        "Which discount does a guest get on exactly 100?",
-        "Compare a guest and a member buying the same item for 40."
+        "Bug 1: in the <code>if / elif</code> chain, <code>amount &gt;= 50</code> comes before <code>amount &gt;= 100</code>, so orders of 100+ never reach the 20% branch.",
+        "Bug 2: <code>tier == \"member\" or \"vip\"</code> is always <code>True</code> because non-empty <code>\"vip\"</code> is truthy; use <code>tier in (\"member\", \"vip\")</code>."
       ],
       solution: {
         code: "amount = float(input())\ntier = input().strip().lower()\n\nif amount >= 100:\n    discount = 20\nelif amount >= 50:\n    discount = 10\nelse:\n    discount = 0\n\nif tier in (\"member\", \"vip\"):\n    discount += 5\n\nfinal = amount * (1 - discount / 100)\nprint(f\"${final:.2f}\")",
@@ -791,8 +799,8 @@ export const CH2_LESSONS = [
         "No. Independent choices can repeat. A fixed computer move in Check lets you test a particular outcome reliably."
       ],
       hints: [
-        "Of the nine possible pairs, how many are ties?",
-        "Reverse the two moves in a winning round. What changes?"
+        "Validate the cleaned player move with <code>not in (\"rock\", \"paper\", \"scissors\")</code> before calling <code>random.choice(...)</code>.",
+        "Check <code>player == cpu</code> for a tie, then check the three winning combinations for <code>You win</code>, and use <code>else</code> for <code>You lose</code>."
       ],
       solution: {
         code: "import random\n\nplayer = input().strip().lower()\nif player not in (\"rock\", \"paper\", \"scissors\"):\n    print(\"Invalid move\")\nelse:\n    cpu = random.choice([\"rock\", \"paper\", \"scissors\"])\n    print(f\"Computer: {cpu}\")\n    if player == cpu:\n        print(\"Tie\")\n    elif (\n        (player == \"rock\" and cpu == \"scissors\")\n        or (player == \"scissors\" and cpu == \"paper\")\n        or (player == \"paper\" and cpu == \"rock\")\n    ):\n        print(\"You win\")\n    else:\n        print(\"You lose\")",
@@ -848,7 +856,9 @@ export const CH2_LESSONS = [
         "How would you test a fare change at 22:00?",
         "Keep the rider the same. Compare 21, the last hour before the change, with 22, the first hour after it."
       ],
-      hints: ["What happens to a student’s fare between 21:00 and 22:00?"],
+      hints: [
+        "Check for invalid hour (<code>not 0 &lt;= hour &lt;= 23</code>) or invalid ticket type first, before checking night vs. daytime fares."
+      ],
       solution: {
         code: "hour = int(input())\nticket = input().strip().lower()\nif not 0 <= hour <= 23 or ticket not in (\"adult\", \"student\"):\n    print(\"Invalid\")\nelif hour < 6 or hour >= 22:\n    print(6)\nelif ticket == \"student\":\n    print(2)\nelse:\n    print(4)",
         explain: [
@@ -896,7 +906,9 @@ export const CH2_LESSONS = [
       syntax: "x = 2\ny = 3\nz = 2\nprint(x == y == z)\nprint(x == y or x == z)",
       syntaxNote: "The first comparison requires three equal values. The second asks whether x matches either neighbor.",
       syntaxOutput: "False\nTrue",
-      hints: ["What should <code>1, 1, 2</code> produce despite the two equal lengths?"],
+      hints: [
+        "Test for <code>Not a triangle</code> first (any side <code>&lt;= 0</code> or any two sides sum <code>&lt;=</code> the third), then check <code>Equilateral</code> (all 3 equal) before <code>Isosceles</code> (any 2 equal)."
+      ],
       solution: {
         code: "a = float(input())\nb = float(input())\nc = float(input())\nif a <= 0 or b <= 0 or c <= 0 or a + b <= c or a + c <= b or b + c <= a:\n    print(\"Not a triangle\")\nelif a == b == c:\n    print(\"Equilateral\")\nelif a == b or b == c or a == c:\n    print(\"Isosceles\")\nelse:\n    print(\"Scalene\")",
         explain: [

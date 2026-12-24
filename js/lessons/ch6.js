@@ -122,7 +122,9 @@ export const CH6_LESSONS = [
         "What if a new key is read with <code>get</code> but never assigned?",
         "The default is returned for that lookup. The dictionary still has no entry for that key."
       ],
-      hints: ["How should <code>Sun sun SUN</code> be counted?"],
+      hints: [
+        "Lowercase and split with <code>text.lower().split()</code>, then update each count using <code>counts[word] = counts.get(word, 0) + 1</code>."
+      ],
       solution: {
         code: "def word_counts(text):\n    counts = {}\n    for word in text.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts",
         explain: [
@@ -160,7 +162,7 @@ export const CH6_LESSONS = [
       syntaxNote: "<code>in</code> tests for a key, so the first line of output is <code>True</code> even though the stored value is <code>0</code>.",
       syntaxOutput: "True\n0",
       hints: [
-        "Is a free item the same as an item with no price?"
+        "Check key presence with <code>if item not in prices: return None</code> (not <code>if not prices.get(item):</code>, which would wrongly treat a valid price of <code>0</code> as missing)."
       ],
       solution: {
         code: "def basket_total(prices, items):\n    total = 0\n    for item in items:\n        if item not in prices:\n            return None\n        total += prices[item]\n    return total",
@@ -250,7 +252,9 @@ export const CH6_LESSONS = [
         "What would happen if every new word replaced the entire group?",
         "Only the last word for each initial would survive."
       ],
-      hints: ["What group should an empty word belong to?"],
+      hints: [
+        "Skip empty strings with <code>if not word: continue</code> before accessing <code>word[0].lower()</code>; initialize <code>groups[key] = []</code> on first sighting before appending the original <code>word</code>."
+      ],
       solution: {
         code: "def group_by_letter(words):\n    groups = {}\n    for word in words:\n        if not word:\n            continue\n        first = word[0].lower()\n        if first not in groups:\n            groups[first] = []\n        groups[first].append(word)\n    return groups",
         explain: [
@@ -281,7 +285,7 @@ export const CH6_LESSONS = [
       syntaxNote: "<code>items()</code> supplies a key and its value together on each pass.",
       syntaxOutput: "S 2\nM 4",
       hints: [
-        "Is a score equal to the cutoff a pass?"
+        "Create a new empty dict, loop over <code>scores.items()</code>, and copy entries where <code>score &gt;= cutoff</code> (including equality)."
       ],
       solution: {
         code: "def passing_scores(scores, cutoff=60):\n    passed = {}\n    for name, score in scores.items():\n        if score >= cutoff:\n            passed[name] = score\n    return passed",
@@ -387,7 +391,7 @@ export const CH6_LESSONS = [
         "Yes. With three measurements the total rises by 6, but it is still divided by 3."
       ],
       hints: [
-        "For a one-item list, how do the three results compare?"
+        "Compute <code>avg = sum(nums) / len(nums)</code> and return <code>(min(nums), max(nums), round(avg, 2))</code>."
       ],
       solution: {
         code: "def stats(nums):\n    avg = sum(nums) / len(nums)\n    return (min(nums), max(nums), round(avg, 2))",
@@ -417,7 +421,7 @@ export const CH6_LESSONS = [
       syntaxNote: "Unpacking assigns <code>4</code> to x and <code>7</code> to y. The output is <code>(7, 4)</code>.",
       syntaxOutput: "(7, 4)",
       hints: [
-        "If both endpoints have the same x coordinate, what must the midpoint’s x be?"
+        "Unpack both points (<code>x1, y1 = p1</code> and <code>x2, y2 = p2</code>) and return <code>((x1 + x2) / 2, (y1 + y2) / 2)</code>."
       ],
       solution: {
         code: "def midpoint(p1, p2):\n    x1, y1 = p1\n    x2, y2 = p2\n    return ((x1 + x2) / 2, (y1 + y2) / 2)",
@@ -515,7 +519,7 @@ export const CH6_LESSONS = [
         "No. Membership asks whether a value occurs at all, not how often."
       ],
       hints: [
-        "Which of the two output lists changes if you exchange the inputs?"
+        "Convert both inputs to sets (<code>a = set(list_a)</code>, <code>b = set(list_b)</code>), then return <code>(sorted(a &amp; b), sorted(a - b))</code>."
       ],
       solution: {
         code: "def compare_lists(list_a, list_b):\n    a = set(list_a)\n    b = set(list_b)\n    return (sorted(a & b), sorted(a - b))",
@@ -546,7 +550,7 @@ export const CH6_LESSONS = [
       syntaxNote: "<code>set</code> keeps distinct characters. <code>&lt;=</code> tests whether every item on the left occurs on the right.",
       syntaxOutput: "True",
       hints: [
-        "Can a digit make up for a missing letter?"
+        "Check whether the 26-letter alphabet set is a subset of the lowercased text set: <code>set(\"abcdefghijklmnopqrstuvwxyz\") &lt;= set(text.lower())</code>."
       ],
       solution: {
         code: "def is_pangram(text):\n    return set(\"abcdefghijklmnopqrstuvwxyz\") <= set(text.lower())",
@@ -757,8 +761,8 @@ export const CH6_LESSONS = [
       syntaxOutput: "[(1, 5), (3, 7)]",
       syntaxNote: "The inner parentheses form one tuple. The outer ones call <code>add</code> with that tuple. <code>sorted</code> returns a list, not a set.",
       hints: [
-        "If there is only one 4 in the hand, can it be both cards?",
-        "What would make two different selections produce exactly the same tuple?"
+        "Use two index loops with <code>j</code> starting at <code>i + 1</code> so the same card position is never paired with itself.",
+        "Normalize each matching pair as <code>(min(a, b), max(a, b))</code> and add it to a <code>set</code>, then return <code>sorted(pairs)</code>."
       ],
       solution: {
         code: "def target_pairs(cards, target):\n    pairs = set()\n    for i in range(len(cards)):\n        for j in range(i + 1, len(cards)):\n            a = cards[i]\n            b = cards[j]\n            if a + b == target:\n                pairs.add((min(a, b), max(a, b)))\n    return sorted(pairs)\n",
@@ -856,8 +860,8 @@ _result = ok
       syntaxNote: "The two orders give different results. The f-string displays the operation; the arithmetic produces its value.",
       syntaxOutput: "2 - 5 -3\n5 - 2 3",
       hints: [
-        "Can changing just the parentheses change the answer?",
-        "If a divisor becomes zero, does that rule out the whole hand?"
+        "Loop over <code>set(permutations(nums))</code>, three operator loops over <code>(\"+\", \"-\", \"*\", \"/\")</code>, and test all 5 parenthesization shapes.",
+        "Write a helper <code>apply_op(x, op, y)</code> that returns <code>None</code> on division by zero (or if either operand is already <code>None</code>), so one invalid division only skips that candidate."
       ],
       solution: {
         code: "import random\nfrom itertools import permutations\n\ndef apply_op(x, op, y):\n    if x is None or y is None:\n        return None\n    if op == \"+\":\n        return x + y\n    if op == \"-\":\n        return x - y\n    if op == \"*\":\n        return x * y\n    if abs(y) < 1e-9:\n        return None\n    return x / y\n\ndef solve_24(nums):\n    ops = (\"+\", \"-\", \"*\", \"/\")\n    for a, b, c, d in set(permutations(nums)):\n        for o1 in ops:\n            for o2 in ops:\n                for o3 in ops:\n                    shapes = [\n                        (apply_op(apply_op(apply_op(a, o1, b), o2, c), o3, d), f\"(({a} {o1} {b}) {o2} {c}) {o3} {d}\"),\n                        (apply_op(apply_op(a, o1, apply_op(b, o2, c)), o3, d), f\"({a} {o1} ({b} {o2} {c})) {o3} {d}\"),\n                        (apply_op(apply_op(a, o1, b), o2, apply_op(c, o3, d)), f\"({a} {o1} {b}) {o2} ({c} {o3} {d})\"),\n                        (apply_op(a, o1, apply_op(apply_op(b, o2, c), o3, d)), f\"{a} {o1} (({b} {o2} {c}) {o3} {d})\"),\n                        (apply_op(a, o1, apply_op(b, o2, apply_op(c, o3, d))), f\"{a} {o1} ({b} {o2} ({c} {o3} {d}))\"),\n                    ]\n                    for val, expr in shapes:\n                        if val is not None and abs(val - 24) < 1e-6:\n                            return expr\n    return None\n\ndef deal_24():\n    while True:\n        cards = []\n        for _ in range(4):\n            cards.append(random.randint(1, 13))\n        sol = solve_24(cards)\n        if sol is not None:\n            return (cards, sol)",
@@ -935,7 +939,9 @@ _result = ok
         "If <code>zoo</code> and <code>ant</code> tie, does it matter which appears first?",
         "No. Alphabetical order breaks the tie, so <code>ant</code> wins even when it appears last."
       ],
-      hints: ["Compare <code>Zoo! ant zoo ANT.</code> with the first-seen tie rule from the earlier exercise."],
+      hints: [
+        "Clean each token with <code>word.lower().strip(\".,!?\")</code> and skip empties. When picking the winner, iterate over <code>sorted(counts)</code> and update only on strictly greater count (<code>&gt;</code>) so ties automatically keep the alphabetically first word."
+      ],
       solution: {
         code: "def most_common_word(text):\n    counts = {}\n    for word in text.split():\n        word = word.lower().strip(\".,!?\")\n        if not word:\n            continue\n        counts[word] = counts.get(word, 0) + 1\n    if not counts:\n        return None\n    best = None\n    for word in sorted(counts):\n        if best is None or counts[word] > counts[best]:\n            best = word\n    return (best, counts[best])",
         explain: [
@@ -1009,7 +1015,9 @@ _result = ok
       syntax: "a = {1, 2}\nb = {2, 3}\nprint(sorted(a ^ b))",
       syntaxNote: "<code>^</code> keeps values in exactly one set. This prints <code>[1, 3]</code>.",
       syntaxOutput: "[1, 3]",
-      hints: ["If a name appears twice in one club and never in the other, where does it belong?"],
+      hints: [
+        "Convert both lists to sets and use <code>set_a &amp; set_b</code> for shared members and symmetric difference <code>set_a ^ set_b</code> for members of exactly one club."
+      ],
       solution: {
         code: "def compare(a, b):\n    set_a = set(a)\n    set_b = set(b)\n    return (sorted(set_a & set_b), sorted(set_a ^ set_b))",
         explain: [

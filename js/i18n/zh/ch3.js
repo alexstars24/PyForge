@@ -72,7 +72,7 @@ export const ZH_CH3 = {
         "从正数开始，条件一直成立，屏幕上就会反复出现同一个数。"
       ],
       "hints": [
-        "倒计时再长，哪一行也只该出现一次？"
+        "把 <code>print(\"Liftoff!\")</code> 写在循环外面（不缩进），让它在倒计时结束后只输出一次。"
       ],
       "explain": [
         "<code>n = 2</code> 时，循环依次打印 2 和 1。再减一得到 0，下次判断不成立。",
@@ -93,7 +93,7 @@ export const ZH_CH3 = {
       ],
       "syntaxNote": "<code>*= 2</code> 每轮把 <code>value</code> 翻倍，直到达到或超过 10。",
       "hints": [
-        "初始值还没达标时，它本身算一次翻倍吗？"
+        "把计数器初始化为 <code>0</code>，循环条件写 <code>while value &lt; target:</code>——如果初始值已经达标，循环不会执行，直接输出 <code>0</code>。"
       ],
       "explain": [
         "从 3 开始，目标为 10，变化是 <code>3 → 6 → 12</code>。两次变化就是翻倍两次。",
@@ -151,7 +151,7 @@ export const ZH_CH3 = {
         "不是。有效的零也算一个读数。完全没有有效读数时，分母才是零。"
       ],
       "hints": [
-        "输入 <code>-4</code>、<code>0</code>、<code>8</code>、<code>done</code> 时，应该用几个数求平均？"
+        "先判断是不是 <code>\"done\"</code> 再转 <code>float</code>；用 <code>continue</code> 跳过 <code>&lt; 0</code> 的数（<code>0</code> 要保留）；最后先判断 <code>count == 0</code> 避免除以零。"
       ],
       "explain": [
         "依次输入 <code>4, -1, 0, done</code> 时，负数不影响总和或个数。零有效，所以总和为 4，个数为 2。",
@@ -174,7 +174,7 @@ export const ZH_CH3 = {
       ],
       "syntaxNote": "<code>break</code> 结束整个循环。<code>continue</code> 跳过本轮剩余的语句，开始下一轮。",
       "hints": [
-        "哪个值会结束整组输入？哪些值只是不参与求和？"
+        "先判断 <code>if n == 0: break</code>，再判断奇偶（<code>n % 2 == 0</code>），这样读到 <code>0</code> 就会立刻结束循环。"
       ],
       "explain": [
         "依次输入 <code>2, 3, 4, 0</code>，只累加 2 和 4，得到 6。",
@@ -255,7 +255,7 @@ export const ZH_CH3 = {
         "一次。两项判断都成立，但 15 仍然只是一个数。"
       ],
       "hints": [
-        "当 <code>n</code> 是 15 时，15 自己贡献了几次？"
+        "用 <code>range(1, n + 1)</code> 包含 <code>n</code> 本身，在一个 <code>if</code> 里用 <code>or</code> 合并整除 3 和整除 5，这样 15 的倍数只加一次。"
       ],
       "explain": [
         "终点写成 <code>n + 1</code>，这样最后访问的数才是 <code>n</code>。",
@@ -277,7 +277,7 @@ export const ZH_CH3 = {
       ],
       "syntaxNote": "遍历字符串时，每轮取一个字符。这里依次输出 <code>a</code>、<code>b</code>、<code>c</code>。",
       "hints": [
-        "试试在全小写的文字里查找大写字母。"
+        "在遍历之前，先把整行文字和目标字母都用 <code>.lower()</code> 转成小写。"
       ],
       "explain": [
         "把两份输入都转为小写后，<code>A</code> 在 <code>Banana</code> 中匹配三次。",
@@ -351,7 +351,7 @@ export const ZH_CH3 = {
         "可以。只有一个值时，还没有比它更大或更小的值。"
       ],
       "hints": [
-        "当所有温度都是负数时，零可能是最高温吗？"
+        "把 <code>low</code> 和 <code>high</code> 都初始化为 <code>None</code>（不能设成 <code>0</code>，否则全负数会出错），并用 <code>is None or ...</code> 更新。"
       ],
       "explain": [
         "首个读数同时成为最小值和最大值。<code>is None</code> 成立后，<code>or</code> 就停止判断，不会把数字与 <code>None</code> 比大小。",
@@ -372,7 +372,7 @@ export const ZH_CH3 = {
       ],
       "syntaxNote": "<code>None</code> 表示还没有值。数字 <code>0</code> 本身就是一个值。",
       "hints": [
-        "两个负数连续出现时，应该保留哪个位置？"
+        "初始化 <code>first_pos = None</code>，只在 <code>val &lt; 0 and first_pos is None</code> 时记录位置，防止后面的负数覆盖掉第一个位置。"
       ],
       "explain": [
         "在 <code>4, -2, -7</code> 中，首个负数位于第 2 个位置。后面的负数不能覆盖已经记录的位置。",
@@ -446,7 +446,7 @@ export const ZH_CH3 = {
         "列号重新从 1 开始。横着走时列号变化，行号固定在 2。"
       ],
       "hints": [
-        "只有一个格子的表格里，应该在哪里出现空格？"
+        "在内层循环里拼接当前行，从第 2 列起才在数字前加空格（<code>if col &gt; 1:</code>），避免行末多出空格。"
       ],
       "explain": [
         "行号固定为 2 时，列号 1、2、3 分别产生 <code>2</code>、<code>4</code>、<code>6</code>。外层循环每换一行都要清空文本。",
@@ -467,7 +467,7 @@ export const ZH_CH3 = {
       ],
       "syntaxNote": "<code>*</code> 重复文字，<code>+</code> 将两段拼成 <code>...XX</code>。",
       "hints": [
-        "每行中哪个量始终不变？"
+        "每行总宽度固定为 <code>height</code>：第 <code>r</code> 行（从 1 到 <code>height</code>）由 <code>height - r</code> 个空格接上 <code>r</code> 个 <code>\"#\"</code> 组成。"
       ],
       "explain": [
         "高度为 4 时，第 2 行先放两个空格，再放两个井号。",
@@ -500,8 +500,8 @@ export const ZH_CH3 = {
         "只统计没猜中的次数。猜中的那一次也算一次尝试。"
       ],
       "hints": [
-        "每次猜测之间，什么应该保持不变，什么应该改变？",
-        "比较第 5 次和第 6 次猜中的评级。"
+        "在循环前只调用一次 <code>random.randint(1, 100)</code> 生成秘密数；每次猜都把 <code>tries</code> 加 1（包括猜中的那次）。",
+        "猜中时依次打印次数和评级（<code>&lt;= 5</code> Sharp，<code>&lt;= 8</code> Solid，其余 Keep practicing），然后 <code>break</code> 退出循环。"
       ],
       "explain": [
         "只在开局选一次目标数。目标为 63 时，依次猜 50、70、63，分别得到偏低、偏高、正确。",
@@ -534,7 +534,7 @@ export const ZH_CH3 = {
         "一开始就满足停止条件，还没有执行任何变换。"
       ],
       "hints": [
-        "在 <code>4 → 2 → 1</code> 中，要数的是数字还是箭头？"
+        "用 <code>while n != 1:</code>，每做一次变换就把 <code>steps</code> 加 1；如果初始就是 <code>1</code>，循环不执行，<code>steps</code> 保持 <code>0</code>。"
       ],
       "explain": [
         "从 6 开始得到 <code>6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1</code>。",
@@ -557,7 +557,7 @@ export const ZH_CH3 = {
       ],
       "syntaxNote": "<code>raw</code> 是文本。先和 <code>\"stop\"</code> 比较，再决定要不要转换。花括号里先用 <code>float(raw)</code> 得到数值，再按 <code>:.2f</code> 显示两位小数。",
       "hints": [
-        "试一组全是负数的输入。"
+        "用 <code>largest = None</code>（不要用 <code>0</code>）以兼容全负数输入，求平均前先检查 <code>count == 0</code>。"
       ],
       "explain": [
         "读入 −5 和 −3 后，总和为 −8，个数为 2，最大值为 −3。用第一个数初始化最大值。",

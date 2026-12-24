@@ -88,7 +88,9 @@ export const CH4_LESSONS = [
       syntaxNote: "<code>def</code> defines the function. The call supplies 3 and 4. <code>return</code> sends 12 back to <code>print</code>.",
       syntaxOutput: "12",
       reflection: ["What happens if both limits are 5?", "Only 5 is allowed, whatever the original value was."],
-      hints: ["What happens to a value exactly at the upper limit?"],
+      hints: [
+        "Check <code>value &lt; low</code> (return <code>low</code>) and <code>value &gt; high</code> (return <code>high</code>); otherwise return <code>value</code> unchanged."
+      ],
       solution: {
         code: "def clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return high\n    return value",
         explain: [
@@ -119,7 +121,7 @@ export const CH4_LESSONS = [
       syntaxNote: "<code>def</code> defines the function. The call supplies 3 and 4. <code>return</code> sends 12 back to <code>print</code>.",
       syntaxOutput: "12",
       hints: [
-        "What should happen at −40 °C, where both scales agree?"
+        "Return <code>celsius * 9 / 5 + 32</code> directly without rounding (check: <code>-40</code> should return <code>-40.0</code>)."
       ],
       solution: {
         code: "def c_to_f(celsius):\n    return celsius * 9 / 5 + 32",
@@ -210,7 +212,9 @@ export const CH4_LESSONS = [
         "What would go wrong if the function printed the sum instead?",
         "A caller trying to add 1 would receive <code>None</code> instead of the sum."
       ],
-      hints: ["If you stop after examining the first digit, what happens to the others?"],
+      hints: [
+        "Take <code>n = abs(n)</code> first, then loop <code>while n &gt; 0:</code> adding <code>n % 10</code> (last digit) and removing it with <code>n //= 10</code>."
+      ],
       solution: {
         code: "def sum_digits(n):\n    n = abs(n)\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total",
         explain: [
@@ -243,7 +247,7 @@ export const CH4_LESSONS = [
       syntaxNote: "A comparison produces a Boolean. The function returns <code>True</code> here.",
       syntaxOutput: "True",
       hints: [
-        "Does a mismatch on one digit rule out a match later?"
+        "Handle <code>n == 0</code> separately (return <code>digit == 0</code>). Otherwise loop through digits and return <code>True</code> immediately on a match, returning <code>False</code> only after the loop finishes."
       ],
       solution: {
         code: "def has_digit(n, digit):\n    if n == 0:\n        return digit == 0\n    n = abs(n)\n    while n > 0:\n        if n % 10 == digit:\n            return True\n        n //= 10\n    return False",
@@ -324,7 +328,7 @@ export const CH4_LESSONS = [
         "No. Omitting it selects its default. Zero is an explicit value."
       ],
       hints: [
-        "What should <code>format_price(5)</code> return when both optional values are omitted?"
+        "Give default values <code>currency=\"$\"</code> and <code>tax_rate=0.0</code> in the <code>def</code> header, multiply <code>amount * (1 + tax_rate)</code>, and return an f-string with <code>:.2f</code>."
       ],
       solution: {
         code: "def format_price(amount, currency=\"$\", tax_rate=0.0):\n    total = amount * (1 + tax_rate)\n    return f\"{currency}{total:.2f}\"",
@@ -357,7 +361,7 @@ export const CH4_LESSONS = [
       syntaxNote: "Omitting <code>mark</code> uses <code>!</code>. The named argument here changes it to <code>?</code>.",
       syntaxOutput: "Hi Sam?",
       hints: [
-        "Compare counting down by two from 5 toward 0 with counting up from 0 toward 5."
+        "Pass the parameters to Python's built-in <code>range(start, stop, step)</code> (notice the parameter order differs from <code>sum_range(stop, start=0, step=1)</code>) and sum them."
       ],
       solution: {
         code: "def sum_range(stop, start=0, step=1):\n    total = 0\n    for n in range(start, stop, step):\n        total += n\n    return total",
@@ -427,7 +431,9 @@ export const CH4_LESSONS = [
         "Should a second identical call start from the previous balance?",
         "No. Each call starts with its own parameters. Use the previous result explicitly if you want to continue."
       ],
-      hints: ["At 10% interest on 100, is the second year’s interest 10 or 11?"],
+      hints: [
+        "Loop <code>years</code> times multiplying the balance by <code>(1 + annual_rate)</code> each year, and round to 2 decimal places only when returning."
+      ],
       solution: {
         code: "def compound_amount(principal, annual_rate, years):\n    amount = float(principal)\n    for _ in range(years):\n        amount *= 1 + annual_rate\n    return round(amount, 2)",
         explain: [
@@ -459,7 +465,7 @@ export const CH4_LESSONS = [
       syntaxNote: "<code>x</code> belongs to one call. <code>advance(3, 2)</code> returns <code>7</code>.",
       syntaxOutput: "7",
       hints: [
-        "If the starting velocity is zero, how far does the first interval move the object?"
+        "Inside the loop, update position first (<code>x += v * dt</code>) and velocity second (<code>v += a * dt</code>); reversing the two lines changes the result."
       ],
       solution: {
         code: "def position_after(x0, v0, a, dt, steps):\n    x = float(x0)\n    v = float(v0)\n    for _ in range(steps):\n        x += v * dt\n        v += a * dt\n    return round(x, 4)",
@@ -538,7 +544,9 @@ export const CH4_LESSONS = [
         "Would a bug in leap-year logic affect April?",
         "No. February changes length with the year, but April always has 30 days."
       ],
-      hints: ["Which month can change length from one year to the next?"],
+      hints: [
+        "Call your <code>is_leap_year(year)</code> helper inside <code>days_in_month</code> when <code>month == 2</code>; check <code>month in (4, 6, 9, 11)</code> for 30-day months, and return <code>31</code> otherwise."
+      ],
       solution: {
         code: "def is_leap_year(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\ndef days_in_month(year, month):\n    if month == 2:\n        if is_leap_year(year):\n            return 29\n        return 28\n    if month in (4, 6, 9, 11):\n        return 30\n    return 31",
         explain: [
@@ -570,7 +578,7 @@ export const CH4_LESSONS = [
       syntaxNote: "<code>areas(2, 3)</code> calls the helper twice. The two results, 4 and 9, add up to 13.",
       syntaxOutput: "13",
       hints: [
-        "At 23:59, how far away is the next 00:00?"
+        "Convert both times with <code>minutes(h, m)</code> (<code>60 * h + m</code>). If <code>end &lt; start</code>, add <code>24 * 60</code> to <code>end</code> before subtracting <code>start</code>."
       ],
       solution: {
         code: "def minutes(h, m):\n    return 60 * h + m\n\ndef elapsed(h1, m1, h2, m2):\n    start = minutes(h1, m1)\n    end = minutes(h2, m2)\n    if end < start:\n        end += 24 * 60\n    return end - start",
@@ -639,8 +647,8 @@ export const CH4_LESSONS = [
         "Each letter completes a full turn. Its position is unchanged, just like a clock after 12 hours."
       ],
       hints: [
-        "Which letter follows <code>z</code> in this cipher?",
-        "A shift by 26 should preserve the entire message."
+        "Use <code>base = ord(\"a\")</code> for lowercase and <code>base = ord(\"A\")</code> for uppercase, then wrap with <code>(ord(ch) - base + shift) % 26</code>.",
+        "In <code>caesar(text, shift)</code>, loop over each character in <code>text</code> and accumulate <code>shift_char(ch, shift)</code>."
       ],
       solution: {
         code: "def shift_char(ch, shift):\n    if \"a\" <= ch <= \"z\":\n        base = ord(\"a\")\n        return chr(base + (ord(ch) - base + shift) % 26)\n    if \"A\" <= ch <= \"Z\":\n        base = ord(\"A\")\n        return chr(base + (ord(ch) - base + shift) % 26)\n    return ch\n\ndef caesar(text, shift):\n    result = \"\"\n    for ch in text:\n        result += shift_char(ch, shift)\n    return result",
@@ -746,7 +754,9 @@ export const CH4_LESSONS = [
         "Why is testing 9 different from testing 7?",
         "9 has a divisor exactly at its square root. Skipping that boundary misses 3."
       ],
-      hints: ["What is the next prime after 2? Could it be 2 itself?"],
+      hints: [
+        "In <code>is_prime(n)</code>, reject <code>n &lt; 2</code> first and return <code>False</code> as soon as any divisor divides <code>n</code> evenly. In <code>next_prime(n)</code>, start searching at <code>n + 1</code>."
+      ],
       solution: {
         code: "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, n):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef next_prime(n):\n    candidate = n + 1\n    while not is_prime(candidate):\n        candidate += 1\n    return candidate",
         explain: [
@@ -820,7 +830,9 @@ export const CH4_LESSONS = [
       syntax: "def greet(name, mark=\"!\"):\n    return f\"Hi {name}{mark}\"\n\nprint(greet(\"Sam\", mark=\"?\"))",
       syntaxNote: "Omitting <code>mark</code> uses <code>!</code>. The named argument here changes it to <code>?</code>.",
       syntaxOutput: "Hi Sam?",
-      hints: ["What does a call with just the temperature request?"],
+      hints: [
+        "Give <code>to=\"F\"</code> as the default parameter, handle <code>\"F\"</code> and <code>\"K\"</code>, and return <code>None</code> for any other string."
+      ],
       solution: {
         code: "def convert(celsius, to=\"F\"):\n    if to == \"F\":\n        return celsius * 9 / 5 + 32\n    elif to == \"K\":\n        return celsius + 273.15\n    return None",
         explain: [

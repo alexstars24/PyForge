@@ -43,7 +43,9 @@ export const CH8_LESSONS = [
         "Why can two strings with equal character counts compress differently?",
         "<code>aab</code> and <code>aba</code> both contain two a characters, but only the first has them together."
       ],
-      hints: ["What should separate the two groups of <code>a</code> in <code>aabaa</code>?"],
+      hints: [
+        "Track the current character and its run count as you scan left to right; whenever the character changes, emit the finished run and reset count to 1, and remember to emit the final run after the loop."
+      ],
       solution: {
         code: `def compress(text):
     if not text:
@@ -110,7 +112,9 @@ export const CH8_LESSONS = [
         "Why is <code>([)]</code> wrong even though each bracket has a partner?",
         "At the first closing bracket the square bracket is still open. It must close first."
       ],
-      hints: ["<code>([)]</code> has equal numbers of opening and closing brackets. Why is it invalid?"],
+      hints: [
+        "Use a list as a stack: append every opening bracket, and on each closing bracket pop the most recent opener and check that it matches (and verify the stack is empty at the end)."
+      ],
       solution: {
         code: `def is_balanced(text):
     pairs = {")": "(", "]": "[", "}": "{"}
@@ -182,7 +186,9 @@ export const CH8_LESSONS = [
         "Would a set of letters distinguish <code>abb</code> from <code>aab</code>?",
         "No. Both contain a and b. The repeated letter matters here."
       ],
-      hints: ["What property do <code>eat</code> and <code>tea</code> share that <code>teat</code> does not?"],
+      hints: [
+        "Two words are anagrams if and only if their sorted letters match (<code>\"\".join(sorted(word))</code>). Use that sorted string as the dictionary key to group the original words."
+      ],
       solution: {
         code: `def group_anagrams(words):
     groups = {}
@@ -263,7 +269,9 @@ export const CH8_LESSONS = [
         "What is the difference between ignoring a row and counting it as zero?",
         "The total may be identical, but counting a zero increases the divisor."
       ],
-      hints: ["If one student has two valid scores and one invalid row, how many scores count?"],
+      hints: [
+        "Check <code>len(parts) == 2</code>, check that the stripped name is non-empty, and parse the score inside <code>try / except ValueError</code> before creating or appending to that student's score list."
+      ],
       solution: {
         code: `def summarize_scores(lines):
     totals = {}
@@ -365,7 +373,9 @@ export const CH8_LESSONS = [
         "Should a rejected order change the next stock report?",
         "No. The return value reports failure and the stored quantity must also stay unchanged."
       ],
-      hints: ["If stock drops to zero, should the item appear in either report?"],
+      hints: [
+        "Store counts in a dict (<code>self._counts</code>), and filter on <code>count &gt; 0</code> in both <code>low_stock</code> and <code>__str__</code> so depleted items (count 0) are excluded."
+      ],
       solution: {
         code: `class Inventory:
     def __init__(self):

@@ -76,7 +76,10 @@ export const CH7_LESSONS = [
         "Why might the line that failed not be the line to change?",
         "An earlier calculation can produce a bad index. It fails only when a later line uses that index."
       ],
-      hints: ["How many parts does one entry contain?", "Which type does the score have immediately after splitting?"],
+      hints: [
+        "Bug 1 & 2: <code>entry.split(\":\")</code> has two parts at indices <code>0</code> and <code>1</code> (not <code>2</code>), and <code>parts[1]</code> is a string that needs <code>int(...)</code>.",
+        "Bug 3: handle empty <code>entries</code> before dividing by <code>len(entries)</code> so it returns <code>0.0</code> instead of raising <code>ZeroDivisionError</code>."
+      ],
       solution: {
         code: "def average_scores(entries):\n    if not entries:\n        return 0.0\n    total = 0\n    for entry in entries:\n        parts = entry.split(\":\")\n        score = int(parts[1])\n        total += score\n    return round(total / len(entries), 2)",
         explain: [
@@ -175,7 +178,9 @@ export const CH7_LESSONS = [
         "Do <code>\"0\"</code> and <code>\"zero\"</code> cause the same problem as divisors?",
         "No. One converts successfully and fails at division. The other fails before division starts."
       ],
-      hints: ["Should <code>\"bad\"</code> divided by <code>\"0\"</code> report a number error or a division error?"],
+      hints: [
+        "Put both <code>float(...)</code> conversions and the division inside <code>try:</code>, with one <code>except ValueError:</code> returning <code>\"invalid number\"</code> and one <code>except ZeroDivisionError:</code> returning <code>\"division by zero\"</code>."
+      ],
       solution: {
         code: "def safe_divide(a_str, b_str):\n    try:\n        a = float(a_str)\n        b = float(b_str)\n        return round(a / b, 4)\n    except ValueError:\n        return \"invalid number\"\n    except ZeroDivisionError:\n        return \"division by zero\"",
         explain: [
@@ -205,7 +210,7 @@ export const CH7_LESSONS = [
       syntaxNote: "<code>int(\"unknown\")</code> fails before <code>age</code> receives a value. Python skips <code>print(age)</code> and enters <code>except ValueError</code>. Replace <code>\"unknown\"</code> with <code>\"12\"</code> and only 12 is printed.",
       syntaxOutput: "Missing age",
       hints: [
-        "After a bad entry, should later valid entries still appear?"
+        "Place <code>try / except ValueError</code> <em>inside</em> the <code>for</code> loop so an invalid item is skipped without stopping the loop."
       ],
       solution: {
         code: "def parse_ints(items):\n    nums = []\n    for item in items:\n        try:\n            nums.append(int(item))\n        except ValueError:\n            continue\n    return nums",
@@ -330,7 +335,9 @@ export const CH7_LESSONS = [
         "Two accounts start with the same balance. Must they share later changes?",
         "No. Equal amounts do not make two separately created accounts the same object."
       ],
-      hints: ["What should the balance be after a failed withdrawal?"],
+      hints: [
+        "Validate the amount first in both methods: reject non-positive deposits (<code>amount &lt;= 0</code>) and invalid withdrawals (<code>amount &lt;= 0 or amount &gt; self.balance</code>) by returning <code>False</code> before modifying <code>self.balance</code>."
+      ],
       solution: {
         code: "class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return False\n        self.balance += amount\n        return True\n\n    def withdraw(self, amount):\n        if amount <= 0 or amount > self.balance:\n            return False\n        self.balance -= amount\n        return True",
         explain: [
@@ -362,7 +369,7 @@ export const CH7_LESSONS = [
       syntaxNote: "<code>lamp = Lamp(\"red\")</code> creates an object and saves its color. In <code>lamp.label()</code> the object before the dot becomes <code>self</code>. No argument is needed inside the parentheses. The method returns the color for <code>print</code> to display.",
       syntaxOutput: "red",
       hints: [
-        "Should two rectangles created with different sizes share their dimensions?"
+        "Save <code>self.width = width</code> and <code>self.height = height</code> in <code>__init__</code>, then compute <code>self.width * self.height</code> in <code>area</code> and <code>2 * (self.width + self.height)</code> in <code>perimeter</code>."
       ],
       solution: {
         code: "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def perimeter(self):\n        return 2 * (self.width + self.height)",
@@ -468,7 +475,9 @@ export const CH7_LESSONS = [
         "Why should <code>str(probe)</code> work even without <code>print</code>?",
         "A caller might need to save the description for a report rather than display it now."
       ],
-      hints: ["What should the display show immediately after an unsuccessful burn?"],
+      hints: [
+        "In <code>burn</code>, return <code>False</code> without changing <code>self.fuel</code> if <code>amount &gt; self.fuel</code>. In <code>refuel</code>, cap fuel with <code>min(self.max_fuel, self.fuel + amount)</code>."
+      ],
       solution: {
         code: "class SpaceProbe:\n    def __init__(self, name, fuel, max_fuel=100):\n        self.name = name\n        self.fuel = fuel\n        self.max_fuel = max_fuel\n\n    def burn(self, amount):\n        if amount > self.fuel:\n            return False\n        self.fuel -= amount\n        return True\n\n    def refuel(self, amount):\n        self.fuel = min(self.max_fuel, self.fuel + amount)\n\n    def __str__(self):\n        return f\"{self.name} ({self.fuel}/{self.max_fuel} fuel)\"",
         explain: [
@@ -570,8 +579,8 @@ export const CH7_LESSONS = [
         "When the first action ends the game. The round started but the other turn never happened."
       ],
       hints: [
-        "What happens if the first action of a round ends the duel?",
-        "At exactly one quarter health, which action is permitted?"
+        "Check <code>if not f2.is_alive(): return (f1.name, rounds)</code> right after <code>f1</code> acts, so a defeated <code>f2</code> does not get a turn.",
+        "Heal when <code>actor.hp &lt;= actor.max_hp * 0.25 and actor.heal_amount &gt; 0</code> (note <code>&lt;=</code> includes exactly 25%)."
       ],
       solution: {
         code: "class Fighter:\n    def __init__(self, name, max_hp, attack, heal_amount):\n        self.name = name\n        self.max_hp = max_hp\n        self.hp = max_hp\n        self.attack = attack\n        self.heal_amount = heal_amount\n\n    def is_alive(self):\n        return self.hp > 0\n\n    def hit(self, other):\n        other.hp = max(0, other.hp - self.attack)\n\n    def heal(self):\n        self.hp = min(self.max_hp, self.hp + self.heal_amount)\n\ndef take_turn(actor, target):\n    if actor.hp <= actor.max_hp * 0.25 and actor.heal_amount > 0:\n        actor.heal()\n    else:\n        actor.hit(target)\n\ndef run_battle(f1, f2):\n    rounds = 0\n    while rounds < 100 and f1.is_alive() and f2.is_alive():\n        rounds += 1\n        take_turn(f1, f2)\n        if not f2.is_alive():\n            return (f1.name, rounds)\n        take_turn(f2, f1)\n        if not f1.is_alive():\n            return (f2.name, rounds)\n    return (\"Draw\", rounds)",
@@ -649,7 +658,9 @@ export const CH7_LESSONS = [
         "How does a damaged record differ from a valid zero?",
         "Zero contributes to the number of readings. A damaged record contributes neither a value nor a count."
       ],
-      hints: ["For <code>4,,8</code>, how many measurements contribute to the average?"],
+      hints: [
+        "Split on <code>\",\"</code>, wrap <code>float(entry)</code> in <code>try / except ValueError</code> inside the loop, and return <code>None</code> if no valid numbers were collected."
+      ],
       solution: {
         code: "def parse_average(text):\n    numbers = []\n    for entry in text.split(\",\"):\n        try:\n            numbers.append(float(entry))\n        except ValueError:\n            continue\n    if not numbers:\n        return None\n    return sum(numbers) / len(numbers)",
         explain: [
@@ -700,7 +711,9 @@ export const CH7_LESSONS = [
       syntax: "class Ticket:\n    def __init__(self, seat):\n        self.seat = seat\n\n    def __str__(self):\n        return f\"Seat {self.seat}\"\n\nprint(Ticket(8))",
       syntaxNote: "<code>print</code> uses the string returned by <code>__str__</code>. Here it displays <code>Seat 8</code>.",
       syntaxOutput: "Seat 8",
-      hints: ["What should happen to the coordinates of the original vectors after addition?"],
+      hints: [
+        "In <code>add(self, other)</code>, return a brand-new <code>Vector2(self.x + other.x, self.y + other.y)</code> instead of modifying <code>self.x</code> or <code>self.y</code>."
+      ],
       solution: {
         code: "import math\n\n\nclass Vector2:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def length(self):\n        return math.sqrt(self.x ** 2 + self.y ** 2)\n\n    def add(self, other):\n        return Vector2(self.x + other.x, self.y + other.y)\n\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"",
         explain: [

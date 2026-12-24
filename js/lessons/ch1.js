@@ -270,7 +270,9 @@ export const CH1_LESSONS = [
       syntax: "a = 4\nb = 9\na, b = b, a\nprint(a, b)",
       syntaxNote: "Both values on the right are read before either name on the left changes. The first value goes to <code>a</code>, the second to <code>b</code>.",
       syntaxOutput: "9 4",
-      hints: ["Which value would be lost in your first assignment?"],
+      hints: [
+        "Use simultaneous assignment (<code>a, b = b, a</code>) so the first assignment does not overwrite the value you still need."
+      ],
       solution: {
         code: "first = \"Earth\"\nsecond = \"Mars\"\nfirst, second = second, first\nprint(first)\nprint(second)",
         explain: [
@@ -534,7 +536,9 @@ export const CH1_LESSONS = [
         "If you type <code>05</code>, where does the leading zero go?",
         "The input text still contains it. Converting to an integer gives 5, because the zeros do not affect quantity."
       ],
-      hints: ["On a bill of 50, a 10% tip is 5. What amount is the group sharing?"],
+      hints: [
+        "Compute the total including tip first (<code>bill * (1 + tip_percent / 100)</code>), divide by the number of diners, and call <code>round(..., 2)</code> only at the end."
+      ],
       solution: {
         code: "bill = float(input())\ntip_percent = int(input())\npeople = int(input())\n\ntotal = bill * (1 + tip_percent / 100)\nshare = total / people\nprint(round(share, 2))",
         explain: [
@@ -564,7 +568,9 @@ export const CH1_LESSONS = [
       syntaxNote: "For <code>7.456</code>, the first line stores the number and the second prints <code>7.46</code>.",
       syntaxInputs: ["7.456"],
       syntaxOutput: "7.46",
-      hints: ["At twice the distance, what should happen to the travel time?"],
+      hints: [
+        "Time equals <code>distance / speed</code>. Convert input with <code>float(input())</code> and round the result to 2 decimal places."
+      ],
       solution: {
         code: "distance_km = float(input())\nseconds = distance_km / 299792.458\nprint(round(seconds, 2))",
         explain: [
@@ -713,7 +719,9 @@ export const CH1_LESSONS = [
         "Why not save the formatted total and use it for more arithmetic?",
         "<code>f\"{total:.2f}\"</code> builds text. Keep the original number for arithmetic so you do not lose precision."
       ],
-      hints: ["Does the price on the receipt cover one item or all of them?"],
+      hints: [
+        "Multiply unit price (<code>float</code>) by quantity (<code>int</code>) to get the total, then format it inside the f-string with <code>:.2f</code>."
+      ],
       solution: {
         code: "item = input()\nprice = float(input())\nqty = int(input())\n\ntotal = price * qty\nprint(f\"{qty} x {item} = ${total:.2f}\")",
         explain: [
@@ -743,7 +751,9 @@ export const CH1_LESSONS = [
       syntaxNote: "<code>float</code> produces the number 3.0. The first <code>f</code> turns on substitution; <code>:.2f</code> writes that number with exactly two decimal places. The unit belongs outside the braces.",
       syntaxInputs: ["3"],
       syntaxOutput: "Height: 3.00 m",
-      hints: ["The unit km/h means kilometers traveled in one hour."],
+      hints: [
+        "Average speed is <code>distance / hours</code>. Format the result to 2 decimal places with <code>:.2f</code> inside an f-string."
+      ],
       solution: {
         code: "distance = float(input())\nhours = float(input())\nspeed = distance / hours\nprint(f\"Average speed: {speed:.2f} km/h\")",
         explain: [
@@ -841,8 +851,8 @@ export const CH1_LESSONS = [
         "The cruise takes half as long. Neither the distance nor the signal speed changed, so the delay stays the same."
       ],
       hints: [
-        "Do the distance and speed use the same unit of length?",
-        "An incomplete hour contributes neither a day nor a whole hour."
+        "Convert millions of km to km (<code>* 1_000_000</code>) before dividing by speed in km/s.",
+        "Convert cruise seconds to whole hours with <code>// 3600</code> (dropping any partial hour), then split into days (<code>// 24</code>) and remaining hours (<code>% 24</code>)."
       ],
       solution: {
         code: "target = input()\ndistance_mkm = float(input())\nspeed_kms = float(input())\n\ndistance_km = distance_mkm * 1_000_000\ntotal_hours = int((distance_km / speed_kms) // 3600)\ndays = total_hours // 24\nhours = total_hours % 24\nsignal_min = (distance_km / 299792.458) / 60\n\nprint(f\"Mission: {target}\")\nprint(f\"Distance: {distance_mkm:.1f} million km\")\nprint(f\"Cruise time: {days} days, {hours} hours\")\nprint(f\"Signal delay: {signal_min:.2f} min\")",
@@ -909,7 +919,9 @@ export const CH1_LESSONS = [
         "If the radius triples, what changes by a factor of nine?",
         "Area uses the radius twice. Circumference uses it only once, so it triples."
       ],
-      hints: ["When you double the radius, which result should quadruple?"],
+      hints: [
+        "Import <code>math</code> so you can use <code>math.pi</code>. Compute area (<code>math.pi * r ** 2</code>) and circumference (<code>2 * math.pi * r</code>), then format each with <code>:.2f</code>."
+      ],
       solution: {
         code: "import math\n\nr = float(input())\narea = math.pi * r ** 2\ncircumference = 2 * math.pi * r\nprint(f\"Area: {area:.2f}\")\nprint(f\"Circumference: {circumference:.2f}\")",
         explain: [
@@ -967,7 +979,9 @@ export const CH1_LESSONS = [
       syntax: "print(29 // 6, 29 % 6)",
       syntaxNote: "This prints <code>4 5</code>: four full groups of six and five left over.",
       syntaxOutput: "4 5",
-      hints: ["Where should <code>3599</code> and <code>3600</code> differ?"],
+      hints: [
+        "One hour is 3,600 seconds: use <code>// 3600</code> for hours and <code>% 3600</code> for the leftover seconds, then split the leftover with <code>// 60</code> and <code>% 60</code>."
+      ],
       solution: {
         code: "total = int(input())\nhours = total // 3600\nleft = total % 3600\nminutes = left // 60\nseconds = left % 60\nprint(f\"{hours} h {minutes} min {seconds} s\")",
         explain: [

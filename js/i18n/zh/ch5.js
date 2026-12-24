@@ -65,7 +65,7 @@ export const ZH_CH5 = {
         "能。每个字符移到对面，再移回原位置。"
       ],
       "hints": [
-        "逗号也应该和空格一起被忽略吗？"
+        "先用 <code>text.lower().replace(\" \", \"\")</code> 去大小写和空格（保留标点），再和反转切片 <code>cleaned[::-1]</code> 比较。"
       ],
       "explain": [
         "<code>\"Never odd or even\"</code> 忽略大小写和空格后变成 <code>\"neveroddoreven\"</code>。",
@@ -88,7 +88,7 @@ export const ZH_CH5 = {
       ],
       "syntaxNote": "<code>[-2:]</code> 取最后两个字符 <code>EF</code>。重复三个问号得到 <code>???</code>。",
       "hints": [
-        "五位卡号的结果一共应该有几个字符？"
+        "若 <code>len(number) &lt;= 4</code> 直接返回原文；否则把 <code>\"*\" * (len(number) - 4)</code> 和末尾四位 <code>number[-4:]</code> 拼接起来。"
       ],
       "explain": [
         "<code>\"123456\"</code> 的末四位是 <code>\"3456\"</code>，前两个位置用星号替代。",
@@ -139,7 +139,7 @@ export const ZH_CH5 = {
         "默认的 <code>split()</code> 做不到。一个空格和多个空格都可能拆出同一组单词。"
       ],
       "hints": [
-        "原来由三个制表符隔开的两个单词之间，最后应该剩下什么？"
+        "<code>raw.split()</code> 会自动按连续空格或制表符拆分并去掉两端空白，再用 <code>\" \".join(...)</code> 和 <code>.title()</code> 即可。"
       ],
       "explain": [
         "拆分 <code>\"  aDA   loVELAce \"</code> 得到两个单词，连接时只在两个单词中间放一个空格。",
@@ -161,7 +161,7 @@ export const ZH_CH5 = {
       ],
       "syntaxNote": "下标 <code>0</code> 取第一个字符。两行分别输出 <code>R</code> 和 <code>A B</code>。",
       "hints": [
-        "最后一个首字母后面也要有句点吗？"
+        "先用 <code>full_name.split()</code> 拆出单词，对每个单词取 <code>word[0].upper() + \".\"</code> 拼起来。"
       ],
       "explain": [
         "<code>\"ada  lovelace\"</code> 拆成两个非空单词，每个提供首字母的大写形式和一个句点。",
@@ -227,7 +227,7 @@ export const ZH_CH5 = {
         "不能。全相等时没有数严格大于平均值；不全相等时至少有一个低于平均值。"
       ],
       "hints": [
-        "三个数完全相同时，有几个数大于平均值？"
+        "先判断空列表（<code>if not nums: return []</code>）避免除以零，算出平均值后再筛选严格大于（<code>&gt;</code>）平均值的项。"
       ],
       "explain": [
         "<code>[2, 4, 6]</code> 的平均数是 4，只有 6 严格大于它。",
@@ -249,7 +249,7 @@ export const ZH_CH5 = {
       ],
       "syntaxNote": "每次调用添加一个值。最后得到 <code>[4, 9]</code>。",
       "hints": [
-        "累计总和有可能减小吗？"
+        "维护一个累计和 <code>total = 0</code> 和结果列表；每读一个数就加到 <code>total</code> 里，并立刻把更新后的 <code>total</code> 追加进列表。"
       ],
       "explain": [
         "输入 <code>[3, -1, 5]</code> 时，累计值依次是 3、2、7。",
@@ -312,7 +312,7 @@ export const ZH_CH5 = {
         "相等比较的是内容。改动一份再看另一份，才能发现两个名字是不是指向同一个列表。"
       ],
       "hints": [
-        "连续放两个负数，检查它们是否都消失了。"
+        "不要在遍历 <code>nums</code> 时调用 <code>.remove()</code>——新建一个空列表，把所有 <code>&gt;= 0</code> 的元素追加进去。"
       ],
       "explain": [
         "处理 <code>[-2, -1, 0, 3]</code> 时，只有 0 和 3 加入新列表。",
@@ -333,7 +333,7 @@ export const ZH_CH5 = {
       ],
       "syntaxNote": "两个成员判断都输出 <code>True</code>。",
       "hints": [
-        "在 <code>[3, 1, 3]</code> 中，哪个 3 决定它在结果中的位置？"
+        "新建空列表 <code>result = []</code>，遍历原列表时只在 <code>item not in result</code> 时才追加。"
       ],
       "explain": [
         "处理 <code>[3, 1, 3, 2]</code> 时，第二个 3 已经出现过，所以 1 后面只加入 2。",
@@ -366,8 +366,8 @@ export const ZH_CH5 = {
         "第一个数没有前一个数。从第二个开始，每多一个数就多一对邻居。"
       ],
       "hints": [
-        "三个数之间有几个间隔？",
-        "函数返回后，哪个列表的顺序应该保持不变？"
+        "Bug 1：<code>nums.sort()</code> 会改坏原列表，应改用 <code>s = sorted(nums)</code> 生成新列表。",
+        "Bug 2：<code>range(len(s))</code> 会导致最后一步访问 <code>s[i + 1]</code> 越界，应改为 <code>range(len(s) - 1)</code>。"
       ],
       "explain": [
         "<code>sorted([9, 2, 5])</code> 新建 <code>[2, 5, 9]</code>，不修改原列表。相邻差是 3 和 4。",
@@ -424,8 +424,8 @@ export const ZH_CH5 = {
         "四个位置，三种字母。猜一次 o 就会显示两个位置。"
       ],
       "hints": [
-        "谜底是 <code>moon</code> 时，猜一次 <code>o</code> 会显示几个位置？",
-        "重复猜错同一个字母时，机会数应该怎么变？"
+        "<code>mask_word</code> 里逐字符收集（在 <code>guessed</code> 里就放原字母，否则放 <code>\"_\"</code>），再用 <code>\" \"</code> 连接。",
+        "<code>game_status</code> 里先检查 <code>secret</code> 的每个字母是否都在 <code>guessed</code> 中（返回 <code>\"won\"</code>），再把不重复的猜错字母收进列表，比较个数与 <code>max_wrong</code>。"
       ],
       "explain": [
         "单词是 <code>\"moon\"</code>，猜过 <code>\"o\"</code>、<code>\"x\"</code>、<code>\"x\"</code>，两个 o 都会显示，重复的 x 只算一次错误。",
@@ -459,7 +459,7 @@ export const ZH_CH5 = {
         "各列总和不变。若颠倒每行内部的数字顺序，总和的排列才会反过来。"
       ],
       "hints": [
-        "第一个例子中，哪些数字计入中间那一列？"
+        "先处理空列表返回 <code>[]</code>；再按第一行的列数建 <code>totals = [0] * 列数</code>，逐行拆分后把 <code>int(row[i])</code> 累加到 <code>totals[i]</code>。"
       ],
       "explain": [
         "第一行有三项，所以先准备三个零。读完 <code>\"2 3 5\"</code> 后，累计值为 <code>[2, 3, 5]</code>。",
@@ -482,7 +482,7 @@ export const ZH_CH5 = {
       ],
       "syntaxNote": "<code>remove</code> 删除第一个匹配的值。这里输出 <code>[3, 2]</code>。",
       "hints": [
-        "<code>[7, 7, 7]</code> 最终应该剩下几项？"
+        "不足 3 项返回 <code>[]</code>；否则先用 <code>values.copy()</code> 复制一份，再分别用 <code>.remove(min(...))</code> 和 <code>.remove(max(...))</code> 各删一次。"
       ],
       "explain": [
         "从 <code>[4, 1, 1, 6]</code> 删除一个 1 和一个 6，留下 <code>[4, 1]</code>。若删除所有最小值，就会多删一个 1。",

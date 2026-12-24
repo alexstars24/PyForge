@@ -17,7 +17,7 @@ export const ZH_CH8 = {
         "<code>aab</code> 和 <code>aba</code> 都有两个 a，但只有前者的 a 连在一起。"
       ],
       "hints": [
-        "<code>aabaa</code> 中的两组 <code>a</code> 是被什么分开的？"
+        "从左到右扫描时记录当前字符和连续次数；一旦字符变化就把刚结束的一段记下来并把计数重置为 1，循环结束后别忘了把最后一段也加上。"
       ],
       "explain": [
         "在 <code>\"aaba\"</code> 中，第一个 b 让 <code>a2</code> 这一段结束。接下来的 a 让 <code>b1</code> 结束并另开一段，即使之前已经出现过 a。",
@@ -50,7 +50,7 @@ export const ZH_CH8 = {
         "读到右圆括号时，里面的方括号还没闭合。应当先关里面的一层。"
       ],
       "hints": [
-        "<code>([)]</code> 的左右括号数量相等，为什么仍然不合法？"
+        "把列表当栈用：遇到左括号就 <code>append</code> 入栈，遇到右括号就检查栈非空且 <code>pop()</code> 弹出的左括号刚好配对，最后确认栈已清空。"
       ],
       "explain": [
         "在 <code>\"([)]\"</code> 中，未闭合的依次是 <code>(</code> 和 <code>[</code>。接下来 <code>)</code> 需要 <code>(</code>，最近的却是 <code>[</code>。只看数量会漏掉这个错误。",
@@ -82,7 +82,7 @@ export const ZH_CH8 = {
         "不能。都有 a 和 b，但重复的是哪个字母很重要。"
       ],
       "hints": [
-        "<code>eat</code> 和 <code>tea</code> 有什么共同点，而 <code>teat</code> 不满足？"
+        "两个词互为变位词当且仅当字母排序后完全相同（<code>\"\".join(sorted(word))</code>）。用这个排序后的字符串当字典的键来分组即可。"
       ],
       "explain": [
         "<code>eat</code>、<code>tea</code> 和 <code>ate</code> 排序后都得到 <code>aet</code>。<code>abb</code> 和 <code>aab</code> 却得到不同的键。集合会丢失重复次数。",
@@ -113,7 +113,7 @@ export const ZH_CH8 = {
         "总分可能一样，但算作零分会使求平均的分母变大。"
       ],
       "hints": [
-        "一名学生有两条有效成绩和一条无效记录，平均分的分母是多少？"
+        "依次校验 <code>len(parts) == 2</code>、去空白后姓名非空、用 <code>try / except ValueError</code> 解析分数，全部通过后再把分数加入该学生的列表。"
       ],
       "explain": [
         "Ava 的 90 和 95 平均为 92.5。Ben 的 <code>N/A</code> 转换失败，只有 80 进入列表。若记成零，平均数会被错误地减半。",
@@ -148,7 +148,7 @@ export const ZH_CH8 = {
         "不会。除了返回失败，保存的库存量也必须保持不变。"
       ],
       "hints": [
-        "库存降到零的商品，还要出现在两种报告中吗？"
+        "用字典（<code>self._counts</code>）记录库存，在 <code>low_stock</code> 和 <code>__str__</code> 里都只统计 <code>count &gt; 0</code> 的商品，自然就能排除已清零的商品。"
       ],
       "explain": [
         "从 10 个螺栓中取走 3 个，剩 7 个。再取 8 个会失败，仍剩 7 个。返回值和保存的数量都要正确。",

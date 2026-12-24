@@ -70,7 +70,7 @@ export const ZH_CH6 = {
         "这次查询能得到默认值，但字典里仍然没有这个键。"
       ],
       "hints": [
-        "<code>Sun sun SUN</code> 应该怎样计数？"
+        "先用 <code>text.lower().split()</code> 转小写并分词，再用 <code>counts[word] = counts.get(word, 0) + 1</code> 累加计数。"
       ],
       "explain": [
         "在 <code>\"Red blue red\"</code> 中，两种大小写都变成同一个键。首次读取用默认值 0，写回的次数是 1。",
@@ -91,7 +91,7 @@ export const ZH_CH6 = {
       ],
       "syntaxNote": "<code>in</code> 判断键是否存在。即使存的值是 <code>0</code>，第一行输出仍是 <code>True</code>。",
       "hints": [
-        "免费和没有标价是同一回事吗？"
+        "用 <code>if item not in prices: return None</code> 检查商品是否存在（不要用 <code>if not prices.get(item):</code>，否则会把合法的 <code>0</code> 元商品误判为缺失）。"
       ],
       "explain": [
         "单价 40 分的笔买两支，就加两次 40。遍历的是购物篮里的每一项，而非价格表中不重复的键。",
@@ -168,7 +168,7 @@ export const ZH_CH6 = {
         "每个首字母最后只剩一个词，也就是最后出现的那个。"
       ],
       "hints": [
-        "空字符串有没有首字母？"
+        "先用 <code>if not word: continue</code> 跳过空字符串，再用 <code>word[0].lower()</code> 作键；首次遇到该键时先建空列表，再追加原单词。"
       ],
       "explain": [
         "<code>\"Cat\"</code> 对应新键 <code>\"c\"</code>，先给它一个空列表。<code>\"car\"</code> 使用同一个键，列表变为 <code>[\"Cat\", \"car\"]</code>。",
@@ -189,7 +189,7 @@ export const ZH_CH6 = {
       ],
       "syntaxNote": "每轮 <code>items()</code> 提供一个键和对应的值。",
       "hints": [
-        "正好等于及格线的分数算及格吗？"
+        "新建一个空字典，遍历 <code>scores.items()</code>，把满足 <code>score &gt;= cutoff</code>（含等于）的键值对放进新字典。"
       ],
       "explain": [
         "分界为 60 时，60 分会保留，59 分被跳过。",
@@ -240,7 +240,7 @@ export const ZH_CH6 = {
         "会。比如三个数的总和增加 6，分母仍然是 3。"
       ],
       "hints": [
-        "列表中只有一个数时，三个结果有什么关系？"
+        "算出 <code>avg = sum(nums) / len(nums)</code> 后，返回 <code>(min(nums), max(nums), round(avg, 2))</code>。"
       ],
       "explain": [
         "<code>[2, 3, 5]</code> 的总和为 10，平均数舍入后是 3.33。",
@@ -261,7 +261,7 @@ export const ZH_CH6 = {
       ],
       "syntaxNote": "解包后 x 为 <code>4</code>，y 为 <code>7</code>。这里输出 <code>(7, 4)</code>。",
       "hints": [
-        "两点横坐标相同时，中点的横坐标应该是多少？"
+        "先解包两个点（<code>x1, y1 = p1</code>、<code>x2, y2 = p2</code>），再返回 <code>((x1 + x2) / 2, (y1 + y2) / 2)</code>。"
       ],
       "explain": [
         "对于 <code>(2, 8)</code> 和 <code>(6, 4)</code>，2 与 6 配对，8 与 4 配对。",
@@ -337,7 +337,7 @@ export const ZH_CH6 = {
         "不会。判断成员只关心出现过没有，不关心出现几次。"
       ],
       "hints": [
-        "交换两个输入后，哪份结果会变化？"
+        "先把两个列表转成集合（<code>a = set(list_a)</code>、<code>b = set(list_b)</code>），再返回 <code>(sorted(a &amp; b), sorted(a - b))</code>。"
       ],
       "explain": [
         "对于 <code>[3, 1, 3]</code> 和 <code>[1, 2]</code>，共有的是 1。从第一组去掉第二组的元素后只剩 3。",
@@ -358,7 +358,7 @@ export const ZH_CH6 = {
       ],
       "syntaxNote": "<code>set</code> 只保留不同字符。<code>&lt;=</code> 判断左边的每一项是否都在右边。",
       "hints": [
-        "数字能补上缺少的字母吗？"
+        "判断 26 个英文字母集合是否是转小写后字符集合的子集：<code>set(\"abcdefghijklmnopqrstuvwxyz\") &lt;= set(text.lower())</code>。"
       ],
       "explain": [
         "左侧集合包含全部必需字母，右侧包含转为小写后实际出现的不同字符。",
@@ -474,8 +474,8 @@ export const ZH_CH6 = {
       ],
       "syntaxNote": "内层括号把两个数配成一个元组，外层括号把这个元组传给 <code>add</code>。<code>sorted</code> 返回列表，不是集合。",
       "hints": [
-        "如果你手里只有一张 4，能同时把它当成两张牌吗？",
-        "两种不同的拿法，在什么条件下会得到完全相同的元组？"
+        "用双层下标循环，内层 <code>j</code> 从 <code>i + 1</code> 开始，保证不会把同一张牌用两次。",
+        "把符合条件的牌对统一整理成 <code>(min(a, b), max(a, b))</code> 放进集合去重，最后返回 <code>sorted(pairs)</code>。"
       ],
       "explain": [
         "手牌为 <code>[7, 3, 3]</code>，目标是 10。位置 0 能配位置 1 或 2。从 <code>i + 1</code> 开始找第二张，保证两个位置不同。",
@@ -506,8 +506,8 @@ export const ZH_CH6 = {
       ],
       "syntaxNote": "两种顺序得到不同的差。f 字符串显示算式，后面的算术表达式算出它的值。",
       "hints": [
-        "只改变括号位置，结果会改变吗？",
-        "某个算式的除数为零，能说明整手牌都无解吗？"
+        "遍历 <code>set(permutations(nums))</code>、三层运算符 <code>(\"+\", \"-\", \"*\", \"/\")</code>，并测试全部 5 种括号分组结构。",
+        "写一个辅助函数 <code>apply_op(x, op, y)</code>：遇到除数为零或任一参数已是 <code>None</code> 时返回 <code>None</code>，这样只跳过当前无效算式。"
       ],
       "explain": [
         "在 <code>8 / (3 - (8 / 3))</code> 中，内层商约为 2.667。用 3 减去它余下约三分之一，8 再除以这个分数，得到的结果接近 24。",
@@ -539,7 +539,7 @@ export const ZH_CH6 = {
         "不重要。按字母顺序决定，即使 <code>ant</code> 最后出现也选它。"
       ],
       "hints": [
-        "对 <code>Zoo! ant zoo ANT.</code>，这次按字母顺序选出的词和按首次出现顺序选出的一样吗？"
+        "先用 <code>word.lower().strip(\".,!?\")</code> 清理并跳过空串；找最大值时按 <code>sorted(counts)</code> 顺序遍历，且只在次数严格更大（<code>&gt;</code>）时更新，平局自然保留字母靠前的词。"
       ],
       "explain": [
         "<code>\"Zoo! apple zoo APPLE.\"</code> 清理后两个单词各出现两次。键排序后 <code>apple</code> 在前。",
@@ -564,7 +564,7 @@ export const ZH_CH6 = {
       ],
       "syntaxNote": "<code>^</code> 保留只在一个集合中出现的值。这里输出 <code>[1, 3]</code>。",
       "hints": [
-        "某个名字在一个社团中重复两次，在另一个社团里没有出现，应该放在哪里？"
+        "转成集合后，共同成员用交集 <code>set_a &amp; set_b</code>，只在一个社团里的成员用对称差 <code>set_a ^ set_b</code>。"
       ],
       "explain": [
         "对于 <code>[1, 2, 2]</code> 和 <code>[2, 3]</code>，只有 2 是共有的，1 和 3 都只出现在一侧。",

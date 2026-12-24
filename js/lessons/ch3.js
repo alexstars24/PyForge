@@ -88,7 +88,9 @@ export const CH3_LESSONS = [
         "Which line would repeat forever if the counter never changed?",
         "With a positive starting count, the test would stay true and the same number would keep appearing."
       ],
-      hints: ["Which line should appear just once, even for a long countdown?"],
+      hints: [
+        "Put <code>print(\"Liftoff!\")</code> outside the loop (unindented) so it prints once after the countdown finishes."
+      ],
       solution: {
         code: "n = int(input())\n\nwhile n > 0:\n    print(n)\n    n -= 1\n\nprint(\"Liftoff!\")",
         explain: [
@@ -121,7 +123,7 @@ export const CH3_LESSONS = [
       syntaxInputs: ["3"],
       syntaxOutput: "12.0",
       hints: [
-        "If the initial value is below the target, should it count as a doubling?"
+        "Start a counter at <code>0</code> and loop <code>while value &lt; target:</code>—if <code>value</code> is already <code>&gt;= target</code>, the loop runs zero times and prints <code>0</code>."
       ],
       solution: {
         code: "value = float(input())\ntarget = float(input())\ncount = 0\n\nwhile value < target:\n    value *= 2\n    count += 1\n\nprint(count)",
@@ -227,7 +229,7 @@ export const CH3_LESSONS = [
         "No. A valid zero contributes one reading. No readings means the divisor itself is zero."
       ],
       hints: [
-        "For <code>-4</code>, <code>0</code>, <code>8</code>, <code>done</code>, how many values belong in the average?"
+        "Check for <code>\"done\"</code> before calling <code>float(...)</code>, skip values <code>&lt; 0</code> with <code>continue</code> (keep <code>0</code>!), and guard against <code>count == 0</code> before dividing."
       ],
       solution: {
         code: "total = 0.0\ncount = 0\n\nwhile True:\n    raw = input().strip().lower()\n    if raw == \"done\":\n        break\n    val = float(raw)\n    if val < 0:\n        continue\n    total += val\n    count += 1\n\nif count == 0:\n    print(\"No data\")\nelse:\n    print(f\"{total / count:.2f}\")",
@@ -260,7 +262,7 @@ export const CH3_LESSONS = [
       syntaxInputs: ["skip", "blue", "end"],
       syntaxOutput: "blue",
       hints: [
-        "Which value ends the entire series, and which values only drop out of the sum?"
+        "Check <code>if n == 0: break</code> before testing whether <code>n</code> is even, so <code>0</code> stops the loop cleanly."
       ],
       solution: {
         code: "total = 0\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    if n % 2 != 0:\n        continue\n    total += n\nprint(total)",
@@ -350,7 +352,9 @@ export const CH3_LESSONS = [
       syntaxNote: "<code>range(start, stop, step)</code> gives <code>2</code>, <code>4</code>, <code>6</code> here. The stop value is excluded.",
       syntaxOutput: "2\n4\n6",
       reflection: ["How often should 15 count?", "Once. Both tests succeed, but 15 is still a single number."],
-      hints: ["How many times does 15 contribute when <code>n</code> is 15?"],
+      hints: [
+        "Loop with <code>range(1, n + 1)</code> to include <code>n</code>, and combine both divisibility tests with <code>or</code> in a single <code>if</code> so multiples of 15 are added only once."
+      ],
       solution: {
         code: "n = int(input())\ntotal = 0\n\nfor i in range(1, n + 1):\n    if i % 3 == 0 or i % 5 == 0:\n        total += i\n\nprint(total)",
         explain: [
@@ -381,7 +385,7 @@ export const CH3_LESSONS = [
       syntaxNote: "A loop over text visits one character at a time. This prints <code>a</code>, <code>b</code>, <code>c</code>.",
       syntaxOutput: "a\nb\nc",
       hints: [
-        "Try searching for an uppercase letter in lowercase text."
+        "Convert both the text and target letter with <code>.lower()</code> before looping through the characters."
       ],
       solution: {
         code: "text = input().lower()\ntarget = input().lower()\ncount = 0\n\nfor ch in text:\n    if ch == target:\n        count += 1\n\nprint(count)",
@@ -460,7 +464,9 @@ export const CH3_LESSONS = [
         "Can the first reading be both the high and the low?",
         "Yes. With only one value there is no larger or smaller value yet."
       ],
-      hints: ["If every temperature is negative, could zero be the highest reading?"],
+      hints: [
+        "Initialize both <code>low = None</code> and <code>high = None</code> (never <code>0</code>, which fails when all temperatures are negative), and update each with <code>is None or ...</code>."
+      ],
       solution: {
         code: "n = int(input())\nlow = None\nhigh = None\n\nfor _ in range(n):\n    temp = float(input())\n    if low is None or temp < low:\n        low = temp\n    if high is None or temp > high:\n        high = temp\n\nprint(f\"Min: {low:.1f} | Max: {high:.1f}\")",
         explain: [
@@ -492,7 +498,7 @@ export const CH3_LESSONS = [
       syntaxNote: "<code>None</code> means no value yet. The number <code>0</code> is a real value.",
       syntaxOutput: "0",
       hints: [
-        "If two negatives occur in a row, which position survives?"
+        "Store <code>first_pos = None</code> and record the 1-based position only when <code>val &lt; 0 and first_pos is None</code>, so later negatives do not overwrite it."
       ],
       solution: {
         code: "n = int(input())\nfirst_pos = None\n\nfor pos in range(1, n + 1):\n    val = int(input())\n    if val < 0 and first_pos is None:\n        first_pos = pos\n\nprint(first_pos)",
@@ -575,7 +581,9 @@ export const CH3_LESSONS = [
         "Why does row 2 begin with 2 rather than continue row 1?",
         "The column count starts again at 1. The new row number stays fixed as columns change."
       ],
-      hints: ["On a one-cell table, where should a space appear?"],
+      hints: [
+        "Build each row string in the inner loop and add a space only before column 2 onward (<code>if col &gt; 1:</code>) so there is no trailing space at the end."
+      ],
       solution: {
         code: "n = int(input())\n\nfor r in range(1, n + 1):\n    line = \"\"\n    for c in range(1, n + 1):\n        if c > 1:\n            line += \" \"\n        line += str(r * c)\n    print(line)",
         explain: [
@@ -605,7 +613,9 @@ export const CH3_LESSONS = [
       syntax: "print(\".\" * 3 + \"X\" * 2)",
       syntaxNote: "<code>*</code> repeats text. <code>+</code> joins the pieces into <code>...XX</code>.",
       syntaxOutput: "...XX",
-      hints: ["Which quantity stays constant across all rows?"],
+      hints: [
+        "Every row has total width <code>height</code>: row <code>r</code> (from 1 to <code>height</code>) consists of <code>height - r</code> spaces followed by <code>r</code> copies of <code>\"#\"</code>."
+      ],
       solution: {
         code: "height = int(input())\n\nfor r in range(1, height + 1):\n    print(\" \" * (height - r) + \"#\" * r)",
         explain: [
@@ -698,8 +708,8 @@ export const CH3_LESSONS = [
         "Counting misses only. The final correct guess is also an attempt."
       ],
       hints: [
-        "What should stay the same across guesses, and what should change?",
-        "Check the difference between winning on guess 5 and guess 6."
+        "Draw <code>secret = random.randint(1, 100)</code> once before the loop, and increment <code>tries</code> on every guess (including the winning guess).",
+        "On a correct guess, print the tries message and rating (<code>&lt;= 5</code> Sharp, <code>&lt;= 8</code> Solid, else Keep practicing), then <code>break</code>."
       ],
       solution: {
         code: "import random\n\nsecret = random.randint(1, 100)\ntries = 0\n\nwhile True:\n    guess = int(input())\n    tries += 1\n    if guess < secret:\n        print(\"Too low\")\n    elif guess > secret:\n        print(\"Too high\")\n    else:\n        print(f\"Correct in {tries} tries!\")\n        if tries <= 5:\n            print(\"Rating: Sharp\")\n        elif tries <= 8:\n            print(\"Rating: Solid\")\n        else:\n            print(\"Rating: Keep practicing\")\n        break",
@@ -776,7 +786,9 @@ export const CH3_LESSONS = [
         "Why should an initial 1 give zero steps?",
         "The starting value already meets the stopping condition. No transformation has run."
       ],
-      hints: ["In <code>4 → 2 → 1</code>, are you counting numbers or arrows?"],
+      hints: [
+        "Loop <code>while n != 1:</code> and increment <code>steps</code> once per transformation; if <code>n</code> starts at <code>1</code>, the loop never runs and <code>steps</code> stays <code>0</code>."
+      ],
       solution: {
         code: "n = int(input())\nsteps = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\nprint(steps)",
         explain: [
@@ -848,7 +860,9 @@ export const CH3_LESSONS = [
       syntaxNote: "<code>raw</code> is text. Compare it with <code>\"stop\"</code> before attempting conversion. Inside the braces, <code>float(raw)</code> makes a number and <code>:.2f</code> displays it with two decimal places.",
       syntaxInputs: ["2"],
       syntaxOutput: "2.00",
-      hints: ["Try a series containing only negative values."],
+      hints: [
+        "Track <code>largest = None</code> (not <code>0</code>) so all-negative inputs work, and check <code>count == 0</code> before dividing for the average."
+      ],
       solution: {
         code: "total = 0\ncount = 0\nlargest = None\nwhile True:\n    line = input()\n    if line.strip().lower() == \"done\":\n        break\n    x = float(line)\n    total += x\n    count += 1\n    if largest is None or x > largest:\n        largest = x\nif count == 0:\n    print(\"No numbers\")\nelse:\n    print(f\"Count: {count}\")\n    print(f\"Average: {total / count:.2f}\")\n    print(f\"Max: {largest:.2f}\")",
         explain: [

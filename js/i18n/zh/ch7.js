@@ -70,8 +70,8 @@ export const ZH_CH7 = {
         "前一行可能算出了错误的索引，直到后一行真的去取值时才出错。"
       ],
       "hints": [
-        "一条记录拆开后有几项？",
-        "刚拆开的分数是什么类型？"
+        "Bug 1 & 2：<code>entry.split(\":\")</code> 拆出两项，下标是 <code>0</code> 和 <code>1</code>（不是 <code>2</code>），且 <code>parts[1]</code> 是字符串，需要 <code>int(...)</code> 转换。",
+        "Bug 3：除以 <code>len(entries)</code> 前先判断列表为空，直接返回 <code>0.0</code>，避免 <code>ZeroDivisionError</code>。"
       ],
       "explain": [
         "把 <code>\"Ada:92\"</code> 拆成两段后，下标 1 对应文本 <code>\"92\"</code>。转成整数才能往总和里加 92。",
@@ -124,7 +124,7 @@ export const ZH_CH7 = {
         "不一样。前者转换成功，除法才出错。后者没到除法就已经转换失败了。"
       ],
       "hints": [
-        "用 <code>\"bad\"</code> 除以 <code>\"0\"</code> 时，应该报告数字无效还是除数为零？"
+        "把两次 <code>float(...)</code> 转换和除法放进 <code>try:</code>，用 <code>except ValueError:</code> 返回 <code>\"invalid number\"</code>，用 <code>except ZeroDivisionError:</code> 返回 <code>\"division by zero\"</code>。"
       ],
       "explain": [
         "<code>\"six\"</code> 在转换时失败。<code>\"0\"</code> 能转换成功，但用作除数时才出错。",
@@ -147,7 +147,7 @@ export const ZH_CH7 = {
       ],
       "syntaxNote": "<code>int(\"unknown\")</code> 在给 <code>age</code> 赋值前就失败了。Python 跳过 <code>print(age)</code>，转去执行 <code>except ValueError</code>。把 <code>\"unknown\"</code> 换成 <code>\"12\"</code>，就只会输出 12。",
       "hints": [
-        "遇到一个无效项后，后面的有效项还应该出现吗？"
+        "把 <code>try / except ValueError</code> 写在 <code>for</code> 循环<em>内部</em>，这样跳过无效项后循环会继续处理后面的元素。"
       ],
       "explain": [
         "对于 <code>[\"3\", \"x\", \"5\"]</code>，首次转换加入 3，第二次引发 <code>ValueError</code>，第三次仍能加入 5。",
@@ -212,7 +212,7 @@ export const ZH_CH7 = {
         "不会。金额相同不代表两次独立创建的账户是同一个对象。"
       ],
       "hints": [
-        "取款失败后，余额应该是多少？"
+        "两个方法都先校验金额：存款 <code>amount &lt;= 0</code> 或取款 <code>amount &lt;= 0 or amount &gt; self.balance</code> 时，直接返回 <code>False</code>，不要修改 <code>self.balance</code>。"
       ],
       "explain": [
         "初始余额为 100。取 120 会在改变余额前返回 <code>False</code>，接着取 40 时余额仍是 100，取完剩 60。",
@@ -233,7 +233,7 @@ export const ZH_CH7 = {
       ],
       "syntaxNote": "<code>lamp = Lamp(\"red\")</code> 创建对象并保存颜色。调用 <code>lamp.label()</code> 时，点号前的对象自动传给 <code>self</code>，所以括号里不用再写参数。方法返回颜色，再由 <code>print</code> 显示。",
       "hints": [
-        "两个不同尺寸的矩形应该共用同一对边长吗？"
+        "在 <code>__init__</code> 里保存 <code>self.width</code> 和 <code>self.height</code>，再分别在 <code>area</code> 和 <code>perimeter</code> 里计算面积和周长并返回。"
       ],
       "explain": [
         "宽 3、高 5 时，面积为 15，周长为 16。",
@@ -291,7 +291,7 @@ export const ZH_CH7 = {
         "调用者可能想把描述存下来写报告，而不是马上显示。"
       ],
       "hints": [
-        "燃料不足、消耗失败后，状态应该显示什么？"
+        "<code>burn</code> 里若 <code>amount &gt; self.fuel</code> 直接返回 <code>False</code> 且不减燃料；<code>refuel</code> 里用 <code>min(self.max_fuel, self.fuel + amount)</code> 限制不超过上限。"
       ],
       "explain": [
         "余量 20 时请求消耗 25 会失败，仍剩 20。容量为 100 时再补给 90，最终得到 100 而非 110。",
@@ -353,8 +353,8 @@ export const ZH_CH7 = {
         "第一方的行动结束了游戏。这一轮已经开始，只是第二方没有行动机会。"
       ],
       "hints": [
-        "回合中的第一次行动就结束了对决，还会发生什么？",
-        "生命值刚好剩四分之一时，该做哪种动作？"
+        "<code>f1</code> 行动后立刻检查 <code>if not f2.is_alive(): return (f1.name, rounds)</code>，避免已经倒下的 <code>f2</code> 再行动。",
+        "回血条件是 <code>actor.hp &lt;= actor.max_hp * 0.25 and actor.heal_amount &gt; 0</code>（注意用 <code>&lt;=</code> 包含恰好 25%）。"
       ],
       "explain": [
         "第一轮骑士把对方生命值从 30 降至 15，自己受到 10 点伤害。第二轮对方还没行动，生命值就到了零。",
@@ -385,7 +385,7 @@ export const ZH_CH7 = {
         "零要计入读数个数。坏记录既不贡献数值，也不计入个数。"
       ],
       "hints": [
-        "<code>4,,8</code> 中有几项参与平均值的计算？"
+        "按逗号 <code>\",\"</code> 拆分，在循环里用 <code>try / except ValueError</code> 尝试 <code>float(entry)</code>，如果没有收集到任何有效数字就返回 <code>None</code>。"
       ],
       "explain": [
         "<code>\"4,bad,8\"</code> 中只有 4 和 8 进入列表。分母是两个有效项，所以平均数为 6。",
@@ -408,7 +408,7 @@ export const ZH_CH7 = {
       ],
       "syntaxNote": "<code>print</code> 会显示 <code>__str__</code> 返回的字符串，这里是 <code>Seat 8</code>。",
       "hints": [
-        "两个向量相加后，原向量的坐标应该怎样？"
+        "在 <code>add(self, other)</code> 里返回新建的 <code>Vector2(self.x + other.x, self.y + other.y)</code>，不要改动 <code>self</code> 或 <code>other</code> 原来的坐标。"
       ],
       "explain": [
         "<code>(3, 4)</code> 的长度是 5。加上 <code>(1, -2)</code> 得到坐标 <code>(4, 2)</code>。",

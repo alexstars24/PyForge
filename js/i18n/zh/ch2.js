@@ -93,7 +93,7 @@ export const ZH_CH2 = {
         "不算。相等恰好是 <code>&gt;</code> 和 <code>&gt;=</code> 结果不同的情况。"
       ],
       "hints": [
-        "车速正好等于限速时，应该显示什么？"
+        "刚好等于限速不算超速，安全分支应包含等号（<code>speed &lt;= limit</code> 输出 <code>OK</code>）。"
       ],
       "explain": [
         "限速 60 时，59 和 60 都满足 <code>speed &lt;= limit</code>。",
@@ -115,7 +115,7 @@ export const ZH_CH2 = {
       ],
       "syntaxNote": "小数请用 <code>float(input())</code>。冒号后面是缩进的代码块。",
       "hints": [
-        "零度属于哪一类？"
+        "用 <code>float(input())</code> 保留小数部分，并把 <code>0</code> 归入 <code>Freezing</code>（用 <code>&lt;= 0</code>）。"
       ],
       "explain": [
         "恰好为零时，<code>temp_c &lt;= 0</code> 成立。严格小于会漏掉这个边界。",
@@ -180,7 +180,7 @@ export const ZH_CH2 = {
       "10": "从上往下逐个判断，找到第一个成立的条件就停。",
       "11": {
         "question": "95 分会得到哪条消息？",
-        "explanation": "第一个条件已经包含 95。只有低于 60 的分数才会到达 <code>elif</code>，因此没人能获得 <code>Honors</code>。哪一个条件应该放在前面？"
+        "explanation": "第一个条件已经包含 95，只有低于 60 的分数才会走到 <code>elif</code>，因此没人能拿到 <code>Honors</code>。应当把更严格的条件（<code>score &gt;= 90</code>）放在前面。"
       },
       "13": "什么时候用两个独立的 <code>if</code>，什么时候用 <code>if / elif</code>，取决于多个结果能不能同时成立。这里 20 岁既能入场又能投票，所以写两个独立的 <code>if</code>：",
       "15": "两行都会输出，因为两个 <code>if</code> 互不影响。如果把第二个 <code>if</code> 改成 <code>elif</code>，20 岁在满足 <code>age &gt;= 16</code> 后整条分支链就结束了，永远不会输出 <code>\"Can vote\"</code>。"
@@ -199,7 +199,7 @@ export const ZH_CH2 = {
         "会。<code>elif</code> 链遇到第一个成立的条件就停，后面的条件即使也成立也不会执行。"
       ],
       "hints": [
-        "比较 <code>89</code>、<code>90</code> 和 <code>101</code>。它们都应该得到字母等级吗？"
+        "先拦截无效分数（<code>score &lt; 0 or score &gt; 100</code>），否则像 105 这样的分数会先匹配到 <code>score &gt;= 90</code>。"
       ],
       "explain": [
         "先排除 101 这样的无效成绩，否则它也满足 A 的分数线。",
@@ -231,7 +231,7 @@ export const ZH_CH2 = {
       ],
       "syntaxNote": "只执行第一个条件成立的分支。<code>==</code> 用来比较两个值。",
       "hints": [
-        "试试刚好在分界线上的温度，再试低一度的温度。"
+        "用 <code>&gt;=</code> 从最高档 <code>30000</code> 一路降序判断到 <code>3700</code>，最后用 <code>else</code> 处理 <code>M</code>。"
       ],
       "explain": [
         "6000 K 不满足前三个门槛。第四个门槛包含等号，因此得到 F。",
@@ -294,7 +294,7 @@ export const ZH_CH2 = {
         "都能被 100 整除，但只有 2000 还能被 400 整除。"
       ],
       "hints": [
-        "1900 和 2000 都是整百年，差别在哪里？"
+        "用 <code>%</code>、<code>and</code>、<code>or</code> 和括号组合：能被 400 整除，或者（能被 4 整除且不能被 100 整除）。"
       ],
       "explain": [
         "1900 能被 4 整除，但括号中的两项都不成立：它是整百年，且不能被 400 整除。",
@@ -316,7 +316,7 @@ export const ZH_CH2 = {
       ],
       "syntaxNote": "只有两次比较都成立，结果才是 <code>True</code>。",
       "hints": [
-        "把最长边放在第一行，答案会变吗？"
+        "同时检查三条边都大于 0，以及三组两边之和都严格大于第三边（因为最长边可能出现在任意一行）。"
       ],
       "explain": [
         "边长为 2、3、5 时，两条短边拼起来正好等于最长边，围不出三角形。",
@@ -380,7 +380,7 @@ export const ZH_CH2 = {
         "空格是一个字符。一行空格去掉两端空白之后才是空字符串。"
       ],
       "hints": [
-        "一行只有空格的文字，去掉两端空白后还剩什么？"
+        "先用 <code>input().strip().lower()</code> 清理输入；全是空格的行会变成 <code>\"\"</code>，用 <code>if not cmd:</code> 就能最先处理。"
       ],
       "explain": [
         "<code>\" S \"</code> 去掉首尾空格并转成小写后是 <code>\"s\"</code>，与 <code>\"start\"</code> 走同一分支。",
@@ -406,7 +406,7 @@ export const ZH_CH2 = {
       ],
       "syntaxNote": "<code>name.endswith(\".png\")</code> 只检查结尾，不检查中间。允许两种后缀时写 <code>name.endswith((\".png\", \".jpg\"))</code>。里面一对括号把选项组成一组，外面一对用来调用方法。",
       "hints": [
-        "<code>notes.txt.bak</code> 算文本文件吗？"
+        "先用 <code>.strip().lower()</code> 清理，再用 <code>.endswith((\".py\", \".txt\"))</code> 只检查结尾（不要用 <code>in</code>，否则会把 <code>notes.txt.bak</code> 误判成通过）。"
       ],
       "explain": [
         "<code>\"Notes.TXT \"</code> 变成 <code>\"notes.txt\"</code>，两个后缀中有一个匹配就可以。",
@@ -466,8 +466,8 @@ export const ZH_CH2 = {
         "金额保持一样，只换顾客身份。两种折扣率应相差五个百分点。"
       ],
       "hints": [
-        "普通顾客消费正好 100 时，程序给了多少折扣？",
-        "同样消费 40，普通顾客和会员应该相差多少？"
+        "Bug 1：<code>if / elif</code> 里把 <code>amount &gt;= 50</code> 写在了 <code>amount &gt;= 100</code> 前面，导致满 100 的订单进不了 20% 分支。",
+        "Bug 2：<code>tier == \"member\" or \"vip\"</code> 永远为真（非空字符串 <code>\"vip\"</code> 是真值），应改成 <code>tier in (\"member\", \"vip\")</code>。"
       ],
       "explain": [
         "金额 120 时基础折扣为 20%，会员另加 5 个百分点，实付 <code>120 * 0.75 = 90</code>。",
@@ -506,8 +506,8 @@ export const ZH_CH2 = {
         "不一定，随机结果也会重复。判题时固定电脑出招，才方便单独检查某一种胜负。"
       ],
       "hints": [
-        "九种出拳组合中有几种平局？",
-        "把获胜时双方的出拳交换，结果会怎样？"
+        "先用 <code>not in (\"rock\", \"paper\", \"scissors\")</code> 拦截非法输入，合法时再调用 <code>random.choice(...)</code>。",
+        "先判断 <code>player == cpu</code> 为平局，再列出玩家获胜的三种组合输出 <code>You win</code>，其余情况走 <code>else</code> 输出 <code>You lose</code>。"
       ],
       "explain": [
         "排除无效手势后，只剩三种结果。双方相同是平局，获胜的三种组合都从玩家角度判断。",
@@ -545,7 +545,7 @@ export const ZH_CH2 = {
         "乘客条件不变，分别测试切换前最后一个小时 21 点和刚切换的 22 点。"
       ],
       "hints": [
-        "学生票从 21 点到 22 点有什么变化？"
+        "先检查小时不在 <code>0..23</code> 或票种不是 <code>adult</code>/<code>student</code>，直接输出 <code>Invalid</code>，再区分夜间和白天票价。"
       ],
       "explain": [
         "夜间也必须有有效票种。先检查有效性，就不会给 23 点的未知票种报出票价。",
@@ -574,7 +574,7 @@ export const ZH_CH2 = {
       ],
       "syntaxNote": "第一行比较要求三个值都相等，第二行比较只要求 x 等于另一个值。",
       "hints": [
-        "<code>1, 1, 2</code> 虽然有两条边相等，但能组成三角形吗？"
+        "先判断 <code>Not a triangle</code>（有边 <code>&lt;= 0</code> 或任意两边和 <code>&lt;=</code> 第三边），再先判断等边（三边相等），最后判断等腰和不等边。"
       ],
       "explain": [
         "1、1、2 虽有两边相等，却不能构成三角形。",

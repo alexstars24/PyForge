@@ -195,7 +195,7 @@ export const ZH_CH1 = {
       ],
       "syntaxNote": "先读完右侧两个值，再给左侧赋值。第一个值交给 <code>a</code>，第二个交给 <code>b</code>。",
       "hints": [
-        "第一次覆盖变量时，哪个原来的值会丢失？"
+        "用同时赋值（<code>a, b = b, a</code>），避免第一条赋值把后面还要用的原值覆盖掉。"
       ],
       "explain": [
         "右侧先读出 <code>\"Mars\"</code> 和 <code>\"Earth\"</code>，此时两个名字都还没变。",
@@ -382,7 +382,7 @@ export const ZH_CH1 = {
         "刚读入的文本里还有零。转成整数后才变为 5，因为零不影响数量。"
       ],
       "hints": [
-        "餐费 50，小费比例 10%，小费就是 5。这桌人一共要分摊多少钱？"
+        "先算含小费总额（<code>bill * (1 + tip_percent / 100)</code>），再除以人数，只在最后调用一次 <code>round(..., 2)</code>。"
       ],
       "explain": [
         "输入 <code>80</code>、<code>15</code>、<code>4</code> 时，小费是 <code>80 * 0.15 = 12</code>，合计 92。乘数 <code>1 + 15 / 100</code> 中的 1 对应原账单，后面那项对应小费。",
@@ -403,7 +403,7 @@ export const ZH_CH1 = {
       ],
       "syntaxNote": "输入 <code>7.456</code>，第一行把它存成数，第二行输出 <code>7.46</code>。",
       "hints": [
-        "距离加倍时，所需时间应该怎么变？"
+        "时间等于 <code>distance / speed</code>。用 <code>float(input())</code> 读入小数距离，最后对结果保留 2 位小数。"
       ],
       "explain": [
         "距离为 299792.458 千米时，光正好走一秒。距离加倍，时间也加倍。",
@@ -514,7 +514,7 @@ export const ZH_CH1 = {
         "<code>f\"{total:.2f}\"</code> 生成的是文本。继续运算要保留原数，避免丢掉精度。"
       ],
       "hints": [
-        "收据上应该显示一件的价格，还是全部商品的价格？"
+        "先把单价（<code>float</code>）乘以数量（<code>int</code>）算出总价，再在 f-string 里用 <code>:.2f</code> 格式化。"
       ],
       "explain": [
         "单价 4.5，三件共 13.5。先用数值形式的单价和数量相乘。",
@@ -536,7 +536,7 @@ export const ZH_CH1 = {
       ],
       "syntaxNote": "<code>float</code> 得到数值 3.0。开头的 <code>f</code> 启用替换，<code>:.2f</code> 把这个数显示为两位小数。单位写在花括号外。",
       "hints": [
-        "km/h 表示平均每小时走了多少千米。"
+        "平均速度是 <code>distance / hours</code>，在 f-string 里用 <code>:.2f</code> 保留两位小数。"
       ],
       "explain": [
         "两小时走 90 千米，平均速度为 <code>90 / 2</code>，即每小时 45 千米。",
@@ -576,8 +576,8 @@ export const ZH_CH1 = {
         "航行时间减半。距离和信号传播速度没变，所以信号延迟不变。"
       ],
       "hints": [
-        "距离和速度中的长度单位一致吗？",
-        "最后不足一小时的部分不计入整天数和整小时数。"
+        "先乘以 <code>1_000_000</code> 把“百万千米”换算成千米，再除以单位为 km/s 的速度。",
+        "用 <code>// 3600</code> 把巡航秒数转成完整小时数（舍去不足一小时的部分），再用 <code>// 24</code> 和 <code>% 24</code> 拆成天和小时。"
       ],
       "explain": [
         "先把百万千米换成千米，再分别除以两种速度。得到的两个时间都以秒为单位。",
@@ -607,7 +607,7 @@ export const ZH_CH1 = {
         "面积中半径乘了两次，所以变成九倍。周长只乘一次，变成三倍。"
       ],
       "hints": [
-        "半径翻倍时，哪个结果应该变成原来的四倍？"
+        "先写 <code>import math</code> 才能使用 <code>math.pi</code>。分别算出面积和周长后，用 <code>:.2f</code> 输出两位小数。"
       ],
       "explain": [
         "半径为 3 时，面积为 <code>9 * math.pi</code>，周长为 <code>6 * math.pi</code>。",
@@ -628,7 +628,7 @@ export const ZH_CH1 = {
       ],
       "syntaxNote": "输出 <code>4 5</code>，表示每组 6 个，分成 4 整组，还剩 5 个。",
       "hints": [
-        "总秒数从 <code>3599</code> 变到 <code>3600</code>，哪些部分会变化？"
+        "1 小时是 3,600 秒：先用 <code>// 3600</code> 求小时、<code>% 3600</code> 求剩余秒数，再对剩余秒数用 <code>// 60</code> 和 <code>% 60</code> 求分和秒。"
       ],
       "explain": [
         "3661 秒包含一整个小时。余下的 61 秒包含一分钟和一秒。",
